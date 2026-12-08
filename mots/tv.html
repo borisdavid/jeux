@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faux-Semblant · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600;1,9..144,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#1a1220;--bg2:#241a2c;--card:#2d2236;--ink:#f6efe6;--mut:#b7a8bf;--line:rgba(255,255,255,.1);--coral:#ff6b57;--mint:#6fd8b5;--gold:#f2c063;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#3a2340 0,var(--bg) 60%) fixed;color:var(--ink);font:2vmin/1.4 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.serif,h1,h2{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600}
+.screen{display:grid;grid-template-columns:1fr 30vmin;gap:4vmin;height:100vh;padding:4vmin 5vmin}
+.side{display:flex;flex-direction:column;gap:2vmin}
+.brand{font:italic 800 4.4vmin/1 Fraunces,Georgia,serif}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:2vmin;text-align:center}
+.codebox img{width:100%;background:#fff;border-radius:1.2vmin;padding:1vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:5vmin;letter-spacing:.14em;margin-top:1vmin}
+.mut{color:var(--mut)}
+.phase{font-size:1.8vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.title{font:italic 600 6vmin/1.1 Fraunces,Georgia,serif;margin:1vmin 0 3vmin}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(28vmin,1fr));gap:1.6vmin}
+.p{display:flex;align-items:center;gap:1.6vmin;background:var(--bg2);border:1px solid var(--line);border-radius:1.8vmin;padding:1.4vmin 1.8vmin;font-size:2.6vmin}
+.p.cur{border:.4vmin solid var(--coral);background:rgba(255,107,87,.12)}
+.p.dim{opacity:.4}
+.p .clue{display:block;font:italic 600 2.4vmin Fraunces,Georgia,serif;color:var(--gold)}
+.av{width:5vmin;height:5vmin;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#1a1220;flex:none}
+.grow{flex:1;min-width:0}
+.pts{color:var(--gold);font-weight:700}
+.tag{font-size:1.6vmin;font-weight:700;padding:.4vmin 1.2vmin;border-radius:3vmin;background:rgba(255,255,255,.08);color:var(--mut)}
+.tag.init{background:rgba(111,216,181,.18);color:var(--mint)}.tag.sosie{background:rgba(242,192,99,.18);color:var(--gold)}.tag.fantome{background:rgba(255,107,87,.18);color:var(--coral)}
+.banner{text-align:center;padding:4vmin;border-radius:3vmin;background:linear-gradient(160deg,#4a2b4f,#2b1d33);border:1px solid var(--line);margin-bottom:3vmin}
+.banner .big{font:italic 800 8vmin/1 Fraunces,Georgia,serif}
+.words{display:flex;gap:3vmin;justify-content:center;margin-top:2vmin}
+.words div{background:rgba(255,255,255,.06);border-radius:2vmin;padding:1.6vmin 3vmin}
+.words b{display:block;font:italic 700 5vmin Fraunces,Georgia,serif}
+.score li{display:flex;justify-content:space-between;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.2vmin}
+.score{list-style:none;margin:0;padding:0}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><div><div class="brand">Faux-Semblant</div><p class="mut" id="msg">Connexion…</p></div></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="mots.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const J = window.Jeu, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const COLORS = ['#ff8a76', '#6fd8b5', '#f2c063', '#9ec5ff', '#d7a6ff', '#ffb3d1', '#a8e06f', '#ffd08a', '#8fe3ee', '#e0c3a0'];
+  const color = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  let S = null, qr = '';
+  const nm = id => esc(J.nameOf(S, id));
+  const av = id => `<span class="av" style="background:${color(id)}">${esc(J.nameOf(S, id).slice(0, 1).toUpperCase())}</span>`;
+  const tag = r => r ? `<span class="tag ${r}">${J.ROLES[r].nom}</span>` : '';
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la partie sur un téléphone.';
+  else Sync.open(code, { onState: s => { S = s; render(); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
+
+  function side() {
+    const ps = S.players.slice().sort((a, b) => b.score - a.score);
+    return `<div class="side"><div class="brand">Faux-Semblant</div>
+      <div class="codebox">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div class="code">${esc(S.code)}</div><div class="mut">Scanne pour rejoindre</div></div>
+      <div class="phase" style="margin-top:1vmin">Scores</div><ul class="score">${ps.map(p => `<li><span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join('')}</ul></div>`;
+  }
+
+  function main() {
+    const r = S.round;
+    if (!r) return `<div class="phase">Le salon</div><div class="title">On attend les joueurs…</div>
+      <div class="grid">${S.players.map(p => `<div class="p">${av(p.id)}<span class="grow">${esc(p.name)}</span></div>`).join('')}</div>
+      <p class="mut" style="font-size:2.4vmin;margin-top:4vmin">Ouvrez le lien sur votre téléphone ou scannez le QR code, puis lancez la partie.</p>`;
+    let h = `<div class="phase">Manche ${r.n}${r.phase !== 'end' && r.phase !== 'reveal' ? ' · tour ' + r.lap : ''} · thème ${esc(r.cat)}</div>`;
+    const c = r.compo;
+    const compo = `<p class="mut" style="font-size:2.2vmin">${c.init} Initiés · ${c.sosies} Sosie${c.sosies > 1 ? 's' : ''}${c.fantome ? ' · 1 Fantôme' : ''} · encore en jeu : ${r.alive.length}</p>`;
+    if (r.phase === 'reveal') h += `<div class="title">Chacun regarde son mot en secret</div><div class="grid">${r.alive.map(id => `<div class="p ${r.seen[id] ? '' : 'dim'}">${av(id)}<span class="grow">${nm(id)}</span>${r.seen[id] ? '✓' : '…'}</div>`).join('')}</div>`;
+    if (r.phase === 'clues') {
+      h += `<div class="title">À ${nm(r.order[r.turn])} de donner un indice</div>${compo}`;
+      h += `<div class="grid">${r.order.map((id, i) => `<div class="p ${i === r.turn ? 'cur' : i > r.turn ? 'dim' : ''}">${av(id)}<span class="grow">${nm(id)}${i < r.turn && r.clues[id] ? `<span class="clue">« ${esc(r.clues[id])} »</span>` : ''}</span></div>`).join('')}</div>`;
+      h += outList(r);
+    }
+    if (r.phase === 'vote') {
+      const nv = r.alive.filter(id => r.votes[id]).length;
+      h += `<div class="title">${r.candidates ? 'Égalité : on revote entre ' + r.candidates.map(nm).join(' et ') : 'Votez sur vos téléphones'}</div><p class="mut" style="font-size:2.4vmin">${nv} / ${r.alive.length} votes</p>`;
+      const last = r.history[r.history.length - 1];
+      h += `<div class="grid">${(r.candidates || r.alive).map(id => { const cl = last && last.clues.find(x => x[0] === id); return `<div class="p">${av(id)}<span class="grow">${nm(id)}${cl && cl[1] ? `<span class="clue">« ${esc(cl[1])} »</span>` : ''}</span>${r.votes[id] ? '<span class="tag init">a voté</span>' : ''}</div>`; }).join('')}</div>`;
+      h += outList(r);
+    }
+    if (r.phase === 'result' || r.phase === 'guess') {
+      const L = r.last, t = (L && L.tally) || {};
+      const det = Object.keys(t).sort((a, b) => t[b] - t[a]).map(id => `${nm(id)} : ${t[id]}`).join(' · ');
+      if (!L || !L.id) h += `<div class="banner"><div class="big">Égalité</div><p style="font-size:3vmin">Personne ne sort.</p><p class="mut">${det}</p></div>`;
+      else h += `<div class="banner"><p class="mut" style="font-size:2.4vmin;margin:0">Éliminé·e</p><div class="big">${nm(L.id)}</div><p style="font-size:3.4vmin">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p>${L.word ? `<p class="mut" style="font-size:2.4vmin">Son mot : <b class="serif" style="color:var(--ink)">${esc(L.word)}</b></p>` : ''}<p class="mut">${det}</p>
+        ${r.phase === 'guess' ? '<p style="font-size:3vmin">Le Fantôme tente de deviner le mot des Initiés…</p>' : ''}${r.guess && r.guess.id === L.id ? `<p style="font-size:3vmin">Proposition : « ${esc(r.guess.text || '—')} », ${r.guess.ok ? 'bonne réponse !' : 'raté.'}</p>` : ''}</div>`;
+      h += compo + outList(r);
+    }
+    if (r.phase === 'end') {
+      const W = { init: 'Les Initiés gagnent&nbsp;!', imp: 'Les imposteurs gagnent&nbsp;!', fantome: 'Le Fantôme a deviné&nbsp;!' }, w = r.wordsOpen || {};
+      h += `<div class="banner"><div class="big">${W[r.winner]}</div><div class="words"><div><span class="mut">Mot des Initiés</span><b>${esc(w.init)}</b></div><div><span class="mut">Mot des Sosies</span><b>${esc(w.sosie)}</b></div></div></div>`;
+      h += `<div class="grid">${Object.keys(r.reveal || {}).map(id => `<div class="p ${r.alive.includes(id) ? '' : 'dim'}">${av(id)}<span class="grow">${nm(id)}</span>${tag(r.reveal[id].r)}${r.gains[id] ? `<span class="pts">+${r.gains[id]}</span>` : ''}</div>`).join('')}</div>`;
+    }
+    return h;
+  }
+  function outList(r) {
+    if (!r.out.length) return '';
+    return `<p class="phase" style="margin-top:3vmin">Éliminés</p><div class="grid">${r.out.map(o => `<div class="p dim">${av(o.id)}<span class="grow">${nm(o.id)}</span>${tag(o.role)}</div>`).join('')}</div>`;
+  }
+  function render() {
+    if (!S) { $.className = 'center'; $.innerHTML = `<div><div class="brand">Faux-Semblant</div><p class="mut">Partie ${esc(code)} introuvable ou fermée.</p></div>`; return; }
+    $.className = 'screen'; $.innerHTML = `<div style="overflow:hidden">${main()}</div>${side()}`;
+  }
+}
+</script>
+</body>
+</html>

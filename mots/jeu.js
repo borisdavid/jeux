@@ -1,0 +1,294 @@
+/* Faux-Semblant : règles du jeu (fonctions pures sur l'état de la partie).
+   Rôles : Initié (mot de la majorité), Sosie (mot proche, ne sait pas qu'il est Sosie), Fantôme (aucun mot, bluffe).
+   Les fonctions modifient l'objet reçu (une copie fournie par l'appli) et lèvent { user: true, message } si l'action est refusée. */
+(function (root) {
+  const MotsLib = typeof module !== 'undefined' && module.exports ? require('./mots.js') : root.Mots;
+
+  const ROLES = {
+    init: { nom: 'Initié', pl: 'Initiés', art: 'un Initié' },
+    sosie: { nom: 'Sosie', pl: 'Sosies', art: 'un Sosie' },
+    fantome: { nom: 'Fantôme', pl: 'Fantômes', art: 'le Fantôme' }
+  };
+  const POINTS = { init: 2, sosie: 5, fantome: 6, devine: 8 };
+
+  function err(message) { const e = new Error(message); e.user = true; return e; }
+  const player = (s, id) => s.players.find(p => p.id === id) || null;
+  const nameOf = (s, id) => { const p = player(s, id); return p ? p.name : '?'; };
+
+  /* Petit brouillage des secrets (mots et rôles) pour qu'ils ne se lisent pas d'un coup d'œil dans la base. */
+  function b64(bytes) { let s = ''; bytes.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); }
+  function unb64(t) { const s = atob(t); return Uint8Array.from(s, c => c.charCodeAt(0)); }
+  function enc(obj, k) {
+    const d = new TextEncoder().encode(JSON.stringify(obj)), kb = new TextEncoder().encode('fs:' + k);
+    return b64(d.map((b, i) => b ^ kb[i % kb.length]));
+  }
+  function dec(t, k) {
+    try { const d = unb64(t), kb = new TextEncoder().encode('fs:' + k); return JSON.parse(new TextDecoder().decode(d.map((b, i) => b ^ kb[i % kb.length]))); }
+    catch (e) { return null; }
+  }
+  function secret(s, id) { return s.round && s.round.sec && s.round.sec[id] ? dec(s.round.sec[id], id + s.round.n) : null; }
+  function words(s) { return s.round ? dec(s.round.words, 'mots' + s.round.n + s.code) : null; }
+
+  function newRoom(code, hostId, name, now) {
+    return { v: 1, code, hostId, created: now || Date.now(), players: [{ id: hostId, name: clean(name), score: 0 }], settings: { sosies: null, fantome: null, cats: null }, used: [], round: null, manches: 0 };
+  }
+  function clean(n) { n = String(n || '').trim().replace(/\s+/g, ' ').slice(0, 18); if (!n) throw err('Choisis un prénom.'); return n; }
+
+  function join(s, id, name) {
+    if (player(s, id)) return s;
+    name = clean(name);
+    if (s.players.some(p => p.name.toLowerCase() === name.toLowerCase())) throw err('Ce prénom est déjà pris à cette table.');
+    if (s.players.length >= 20) throw err('La partie est complète (20 joueurs).');
+    s.players.push({ id, name, score: 0 });
+    return s;
+  }
+
+  function rename(s, id, name) {
+    const p = player(s, id); if (!p) return s; name = clean(name);
+    if (s.players.some(q => q.id !== id && q.name.toLowerCase() === name.toLowerCase())) throw err('Ce prénom est déjà pris.');
+    p.name = name; return s;
+  }
+
+  // Combien de Sosies et de Fantôme pour n joueurs
+  function auto(n) {
+    if (n <= 4) return { sosies: 1, fantome: 0 };
+    if (n <= 6) return { sosies: 1, fantome: 1 };
+    if (n <= 9) return { sosies: 2, fantome: 1 };
+    return { sosies: 3, fantome: 1 };
+  }
+  function compo(s, n) {
+    n = n == null ? s.players.length : n;
+    const a = auto(n), st = s.settings || {};
+    let so = st.sosies == null ? a.sosies : st.sosies;
+    let fa = st.fantome == null ? a.fantome : (st.fantome ? 1 : 0);
+    const max = Math.max(1, Math.floor((n - 1) / 2));
+    while (so + fa > max && so > 0 && so >= fa) so--;
+    while (so + fa > max && fa > 0) fa--;
+    if (so + fa === 0) so = 1;
+    return { n, sosies: so, fantome: fa, init: n - so - fa };
+  }
+
+  function setSettings(s, patch) {
+    if (s.round && s.round.phase !== 'end') throw err('Attends la fin de la manche pour changer les réglages.');
+    s.settings = Object.assign({}, s.settings, patch);
+    return s;
+  }
+
+  function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function startRound(s, rnd) {
+    rnd = rnd || Math.random;
+    const ids = s.players.map(p => p.id);
+    if (ids.length < 3) throw err('Il faut au moins 3 joueurs.');
+    const c = compo(s);
+    // paire de mots pas encore jouée dans cette partie
+    const cats = s.settings.cats && s.settings.cats.length ? s.settings.cats : null;
+    let pool = MotsLib.LISTE.map((p, i) => i).filter(i => !cats || cats.includes(MotsLib.LISTE[i].cat));
+    if (!pool.length) pool = MotsLib.LISTE.map((p, i) => i);
+    let free = pool.filter(i => !s.used.includes(i));
+    if (!free.length) { s.used = s.used.filter(i => !pool.includes(i)); free = pool; }
+    const idx = free[Math.floor(rnd() * free.length)];
+    s.used.push(idx);
+    const pair = MotsLib.LISTE[idx];
+    const flip = rnd() < 0.5;
+    const w = { init: flip ? pair.b : pair.a, sosie: flip ? pair.a : pair.b, cat: pair.cat };
+
+    const mix = shuffle(ids.slice(), rnd);
+    const roles = {};
+    mix.forEach((id, i) => { roles[id] = i < c.sosies ? 'sosie' : i < c.sosies + c.fantome ? 'fantome' : 'init'; });
+    const n = (s.manches || 0) + 1;
+    s.manches = n;
+    const sec = {};
+    ids.forEach(id => { sec[id] = enc({ r: roles[id], w: roles[id] === 'init' ? w.init : roles[id] === 'sosie' ? w.sosie : null }, id + n); });
+    // ordre de parole : le Fantôme ne commence jamais
+    let order = shuffle(ids.slice(), rnd);
+    while (roles[order[0]] === 'fantome') order.push(order.shift());
+    s.round = {
+      n, phase: 'reveal', compo: c, cat: w.cat,
+      words: enc(w, 'mots' + n + s.code), sec,
+      alive: ids.slice(), order, turn: 0, lap: 1, clues: {}, history: [],
+      seen: {}, votes: {}, candidates: null, out: [], last: null, guess: null, winner: null, gains: null
+    };
+    return s;
+  }
+
+  const R = s => { if (!s.round) throw err('Aucune manche en cours.'); return s.round; };
+  const inRound = (s, id) => !!(s.round && s.round.sec && s.round.sec[id]);
+  const alive = (s, id) => !!(s.round && s.round.alive.includes(id));
+
+  function seen(s, id) {
+    const r = R(s); if (r.phase !== 'reveal' || !inRound(s, id)) return s;
+    r.seen[id] = true;
+    if (r.alive.every(x => r.seen[x])) r.phase = 'clues';
+    return s;
+  }
+  function startClues(s) { const r = R(s); if (r.phase === 'reveal') r.phase = 'clues'; return s; }
+
+  // le joueur dont c'est le tour donne son indice (ou quelqu'un passe son tour)
+  function clue(s, id, text, force) {
+    const r = R(s);
+    if (r.phase !== 'clues') throw err('Ce n’est pas le moment des indices.');
+    const cur = r.order[r.turn];
+    if (!force && cur !== id) throw err('Ce n’est pas ton tour de parler.');
+    text = String(text || '').trim().slice(0, 40);
+    r.clues[cur] = text;
+    r.turn++;
+    if (r.turn >= r.order.length) toVote(s);
+    return s;
+  }
+
+  function toVote(s) {
+    const r = R(s);
+    if (r.phase !== 'clues') throw err('Le vote n’est pas encore ouvert.');
+    r.history.push({ lap: r.lap, clues: r.order.map(id => [id, r.clues[id] || '']) });
+    r.phase = 'vote'; r.votes = {}; r.candidates = null;
+    return s;
+  }
+
+  function vote(s, voter, target) {
+    const r = R(s);
+    if (r.phase !== 'vote') throw err('Le vote est terminé.');
+    if (!alive(s, voter)) throw err('Tu es éliminé·e : tu ne votes plus.');
+    if (voter === target) throw err('Tu ne peux pas voter contre toi.');
+    const pool = r.candidates || r.alive;
+    if (!pool.includes(target)) throw err('Ce joueur ne peut pas être visé.');
+    r.votes[voter] = target;
+    if (r.alive.every(id => r.votes[id])) resolve(s);
+    return s;
+  }
+
+  function closeVote(s) {
+    const r = R(s);
+    if (r.phase !== 'vote') return s;
+    if (!Object.keys(r.votes).length) throw err('Personne n’a encore voté.');
+    resolve(s); return s;
+  }
+
+  function tally(r) {
+    const t = {};
+    for (const v in r.votes) if (r.alive.includes(v)) t[r.votes[v]] = (t[r.votes[v]] || 0) + 1;
+    return t;
+  }
+
+  function resolve(s) {
+    const r = s.round, t = tally(r);
+    const max = Math.max(...Object.values(t));
+    const top = Object.keys(t).filter(id => t[id] === max);
+    const votes = Object.assign({}, r.votes);
+    if (top.length > 1) {
+      if (!r.candidates) { // égalité : on revote entre les ex æquo
+        r.candidates = top; r.votes = {}; r.tie = { votes, tally: t };
+        return;
+      }
+      r.last = { id: null, votes, tally: t, lap: r.lap };
+      r.candidates = null; r.tie = null;
+      r.phase = 'result';
+      return;
+    }
+    eliminate(s, top[0], { votes, tally: t });
+  }
+
+  function eliminate(s, id, info) {
+    const r = s.round, sc = secret(s, id) || {};
+    r.alive = r.alive.filter(x => x !== id);
+    r.out.push({ id, role: sc.r, word: sc.w || null, lap: r.lap });
+    r.last = Object.assign({ id, role: sc.r, word: sc.w || null, lap: r.lap }, info || {});
+    r.candidates = null; r.tie = null; r.votes = {};
+    if (sc.r === 'fantome' && !(info && info.left)) { r.phase = 'guess'; return; }
+    checkEnd(s);
+  }
+
+  function norm(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ')
+      .replace(/^\s*(le|la|les|l|un|une|des|du|de)\s+/, '').replace(/[^a-z0-9]+/g, '').replace(/(s|x)$/, '');
+  }
+
+  function guess(s, id, text, skip) {
+    const r = R(s);
+    if (r.phase !== 'guess') throw err('Pas de devinette en cours.');
+    if (!skip && (!r.last || r.last.id !== id)) throw err('Seul le Fantôme peut deviner.');
+    const w = words(s);
+    const ok = !skip && !!String(text || '').trim() && norm(text) === norm(w.init);
+    r.guess = { text: skip ? '' : String(text || '').trim().slice(0, 40), ok, id: r.last.id };
+    if (ok) return finish(s, 'fantome');
+    checkEnd(s);
+    return s;
+  }
+
+  function roleOf(s, id) { const x = secret(s, id); return x ? x.r : null; }
+
+  function checkEnd(s) {
+    const r = s.round;
+    const imp = r.alive.filter(id => roleOf(s, id) !== 'init').length;
+    const ini = r.alive.length - imp;
+    if (imp === 0) return finish(s, 'init');
+    if (ini <= 1) return finish(s, 'imp');
+    r.phase = 'result';
+    return s;
+  }
+
+  function finish(s, winner) {
+    const r = s.round, gains = {};
+    for (const id in r.sec) {
+      const role = roleOf(s, id);
+      let g = 0;
+      if (winner === 'init' && role === 'init') g = POINTS.init;
+      if (winner === 'imp' && role === 'sosie') g = POINTS.sosie;
+      if (winner === 'imp' && role === 'fantome') g = POINTS.fantome;
+      if (winner === 'fantome' && role === 'fantome') g = POINTS.devine;
+      if (g) { gains[id] = g; const p = player(s, id); if (p) p.score += g; }
+    }
+    // tout est révélé à la fin
+    const reveal = {};
+    for (const id in r.sec) reveal[id] = secret(s, id);
+    r.reveal = reveal; r.wordsOpen = words(s);
+    r.phase = 'end'; r.winner = winner; r.gains = gains;
+    return s;
+  }
+
+  function nextLap(s) {
+    const r = R(s);
+    if (r.phase !== 'result') throw err('Termine d’abord le vote.');
+    // nouveau tour d'indices : on part du joueur suivant le premier orateur précédent
+    const first = r.order[0], all = s.players.map(p => p.id);
+    let start = all.indexOf(first);
+    const order = [];
+    for (let i = 1; i <= all.length; i++) { const id = all[(start + i) % all.length]; if (r.alive.includes(id)) order.push(id); }
+    r.order = order.length ? order : r.alive.slice();
+    r.turn = 0; r.lap++; r.clues = {}; r.votes = {}; r.candidates = null; r.last = null; r.guess = null;
+    r.phase = 'clues';
+    return s;
+  }
+
+  // retire un joueur (parti de la table)
+  function removePlayer(s, id) {
+    if (s.round && s.round.phase !== 'end' && alive(s, id)) {
+      const r = s.round;
+      r.order = r.order.filter((x, i) => { if (x === id && i < r.turn) r.turn--; return x !== id; });
+      delete r.votes[id];
+      for (const v in r.votes) if (r.votes[v] === id) delete r.votes[v];
+      if (r.candidates) r.candidates = r.candidates.filter(x => x !== id);
+      if (r.phase === 'guess' && r.last && r.last.id === id) { r.guess = { text: '', ok: false, id }; }
+      if (r.phase === 'clues' || r.phase === 'reveal' || r.phase === 'vote' || r.phase === 'result') {
+        const ph = r.phase, last = r.last;
+        eliminate(s, id, { left: true });
+        if (r.phase === 'result' || r.phase === 'guess') {
+          // on reprend là où on en était si la manche continue
+          if (ph !== 'result') { r.phase = ph; r.last = last; }
+          if (ph === 'clues' && r.turn >= r.order.length) toVote(s);
+          if (ph === 'reveal' && r.alive.every(x => r.seen[x])) r.phase = 'clues';
+          if (ph === 'vote' && r.alive.length && r.alive.every(x => r.votes[x])) resolve(s);
+        }
+      } else if (r.phase === 'guess') checkEnd(s);
+    }
+    s.players = s.players.filter(p => p.id !== id);
+    if (s.hostId === id && s.players[0]) s.hostId = s.players[0].id;
+    return s;
+  }
+
+  function toLobby(s) { s.round = null; return s; }
+  function resetScores(s) { s.players.forEach(p => { p.score = 0; }); return s; }
+
+  const api = { ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Jeu = api;
+})(this);
