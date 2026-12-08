@@ -481,7 +481,7 @@
     if (sh.k === 'menu') {
       const host = S.hostId === myId;
       body = `<h3>Table ${esc(S.code)}</h3><div class="list">
-        <button data-a="share">Inviter des joueurs (lien)</button>
+        <button data-a="share">Inviter des joueurs (QR code ou lien)</button>
         <button data-a="undo" ${S.prev ? '' : 'disabled'}>Annuler la dernière action</button>
         ${host ? '<button data-a="settings">Modifier les blindes et le tapis de recave</button>' : ''}
         <a class="lnk" href="spectateur.html${esc(location.search)}#${esc(key)}" target="_blank" rel="noopener">Écran spectateur (à ouvrir sur une TV ou un ordi)</a>
@@ -556,7 +556,8 @@
       body = `<h3>Statistiques</h3>${statsHtml()}<button class="ghost mt" style="width:100%" data-a="x">Fermer</button>`;
     } else if (sh.k === 'share') {
       const url = location.origin + location.pathname + location.search + '#' + key;
-      body = `<h3>Inviter des joueurs</h3><p>Code de la table : <b style="font-size:24px;letter-spacing:.08em">${esc(S.code)}</b>${key.includes('~') ? '<br><span class="note">Table protégée : le lien contient déjà le mot de passe. Avec le code seul, il faudra le mot de passe.</span>' : ''}</p>
+      let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createDataURL(6, 2); } catch (e) {}
+      body = `<h3>Inviter des joueurs</h3>${qr ? `<img src="${qr}" alt="QR code pour rejoindre la table" style="display:block;margin:4px auto 10px;width:220px;height:220px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated"><p class="note" style="text-align:center;margin-top:0">Les autres scannent ce QR code avec l’appareil photo de leur téléphone.</p>` : ''}<p>Code de la table : <b style="font-size:24px;letter-spacing:.08em">${esc(S.code)}</b>${key.includes('~') ? '<br><span class="note">Table protégée : le lien contient déjà le mot de passe. Avec le code seul, il faudra le mot de passe.</span>' : ''}</p>
         <input readonly value="${esc(url)}" id="surl"><div class="row mt"><button class="primary" data-a="copy">Copier le lien</button>${navigator.share ? '<button data-a="nshare">Envoyer…</button>' : ''}</div>
         <button class="ghost mt" style="width:100%" data-a="x">Fermer</button>`;
     }
