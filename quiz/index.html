@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ça Buzze ! · quiz entre amis</title>
+<meta name="description" content="Quiz de soirée : les questions s’affichent sur la TV, chacun répond ou buzze sur son téléphone. 480 questions, 12 catégories, classement en direct.">
+<meta name="theme-color" content="#0f1226">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE: un plateau de jeu entre amis, énergique et taquin ; « Ça buzze ! », « Raté ! », « Trop lent ! »
+   IDEA: le gros bouton rouge sous la main, et quatre réponses franches comme des pupitres colorés
+   COLOUR and TYPE: nuit indigo, jaune électrique ; Bricolage Grotesque très gras pour les titres, DM Sans pour le reste */
+:root{--bg:#0f1226;--bg2:#171b3a;--card:#222852;--ink:#f4f1ff;--mut:#a3a6c8;--line:rgba(255,255,255,.1);
+--y:#ffd23f;--ok:#4be08a;--ko:#ff5d73;--a0:#ff5d73;--a1:#3ec7ff;--a2:#ffc93c;--a3:#9b7bff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 30px);background:radial-gradient(120% 55% at 50% -10%,#272d6b 0,var(--bg) 62%) fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:700;background:var(--card)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button:disabled{opacity:.4}
+.btn-main{background:var(--y);color:#241c00;width:100%;font-size:18px}
+.btn-soft{background:var(--card);width:100%}
+.btn-line{background:none;border:1px solid var(--line);width:100%}
+.btn-small{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0a0c1c;padding:0 14px;font-size:17px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+h1,h2,.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+h1{font-size:50px;line-height:.95;margin:0}
+h2{font-size:22px;margin:24px 0 10px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+.code{font:700 22px/1 "DM Sans",sans-serif;letter-spacing:.14em;background:none;padding:0 4px;min-height:44px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ko);flex:none}.dot.on{background:var(--ok)}
+.grow{flex:1}
+.ico{width:46px;min-height:46px;padding:0;display:grid;place-items:center;font-size:20px}
+.hero{padding:calc(env(safe-area-inset-top) + 36px) 0 8px;text-align:center}
+.hero img{width:96px;height:96px}
+.hero p{margin:10px 0 0;color:var(--mut)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;color:#0f1226}
+.pts{font-weight:700;color:var(--y);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;border-radius:21px;padding:0 15px;background:var(--card);font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg)}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--y);font-weight:700;margin:6px 0 4px}
+.q{font:800 25px/1.2 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.01em;margin:4px 0 14px}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 14px}
+.bar i{display:block;height:100%;width:100%;background:var(--y);border-radius:5px;transition:width .25s linear}
+.bar.low i{background:var(--ko)}
+.ans{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:10px 14px;border-radius:16px;color:#0f1226;font-weight:700;font-size:17px}
+.opt b{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(15,18,38,.2);display:grid;place-items:center;font-size:16px}
+.o0{background:var(--a0)}.o1{background:var(--a1)}.o2{background:var(--a2)}.o3{background:var(--a3)}
+.opt.dim{opacity:.25}
+.opt.pick{outline:4px solid var(--ink);outline-offset:2px}
+.opt.good{background:var(--ok);opacity:1}
+.opt .n{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.8}
+.count{font:800 120px/1 "Bricolage Grotesque",sans-serif;text-align:center;color:var(--y);margin:10px 0}
+.buzz{display:block;margin:18px auto;width:min(72vw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a9b,#ff2d4f 55%,#b0102c);color:#fff;font:800 40px/1 "Bricolage Grotesque",sans-serif;letter-spacing:.02em;box-shadow:0 14px 0 #7a0a1f,0 24px 40px rgba(0,0,0,.5);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.buzz:active{transform:translateY(10px);box-shadow:0 4px 0 #7a0a1f,0 10px 20px rgba(0,0,0,.5)}
+.buzz:disabled{filter:grayscale(.8)}
+.banner{text-align:center;padding:20px 14px;border-radius:22px;background:linear-gradient(160deg,#2b3170,#1b1f45);border:1px solid var(--line);margin:0 0 14px}
+.banner .big{font:800 40px/1 "Bricolage Grotesque",sans-serif}
+.banner.ok{background:linear-gradient(160deg,#1f7a4c,#164a34)}.banner.ko{background:linear-gradient(160deg,#7a1f33,#3f1420)}
+.est{display:flex;gap:10px;align-items:center}
+.est input{font-size:24px;font-weight:700;text-align:center}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0 18px}
+.pod>div{flex:1;text-align:center;border-radius:14px 14px 4px 4px;background:var(--card);padding:10px 6px}
+.pod .p1{background:linear-gradient(#ffd23f,#d9a800);color:#241c00;min-height:150px}.pod .p2{min-height:115px;background:#c9cde6;color:#0f1226}.pod .p3{min-height:90px;background:#e09a5b;color:#2a1300}
+.pod b{display:block;font:800 18px/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 2px;word-break:break-word}
+.qr{display:block;margin:8px auto;width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}
+.sheet h2{margin-top:4px}
+.stack>*+*{margin-top:10px}
+.rules p{margin:8px 0}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="questions.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
