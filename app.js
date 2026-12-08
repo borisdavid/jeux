@@ -238,7 +238,7 @@
       </div>
       <div class="wrap">
         <div class="felt">
-          <div class="street">${h ? E.STREET_LABEL[street] + ' · main n°' + S.handNo : 'Blindes ' + fmt(S.settings.sb) + ' / ' + fmt(S.settings.bb)}</div>
+          <div class="street">${h ? E.STREET_LABEL[street] + ' · main n°' + S.handNo + ' · ' : ''}${S.hostId === myId ? `<button class="blinds" data-a="settings">Blindes ${fmt(S.settings.sb)} / ${fmt(S.settings.bb)} ✎</button>` : 'Blindes ' + fmt(S.settings.sb) + ' / ' + fmt(S.settings.bb)}</div>
           <div class="cards" aria-label="${nCards} cartes au tableau">${[0, 1, 2, 3, 4].map(i => `<i class="${i < nCards ? 'on' : ''}"></i>`).join('')}</div>
           <div class="pot">${fmt(pot)}<small>POT</small></div>
           ${side ? `<div class="side">${side}</div>` : ''}
@@ -314,7 +314,7 @@
       body = `<h3>Table ${esc(S.code)}</h3><div class="list">
         <button data-a="share">Inviter des joueurs (lien)</button>
         <button data-a="undo" ${S.prev ? '' : 'disabled'}>Annuler la dernière action</button>
-        <button data-a="settings">Blindes et tapis de départ</button>
+        ${host ? '<button data-a="settings">Modifier les blindes et le tapis de recave</button>' : ''}
         <button data-a="history">Historique</button>
         ${S.hand ? '<button data-a="cancelhand">Annuler la main en cours (rendre les mises)</button>' : ''}
         <button data-a="leave">Quitter la table sur ce téléphone</button>
@@ -327,7 +327,7 @@
         <div><label for="ss">Tapis / recave</label><input id="ss" type="number" inputmode="numeric" value="${S.settings.stack}"></div>
         <div><label for="ssb">Petite blinde</label><input id="ssb" type="number" inputmode="numeric" value="${S.settings.sb}"></div>
         <div><label for="sbb">Grosse blinde</label><input id="sbb" type="number" inputmode="numeric" value="${S.settings.bb}"></div></div>
-        <p class="note">Les nouvelles blindes s’appliquent à la main suivante.</p>
+        <p class="note">${S.hand ? 'Une main est en cours : les nouvelles blindes s’appliqueront dès la main suivante.' : 'Les nouvelles blindes s’appliquent dès la prochaine main.'}</p>
         <div class="row mt"><button type="button" class="ghost" data-a="x">Annuler</button><button class="primary">Enregistrer</button></div></form>`;
     } else if (sh.k === 'player') {
       const p = E.player(S, sh.id);
@@ -369,7 +369,7 @@
       case 'menu': ui.sheet = { k: 'menu' }; render(); break;
       case 'share': ui.sheet = { k: 'share' }; render(); break;
       case 'history': ui.sheet = { k: 'history' }; render(); break;
-      case 'settings': ui.sheet = { k: 'settings' }; render(); break;
+      case 'settings': if (S.hostId !== myId) { toast('Seul le créateur de la table peut changer les blindes.'); break; } ui.sheet = { k: 'settings' }; render(); break;
       case 'leave': leave(); break;
       case 'copy': {
         const u = document.getElementById('surl').value;
