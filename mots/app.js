@@ -148,6 +148,7 @@
     return `<div class="panel"><div class="phase">Réglages</div>
       <label>Sosies (mot proche)</label><div class="chips">${chip('so', 'auto', so, 'Auto')}${[1, 2, 3, 4].map(n => chip('so', n, so, n)).join('')}</div>
       <label>Fantôme (aucun mot)</label><div class="chips">${chip('fa', 'auto', fa, 'Auto')}${chip('fa', 'oui', fa, 'Oui')}${chip('fa', 'non', fa, 'Non')}</div>
+      <label>Tours d’indices avant chaque vote</label><div class="chips">${[1, 2, 3].map(n => chip('tours', n, J.tours(S), n === 1 ? '1 tour' : n + ' tours')).join('')}</div>
       <p class="small" style="margin:14px 0 0">Avec ${c.n} joueur${c.n > 1 ? 's' : ''} : <b>${c.init} Initié${c.init > 1 ? 's' : ''}</b>, <b>${c.sosies} Sosie${c.sosies > 1 ? 's' : ''}</b>${c.fantome ? ', <b>1 Fantôme</b>' : ''}.</p></div>`;
   }
 
@@ -184,7 +185,8 @@
 
   function roundView() {
     const r = S.round, sc = J.secret(S, myId), mine = !!sc, isAlive = r.alive.includes(myId);
-    let h = `<div class="phase">Manche ${r.n}${r.phase !== 'end' && r.phase !== 'reveal' ? ' · tour ' + r.lap : ''} · ${esc(r.cat)}</div>`;
+    let h = `<div class="phase">Manche ${r.n}${r.phase !== 'end' && r.phase !== 'reveal' ? ' · vote n°' + r.lap : ''} · ${esc(r.cat)}</div>`;
+    if (r.phase === 'clues' && (r.tours || 1) > 1) h += `<p class="small mut" style="margin:0 0 8px">Tour d’indices ${r.pass || 1} sur ${r.tours}, puis vote</p>`;
     if (!mine) h += `<div class="panel"><p class="big">Manche en cours</p><p class="mut">Tu joueras à la prochaine manche. En attendant, observe les indices !</p></div>`;
     else if (r.phase !== 'end') h += secretCard(sc);
     if (mine && !isAlive && r.phase !== 'end' && r.phase !== 'guess') h += `<p class="mut small" style="text-align:center;margin-top:-6px">Tu es éliminé·e : regarde la suite sans rien dévoiler.</p>`;
@@ -199,10 +201,10 @@
 
     if (r.phase === 'clues') {
       const cur = r.order[r.turn];
-      if (cur === myId) h += `<div class="panel speaker"><p class="big" style="margin:0">À toi de parler !</p><p class="mut small">Dis un mot ou une courte phrase qui évoque ton mot, sans le donner. Tu peux l’écrire pour l’écran TV.</p>
+      if (cur === myId) h += `<div class="panel speaker"><p class="big" style="margin:0">À toi de parler !</p><p class="mut small">${(r.pass || 1) > 1 ? 'Nouveau tour : donne un autre indice. ' : ''}Dis un mot ou une courte phrase qui évoque ton mot, sans le donner. Tu peux l’écrire pour l’écran TV.</p>
           <input id="cl" maxlength="40" placeholder="Ton indice (facultatif)" value="${esc(ui.clue)}"><div style="margin-top:10px"><button class="btn-main" data-a="clue">J’ai donné mon indice</button></div></div>`;
       else h += `<p class="big">C’est à <b>${nm(cur)}</b> de parler.</p>`;
-      h += `<ul class="list">${r.order.map((id, i) => `<li style="${i === r.turn ? 'font-weight:700' : i > r.turn ? 'opacity:.55' : ''}">${av(id, J.nameOf(S, id))}<span class="grow">${nm(id)}${i < r.turn ? ` <span class="clue">${r.clues[id] ? '« ' + esc(r.clues[id]) + ' »' : '<span class="mut small">a parlé</span>'}</span>` : ''}</span>${i === r.turn ? '<span class="tag fantome">parle</span>' : ''}</li>`).join('')}</ul>`;
+      h += `<ul class="list">${r.order.map((id, i) => `<li style="${i === r.turn ? 'font-weight:700' : i > r.turn ? 'opacity:.55' : ''}">${av(id, J.nameOf(S, id))}<span class="grow">${nm(id)}${r.clues[id] ? ` <span class="clue">« ${esc(r.clues[id])} »</span>` : i < r.turn ? ' <span class="mut small">a parlé</span>' : ''}</span>${i === r.turn ? '<span class="tag fantome">parle</span>' : ''}</li>`).join('')}</ul>`;
       h += `<div class="row" style="margin-top:12px">${cur !== myId ? `<button class="btn-line btn-small" data-a="skip">${nm(cur)} a parlé</button>` : ''}<button class="btn-line btn-small" data-a="tovote">Passer au vote</button></div>`;
     }
 
@@ -326,6 +328,7 @@
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => J.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + J.nameOf(S, id) + ' ?', 'Ses points sont perdus.', () => commit(s => J.removePlayer(s, id)), 'Retirer'); break; }
+      case 'tours': commit(s => J.setSettings(s, { tours: +el.dataset.v })); break;
       case 'so': commit(s => J.setSettings(s, { sosies: el.dataset.v === 'auto' ? null : +el.dataset.v })); break;
       case 'fa': commit(s => J.setSettings(s, { fantome: el.dataset.v === 'auto' ? null : el.dataset.v === 'oui' })); break;
       case 'cat': { const v = el.dataset.v; commit(s => { const c = (s.settings.cats || []).slice(); if (!v) return J.setSettings(s, { cats: null }); const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); J.setSettings(s, { cats: c.length ? c : null }); }); break; }

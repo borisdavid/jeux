@@ -15,7 +15,7 @@
   E.newRoom = function (code, hostId, settings) {
     return {
       v: 0, code, hostId,
-      settings: Object.assign({ stack: 1000, sb: 5, bb: 10, mode: 'cash', levelMin: 15, shot: 0, value: 0 }, settings || {}),
+      settings: Object.assign({ stack: 1000, sb: 5, bb: 10, mode: 'cash', levelMin: 15, shot: 0, value: 0, cards: 'physiques' }, settings || {}),
       players: [], phase: 'lobby', dealer: null, handNo: 0,
       hand: null, last: null, log: [],
       tourney: null, elim: [], stats: {}, best: null, hist: []
@@ -90,8 +90,10 @@
       mode: pick('mode', o.mode || 'cash') === 'tournoi' ? 'tournoi' : 'cash',
       levelMin: Math.max(1, Math.min(120, Math.floor(+pick('levelMin', o.levelMin || 15) || 15))),
       shot: Math.max(0, Math.min(600, Math.floor(+pick('shot', o.shot || 0) || 0))),
-      value: Math.max(0, Math.round((+String(pick('value', o.value || 0)).replace(',', '.') || 0) * 100) / 100)
+      value: Math.max(0, Math.round((+String(pick('value', o.value || 0)).replace(',', '.') || 0) * 100) / 100),
+      cards: pick('cards', o.cards || 'physiques') === 'virtuelles' ? 'virtuelles' : 'physiques'
     };
+    if (n.cards !== (o.cards || 'physiques')) log(s, n.cards === 'virtuelles' ? 'Cartes virtuelles activées (dès la prochaine main)' : 'Retour aux cartes physiques');
     if (n.sb > n.bb) err('La petite blinde doit être ≤ à la grosse.');
     const ch = n.sb !== o.sb || n.bb !== o.bb;
     if (n.mode !== (o.mode || 'cash')) { s.tourney = null; log(s, n.mode === 'tournoi' ? 'Mode tournoi activé' : 'Mode partie libre activé'); }
@@ -141,7 +143,24 @@
 
   function stat(s, id) { s.stats = s.stats || {}; return s.stats[id] || (s.stats[id] = { hands: 0, won: 0, vpip: 0, raises: 0, calls: 0, folds: 0, best: 0 }); }
 
-  E.startHand = function (s, now) {
+  /* ---- Cartes virtuelles : la clé publique de chaque téléphone, et les cartes révélées ---- */
+  E.setPub = function (s, id, pub) { const p = P(s, id); if (!p) err('Joueur introuvable.'); if (p.pub === pub) err('inchangé'); p.pub = pub; };
+  // ordre des joueurs qui recevront des cartes à la prochaine main
+  E.nextOrder = function (s) { return s.players.filter(p => !p.out && p.stack > 0).map(p => p.id); };
+  E.revealBoard = function (s, cards) {
+    const h = s.hand; if (!h || !h.vc) err('inchangé');
+    const need = E.BOARD_CARDS[h.street] || 0;
+    if ((h.board || []).length >= need) err('inchangé');
+    h.board = cards.slice(0, need);
+  };
+  E.showCards = function (s, id, cards) {
+    const h = s.hand; if (!h || !h.vc || h.street !== 'showdown') err('inchangé');
+    h.shown = h.shown || {};
+    if (h.shown[id] || h.folded[id] || !h.order.includes(id)) err('inchangé');
+    h.shown[id] = cards;
+  };
+
+  E.startHand = function (s, now, vc) {
     if (s.hand) err('Une main est déjà en cours.');
     if (now == null) now = Date.now();
     if (s.settings.mode === 'tournoi') {
@@ -171,6 +190,10 @@
     s.phase = 'hand'; s.last = null;
     order.forEach(id => { stat(s, id).hands++; });
     h.vp = {};
+    if (vc) {
+      if (order.some(id => !vc.hole[id])) err('La table a changé pendant la distribution, réessaie.');
+      h.vc = vc; h.board = []; h.shown = {};
+    }
     log(s, '— Main n°' + s.handNo + ' · bouton : ' + name(s, dealer) + ' —');
     const a = put(s, h.sb, s.settings.sb), b = put(s, h.bb, s.settings.bb);
     log(s, name(s, h.sb) + ' petite blinde ' + a);
@@ -317,6 +340,7 @@
     const parts = Object.keys(pay).map(id => name(s, id) + ' +' + pay[id]);
     log(s, 'Gagnant' + (parts.length > 1 ? 's' : '') + ' : ' + parts.join(', '));
     s.last = { handNo: s.handNo, pay, total, uncontested: pots.length === 1 && pots[0].elig.length === 1 && h.street !== 'showdown' };
+    if (h.vc) { s.last.board = h.board || []; s.last.shown = h.shown || {}; }
     for (const id in pay) { const st = stat(s, id); st.won++; st.best = Math.max(st.best || 0, total); }
     for (const id in h.vp || {}) stat(s, id).vpip++;
     if (!s.best || total > s.best.amount) s.best = { amount: total, ids: Object.keys(pay), handNo: s.handNo };
