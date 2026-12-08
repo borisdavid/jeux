@@ -400,6 +400,23 @@
     ]
   };
   for (const cat in GEEK2) PAIRES[cat] = (PAIRES[cat] || []).concat(GEEK2[cat]);
+
+  // Thème demandé par Boris
+  PAIRES['Dragon Ball'] = [
+    ['Goku', 'Vegeta'], ['Gohan', 'Goten'], ['Trunks', 'Trunks du futur'], ['Krilin', 'Yamcha'], ['Ten Shin Han', 'Chaozu'],
+    ['Piccolo', 'Kami-sama'], ['Bulma', 'Chichi'], ['Videl', 'Pan'], ['Tortue Géniale', 'Maître Karin'], ['Oolong', 'Plume'],
+    ['Mr Popo', 'Dende'], ['Mr Satan', 'Mr Boo'], ['Raditz', 'Nappa'], ['Freezer', 'Cooler'], ['Cell', 'Majin Boo'],
+    ['Broly', 'Bardock'], ['C-17', 'C-18'], ['C-16', 'C-19'], ['Docteur Gero', 'Capitaine Ginyu'], ['Zarbon', 'Dodoria'],
+    ['Beerus', 'Whis'], ['Zeno', 'Kaioshin'], ['Jiren', 'Hit'], ['Goku Black', 'Zamasu'], ['Gogeta', 'Vegeto'],
+    ['Gotenks', 'Kefla'], ['Baby', 'Li Shenron'], ['Babidi', 'Dabura'], ['Tao Pai Pai', 'Général Blue'], ['Le roi Kaio', 'Bubbles'],
+    ['Super Saiyan', 'Super Saiyan 2'], ['Super Saiyan 3', 'Super Saiyan 4'], ['Super Saiyan God', 'Super Saiyan Blue'], ['Ultra Instinct', 'Ultra Ego'], ['Oozaru', 'Golden Oozaru'],
+    ['Kamehameha', 'Final Flash'], ['Genkidama', 'Makankosappo'], ['Kienzan', 'Taiyoken'], ['Big Bang Attack', 'Galick Ho'], ['Masenko', 'Kaméhaméha père-fils'],
+    ['Kaioken', 'Fusion'], ['Téléportation', 'Boucles d’oreilles Potara'], ['Danse de la fusion', 'Potara'], ['Haricot magique', 'Senzu'], ['Nuage magique', 'Bâton magique'],
+    ['Boules de cristal', 'Radar'], ['Shenron', 'Porunga'], ['Capsule Corp', 'Kame House'], ['Planète Namek', 'Planète Vegeta'], ['Salle de l’Esprit et du Temps', 'Tour de Karin'],
+    ['Championnat du monde des arts martiaux', 'Tournoi du Pouvoir'], ['Jeux de Cell', 'Tournoi de l’au-delà'], ['Scouter', 'Armure saiyan'], ['Queue de singe', 'Pleine lune'], ['Patrouille du temps', 'Machine à remonter le temps'],
+    ['Saiyan', 'Namek'], ['Terrien', 'Androïde'], ['Dragon Ball Z', 'Dragon Ball GT'], ['Dragon Ball Super', 'Dragon Ball Daima'], ['Akira Toriyama', 'Toyotarō'],
+    ['Cha-La Head-Cha-La', 'Générique de Dragon Ball'], ['Club Dorothée', 'Récré A2'], ['Dragon Ball Sparking', 'Dragon Ball FighterZ'], ['Puissance de combat', 'Niveau de ki'], ['Aura', 'Énergie']
+  ];
   const LISTE = [];
   for (const cat in PAIRES) for (const p of PAIRES[cat]) LISTE.push({ cat, a: p[0], b: p[1] });
   const api = { PAIRES, LISTE, CATS: Object.keys(PAIRES) };
