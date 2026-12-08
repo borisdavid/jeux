@@ -201,7 +201,7 @@
       ['Apéro', 'Goûter'], ['Chips', 'Cacahuètes'], ['Olive', 'Cornichon'], ['Planche de charcuterie', 'Plateau de fromages'], ['Verrine', 'Toast'],
       ['Beer-pong', 'Action ou vérité'], ['Karaoké', 'Blind test'], ['Loup-garou', 'Time’s Up'], ['Pyjama party', 'Crémaillère'], ['After', 'Before'],
       ['Videur', 'Barman'], ['Piste de danse', 'Bar'], ['Slow', 'Rock’n’roll'], ['Selfie de groupe', 'Story'], ['Taxi de nuit', 'Dernier métro'],
-      ['Tournée générale', 'Happy hour'], ['Glaçon', 'Paille'], ['Shot', 'Cocktail maison'], ['Toast', 'Trinquer'], ['Ragots', 'Confidences']
+      ['Tournée générale', 'Happy hour'], ['Glaçon', 'Paille'], ['Shot', 'Cocktail maison'], ['Discours', 'Trinquer'], ['Ragots', 'Confidences']
     ],
     'Enfance': [
       ['Doudou', 'Tétine'], ['Peluche', 'Poupée'], ['Toupie', 'Yoyo'], ['Billes', 'Osselets'], ['Marelle', 'Corde à sauter'],
@@ -211,6 +211,195 @@
     ]
   };
   for (const cat in PLUS) PAIRES[cat] = (PAIRES[cat] || []).concat(PLUS[cat]);
+
+  // Thèmes geek et culture pop
+  const GEEK = {
+    'Anime & manga': [
+      ['Naruto', 'Sasuke'], ['Goku', 'Vegeta'], ['Luffy', 'Zoro'], ['One Piece', 'Fairy Tail'], ['Dragon Ball', 'Saint Seiya'],
+      ['Death Note', 'Code Geass'], ['L’Attaque des Titans', 'Tokyo Ghoul'], ['Demon Slayer', 'Jujutsu Kaisen'], ['My Hero Academia', 'One Punch Man'], ['Pokémon', 'Digimon'],
+      ['Sailor Moon', 'Cardcaptor Sakura'], ['Totoro', 'Ponyo'], ['Le Voyage de Chihiro', 'Princesse Mononoké'], ['Ghibli', 'Pixar'], ['Akira', 'Ghost in the Shell'],
+      ['Hunter x Hunter', 'Fullmetal Alchemist'], ['Bleach', 'Black Clover'], ['Captain Tsubasa', 'Blue Lock'], ['Slam Dunk', 'Kuroko’s Basket'], ['Chainsaw Man', 'Hellsing'],
+      ['Ken le Survivant', 'JoJo’s Bizarre Adventure'], ['Goldorak', 'Gundam'], ['Evangelion', 'Pacific Rim'], ['City Hunter', 'Cobra'], ['Les Chevaliers du Zodiaque', 'Olive et Tom'],
+      ['Shōnen', 'Seinen'], ['Shōjo', 'Josei'], ['Mangaka', 'Animateur'], ['Cosplay', 'Déguisement d’Halloween'], ['Otaku', 'Geek'],
+      ['Kamehameha', 'Rasengan'], ['Super Saiyan', 'Mode Ermite'], ['Fruit du démon', 'Alchimie'], ['Sharingan', 'Byakugan'], ['Pikachu', 'Évoli'],
+      ['Dracaufeu', 'Tortank'], ['Team Rocket', 'Akatsuki'], ['Sangoku', 'Krilin'], ['Kakashi', 'Jiraiya'], ['Nami', 'Robin'],
+      ['Japan Expo', 'Comic Con'], ['Webtoon', 'Manhwa'], ['Bento', 'Onigiri'], ['Kawaii', 'Chibi'], ['Opening', 'Ending']
+    ],
+    'Jeux vidéo': [
+      ['Mario', 'Luigi'], ['Zelda', 'Link'], ['Sonic', 'Tails'], ['Pac-Man', 'Tetris'], ['Minecraft', 'Roblox'],
+      ['Fortnite', 'PUBG'], ['Call of Duty', 'Battlefield'], ['GTA', 'Red Dead Redemption'], ['FIFA', 'PES'], ['League of Legends', 'Dota'],
+      ['World of Warcraft', 'Final Fantasy'], ['Street Fighter', 'Tekken'], ['Mortal Kombat', 'Super Smash Bros'], ['Mario Kart', 'Crash Team Racing'], ['Animal Crossing', 'Les Sims'],
+      ['Among Us', 'Fall Guys'], ['Overwatch', 'Valorant'], ['Counter-Strike', 'Rainbow Six'], ['Skyrim', 'The Witcher'], ['Elden Ring', 'Dark Souls'],
+      ['Assassin’s Creed', 'Prince of Persia'], ['Tomb Raider', 'Uncharted'], ['Resident Evil', 'Silent Hill'], ['Halo', 'Doom'], ['Portal', 'Half-Life'],
+      ['Pokémon Go', 'Candy Crush'], ['Clash of Clans', 'Clash Royale'], ['Rocket League', 'Trackmania'], ['Just Dance', 'Guitar Hero'], ['Kirby', 'Yoshi'],
+      ['Donkey Kong', 'Bowser'], ['Peach', 'Daisy'], ['Lara Croft', 'Chun-Li'], ['Master Chief', 'Kratos'], ['Rayman', 'Lapins Crétins'],
+      ['PlayStation', 'Xbox'], ['Switch', 'Game Boy'], ['Manette', 'Joystick'], ['Steam', 'Epic Games'], ['Twitch', 'Discord'],
+      ['Speedrun', 'Let’s play'], ['Boss final', 'Mini-boss'], ['Point de vie', 'Barre de mana'], ['Sauvegarde', 'Checkpoint'], ['Game over', 'Respawn'],
+      ['Loot box', 'Skin'], ['Noob', 'Tryhard'], ['Lag', 'Bug'], ['Easter egg', 'Code de triche'], ['Borne d’arcade', 'Flipper'],
+      ['RPG', 'MMORPG'], ['FPS', 'Battle royale'], ['Jeu de plateforme', 'Metroidvania'], ['eSport', 'LAN party'], ['Streamer', 'Youtubeur gaming']
+    ],
+    'Musique & artistes': [
+      ['Beyoncé', 'Rihanna'], ['Michael Jackson', 'Prince'], ['Madonna', 'Lady Gaga'], ['Taylor Swift', 'Ariana Grande'], ['Ed Sheeran', 'Bruno Mars'],
+      ['The Beatles', 'The Rolling Stones'], ['Queen', 'ABBA'], ['Nirvana', 'Metallica'], ['Daft Punk', 'David Guetta'], ['Eminem', 'Snoop Dogg'],
+      ['Stromae', 'Angèle'], ['Johnny Hallyday', 'Claude François'], ['Édith Piaf', 'Dalida'], ['Jul', 'Ninho'], ['PNL', 'Booba'],
+      ['Aya Nakamura', 'Wejdene'], ['Orelsan', 'Nekfeu'], ['IAM', 'NTM'], ['Indochine', 'Téléphone'], ['Mylène Farmer', 'Céline Dion'],
+      ['Gims', 'Soprano'], ['Vianney', 'Kendji Girac'], ['Christine and the Queens', 'Zaz'], ['Bob Marley', 'Jimi Hendrix'], ['Elvis Presley', 'Frank Sinatra'],
+      ['Mozart', 'Beethoven'], ['Vivaldi', 'Bach'], ['K-pop', 'J-pop'], ['BTS', 'Blackpink'], ['Rock', 'Métal'],
+      ['Rap US', 'Drill'], ['Électro', 'House'], ['Country', 'Folk'], ['Gospel', 'Soul'], ['Punk', 'Grunge'],
+      ['Eurovision', 'The Voice'], ['Star Academy', 'Nouvelle Star'], ['Grammy Awards', 'Victoires de la musique'], ['Single', 'Featuring'], ['Refrain', 'Couplet'],
+      ['Auto-Tune', 'Playback'], ['Tube de l’été', 'Slow de fin de soirée'], ['Disque d’or', 'Disque de platine'], ['Fan club', 'Fosse de concert'], ['Rappel', 'Première partie']
+    ],
+    'Films & séries': [
+      ['Titanic', 'Avatar'], ['Le Parrain', 'Scarface'], ['Pulp Fiction', 'Kill Bill'], ['Matrix', 'Inception'], ['Retour vers le futur', 'Terminator'],
+      ['Jurassic Park', 'King Kong'], ['Les Dents de la mer', 'Alien'], ['E.T.', 'Rencontres du troisième type'], ['Indiana Jones', 'Pirates des Caraïbes'], ['Rocky', 'Karaté Kid'],
+      ['Le Roi Lion', 'Le Livre de la jungle'], ['La Reine des neiges', 'Raiponce'], ['Toy Story', 'Cars'], ['Le Monde de Nemo', 'Ratatouille'], ['Les Minions', 'Shrek'],
+      ['Intouchables', 'Bienvenue chez les Ch’tis'], ['Le Dîner de cons', 'La Cité de la peur'], ['Les Visiteurs', 'OSS 117'], ['Amélie Poulain', 'La Haine'], ['Astérix Mission Cléopâtre', 'Kaamelott'],
+      ['Game of Thrones', 'House of the Dragon'], ['Breaking Bad', 'Narcos'], ['Stranger Things', 'Dark'], ['Friends', 'How I Met Your Mother'], ['The Office', 'Brooklyn Nine-Nine'],
+      ['La Casa de Papel', 'Lupin'], ['Squid Game', 'Alice in Borderland'], ['The Walking Dead', 'The Last of Us'], ['Sherlock', 'Docteur House'], ['Grey’s Anatomy', 'Urgences'],
+      ['The Crown', 'Downton Abbey'], ['Peaky Blinders', 'Boardwalk Empire'], ['Les Simpson', 'Family Guy'], ['South Park', 'Rick et Morty'], ['Black Mirror', 'La Quatrième Dimension'],
+      ['Mercredi', 'La Famille Addams'], ['Dexter', 'You'], ['Plus belle la vie', 'Demain nous appartient'], ['Koh-Lanta', 'Fort Boyard'], ['Top Chef', 'Le Meilleur Pâtissier'],
+      ['Oscar', 'César'], ['Festival de Cannes', 'Hollywood'], ['Blockbuster', 'Film d’auteur'], ['Préquel', 'Suite'], ['Saison', 'Épisode']
+    ],
+    'Super-héros & fantasy': [
+      ['Marvel', 'DC'], ['Avengers', 'Justice League'], ['Captain America', 'Thor'], ['Hulk', 'La Chose'], ['Wolverine', 'Deadpool'],
+      ['Black Panther', 'Black Widow'], ['Wonder Woman', 'Captain Marvel'], ['Le Joker', 'Thanos'], ['Flash', 'Quicksilver'], ['Aquaman', 'Namor'],
+      ['X-Men', 'Les Quatre Fantastiques'], ['Docteur Strange', 'Loki'], ['Venom', 'Carnage'], ['Batmobile', 'Batcave'], ['Bouclier de Captain America', 'Marteau de Thor'],
+      ['Gandalf', 'Dumbledore'], ['Frodon', 'Bilbo'], ['Gollum', 'Dobby'], ['Sauron', 'Voldemort'], ['Hogwarts', 'Narnia'],
+      ['Hermione', 'Ron'], ['Quidditch', 'Course de pods'], ['Dark Vador', 'Kylo Ren'], ['Yoda', 'Obi-Wan Kenobi'], ['Sabre laser', 'Baguette de sureau'],
+      ['Jedi', 'Sith'], ['Stormtrooper', 'Clone'], ['R2-D2', 'C-3PO'], ['Chewbacca', 'Groot'], ['Faucon Millenium', 'Enterprise'],
+      ['Westeros', 'Terre du Milieu'], ['Phénix', 'Griffon'], ['Elfe noir', 'Nain'], ['Hobbit', 'Gnome'], ['Anneau unique', 'Horcruxe']
+    ],
+    'Internet & réseaux': [
+      ['Mème', 'GIF'], ['Hashtag', 'Mention'], ['Like', 'Partage'], ['Abonné', 'Follower'], ['Story Instagram', 'Réel'],
+      ['Live', 'Replay'], ['Tweet', 'Thread'], ['Reddit', 'Forum'], ['Influenceuse', 'Créatrice de contenu'], ['Buzz', 'Bad buzz'],
+      ['Troll', 'Haters'], ['Clickbait', 'Fake news'], ['Captcha', 'Cookie'], ['Spam', 'Phishing'], ['VPN', 'Mode navigation privée'],
+      ['ChatGPT', 'Siri'], ['Alexa', 'Google Home'], ['Algorithme', 'Fil d’actualité'], ['Unboxing', 'Tuto'], ['ASMR', 'Podcast vidéo'],
+      ['Tinder', 'Bumble'], ['Match', 'Ghosting'], ['Vinted', 'Leboncoin'], ['Amazon', 'AliExpress'], ['Uber Eats', 'Deliveroo'],
+      ['Bitcoin', 'NFT'], ['Cloud', 'Serveur'], ['Pixel', 'Résolution'], ['Selfie stick', 'Ring light'], ['Notification', 'Vibreur']
+    ],
+    'Sciences & espace': [
+      ['Atome', 'Molécule'], ['Électron', 'Neutron'], ['ADN', 'Gène'], ['Virus', 'Bactérie'], ['Microscope', 'Télescope'],
+      ['Gravité', 'Magnétisme'], ['Trou noir', 'Big Bang'], ['Galaxie', 'Nébuleuse'], ['Voie lactée', 'Andromède'], ['Saturne', 'Uranus'],
+      ['Mercure', 'Vénus'], ['Pluton', 'Ceinture d’astéroïdes'], ['Fusée Ariane', 'SpaceX'], ['NASA', 'ESA'], ['Station spatiale internationale', 'Hubble'],
+      ['Einstein', 'Newton'], ['Marie Curie', 'Pasteur'], ['Darwin', 'Galilée'], ['Volt', 'Watt'], ['Laser', 'Radar'],
+      ['Robot aspirateur', 'Drone livreur'], ['Intelligence artificielle', 'Algorithme génétique'], ['Fossile', 'Squelette de dinosaure'], ['Laboratoire', 'Observatoire'], ['Expérience', 'Théorie']
+    ],
+    'Sport & champions': [
+      ['Zidane', 'Mbappé'], ['Messi', 'Cristiano Ronaldo'], ['Pelé', 'Maradona'], ['Neymar', 'Benzema'], ['Griezmann', 'Giroud'],
+      ['PSG', 'OM'], ['Real Madrid', 'FC Barcelone'], ['Ligue des champions', 'Ligue 1'], ['Roland-Garros', 'Wimbledon'], ['Nadal', 'Federer'],
+      ['Usain Bolt', 'Carl Lewis'], ['Michael Jordan', 'LeBron James'], ['NBA', 'NFL'], ['Tour de France', 'Giro'], ['Maillot jaune', 'Maillot à pois'],
+      ['Teddy Riner', 'Tony Parker'], ['Antoine Dupont', 'Sébastien Chabal'], ['Léon Marchand', 'Michael Phelps'], ['Serena Williams', 'Amélie Mauresmo'], ['Ballon d’or', 'Soulier d’or'],
+      ['Penalty', 'Coup franc'], ['Carton jaune', 'Carton rouge'], ['Hors-jeu', 'Faute'], ['VAR', 'Arbitre de touche'], ['Supporter', 'Ultra']
+    ]
+  };
+  for (const cat in GEEK) PAIRES[cat] = (PAIRES[cat] || []).concat(GEEK[cat]);
+
+  const GEEK2 = {
+    'Anime & manga': [
+      ['Gon', 'Killua'], ['Light Yagami', 'L'], ['Eren', 'Livaï'], ['Mikasa', 'Armin'], ['Tanjiro', 'Zenitsu'],
+      ['Nezuko', 'Inosuke'], ['Gojo', 'Sukuna'], ['Itadori', 'Megumi'], ['Deku', 'Bakugo'], ['All Might', 'Endeavor'],
+      ['Saitama', 'Genos'], ['Edward Elric', 'Alphonse Elric'], ['Ichigo', 'Rukia'], ['Denji', 'Power'], ['Makima', 'Reze'],
+      ['Sanji', 'Usopp'], ['Ace', 'Sabo'], ['Shanks', 'Barbe Blanche'], ['Chopper', 'Franky'], ['Brook', 'Jinbe'],
+      ['Gohan', 'Trunks'], ['Piccolo', 'Freezer'], ['Cell', 'Buu'], ['Bulma', 'Chichi'], ['Boules de cristal', 'Nuage magique'],
+      ['Itachi', 'Madara'], ['Hinata', 'Sakura'], ['Gaara', 'Rock Lee'], ['Orochimaru', 'Pain'], ['Hokage', 'Kazekage'],
+      ['Spy x Family', 'Kaguya-sama'], ['Frieren', 'Mushoku Tensei'], ['Solo Leveling', 'Sword Art Online'], ['Re:Zero', 'Konosuba'], ['Vinland Saga', 'Berserk'],
+      ['Haikyuu', 'Kuroko'], ['Dr. Stone', 'The Promised Neverland'], ['Mob Psycho 100', 'Dandadan'], ['Tokyo Revengers', 'Great Teacher Onizuka'], ['Your Name', 'Suzume'],
+      ['Nausicaä', 'Le Château dans le ciel'], ['Le Château ambulant', 'Kiki la petite sorcière'], ['Hayao Miyazaki', 'Akira Toriyama'], ['Eiichirō Oda', 'Masashi Kishimoto'], ['Crunchyroll', 'ADN'],
+      ['Ninja', 'Shinobi'], ['Titan colossal', 'Titan cuirassé'], ['Respiration de l’eau', 'Respiration de la foudre'], ['Alter', 'Nen'], ['Bankai', 'Shikai'],
+      ['Mecha', 'Kaiju'], ['Isekai', 'Slice of life'], ['Senpai', 'Sensei'], ['Waifu', 'Husbando'], ['Tsundere', 'Yandere'],
+      ['Tome relié', 'Chapitre hebdo'], ['Scan', 'Simulcast'], ['VF', 'VOSTFR'], ['Figurine', 'Funko Pop'], ['Bandeau de Konoha', 'Chapeau de paille']
+    ],
+    'Jeux vidéo': [
+      ['Pikmin', 'Splatoon'], ['Metroid', 'Star Fox'], ['Fire Emblem', 'Xenoblade'], ['Wario', 'Waluigi'], ['Toad', 'Goomba'],
+      ['Ganon', 'Bowser Jr.'], ['Hyrule', 'Royaume Champignon'], ['Triforce', 'Master Sword'], ['Super étoile', 'Fleur de feu'], ['Carapace bleue', 'Peau de banane'],
+      ['Creeper', 'Enderman'], ['Pioche', 'Redstone'], ['Steve', 'Alex'], ['Nether', 'End'], ['Villageois', 'Golem de fer'],
+      ['Hollow Knight', 'Celeste'], ['Hades', 'Dead Cells'], ['Stardew Valley', 'Terraria'], ['Undertale', 'Cuphead'], ['Baldur’s Gate', 'Divinity'],
+      ['Cyberpunk 2077', 'Deus Ex'], ['Mass Effect', 'Starfield'], ['Fallout', 'Borderlands'], ['God of War', 'Devil May Cry'], ['Ghost of Tsushima', 'Sekiro'],
+      ['The Last of Us', 'Days Gone'], ['Bloodborne', 'Lies of P'], ['Metal Gear Solid', 'Splinter Cell'], ['Hitman', 'Dishonored'], ['BioShock', 'Half-Life 2'],
+      ['Apex Legends', 'Warzone'], ['Genshin Impact', 'Honkai Star Rail'], ['Hearthstone', 'Magic : l’Assemblée'], ['Brawl Stars', 'Fortnite Mobile'], ['Subway Surfers', 'Temple Run'],
+      ['Angry Birds', 'Cut the Rope'], ['Flappy Bird', 'Doodle Jump'], ['Wii Sports', 'Wii Fit'], ['Mario Party', 'Overcooked'], ['It Takes Two', 'A Way Out'],
+      ['Gran Turismo', 'Forza'], ['Need for Speed', 'Burnout'], ['NBA 2K', 'Madden'], ['Tony Hawk', 'Skate'], ['Football Manager', 'Mario Strikers'],
+      ['Final Fantasy VII', 'Kingdom Hearts'], ['Cloud', 'Sephiroth'], ['Persona', 'Dragon Quest'], ['Monster Hunter', 'Pokémon Écarlate'], ['Tamagotchi', 'Nintendogs'],
+      ['Atari', 'Sega'], ['Nintendo 64', 'GameCube'], ['PS2', 'PS5'], ['Steam Deck', 'Switch Lite'], ['Casque VR', 'Kinect'],
+      ['Quête principale', 'Quête secondaire'], ['PNJ', 'Personnage jouable'], ['Arbre de compétences', 'Inventaire'], ['Monde ouvert', 'Couloir'], ['Coop', 'PvP'],
+      ['Headshot', 'Camping'], ['Nerf', 'Buff'], ['Patch', 'DLC'], ['Bêta', 'Early access'], ['Twitch Prime', 'Game Pass'],
+      ['Rage quit', 'Tilt'], ['GG', 'EZ'], ['AFK', 'BRB'], ['Farm', 'Grind'], ['Pixel art', 'Rétrogaming']
+    ],
+    'Musique & artistes': [
+      ['Billie Eilish', 'Olivia Rodrigo'], ['Dua Lipa', 'Doja Cat'], ['The Weeknd', 'Drake'], ['Kanye West', 'Jay-Z'], ['Kendrick Lamar', 'J. Cole'],
+      ['Travis Scott', 'Post Malone'], ['Justin Bieber', 'Shawn Mendes'], ['Adele', 'Amy Winehouse'], ['Coldplay', 'Imagine Dragons'], ['Linkin Park', 'Green Day'],
+      ['AC/DC', 'Guns N’ Roses'], ['Pink Floyd', 'Led Zeppelin'], ['Muse', 'Radiohead'], ['Arctic Monkeys', 'The Strokes'], ['Red Hot Chili Peppers', 'Foo Fighters'],
+      ['Gorillaz', 'Twenty One Pilots'], ['Avicii', 'Martin Garrix'], ['Calvin Harris', 'Kygo'], ['Justice', 'Air'], ['Bob Sinclar', 'Martin Solveig'],
+      ['SCH', 'Gazo'], ['Damso', 'Hamza'], ['Lomepal', 'Bigflo et Oli'], ['Niska', 'Naps'], ['Freeze Corleone', 'Laylow'],
+      ['Tiakola', 'Werenoi'], ['Rim’K', 'Lacrim'], ['Mc Solaar', 'Oxmo Puccino'], ['Diam’s', 'Shay'], ['Vald', 'Alkpote'],
+      ['Clara Luciani', 'Juliette Armanet'], ['Louane', 'Pomme'], ['Slimane', 'Amir'], ['Calogero', 'Pascal Obispo'], ['Francis Cabrel', 'Jean-Jacques Goldman'],
+      ['Renaud', 'Alain Souchon'], ['Serge Gainsbourg', 'Jacques Brel'], ['Charles Aznavour', 'Georges Brassens'], ['Sardou', 'Julien Clerc'], ['Patrick Bruel', 'Florent Pagny'],
+      ['Shakira', 'Jennifer Lopez'], ['Bad Bunny', 'J Balvin'], ['Rosalía', 'Karol G'], ['Despacito', 'La Macarena'], ['Gangnam Style', 'Harlem Shake'],
+      ['Thriller', 'Billie Jean'], ['Bohemian Rhapsody', 'We Will Rock You'], ['Imagine', 'Hey Jude'], ['Smells Like Teen Spirit', 'Seven Nation Army'], ['Les Lacs du Connemara', 'Le Chanteur'],
+      ['Spotify Wrapped', 'Shazam'], ['Platine vinyle', 'Walkman'], ['Platines DJ', 'Table de mixage'], ['Studio', 'Home studio'], ['Ingé son', 'Beatmaker'],
+      ['Hellfest', 'Rock en Seine'], ['Coachella', 'Tomorrowland'], ['Vieilles Charrues', 'Solidays'], ['Zénith', 'Olympia'], ['Bercy', 'Stade de France']
+    ],
+    'Films & séries': [
+      ['Le Seigneur des anneaux', 'Le Hobbit'], ['Harry Potter', 'Les Animaux fantastiques'], ['Star Wars', 'Dune'], ['Interstellar', 'Gravity'], ['Blade Runner', 'Minority Report'],
+      ['Fight Club', 'Seven'], ['Le Silence des agneaux', 'Hannibal'], ['Shining', 'Ça'], ['Scream', 'Halloween'], ['Saw', 'Destination finale'],
+      ['Conjuring', 'Annabelle'], ['L’Exorciste', 'Paranormal Activity'], ['Le Loup de Wall Street', 'Arrête-moi si tu peux'], ['Forrest Gump', 'Big Fish'], ['Gladiator', 'Troie'],
+      ['Braveheart', 'Le Dernier des Mohicans'], ['Top Gun', 'Fast and Furious'], ['John Wick', 'Die Hard'], ['Mad Max', 'Le Livre d’Eli'], ['Oppenheimer', 'Barbie'],
+      ['Les Bronzés', 'Camping'], ['Le Père Noël est une ordure', 'La Grande Vadrouille'], ['Taxi', 'Le Transporteur'], ['Le Fabuleux Destin d’Amélie Poulain', 'La La Land'], ['Le Grand Bleu', 'Léon'],
+      ['Harry Potter à l’école des sorciers', 'Les Chroniques de Narnia'], ['Coco', 'Encanto'], ['Vice-Versa', 'Là-haut'], ['Wall-E', 'Les Indestructibles'], ['Madagascar', 'L’Âge de glace'],
+      ['Kung Fu Panda', 'Dragons'], ['Moi, moche et méchant', 'Zootopie'], ['Aladdin', 'Mulan'], ['La Petite Sirène', 'Vaiana'], ['La Belle et la Bête', 'Le Bossu de Notre-Dame'],
+      ['Lost', 'Prison Break'], ['Dr Who', 'Torchwood'], ['The Mandalorian', 'Andor'], ['The Boys', 'Invincible'], ['Arcane', 'Castlevania'],
+      ['Euphoria', 'Skins'], ['Sex Education', 'Heartstopper'], ['Gossip Girl', 'Riverdale'], ['Bridgerton', 'Outlander'], ['Vikings', 'The Witcher'],
+      ['Mindhunter', 'True Detective'], ['Ozark', 'Better Call Saul'], ['Succession', 'Billions'], ['The Bear', 'Ted Lasso'], ['Severance', 'Westworld'],
+      ['Le Bureau des légendes', 'Engrenages'], ['Dix pour cent', 'Validé'], ['Caméra Café', 'Scènes de ménages'], ['Kev Adams', 'Jamel Debbouze'], ['Omar Sy', 'Jean Dujardin'],
+      ['Leonardo DiCaprio', 'Brad Pitt'], ['Tom Cruise', 'Keanu Reeves'], ['Scarlett Johansson', 'Margot Robbie'], ['Quentin Tarantino', 'Christopher Nolan'], ['Steven Spielberg', 'James Cameron']
+    ],
+    'Super-héros & fantasy': [
+      ['Iron Man', 'Ant-Man'], ['Spider-Man', 'Miles Morales'], ['Falcon', 'Le Soldat de l’hiver'], ['Vision', 'Ultron'], ['Hawkeye', 'Green Arrow'],
+      ['Gardiens de la Galaxie', 'Suicide Squad'], ['Star-Lord', 'Rocket'], ['Gamora', 'Nébula'], ['Magneto', 'Professeur Xavier'], ['Tornade', 'Jean Grey'],
+      ['Le Pingouin', 'Double-Face'], ['Harley Quinn', 'Catwoman'], ['Robin', 'Batgirl'], ['Superman', 'Shazam'], ['Lex Luthor', 'Darkseid'],
+      ['Green Lantern', 'Silver Surfer'], ['Kryptonite', 'Vibranium'], ['Gotham', 'Metropolis'], ['Wakanda', 'Asgard'], ['Gants de l’infini', 'Pierres d’infinité'],
+      ['Stan Lee', 'Jack Kirby'], ['Comics', 'Bande dessinée'], ['Cape', 'Masque'], ['Identité secrète', 'Super-pouvoir'], ['Origine', 'Multivers'],
+      ['Aragorn', 'Legolas'], ['Gimli', 'Boromir'], ['Saroumane', 'Le Roi-Sorcier'], ['Mordor', 'Isengard'], ['Fondcombe', 'La Comté'],
+      ['Harry', 'Neville'], ['Rogue', 'Drago Malefoy'], ['Gryffondor', 'Serpentard'], ['Poufsouffle', 'Serdaigle'], ['Choixpeau', 'Carte du Maraudeur'],
+      ['Hedwige', 'Croûtard'], ['Patronus', 'Détraqueur'], ['Avada Kedavra', 'Expelliarmus'], ['Pré-au-Lard', 'Chemin de Traverse'], ['Bièraubeurre', 'Dragée surprise'],
+      ['Luke Skywalker', 'Anakin Skywalker'], ['Leia', 'Padmé'], ['Han Solo', 'Lando'], ['Empereur Palpatine', 'Dark Maul'], ['Étoile de la Mort', 'Destroyer stellaire'],
+      ['Jon Snow', 'Daenerys'], ['Tyrion', 'Cersei'], ['Arya', 'Sansa'], ['Marcheurs blancs', 'Dothrakis'], ['Trône de fer', 'Mur de glace'],
+      ['Geralt', 'Ciri'], ['Witcher', 'Chasseur de démons'], ['Pégase', 'Hippogriffe'], ['Kraken', 'Léviathan'], ['Minotaure', 'Centaure']
+    ],
+    'Internet & réseaux': [
+      ['Squeezie', 'Cyprien'], ['Norman', 'Mister V'], ['McFly et Carlito', 'Inoxtag'], ['Michou', 'Tibo InShape'], ['Amixem', 'Joyca'],
+      ['ZeratoR', 'Gotaga'], ['Kameto', 'Domingo'], ['MrBeast', 'PewDiePie'], ['Léna Situations', 'EnjoyPhoenix'], ['Hugo Décrypte', 'Le Monde'],
+      ['Facebook', 'LinkedIn'], ['Pinterest', 'Tumblr'], ['Mastodon', 'Bluesky'], ['Telegram', 'Signal'], ['Zoom', 'Teams'],
+      ['Gmail', 'Outlook'], ['Google Maps', 'Waze'], ['Airbnb', 'Booking'], ['Netflix', 'Disney+'], ['Prime Video', 'Canal+'],
+      ['Wikipédia', 'Encyclopédie'], ['Google Traduction', 'Dictionnaire'], ['Doctolib', 'Ameli'], ['Lydia', 'PayPal'], ['BlaBlaCar', 'SNCF Connect'],
+      ['Duolingo', 'Babbel'], ['Shein', 'Zara'], ['Wordle', 'Sudoku en ligne'], ['GeoGuessr', 'Google Earth'], ['Skribbl', 'Gartic Phone'],
+      ['Rickroll', 'Nyan Cat'], ['Doge', 'Grumpy Cat'], ['Emoji caca', 'Emoji pleurs de rire'], ['Rire jaune', 'Malaise'], ['Cringe', 'Gênant'],
+      ['POV', 'Storytime'], ['Challenge', 'Trend'], ['Giveaway', 'Concours'], ['Collab', 'Placement de produit'], ['Clash', 'Drama'],
+      ['Commentaire', 'Réaction'], ['Message privé', 'Vocal'], ['Mode avion', 'Ne pas déranger'], ['Batterie à 1 %', 'Plus de réseau'], ['Capture d’écran', 'Enregistrement d’écran'],
+      ['Mot de passe oublié', 'Double authentification'], ['Mise à jour', 'Redémarrage'], ['Wi-Fi public', 'Partage de connexion'], ['Hacker', 'Antivirus'], ['Darknet', 'Torrent']
+    ],
+    'Sciences & espace': [
+      ['Ganymède', 'Callisto'], ['Naine blanche', 'Supernova'], ['Astronaute', 'Cosmonaute'], ['Thomas Pesquet', 'Neil Armstrong'], ['Apollo 11', 'Spoutnik'],
+      ['Rover martien', 'Sonde spatiale'], ['Combinaison spatiale', 'Scaphandre'], ['Apesanteur', 'Vide spatial'], ['Année-lumière', 'Unité astronomique'], ['Constellation', 'Signe du zodiaque'],
+      ['Grande Ourse', 'Orion'], ['Étoile filante', 'Météorite'], ['OVNI', 'Soucoupe volante'], ['Zone 51', 'Roswell'], ['SETI', 'Signal Wow'],
+      ['Tableau périodique', 'Formule chimique'], ['Oxygène', 'Hydrogène'], ['Carbone', 'Azote'], ['Uranium', 'Plutonium'], ['Fusion', 'Fission'],
+      ['Photosynthèse', 'Respiration'], ['Cellule', 'Neurone'], ['Évolution', 'Mutation'], ['Clonage', 'OGM'], ['Vaccin à ARN', 'Antibiotique'],
+      ['Algèbre', 'Géométrie'], ['Pi', 'Nombre d’or'], ['Pythagore', 'Thalès'], ['Équation', 'Théorème'], ['Statistiques', 'Probabilités'],
+      ['Nikola Tesla', 'Thomas Edison'], ['Stephen Hawking', 'Carl Sagan'], ['Ada Lovelace', 'Alan Turing'], ['Léonard de Vinci', 'Archimède'], ['Copernic', 'Kepler'],
+      ['Ordinateur quantique', 'Supercalculateur'], ['Imprimante 3D', 'Découpeuse laser'], ['Panneau solaire', 'Éolienne'], ['Batterie au lithium', 'Pile à combustible'], ['Voiture électrique', 'Voiture à hydrogène']
+    ],
+    'Sport & champions': [
+      ['Kylian Mbappé', 'Ousmane Dembélé'], ['Thierry Henry', 'David Trezeguet'], ['Didier Deschamps', 'Aimé Jacquet'], ['Hugo Lloris', 'Fabien Barthez'], ['Antoine Griezmann', 'Paul Pogba'],
+      ['Erling Haaland', 'Robert Lewandowski'], ['Mohamed Salah', 'Sadio Mané'], ['Zlatan', 'Cavani'], ['Ronaldinho', 'Kaká'], ['Iniesta', 'Xavi'],
+      ['Manchester United', 'Manchester City'], ['Liverpool', 'Chelsea'], ['Bayern Munich', 'Borussia Dortmund'], ['Juventus', 'AC Milan'], ['OL', 'ASSE'],
+      ['Novak Djokovic', 'Andy Murray'], ['Carlos Alcaraz', 'Jannik Sinner'], ['Yannick Noah', 'Gaël Monfils'], ['Victor Wembanyama', 'Rudy Gobert'], ['Kobe Bryant', 'Shaquille O’Neal'],
+      ['Stephen Curry', 'Kevin Durant'], ['Lewis Hamilton', 'Max Verstappen'], ['Michael Schumacher', 'Ayrton Senna'], ['Valentino Rossi', 'Marc Márquez'], ['Sébastien Loeb', 'Sébastien Ogier'],
+      ['Mike Tyson', 'Muhammad Ali'], ['Conor McGregor', 'Francis Ngannou'], ['UFC', 'Boxe anglaise'], ['WWE', 'Catch'], ['John Cena', 'The Rock'],
+      ['Tiger Woods', 'Rory McIlroy'], ['Simone Biles', 'Nadia Comăneci'], ['Martin Fourcade', 'Jean-Claude Killy'], ['Florent Manaudou', 'Laure Manaudou'], ['Tony Estanguet', 'Kevin Mayer'],
+      ['Mondial de rugby', 'Tournoi des Six Nations'], ['Super Bowl', 'Finale NBA'], ['Jeux olympiques d’hiver', 'Jeux paralympiques'], ['Ironman', 'Ultra-trail'], ['Vendée Globe', 'Route du Rhum']
+    ]
+  };
+  for (const cat in GEEK2) PAIRES[cat] = (PAIRES[cat] || []).concat(GEEK2[cat]);
   const LISTE = [];
   for (const cat in PAIRES) for (const p of PAIRES[cat]) LISTE.push({ cat, a: p[0], b: p[1] });
   const api = { PAIRES, LISTE, CATS: Object.keys(PAIRES) };

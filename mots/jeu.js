@@ -199,8 +199,9 @@
   }
 
   function norm(t) {
-    return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ')
-      .replace(/^\s*(le|la|les|l|un|une|des|du|de)\s+/, '').replace(/[^a-z0-9]+/g, '').replace(/(s|x)$/, '');
+    let x = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').trim();
+    for (let y = ''; y !== x;) { y = x; x = x.replace(/^(le|la|les|l|un|une|des|du|de)\s+/, ''); }
+    return x.replace(/[^a-z0-9]+/g, '').replace(/[sx]+$/, '');
   }
 
   function guess(s, id, text, skip) {
