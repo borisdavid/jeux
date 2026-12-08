@@ -79,3 +79,8 @@ console.log('OK : règles de Faux-Semblant');
 { const s = mk(4); s.settings.cats = ['Enfance', 'Pays & villes'];
   for (let i = 0; i < 20; i++) { J.startRound(s, rnd); assert.ok(s.settings.cats.includes(s.round.cat)); s.round = null; }
   console.log('OK : catégories'); }
+// devinette : articles en double, pluriels, mots finissant par s
+assert.strictEqual(J.norm('le Le Parrain'), J.norm('Le Parrain'));
+assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
+// toutes les paires : deux mots distincts, même une fois normalisés
+{ const M = require('../mots/mots.js'); for (const p of M.LISTE) assert.notStrictEqual(J.norm(p.a), J.norm(p.b), p.a + ' / ' + p.b); console.log('OK : ' + M.LISTE.length + ' paires'); }
