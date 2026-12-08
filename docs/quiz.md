@@ -14,10 +14,11 @@ De 1 à 30 joueurs, un téléphone chacun. Les questions s’affichent sur la t�
 
 ## Réglages
 
-- **Mode** : Classique ou Buzzer (voir plus bas).
+- **Mode** : Classique, Réponse libre ou Buzzer (voir plus bas).
+- **Difficulté** : De plus en plus dur (par défaut : un tiers de questions faciles, puis moyennes, puis difficiles), Facile, Moyen, Difficile, ou tous niveaux mélangés.
 - **Nombre de questions** : 10, 15, 20 ou 30.
 - **Temps pour répondre** : 10, 15, 20 ou 30 secondes.
-- **Estimations** (mode classique) : environ une question sur cinq demande un nombre.
+- **Estimations** (modes classique et réponse libre) : environ une question sur cinq demande un nombre.
 - **Enchaînement** : automatique (9 s de correction, avec bouton Pause) ou manuel (l’hôte passe à la suite).
 - **Catégories** : une ou plusieurs, ou « Toutes ».
 
@@ -31,6 +32,14 @@ La question s’affiche 3 secondes seule (« Prêts ? »), puis les 4 réponses 
 
 **Estimations** : on tape un nombre. Le plus proche marque 1 000 points, le 2e 700, le 3e 400 ; la valeur exacte rapporte 200 points de bonus.
 
+## Mode réponse libre
+
+Aucune proposition : chacun tape sa réponse. La correction est automatique et tolérante : accents, majuscules, articles (« le », « la »…) et petites fautes de frappe sont pardonnés, et pour une personne le nom de famille suffit (« Vinci », « Hugo »). Les nombres doivent être exacts.
+
+Points comme en classique (de 1 000 à 500 selon la vitesse). Pendant la correction, l’hôte voit toutes les réponses et peut toucher ✓ / ✗ pour accepter ou refuser une réponse mal jugée ; les scores se mettent à jour.
+
+Seules les questions qui ont du sens sans propositions sont posées dans ce mode (916 sur 1 000).
+
 ## Mode buzzer
 
 Les réponses restent cachées. Le premier qui appuie sur le gros bouton rouge a 8 secondes pour choisir parmi les 4 réponses, qui n’apparaissent que sur son téléphone.
@@ -40,9 +49,9 @@ Les réponses restent cachées. Le premier qui appuie sur le gros bouton rouge a
 
 ## Questions
 
-480 questions à choix multiples en 12 catégories de 40 (Géographie, Histoire, Sciences, Animaux & nature, Cinéma & séries, Musique, Sport, Langue française, Cuisine, Art & littérature, Culture générale, Tech & jeux vidéo) et 52 estimations. Une question déjà posée dans une salle ne revient pas avant que la réserve soit épuisée. L’ordre des réponses est mélangé à chaque fois.
+1 000 questions en 12 catégories (Géographie, Histoire, Sciences, Animaux & nature, Cinéma & séries, Musique, Sport, Langue française, Cuisine, Art & littérature, Culture générale, Tech & jeux vidéo) : 480 faciles, 252 moyennes, 268 difficiles, plus 52 estimations. Une question déjà posée dans une salle ne revient pas avant que la réserve soit épuisée. L’ordre des réponses est mélangé à chaque fois.
 
-Ajouter des questions : une ligne par question dans [`quiz/questions.js`](../quiz/questions.js), au format `Question|Bonne réponse|Fausse 1|Fausse 2|Fausse 3` (ou `Question|nombre|unité` pour une estimation), **toujours à la fin d’une liste** (le rang sert d’identifiant).
+Ajouter des questions : une ligne par question dans [`quiz/questions.js`](../quiz/questions.js), au format `Question|Bonne réponse|Fausse 1|Fausse 2|Fausse 3` (ou `Question|nombre|unité` pour une estimation), **toujours à la fin d’un bloc** (le rang sert d’identifiant). Les faciles sont dans la liste de chaque catégorie ; les moyennes et difficiles dans le bloc `PLUS`, sous des titres `## <catégorie> 2` (moyen) ou `## <catégorie> 3` (difficile), et un nouveau bloc se met à la fin de `PLUS`.
 
 ## Si quelqu’un part ou bloque
 

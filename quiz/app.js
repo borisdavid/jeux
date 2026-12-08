@@ -12,7 +12,7 @@
   if (!myId) { myId = Array.from({ length: 12 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join(''); store.set('id', myId); }
 
   let S = null, room = null, code = null, connected = false, pendingCreate = null, pendingName = null;
-  let ui = { sheet: null, est: '', busy: false };
+  let ui = { sheet: null, est: '', lb: '', busy: false };
   const $app = document.getElementById('app');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const COLORS = ['#ff8a9b', '#4be08a', '#ffd23f', '#7fd3ff', '#b9a2ff', '#ffb3d1', '#c2ef7a', '#ffc58a', '#8fe3ee', '#e0c3a0'];
@@ -96,7 +96,7 @@
   function effects(a, b) {
     const ga = a && a.game, gb = b && b.game;
     if (!gb) return;
-    if (!ga || ga.i !== gb.i || ga.n !== gb.n) { ui.est = ''; }
+    if (!ga || ga.i !== gb.i || ga.n !== gb.n) { ui.est = ''; ui.lb = ''; }
     if (ga && ga.phase === 'question' && gb.phase === 'reveal' && ga.i === gb.i) { const g = gb.gain[myId]; buzz(g > 0 ? [60, 40, 60] : g < 0 ? 300 : 40); }
     if (gb.buzz && (!ga || !ga.buzz) && gb.buzz.id === myId) buzz(120);
   }
@@ -174,17 +174,19 @@
     const st = Object.assign({}, Q.DEF, S.settings);
     const chip = (a, v, cur, label) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-a="${a}" data-v="${v}">${label}</button>`;
     const cats = st.cats || [];
-    const count = B.ids(cats).length;
+    const libre = st.mode === 'libre';
+    const count = B.ids(cats, st.niv === 4 ? 0 : st.niv, libre).length;
     return `<div class="panel"><div class="kicker">Mode de jeu</div>
       <div class="chips">${Object.keys(Q.MODES).map(m => chip('mode', m, st.mode, Q.MODES[m].nom)).join('')}</div>
       <p class="mut small" style="margin:8px 0 0">${Q.MODES[st.mode].desc}</p>
       <label>Nombre de questions</label><div class="chips">${[10, 15, 20, 30].map(n => chip('n', n, st.n, n)).join('')}</div>
       <label>Temps pour répondre</label><div class="chips">${[10, 15, 20, 30].map(n => chip('dur', n, st.dur, n + ' s')).join('')}</div>
-      ${st.mode === 'classique' ? `<label>Questions d’estimation (le plus proche gagne)</label><div class="chips">${chip('estset', 1, st.est ? 1 : 0, 'Oui')}${chip('estset', 0, st.est ? 1 : 0, 'Non')}</div>` : ''}
+      <label>Difficulté</label><div class="chips">${[4, 1, 2, 3, 0].map(n => chip('niv', n, st.niv, Q.NIV[n])).join('')}</div>
+      ${st.mode !== 'buzzer' ? `<label>Questions d’estimation (le plus proche gagne)</label><div class="chips">${chip('estset', 1, st.est ? 1 : 0, 'Oui')}${chip('estset', 0, st.est ? 1 : 0, 'Non')}</div>` : ''}
       <label>Enchaînement des questions</label><div class="chips">${chip('auto', 1, st.auto ? 1 : 0, 'Automatique')}${chip('auto', 0, st.auto ? 1 : 0, 'L’hôte passe à la suite')}</div></div>
       <div class="panel"><div class="kicker">Catégories</div>
       <div class="chips"><button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Toutes</button>${B.CATS.map(c => `<button class="chip ${cats.includes(c.k) ? 'on' : ''}" data-a="cat" data-v="${c.k}">${c.e} ${esc(c.nom)}</button>`).join('')}</div>
-      <p class="small" style="margin:12px 0 0">${count} questions${st.mode === 'classique' && st.est ? ' + ' + B.nEst + ' estimations' : ''}</p></div>`;
+      <p class="small" style="margin:12px 0 0">${count} questions${st.niv === 4 || st.niv === 0 ? '' : ' (' + Q.NIV[st.niv].toLowerCase() + ')'}${libre ? ' jouables sans propositions' : ''}${st.mode !== 'buzzer' && st.est ? ' + ' + B.nEst + ' estimations' : ''}</p></div>`;
   }
 
   function lobby() {
@@ -201,7 +203,7 @@
   }
 
   function header(g, q) {
-    return `<div class="kicker">Question ${g.i + 1}/${g.list.length} · ${q.e} ${esc(q.cat)}</div>`;
+    return `<div class="kicker">Question ${g.i + 1}/${g.list.length} · ${q.e} ${esc(q.cat)}${q.lvl ? ' · ' + Q.NIV[q.lvl] : ''}</div>`;
   }
   const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
 
@@ -238,6 +240,12 @@
         <div class="est"><input id="es" inputmode="decimal" autocomplete="off" placeholder="Ton estimation" value="${esc(ui.est)}"><span class="mut" style="flex:none">${esc(q.u)}</span></div>
         <div style="margin-top:12px"><button class="btn-main" data-a="est">Valider</button></div>`;
     }
+    if (g.mode === 'libre') {
+      if (mine) return `${timer(g.end, g.dur * 1000)}<div class="banner"><div class="mut small">Ta réponse</div><div class="big" style="font-size:30px;word-break:break-word">${esc(mine.c)}</div></div><p class="mut small" style="text-align:center">${nAns}/${n} ont répondu</p>`;
+      return `${timer(g.end, g.dur * 1000)}<p class="mut small" style="margin-top:-6px">Pas de propositions : tape ta réponse. Les petites fautes sont pardonnées.</p>
+        <input id="lb" autocomplete="off" autocapitalize="sentences" maxlength="60" placeholder="Ta réponse" value="${esc(ui.lb)}">
+        <div style="margin-top:12px"><button class="btn-main" data-a="lb">Valider</button></div>`;
+    }
     return `${timer(g.end, g.dur * 1000)}${options(g, q, mine ? o => o === mine.c ? 'pick' : 'dim' : null)}
       <p class="mut small" style="text-align:center;margin-top:12px">${mine ? 'Réponse enregistrée · ' : ''}${nAns}/${n} ont répondu</p>`;
   }
@@ -256,6 +264,13 @@
       h += `<div class="banner pop ${gain > 0 ? 'ok' : ''}"><div class="mut small">La réponse</div><div class="big">${fmt(q.n)} ${esc(q.u)}</div>
         <p style="margin:8px 0 0">${mine ? `Toi : ${fmt(mine.c)} ${esc(q.u)} · ${r >= 0 ? (r + 1) + (r ? 'e' : 'er') : ''}${gain ? ' · <b>' + pts(gain) + '</b>' : ''}` : 'Tu n’as pas répondu.'}</p></div>`;
       h += `<ul class="list">${(g.rank || []).slice(0, 5).map((id, i) => `<li><span class="mut" style="width:20px;text-align:right">${i + 1}</span>${av(id, Q.nameOf(S, id))}<span class="grow">${nm(id)}</span><span>${fmt(g.ans[id].c)}</span>${g.gain[id] ? `<span class="pts">${pts(g.gain[id])}</span>` : ''}</li>`).join('')}</ul>`;
+    } else if (g.mode === 'libre') {
+      const ok = mine && mine.ok;
+      h += `<div class="banner pop ${ok ? 'ok' : mine ? 'ko' : ''}"><div class="mut small">${ok ? 'Bonne réponse !' : mine ? 'Raté !' : 'Trop tard !'}${gain ? ' · <b>' + pts(gain) + '</b>' : ''}</div><div class="big" style="font-size:32px">${esc(q.a[0])}</div></div>`;
+      const ids = S.players.map(p => p.id).filter(id => g.ans[id]);
+      h += `<ul class="list">${ids.map(id => { const a = g.ans[id]; return `<li>${av(id, Q.nameOf(S, id))}<span class="grow">${nm(id)} <span class="mut">· ${esc(a.c)}</span></span>
+        ${isHost() ? `<button class="btn-small" data-a="fix" data-id="${id}" data-v="${a.ok ? 0 : 1}" style="background:${a.ok ? 'var(--ok)' : 'var(--card)'};color:${a.ok ? '#0f1226' : 'inherit'}" aria-label="${a.ok ? 'Refuser' : 'Accepter'} la réponse de ${nm(id)}">${a.ok ? '✓' : '✗'}</button>` : `<span style="color:${a.ok ? 'var(--ok)' : 'var(--ko)'};font-weight:700">${a.ok ? '✓' : '✗'}</span>`}</li>`; }).join('') || '<li class="mut">Personne n’a répondu.</li>'}</ul>
+        ${isHost() && ids.length ? '<p class="mut small" style="margin:6px 0 0">Touche ✓ ou ✗ pour corriger une réponse mal jugée.</p>' : ''}`;
     } else {
       const ok = mine && mine.c === 0;
       if (g.mode === 'buzzer') {
@@ -288,6 +303,8 @@
       <p>Un joueur crée la partie, les autres la rejoignent avec le code ou le QR code. Si vous avez une télé ou un ordinateur, ouvrez l’<b>écran TV</b> (menu ⋯) : tout le monde y voit les questions et le classement.</p>
       <p><b>Mode classique.</b> Chaque question s’affiche, puis les quatre réponses. Tout le monde répond sur son téléphone. Une bonne réponse rapporte de ${Q.P.min} à ${Q.P.max} points : plus tu es rapide, plus tu marques.</p>
       <p><b>Estimations.</b> De temps en temps, il faut deviner un nombre. Le plus proche gagne ${Q.P.est[0]} points, le 2e ${Q.P.est[1]}, le 3e ${Q.P.est[2]}. Pile la bonne valeur : +${Q.P.exact} de bonus.</p>
+      <p><b>Réponse libre.</b> Pas de propositions : on tape sa réponse. Les accents, majuscules, articles et petites fautes sont pardonnés ; pour une personne, le nom de famille suffit. L’hôte peut corriger un jugement à la main pendant la correction.</p>
+      <p><b>Difficulté.</b> Facile, Moyen, Difficile, tout mélangé, ou « De plus en plus dur » : un tiers de questions faciles, puis moyennes, puis difficiles.</p>
       <p><b>Mode buzzer.</b> Personne ne voit les réponses au départ. Le premier qui buzze a ${Q.BUZZ_MS / 1000} secondes pour choisir : juste, +${Q.P.buzzOk} ; faux ou trop lent, −${Q.P.buzzKo} et les autres peuvent buzzer à leur tour.</p>
       <p>Le classement s’affiche après chaque question. À la fin : podium, et on peut rejouer avec de nouvelles questions.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
@@ -317,10 +334,10 @@
   function confirmThen(title, text, fn, ok) { ui.sheet = { k: 'confirm', title, text, ok }; ui.confirmFn = fn; render(); }
 
   /* ---------- Actions ---------- */
-  $app.addEventListener('input', e => { if (e.target.id === 'es') ui.est = e.target.value; });
+  $app.addEventListener('input', e => { if (e.target.id === 'es') ui.est = e.target.value; if (e.target.id === 'lb') ui.lb = e.target.value; });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const m = { nm: 'create', jc: 'join', jn: 'joinname', es: 'est', rn: 'rename' }[e.target.id];
+    const m = { nm: 'create', jc: 'join', jn: 'joinname', es: 'est', lb: 'lb', rn: 'rename' }[e.target.id];
     if (m) { e.preventDefault(); act(m, e.target); }
   });
   // pointerdown pour le buzzer et les réponses : chaque milliseconde compte
@@ -354,7 +371,9 @@
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => Q.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + Q.nameOf(S, id) + ' ?', 'Ses points sont perdus.', () => commit(s => Q.removePlayer(s, id)), 'Retirer'); break; }
-      case 'mode': case 'n': case 'dur': { const v = el.dataset.v; commit(s => Q.setSettings(s, { [a]: v })); break; }
+      case 'lb': { const t = ui.lb.trim(); if (!t) return toast('Écris une réponse.'); commit((s, n) => Q.answer(s, B, myId, t, n)); break; }
+      case 'fix': { const id = el.dataset.id, v = el.dataset.v === '1'; commit(s => Q.setOk(s, id, v)); break; }
+      case 'mode': case 'n': case 'dur': case 'niv': { const v = el.dataset.v; commit(s => Q.setSettings(s, { [a]: v })); break; }
       case 'estset': { const v = el.dataset.v === '1'; commit(s => Q.setSettings(s, { est: v })); break; }
       case 'est': { const t = ui.est.trim(); if (!t) return toast('Entre un nombre.'); commit((s, n) => Q.answer(s, B, myId, t, n)); break; }
       case 'auto': { const v = el.dataset.v === '1'; commit(s => Q.setSettings(s, { auto: v })); break; }

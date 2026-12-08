@@ -565,7 +565,560 @@ Quelle est la vitesse du son dans l’air, en m/s ?|340|m/s
 Combien d’années dure un mandat présidentiel en France ?|5|ans
 `;
 
-  const CATS = RAW.map(c => ({ k: c.k, nom: c.nom, e: c.e, list: c.q.trim().split('\n').map(l => l.split('|').map(x => x.trim())) }));
+  // questions de niveau moyen (2) et difficile (3), ajoutées après les faciles (niveau 1) de chaque catégorie
+  const PLUS = `
+## geo 2
+Quelle est la capitale de la Nouvelle-Zélande ?|Wellington|Auckland|Christchurch|Queenstown
+Quelle est la capitale du Vietnam ?|Hanoï|Hô Chi Minh-Ville|Da Nang|Hué
+Quelle est la capitale de la Colombie ?|Bogota|Medellín|Cali|Carthagène
+Quelle est la capitale du Maroc ?|Rabat|Casablanca|Marrakech|Fès
+Quelle est la capitale du Brésil ?|Brasília|Rio de Janeiro|São Paulo|Salvador
+Quelle est la capitale de la Hongrie ?|Budapest|Bucarest|Prague|Belgrade
+Quel est le plus long fleuve d’Europe ?|La Volga|Le Danube|Le Rhin|Le Dniepr
+Quel est le plus grand lac d’Afrique ?|Le lac Victoria|Le lac Tanganyika|Le lac Malawi|Le lac Tchad
+Quel pays est formé de plus de 17 000 îles ?|L’Indonésie|Les Philippines|Le Japon|La Malaisie
+Quel pays porte le nom de la ligne imaginaire qui le traverse ?|L’Équateur|La Colombie|Le Gabon|Le Kenya
+Quel département porte le numéro 13 ?|Les Bouches-du-Rhône|Le Var|Le Gard|L’Hérault
+Quelle ville est le chef-lieu de la région Occitanie ?|Toulouse|Montpellier|Nîmes|Perpignan
+Quelle ville est surnommée « la Cité des Doges » ?|Venise|Gênes|Florence|Vérone
+Quel fleuve se jette dans le golfe du Mexique près de La Nouvelle-Orléans ?|Le Mississippi|Le Missouri|Le Colorado|Le Rio Grande
+Quelle chaîne de montagnes marque la limite entre l’Europe et l’Asie en Russie ?|L’Oural|L’Altaï|Les Carpates|Les Balkans
+Quelle est la capitale du Kazakhstan ?|Astana|Almaty|Tachkent|Bichkek
+De quel pays Addis-Abeba est-elle la capitale ?|L’Éthiopie|L’Érythrée|La Somalie|Le Soudan
+Quelle mer borde la Roumanie et la Bulgarie ?|La mer Noire|La mer Égée|L’Adriatique|La mer Caspienne
+Dans quel pays se trouve Tombouctou ?|Le Mali|Le Niger|Le Tchad|La Mauritanie
+Quel est le plus long fleuve d’Asie ?|Le Yangzi Jiang|Le Mékong|Le Gange|L’Indus
+Quel est le plus haut sommet d’Afrique ?|Le Kilimandjaro|Le mont Kenya|Le Ras Dashen|Le Toubkal
+## geo 3
+Quelle est la capitale de la Mongolie ?|Oulan-Bator|Astana|Bichkek|Douchanbé
+Quelle est la capitale de la Birmanie (Myanmar) ?|Naypyidaw|Rangoun|Mandalay|Bagan
+Où siège le gouvernement de la Bolivie ?|La Paz|Sucre|Santa Cruz|Cochabamba
+Quelle est la capitale du Nigeria ?|Abuja|Lagos|Kano|Ibadan
+Quelle est la capitale officielle de la Tanzanie ?|Dodoma|Dar es Salaam|Arusha|Zanzibar
+Quelle est la capitale de la Slovénie ?|Ljubljana|Bratislava|Zagreb|Sarajevo
+Quelle est la capitale de la Lettonie ?|Riga|Vilnius|Tallinn|Minsk
+Quelle est la capitale de l’Albanie ?|Tirana|Skopje|Podgorica|Pristina
+Quel est le pays le plus peuplé d’Afrique ?|Le Nigeria|L’Égypte|L’Éthiopie|La République démocratique du Congo
+Quel est le point culminant des Pyrénées ?|L’Aneto|Le Vignemale|Le pic du Midi de Bigorre|Le Canigou
+Quel est le plus grand désert du monde, tous types confondus ?|L’Antarctique|Le Sahara|Le Gobi|Le désert d’Arabie
+Quel pays compte le plus de fuseaux horaires, territoires d’outre-mer compris ?|La France|La Russie|Les États-Unis|La Chine
+Quel est le plus petit pays d’Afrique continentale ?|La Gambie|Le Rwanda|Le Burundi|Djibouti
+Quel est le lac le plus profond du monde ?|Le lac Baïkal|Le lac Tanganyika|Le lac Supérieur|Le lac Titicaca
+Quel est le plus grand pays d’Afrique par la superficie ?|L’Algérie|La République démocratique du Congo|Le Soudan|La Libye
+Laquelle de ces capitales est la plus au nord ?|Reykjavik|Oslo|Helsinki|Stockholm
+Quel détroit sépare l’Asie de l’Amérique ?|Le détroit de Béring|Le détroit de Magellan|Le détroit de Malacca|Le détroit de Davis
+Lequel de ces pays n’a pas d’accès à la mer ?|La Bolivie|Le Pérou|Le Chili|L’Équateur
+Combien de pays le Danube traverse-t-il ?|10|6|8|12
+Quelle est la plus grande île de la Méditerranée ?|La Sicile|La Sardaigne|Chypre|La Corse
+Quel fleuve traverse Bagdad ?|Le Tigre|L’Euphrate|Le Jourdain|L’Oronte
+Quelle ville était la capitale de l’Allemagne de l’Ouest ?|Bonn|Francfort|Munich|Cologne
+Quel pays d’Amérique du Sud a le néerlandais pour langue officielle ?|Le Suriname|Le Guyana|L’Uruguay|Le Paraguay
+## his 2
+Qui fut le premier roi de France de la dynastie des Bourbons ?|Henri IV|Louis XIII|Louis XIV|François Ier
+En quelle année Napoléon a-t-il été sacré empereur ?|1804|1799|1810|1815
+Qui a conquis l’Angleterre en 1066 ?|Guillaume le Conquérant|Richard Cœur de Lion|Charlemagne|Rollon
+Quel ministre a rendu l’école gratuite, laïque et obligatoire dans les années 1880 ?|Jules Ferry|Jean Jaurès|Léon Gambetta|Adolphe Thiers
+Quel homme politique était surnommé « le Tigre » ?|Georges Clemenceau|Jean Jaurès|Léon Blum|Raymond Poincaré
+Quelle ministre a porté la loi sur l’IVG en 1975 ?|Simone Veil|Simone de Beauvoir|Gisèle Halimi|Édith Cresson
+En quelle année a eu lieu la bataille de Marignan ?|1515|1415|1615|1492
+Quelle était la capitale de l’Empire aztèque ?|Tenochtitlan|Cuzco|Chichén Itzá|Teotihuacan
+Quel conquistador a fait tomber l’Empire aztèque ?|Hernán Cortés|Francisco Pizarro|Diego de Almagro|Vasco Núñez de Balboa
+Quel président américain a démissionné après le scandale du Watergate ?|Richard Nixon|Gerald Ford|Jimmy Carter|Lyndon Johnson
+En quelle année l’Algérie est-elle devenue indépendante ?|1962|1954|1958|1968
+Quel navire a amené des colons anglais en Amérique en 1620 ?|Le Mayflower|Le Bounty|La Santa María|Le Victory
+Quelle ville a accueilli les papes au XIVe siècle ?|Avignon|Lyon|Reims|Arles
+Près de quelle ville a été signé l’armistice du 11 novembre 1918 ?|Compiègne|Verdun|Reims|Versailles
+Quelle cité grecque était célèbre pour l’éducation militaire de ses citoyens ?|Sparte|Athènes|Corinthe|Délos
+Quel président a donné son nom au Centre Beaubourg à Paris ?|Georges Pompidou|François Mitterrand|Valéry Giscard d’Estaing|Jacques Chirac
+Quels frères ont réalisé le premier vol motorisé en 1903 ?|Les frères Wright|Les frères Lumière|Les frères Montgolfier|Les frères Voisin
+Quel pharaon a fait bâtir la Grande Pyramide de Gizeh ?|Khéops|Khéphren|Mykérinos|Ramsès II
+Quelle artiste et résistante est entrée au Panthéon en 2021 ?|Joséphine Baker|Simone Veil|Lucie Aubrac|Germaine Tillion
+Quel roi a révoqué l’édit de Nantes en 1685 ?|Louis XIV|Henri IV|Louis XIII|Louis XV
+Qui était le dernier tsar de Russie ?|Nicolas II|Alexandre III|Pierre le Grand|Alexandre II
+## his 3
+En quelle année a eu lieu la bataille d’Azincourt ?|1415|1346|1515|1356
+Quels traités ont mis fin à la guerre de Trente Ans en 1648 ?|Les traités de Westphalie|Le traité d’Utrecht|Le traité des Pyrénées|Le traité de Nimègue
+Quel roi de France a été fait prisonnier à la bataille de Pavie en 1525 ?|François Ier|Henri II|Louis XII|Charles VIII
+Qui a fondé la ville de Québec en 1608 ?|Samuel de Champlain|Jacques Cartier|Jean Talon|Louis de Frontenac
+Quel empereur byzantin a fait bâtir la basilique Sainte-Sophie actuelle ?|Justinien|Constantin|Théodose|Héraclius
+En quelle année Constantinople est-elle tombée aux mains des Ottomans ?|1453|1492|1204|1389
+Quelle reine d’Angleterre était surnommée « la reine vierge » ?|Élisabeth Ire|Marie Tudor|Anne Boleyn|Victoria
+Quel massacre a eu lieu à Paris le 24 août 1572 ?|La Saint-Barthélemy|Les Vêpres siciliennes|La Saint-Sylvestre|La Fronde
+En quelle année a été votée la loi de séparation des Églises et de l’État ?|1905|1789|1882|1946
+Qui dirigeait le gouvernement du Front populaire en 1936 ?|Léon Blum|Édouard Daladier|Pierre Laval|Paul Reynaud
+Qui a unifié la Résistance intérieure pour le général de Gaulle avant d’être arrêté en 1943 ?|Jean Moulin|Pierre Brossolette|Henri Frenay|Lucie Aubrac
+Sous quelle dynastie a été bâtie l’essentiel de la Grande Muraille visible aujourd’hui ?|Les Ming|Les Qin|Les Han|Les Tang
+Qui fut le premier empereur de Chine ?|Qin Shi Huang|Kubilai Khan|Gengis Khan|Puyi
+Quel chef mongol a fondé le plus vaste empire continental de l’histoire ?|Gengis Khan|Tamerlan|Attila|Soliman le Magnifique
+Quelle bataille navale de 1805 a vu la victoire de l’amiral Nelson ?|Trafalgar|Aboukir|Lépante|Navarin
+En quelle année le Code civil a-t-il été promulgué ?|1804|1789|1815|1799
+Quel roi était surnommé « le Bien-Aimé » ?|Louis XV|Louis XIV|Louis XVI|Henri IV
+Quelle reine fut la mère de François II, Charles IX et Henri III ?|Catherine de Médicis|Anne d’Autriche|Marie de Médicis|Blanche de Castille
+Qui a écrit « J’accuse… ! » pendant l’affaire Dreyfus ?|Émile Zola|Jean Jaurès|Anatole France|Victor Hugo
+Quel était le nom de code du débarquement allié en Normandie ?|Overlord|Barbarossa|Torch|Market Garden
+Quel nom de code portait l’invasion de l’URSS par l’Allemagne en 1941 ?|Barbarossa|Overlord|Dynamo|Citadelle
+En quelle année a été signé le traité de Rome créant la CEE ?|1957|1951|1962|1992
+Quel pays a été le premier à accorder le droit de vote aux femmes, en 1893 ?|La Nouvelle-Zélande|La Finlande|Le Royaume-Uni|Les États-Unis
+## sci 2
+Quel est le symbole chimique de l’argent ?|Ag|Ar|Au|Sl
+Quel est le symbole chimique du potassium ?|K|P|Po|Pt
+Quelle est la planète la plus chaude du système solaire ?|Vénus|Mercure|Mars|Jupiter
+Comment s’appelle notre galaxie ?|La Voie lactée|Andromède|Le Grand Nuage de Magellan|Le Sombrero
+Quelle unité mesure l’intensité du courant électrique ?|L’ampère|Le volt|Le watt|L’ohm
+Quel groupe sanguin est dit « donneur universel » ?|O négatif|AB positif|A positif|B négatif
+Quel organe produit l’insuline ?|Le pancréas|Le foie|L’estomac|La rate
+Quel est le plus petit os du corps humain ?|L’étrier|La phalange|Le coccyx|La rotule
+Qui a découvert les lois de l’hérédité en étudiant des petits pois ?|Gregor Mendel|Charles Darwin|Louis Pasteur|Jean-Baptiste Lamarck
+Quelle scientifique a reçu un prix Nobel de physique puis un de chimie ?|Marie Curie|Irène Joliot-Curie|Rosalind Franklin|Lise Meitner
+Quel pigment donne leur couleur verte aux plantes ?|La chlorophylle|La mélanine|Le carotène|La kératine
+Qu’est-ce qu’une année-lumière ?|Une distance|Une durée|Une vitesse|Une luminosité
+Quel est le pH de l’eau pure à 25 °C ?|7|0|14|1
+Qui a inventé la pile électrique ?|Alessandro Volta|André-Marie Ampère|Thomas Edison|Michael Faraday
+Quel savant grec se serait écrié « Eurêka ! » dans son bain ?|Archimède|Pythagore|Euclide|Aristote
+Quelle maladie est causée par un manque de vitamine C ?|Le scorbut|Le rachitisme|La pellagre|Le béribéri
+Combien de paires de côtes possède l’être humain ?|12|10|14|8
+Quel gaz rend la voix aiguë quand on l’inspire ?|L’hélium|L’azote|Le néon|Le méthane
+De quel animal vient le mot « vaccin » ?|La vache|Le cheval|Le mouton|Le porc
+Combien de degrés fait la somme des angles d’un triangle ?|180|360|90|270
+Quelle partie de l’œil lui donne sa couleur ?|L’iris|La pupille|La rétine|La cornée
+## sci 3
+Quel est le symbole chimique du tungstène ?|W|Tu|Tg|Wo
+Quel est le symbole chimique du plomb ?|Pb|Pl|Po|Pm
+Quel est le numéro atomique du carbone ?|6|12|8|14
+Quel gaz noble est le plus abondant dans l’atmosphère terrestre ?|L’argon|Le néon|L’hélium|Le krypton
+Qui a découvert l’électron en 1897 ?|Joseph John Thomson|Ernest Rutherford|Niels Bohr|Max Planck
+Quelle est la plus grosse lune de Jupiter ?|Ganymède|Io|Europe|Callisto
+Quelle est la plus grosse lune de Saturne ?|Titan|Encelade|Rhéa|Japet
+Comment s’appellent les deux lunes de Mars ?|Phobos et Déimos|Io et Europe|Titan et Rhéa|Charon et Nix
+Quelle sonde a été la première à sortir de l’héliosphère ?|Voyager 1|Pioneer 10|New Horizons|Cassini
+Quelle glande sécrète la mélatonine ?|L’épiphyse|La thyroïde|L’hypophyse|Les surrénales
+Quelle protéine transporte l’oxygène dans le sang ?|L’hémoglobine|L’insuline|La kératine|Le collagène
+Quel est l’organe interne le plus lourd du corps humain ?|Le foie|Le cerveau|Les poumons|Le cœur
+Que désigne la constante « c » en physique ?|La vitesse de la lumière|La charge de l’électron|La constante de Planck|La constante de gravitation
+Qui a formulé le principe d’incertitude ?|Werner Heisenberg|Erwin Schrödinger|Niels Bohr|Paul Dirac
+Quel physicien a imaginé un chat à la fois mort et vivant ?|Erwin Schrödinger|Werner Heisenberg|Albert Einstein|Max Planck
+Comment s’appelle le passage direct de l’état solide à l’état gazeux ?|La sublimation|La fusion|La condensation|La liquéfaction
+Quelle est l’unité de mesure de la fréquence ?|Le hertz|Le pascal|Le newton|Le joule
+Quelle est l’unité de mesure de la pression ?|Le pascal|Le hertz|Le coulomb|Le tesla
+Quel élément chimique a pour symbole « Hg » ?|Le mercure|L’hydrogène|Le magnésium|L’argent
+Quel savant a résumé « Rien ne se perd, rien ne se crée, tout se transforme » ?|Antoine Lavoisier|Isaac Newton|Louis Pasteur|Blaise Pascal
+Quelle particule du noyau atomique n’a pas de charge électrique ?|Le neutron|Le proton|L’électron|Le positon
+Quel scientifique a découvert la structure en double hélice de l’ADN avec Francis Crick ?|James Watson|Linus Pauling|Gregor Mendel|Louis Pasteur
+## nat 2
+Comment s’appelle le petit du sanglier ?|Le marcassin|Le porcelet|Le louveteau|Le renardeau
+Comment s’appelle le mâle de l’oie ?|Le jars|Le coq|Le bouc|Le verrat
+Quel est le plus grand poisson du monde ?|Le requin-baleine|Le grand requin blanc|L’espadon|Le thon rouge
+Quel oiseau est capable de voler en arrière ?|Le colibri|Le moineau|L’aigle|Le pigeon
+Quel animal braie ?|L’âne|Le cheval|Le bœuf|Le cerf
+Quel oiseau pond ses œufs dans le nid d’autres oiseaux ?|Le coucou|Le merle|Le moineau|La pie
+Combien de bras a généralement une étoile de mer ?|5|4|6|8
+Quel est le plus grand des primates ?|Le gorille|L’orang-outan|Le chimpanzé|Le babouin
+Quel conifère perd ses aiguilles en hiver ?|Le mélèze|Le sapin|L’épicéa|Le pin sylvestre
+Quelle plante carnivore se referme comme une mâchoire sur ses proies ?|La dionée|Le lierre|La fougère|Le chèvrefeuille
+De quelle plante tire-t-on la tequila ?|L’agave|Le cactus|La canne à sucre|Le maïs
+Quel est l’arbre le plus haut du monde ?|Le séquoia à feuilles d’if|Le baobab|Le chêne|Le cèdre
+Sur quel continent ne trouve-t-on aucun serpent ?|L’Antarctique|L’Océanie|L’Europe|L’Asie
+Quel oiseau a une poche sous le bec pour pêcher ?|Le pélican|Le héron|La mouette|Le cormoran
+Que mange principalement le fourmilier ?|Des fourmis et des termites|Des feuilles|Du poisson|Des fruits
+De quelle couleur est le sang du homard au contact de l’air ?|Bleu|Rouge|Vert|Jaune
+Combien de cornes a un rhinocéros blanc ?|2|1|3|Aucune
+Quel serpent déploie un « capuchon » quand il est menacé ?|Le cobra|La vipère|La couleuvre|Le boa
+Quel félin d’Amérique a un pelage à rosettes ?|Le jaguar|Le léopard|Le guépard|Le lynx
+Comment appelle-t-on un groupe de poissons ?|Un banc|Une meute|Une harde|Une volée
+Combien de poches compte l’estomac d’une vache ?|4|2|3|1
+## nat 3
+Comment s’appelle le petit du lièvre ?|Le levraut|Le lapereau|Le faon|Le marcassin
+Comment s’appelle le petit de l’aigle ?|L’aiglon|L’aiglet|L’aigleau|Le fauconneau
+Comment appelle-t-on un groupe de sangliers ?|Une compagnie|Une meute|Une volée|Un banc
+Quel animal a le plus gros cerveau du monde ?|Le cachalot|L’éléphant|La baleine bleue|L’orque
+Quel insecte transmet le paludisme ?|Le moustique anophèle|La mouche tsé-tsé|La puce|La tique
+Quelle maladie transmet la mouche tsé-tsé ?|La maladie du sommeil|Le paludisme|La dengue|La peste
+Quel est le plus petit oiseau du monde ?|Le colibri d’Elena|Le roitelet huppé|Le troglodyte|La mésange bleue
+Quel animal possède des cellules urticantes appelées cnidocytes ?|La méduse|L’oursin|L’étoile de mer|L’éponge
+Quel oiseau australien sait imiter presque tous les sons, même une tronçonneuse ?|L’oiseau-lyre|Le kookaburra|Le casoar|L’émeu
+À quel groupe d’animaux appartient l’axolotl ?|Les amphibiens|Les poissons|Les reptiles|Les mollusques
+De quel arbre provient le liège ?|Le chêne-liège|Le bouleau|Le hêtre|Le platane
+De quel arbre extrait-on le caoutchouc naturel ?|L’hévéa|Le baobab|Le teck|L’ébénier
+Quel arbre est surnommé « l’arbre aux quarante écus » ?|Le ginkgo|Le baobab|Le cèdre|L’if
+Quel est le plus grand félin d’Amérique ?|Le jaguar|Le puma|L’ocelot|Le lynx roux
+Comment s’appelle la science qui étudie les oiseaux ?|L’ornithologie|L’entomologie|L’ichtyologie|L’herpétologie
+Comment s’appelle la science qui étudie les insectes ?|L’entomologie|L’ornithologie|La mycologie|L’ichtyologie
+Comment s’appelle l’étude des champignons ?|La mycologie|La botanique|L’entomologie|La virologie
+Quel poisson se gonfle comme un ballon quand il est menacé ?|Le poisson-globe|Le poisson-clown|La raie|Le mérou
+Combien de pattes a un acarien adulte ?|8|6|10|4
+Quel animal est le plus proche parent vivant de l’éléphant ?|Le daman|L’hippopotame|Le rhinocéros|Le tapir
+Combien de temps vit en moyenne une abeille ouvrière en été ?|Environ 6 semaines|Environ 3 jours|Environ 1 an|Environ 5 ans
+Quel est le seul cervidé dont la femelle porte aussi des bois ?|Le renne|Le cerf élaphe|Le chevreuil|L’élan
+## cine 2
+Comment s’appelle le marteau de Thor ?|Mjöllnir|Excalibur|Andúril|Gungnir
+Dans « Star Wars », comment s’appelle le vaisseau de Han Solo ?|Le Faucon Millenium|L’Étoile de la Mort|Le Destroyer stellaire|L’Enterprise
+Dans « Matrix », quelle pilule Neo choisit-il ?|La rouge|La bleue|La verte|La jaune
+Dans « Le Livre de la jungle », comment s’appelle la panthère ?|Bagheera|Baloo|Shere Khan|Kaa
+Dans quelle ville vivent les Simpson ?|Springfield|Shelbyville|Quahog|South Park
+Quel acteur partage l’affiche de « La Grande Vadrouille » avec Bourvil ?|Louis de Funès|Jean Gabin|Fernandel|Lino Ventura
+Dans « Le Seigneur des anneaux », quelle créature parle de « mon précieux » ?|Gollum|Dobby|Smaug|Saroumane
+Quel réalisateur a adapté « Le Seigneur des anneaux » au cinéma ?|Peter Jackson|Guillermo del Toro|James Cameron|Ridley Scott
+Quelle série médicale suit le docteur Gregory House ?|Dr House|Grey’s Anatomy|Urgences|Scrubs
+Quelle saga met en scène Katniss Everdeen ?|Hunger Games|Divergente|Le Labyrinthe|Twilight
+Quelle actrice française a remporté l’Oscar pour « La Môme » ?|Marion Cotillard|Juliette Binoche|Audrey Tautou|Isabelle Adjani
+Quel film muet français a remporté l’Oscar du meilleur film en 2012 ?|The Artist|Intouchables|Amour|La Vie d’Adèle
+Quelle série d’Alexandre Astier parodie la légende arthurienne ?|Kaamelott|Fais pas ci, fais pas ça|Caméra Café|Bref
+Quel film Pixar se passe dans la tête d’une petite fille ?|Vice-versa|Coco|Soul|Alerte rouge
+Comment s’appelle le petit robot nettoyeur resté seul sur Terre chez Pixar ?|WALL-E|EVE|Baymax|R2-D2
+Quel acteur joue Neo dans « Matrix » ?|Keanu Reeves|Tom Cruise|Will Smith|Brad Pitt
+Comment s’appelle le navire de Jack Sparrow ?|Le Black Pearl|Le Hollandais volant|La Revanche de la Reine Anne|L’Interceptor
+Quel film de Christopher Nolan raconte la création de la bombe atomique ?|Oppenheimer|Dunkerque|Tenet|Le Prestige
+Dans « Le Parrain », quel est le nom de la famille mafieuse ?|Corleone|Soprano|Montana|Barzini
+Quel acteur incarne Rocky Balboa ?|Sylvester Stallone|Arnold Schwarzenegger|Bruce Willis|Dolph Lundgren
+Quel compositeur a écrit la musique de « Star Wars » et des « Dents de la mer » ?|John Williams|Hans Zimmer|Ennio Morricone|Howard Shore
+## cine 3
+Qui a réalisé « Les 400 Coups » (1959) ?|François Truffaut|Jean-Luc Godard|Claude Chabrol|Éric Rohmer
+Qui a réalisé « À bout de souffle » (1960) ?|Jean-Luc Godard|François Truffaut|Jacques Demy|Agnès Varda
+Qui a réalisé « Les Parapluies de Cherbourg » ?|Jacques Demy|Jacques Tati|Claude Lelouch|Louis Malle
+Quel cinéaste a créé le personnage de M. Hulot ?|Jacques Tati|Pierre Étaix|Jacques Demy|Jean Renoir
+Quel film d’Alfred Hitchcock contient la célèbre scène de la douche ?|Psychose|Les Oiseaux|Sueurs froides|Fenêtre sur cour
+Quel est le premier long-métrage d’animation de Disney (1937) ?|Blanche-Neige et les Sept Nains|Pinocchio|Fantasia|Cendrillon
+Quel film a remporté le tout premier Oscar du meilleur film, en 1929 ?|Les Ailes|Metropolis|Ben-Hur|Le Chanteur de jazz
+Quel film partage avec « Ben-Hur » et « Titanic » le record de 11 Oscars ?|Le Retour du roi|Avatar|Le Parrain|La La Land
+Qui a réalisé « Le Voyage dans la Lune » (1902) ?|Georges Méliès|Louis Lumière|Charlie Chaplin|Abel Gance
+Dans quel film entend-on « Bizarre, vous avez dit bizarre ? » ?|Drôle de drame|Les Tontons flingueurs|La Grande Vadrouille|Le Corniaud
+Quel film de 1963 contient la scène culte de la cuisine avec Lino Ventura et Bernard Blier ?|Les Tontons flingueurs|Le Cercle rouge|Un singe en hiver|Mélodie en sous-sol
+Qui a réalisé « Le Labyrinthe de Pan » ?|Guillermo del Toro|Alfonso Cuarón|Alejandro González Iñárritu|Pedro Almodóvar
+Pour quel film Leonardo DiCaprio a-t-il remporté l’Oscar du meilleur acteur ?|The Revenant|Le Loup de Wall Street|Titanic|Inception
+Dans « Breaking Bad », quel pseudonyme utilise Walter White ?|Heisenberg|Pinkman|Gus|Saul
+Dans « Game of Thrones », quelle est la devise de la maison Stark ?|L’hiver vient|Nous ne semons pas|Feu et sang|Un Lannister paie toujours ses dettes
+Qui a réalisé « Mulholland Drive » ?|David Lynch|David Cronenberg|Brian De Palma|Terrence Malick
+Quel film de Stanley Kubrick se déroule dans l’hôtel Overlook ?|Shining|Orange mécanique|Eyes Wide Shut|Full Metal Jacket
+Comment s’appelle l’ordinateur de « 2001, l’Odyssée de l’espace » ?|HAL 9000|Skynet|Mother|Jarvis
+Quel film de Justine Triet a reçu la Palme d’or 2023 ?|Anatomie d’une chute|Titane|Les Misérables|Amour
+Quelle réalisatrice a reçu la Palme d’or 2021 pour « Titane » ?|Julia Ducournau|Céline Sciamma|Justine Triet|Agnès Varda
+Quel film de Michael Haneke a reçu la Palme d’or 2012 ?|Amour|Le Ruban blanc|Caché|Funny Games
+Quel acteur prête sa voix à Woody dans la version originale de « Toy Story » ?|Tom Hanks|Tim Allen|Billy Crystal|Robin Williams
+## mus 2
+Quel groupe a sorti l’album « The Dark Side of the Moon » ?|Pink Floyd|Led Zeppelin|The Doors|Genesis
+Qui chante « Purple Rain » ?|Prince|Michael Jackson|David Bowie|Stevie Wonder
+Quel artiste a incarné le personnage de Ziggy Stardust ?|David Bowie|Elton John|Freddie Mercury|Lou Reed
+Quelle chanteuse a chanté « Paroles, paroles » avec Alain Delon ?|Dalida|Sheila|Sylvie Vartan|France Gall
+Qui chante « Le Sud » ?|Nino Ferrer|Michel Delpech|Joe Dassin|Julien Clerc
+Quel chanteur a créé « Comme d’habitude », devenue « My Way » ?|Claude François|Johnny Hallyday|Michel Sardou|Charles Aznavour
+Qui chante « Les Lacs du Connemara » ?|Michel Sardou|Johnny Hallyday|Julien Clerc|Alain Souchon
+Quel chanteur a écrit « Les Copains d’abord » ?|Georges Brassens|Jacques Brel|Renaud|Léo Ferré
+Qui chante « Mistral gagnant » ?|Renaud|Alain Souchon|Francis Cabrel|Jean-Jacques Goldman
+Qui chante « L’Aziza » ?|Daniel Balavoine|Michel Berger|Jean-Jacques Goldman|Étienne Daho
+Quel groupe français a chanté « L’Aventurier » ?|Indochine|Téléphone|Noir Désir|Louise Attaque
+Qui a représenté la France à l’Eurovision 2021 avec « Voilà » ?|Barbara Pravi|Amir|Patricia Kaas|Slimane
+Quel instrument à vent en bois se joue avec une anche double ?|Le hautbois|La clarinette|La flûte traversière|Le saxophone
+Quel compositeur a écrit « Le Lac des cygnes » ?|Tchaïkovski|Stravinsky|Rachmaninov|Prokofiev
+Quel compositeur a écrit l’opéra « Carmen » ?|Georges Bizet|Giuseppe Verdi|Jules Massenet|Charles Gounod
+Quel compositeur italien a écrit « La Traviata » ?|Verdi|Puccini|Rossini|Vivaldi
+Quel est le plus grand instrument de la famille des cordes frottées ?|La contrebasse|Le violoncelle|L’alto|Le violon
+Qui a écrit et chanté « Je l’aime à mourir » ?|Francis Cabrel|Jean-Jacques Goldman|Alain Souchon|Laurent Voulzy
+Quel groupe a chanté « Highway to Hell » ?|AC/DC|Metallica|Iron Maiden|Kiss
+Quel pays a remporté l’Eurovision 2023 ?|La Suède|La Finlande|L’Italie|L’Ukraine
+Quel musicien de jazz était surnommé « Satchmo » ?|Louis Armstrong|Duke Ellington|Miles Davis|Dizzy Gillespie
+## mus 3
+Quel compositeur a écrit l’opéra « Les Noces de Figaro » ?|Mozart|Rossini|Haydn|Verdi
+Combien de symphonies Beethoven a-t-il achevées ?|9|7|12|5
+Quel compositeur a écrit « La Mer » ?|Claude Debussy|Maurice Ravel|Erik Satie|Gabriel Fauré
+Quel compositeur a écrit les « Gymnopédies » ?|Erik Satie|Claude Debussy|Francis Poulenc|Maurice Ravel
+Quel compositeur russe a écrit « Le Sacre du printemps » ?|Igor Stravinsky|Sergueï Prokofiev|Modeste Moussorgski|Nikolaï Rimski-Korsakov
+Quel compositeur a écrit pour piano « Tableaux d’une exposition » ?|Modeste Moussorgski|Alexandre Borodine|Piotr Tchaïkovski|Mili Balakirev
+Quel compositeur a écrit l’opéra « La Bohème » ?|Giacomo Puccini|Giuseppe Verdi|Gaetano Donizetti|Vincenzo Bellini
+Quel compositeur a écrit l’oratorio « Le Messie » (1741) ?|Haendel|Bach|Vivaldi|Purcell
+Combien de notes compte une gamme chromatique ?|12|7|8|10
+Quelle clé sert à noter les sons graves, comme la main gauche au piano ?|La clé de fa|La clé de sol|La clé d’ut|La clé de la
+Quel est le vrai nom de Johnny Hallyday ?|Jean-Philippe Smet|Jean-Pierre Smet|Philippe Hallet|Jean-Paul Smets
+Quel est le vrai nom de Stromae ?|Paul Van Haver|Paul Verhaegen|Pierre Vanhove|Paul Van Dyck
+Quel est le vrai nom de Serge Gainsbourg ?|Lucien Ginsburg|Serge Ginzberg|Lucien Gainsbar|Samuel Ginsberg
+Dans quel groupe Jean-Jacques Goldman a-t-il chanté avant sa carrière solo ?|Taï Phong|Téléphone|Les Variations|Il était une fois
+Quel groupe de rock a été formé autour de Bertrand Cantat ?|Noir Désir|Téléphone|Louise Attaque|Indochine
+Quel grand festival se tient chaque été à Carhaix ?|Les Vieilles Charrues|Les Eurockéennes|Rock en Seine|Le Hellfest
+Dans quelle ville se tient le Hellfest ?|Clisson|Belfort|Carhaix|Bourges
+Quel saxophoniste a enregistré l’album « A Love Supreme » ?|John Coltrane|Charlie Parker|Sonny Rollins|Stan Getz
+Quel guitariste manouche jouait malgré deux doigts paralysés à la main gauche ?|Django Reinhardt|Biréli Lagrène|Stéphane Grappelli|Thomas Dutronc
+Quel violoniste jouait avec Django Reinhardt dans le Quintette du Hot Club de France ?|Stéphane Grappelli|Didier Lockwood|Jean-Luc Ponty|Ivry Gitlis
+Combien de cordes a un violon ?|4|5|6|3
+Quel compositeur a écrit « Le Carnaval des animaux » ?|Camille Saint-Saëns|Maurice Ravel|Paul Dukas|Hector Berlioz
+## sport 2
+Combien de joueurs compte une équipe de rugby à XIII sur le terrain ?|13|15|11|12
+Quel pays surnomme son équipe de football « les Diables rouges » ?|La Belgique|L’Espagne|La Suisse|Le Portugal
+Comment s’appelle la danse des All Blacks avant les matchs ?|Le haka|Le siva tau|La capoeira|Le tamouré
+Qui a marqué deux buts en finale de la Coupe du monde 1998 ?|Zinédine Zidane|Thierry Henry|Emmanuel Petit|Lilian Thuram
+Quel joueur français a reçu le Ballon d’or 2022 ?|Karim Benzema|Kylian Mbappé|Antoine Griezmann|N’Golo Kanté
+Quel club français a remporté la Ligue des champions en 1993 ?|L’Olympique de Marseille|Le Paris Saint-Germain|L’AS Monaco|Les Girondins de Bordeaux
+Quel Français a remporté Roland-Garros en 1983 ?|Yannick Noah|Henri Leconte|Guy Forget|Gaël Monfils
+Sur quelle surface se joue Wimbledon ?|Le gazon|La terre battue|Le dur|La moquette
+Quel sport d’hiver combine ski de fond et tir à la carabine ?|Le biathlon|Le combiné nordique|Le skeleton|Le slalom
+Combien d’épreuves compte le décathlon ?|10|7|5|12
+Quelles sont les trois armes de l’escrime ?|Fleuret, épée, sabre|Fleuret, glaive, sabre|Épée, dague, sabre|Fleuret, épée, lance
+Quel pays a remporté le plus de Coupes du monde de football ?|Le Brésil|L’Allemagne|L’Italie|L’Argentine
+Combien de temps dure un match de rugby, hors prolongations ?|80 minutes|90 minutes|70 minutes|60 minutes
+Comment s’appelle la finale du championnat de football américain (NFL) ?|Le Super Bowl|Les World Series|Le Final Four|La Stanley Cup
+Quelle ville accueille les Jeux olympiques d’été de 2028 ?|Los Angeles|Brisbane|Tokyo|Rome
+Quel pilote britannique a remporté 7 titres de champion du monde de F1 ?|Lewis Hamilton|Jenson Button|Nigel Mansell|Damon Hill
+Dans quel sport s’illustre Antoine Dupont ?|Le rugby|Le football|Le handball|Le cyclisme
+Quel maillot porte le meilleur grimpeur du Tour de France ?|Le maillot à pois rouges|Le maillot vert|Le maillot jaune|Le maillot blanc
+Combien de temps dure un quart-temps en NBA ?|12 minutes|10 minutes|15 minutes|20 minutes
+Quel sport pratique Simone Biles ?|La gymnastique|L’athlétisme|La natation|Le plongeon
+Quel boxeur disait « Vole comme le papillon, pique comme l’abeille » ?|Mohamed Ali|Mike Tyson|Joe Frazier|George Foreman
+## sport 3
+Quelle Française a remporté le 400 m olympique en 1992 puis le doublé 200-400 m en 1996 ?|Marie-José Pérec|Christine Arron|Muriel Hurtis|Eunice Barber
+Quel biathlète français compte 5 titres olympiques ?|Martin Fourcade|Quentin Fillon Maillet|Raphaël Poirée|Simon Fourcade
+Quel céiste français est triple champion olympique de slalom ?|Tony Estanguet|Denis Gargaud|Martin Braud|Benjamin Boukpeti
+Quel est le seul joueur à avoir gagné trois Coupes du monde de football ?|Pelé|Diego Maradona|Franz Beckenbauer|Ronaldo
+Qui a reçu le premier Ballon d’or, en 1956 ?|Stanley Matthews|Alfredo Di Stéfano|Raymond Kopa|Ferenc Puskás
+Quel Français a reçu le Ballon d’or 1958 ?|Raymond Kopa|Just Fontaine|Michel Platini|Jean-Pierre Papin
+Combien de buts Just Fontaine a-t-il marqués à la Coupe du monde 1958 ?|13|10|11|15
+Combien de Ballons d’or Michel Platini a-t-il remportés ?|3|1|2|4
+Quel Français a été champion olympique du 50 m nage libre en 2012 ?|Florent Manaudou|Alain Bernard|Frédérick Bousquet|Yannick Agnel
+Quel coureur belge était surnommé « le Cannibale » ?|Eddy Merckx|Tom Boonen|Philippe Gilbert|Wout van Aert
+Quel est le plus ancien marathon encore couru chaque année ?|Le marathon de Boston|Le marathon de New York|Le marathon de Londres|Le marathon de Paris
+Quelle est la hauteur d’un filet de tennis en son centre ?|0,914 m|1,07 m|0,80 m|1,20 m
+Combien de points vaut un drop au rugby à XV ?|3|2|5|1
+Combien de points vaut une transformation au rugby à XV ?|2|3|1|5
+En quelle année ont eu lieu les premiers Jeux olympiques modernes ?|1896|1900|1888|1912
+Dans quelle ville se sont tenus les premiers Jeux olympiques modernes ?|Athènes|Paris|Londres|Olympie
+Qui a fondé les Jeux olympiques modernes ?|Pierre de Coubertin|Jules Rimet|Henri Delaunay|Avery Brundage
+Quel trophée remporte le vainqueur de la Coupe du monde de rugby ?|La Coupe Webb-Ellis|Le Bouclier de Brennus|La Coupe Jules-Rimet|La Calcutta Cup
+Quel pays a remporté le plus de Coupes du monde de rugby ?|L’Afrique du Sud|La Nouvelle-Zélande|L’Australie|L’Angleterre
+Quel cycliste français a remporté le Tour de France 1964, son cinquième ?|Jacques Anquetil|Louison Bobet|Raymond Poulidor|Bernard Hinault
+Combien de joueurs compte une équipe de football australien sur le terrain ?|18|15|11|13
+Combien de temps dure un match de handball, hors prolongations ?|60 minutes|40 minutes|80 minutes|90 minutes
+## mots 2
+Que signifie « mettre son grain de sel » ?|Donner son avis sans y être invité|Cuisiner|Exagérer|Être radin
+Que signifie « donner sa langue au chat » ?|Renoncer à deviner|Se taire|Mentir|Parler trop
+Que signifie « en faire tout un fromage » ?|Exagérer l’importance d’une chose|Adorer le fromage|Cuisiner un plat|Gagner beaucoup
+Que signifie « se faire rouler dans la farine » ?|Se faire tromper|Faire un gâteau|Tomber|Gagner
+Que signifie « couper la poire en deux » ?|Faire un compromis|Partager un dessert|Se disputer|Tricher
+Que signifie « faire la sourde oreille » ?|Faire semblant de ne pas entendre|Être sourd|Écouter attentivement|Chuchoter
+Quelle est la nature du mot « et » ?|Une conjonction de coordination|Un adverbe|Une préposition|Un pronom
+Combien de lettres compte « anticonstitutionnellement » ?|25|23|21|27
+Lequel de ces mots s’écrit avec un tréma ?|Noël|Fête|Hôpital|Élève
+À quel temps est conjugué « nous fûmes » ?|Passé simple|Imparfait|Plus-que-parfait|Futur antérieur
+Quelle est la bonne orthographe ?|Accueil|Acceuil|Accueuil|Acueil
+Lequel de ces mots est bien écrit ?|Rhinocéros|Rinocéros|Rhinocérros|Rhynocéros
+Comment appelle-t-on des mots qui se prononcent pareil mais s’écrivent différemment, comme « vert » et « verre » ?|Des homophones|Des synonymes|Des antonymes|Des paronymes
+Comment appelle-t-on des mots de sens contraire ?|Des antonymes|Des synonymes|Des homonymes|Des paronymes
+De quelle langue vient le mot « algèbre » ?|L’arabe|Le grec|Le latin|L’hébreu
+Que signifie le préfixe « hydro- » ?|Eau|Feu|Terre|Air
+Que signifie « tourner autour du pot » ?|Ne pas aller droit au but|Cuisiner lentement|Danser|Chercher quelque chose
+Que signifie « jeter l’éponge » ?|Abandonner|Faire le ménage|Se mettre en colère|Gaspiller
+Que signifie « avoir du pain sur la planche » ?|Avoir beaucoup de travail|Être boulanger|Avoir faim|Être riche
+Quel est le pluriel de « travail » ?|Travaux|Travails|Travaus|Travailles
+Que signifie « procrastiner » ?|Remettre à plus tard|Se dépêcher|Exagérer|Se plaindre
+## mots 3
+Que signifie « pusillanime » ?|Qui manque de courage|Qui est minuscule|Qui est très généreux|Qui parle beaucoup
+Que désigne un « thuriféraire » au sens figuré ?|Un flatteur|Un voleur|Un médecin|Un menteur
+Que signifie « ubuesque » ?|Absurde et grotesque|Très ancien|Très riche|Discret
+Que signifie « callipyge » ?|Qui a de belles fesses|Qui a une belle voix|Qui écrit bien|Qui a de beaux cheveux
+Que désigne un « sycophante » ?|Un délateur|Un musicien|Un philosophe|Un pâtissier
+Que signifie « vergogne » dans « sans vergogne » ?|La honte|La vigueur|La prudence|La politesse
+Que signifie « atrabilaire » ?|D’humeur irritable|Très gourmand|Très bavard|Très peureux
+Que désigne la « sérendipité » ?|Le fait de trouver par hasard ce qu’on ne cherchait pas|Le calme intérieur|La chance au jeu|Une maladie rare
+Qu’est-ce qu’un « palimpseste » ?|Un manuscrit effacé puis réécrit|Un poème en vers libres|Un mot à l’envers|Une danse ancienne
+Comment appelle-t-on une figure de style qui exagère ?|Une hyperbole|Une litote|Une métaphore|Une anaphore
+Quelle figure de style est « Va, je ne te hais point » (dire moins pour suggérer plus) ?|Une litote|Une hyperbole|Un oxymore|Une antithèse
+Comment appelle-t-on l’association de deux mots contraires, comme « obscure clarté » ?|Un oxymore|Une litote|Un pléonasme|Une métonymie
+Comment appelle-t-on la répétition d’un mot en début de vers ou de phrase ?|Une anaphore|Une allitération|Une ellipse|Une hyperbole
+Quelle figure est « Pour qui sont ces serpents qui sifflent sur vos têtes » (répétition du son « s ») ?|Une allitération|Une assonance|Une anaphore|Une antithèse
+Comment appelle-t-on l’expression « monter en haut » ?|Un pléonasme|Un oxymore|Une litote|Un euphémisme
+Combien de syllabes compte un alexandrin ?|12|10|8|14
+Combien de vers compte un sonnet ?|14|12|10|16
+Quel accord est correct ?|Les robes que j’ai achetées|Les robes que j’ai acheté|Les robes que j’ai achetés|Les robes que j’ai achetée
+Quel est le participe passé du verbe « clore » ?|Clos|Cloru|Cloré|Cloit
+Quelle est la bonne forme du subjonctif ?|Il faut que nous croyions|Il faut que nous croyons|Il faut que nous croyiions|Il faut que nous croirions
+Lequel de ces noms est masculin ?|Astérisque|Espèce|Oasis|Épithète
+Lequel de ces noms est féminin ?|Échappatoire|Pétale|Tentacule|Haltère
+## cuis 2
+Quel fromage italien entre dans le tiramisu ?|Le mascarpone|La ricotta|La mozzarella|Le gorgonzola
+De quel pays vient le goulash ?|La Hongrie|La Pologne|L’Autriche|La Roumanie
+Quel plat marocain mijote dans un plat en terre à couvercle conique ?|Le tajine|Le couscous|La pastilla|La harira
+Quelle soupe vietnamienne de nouilles au bouillon parfumé est célèbre dans le monde ?|Le phở|Le bo bun|Le nem|Le banh mi
+De quel pays vient le kimchi ?|La Corée|Le Japon|La Chine|La Thaïlande
+Avec quelle céréale fait-on la polenta ?|Le maïs|Le blé|Le riz|Le seigle
+Quelle farine utilise-t-on pour les galettes bretonnes ?|La farine de sarrasin|La farine de blé|La farine de maïs|La farine de châtaigne
+Quel fromage normand a la forme d’un cœur ?|Le neufchâtel|Le camembert|Le livarot|Le pont-l’évêque
+Quelle épice donne sa couleur jaune au curry ?|Le curcuma|Le safran|Le paprika|Le gingembre
+Quelle épice provient de l’écorce d’un arbre ?|La cannelle|Le poivre|La muscade|Le clou de girofle
+Quel fruit garnit le clafoutis traditionnel ?|La cerise|La pomme|La fraise|La poire
+Quel dessert italien signifie « tire-moi vers le haut » ?|Le tiramisu|La panna cotta|Le cannolo|Le zabaglione
+Quel gâteau alsacien en forme de couronne contient des raisins secs ?|Le kouglof|Le baeckeoffe|La forêt-noire|Le bredele
+Quelle petite pâtisserie bordelaise est parfumée au rhum et à la vanille ?|Le cannelé|La madeleine|Le financier|Le macaron
+Quelle ville est célèbre pour ses calissons ?|Aix-en-Provence|Nice|Montélimar|Toulouse
+Quelle ville est célèbre pour son nougat ?|Montélimar|Aix-en-Provence|Nancy|Carcassonne
+Quelle préparation provençale mêle olives, câpres et anchois ?|La tapenade|L’aïoli|La rouille|Le pistou
+Quel poisson est utilisé dans la brandade de Nîmes ?|La morue|Le saumon|Le thon|La sardine
+Avec quel lait fabrique-t-on le roquefort ?|Du lait de brebis|Du lait de vache|Du lait de chèvre|Du lait de bufflonne
+Quel alcool est fabriqué à partir de baies de genièvre ?|Le gin|Le rhum|La tequila|Le cognac
+Quel alcool est fabriqué à partir de canne à sucre ?|Le rhum|La vodka|Le whisky|Le gin
+## cuis 3
+Quelle ville est célèbre pour ses madeleines ?|Commercy|Dijon|Nancy|Bordeaux
+Combien de bouteilles de 75 cl contient un magnum ?|2|4|3|6
+Combien de bouteilles de 75 cl contient un jéroboam en Champagne ?|4|2|6|8
+Quel cépage blanc est à la base du chablis ?|Le chardonnay|Le sauvignon|Le riesling|Le chenin
+Quel cépage rouge est roi en Bourgogne ?|Le pinot noir|Le gamay|Le cabernet sauvignon|Le merlot
+Dans quelle région produit-on le vin jaune ?|Le Jura|L’Alsace|La Savoie|La Loire
+Quel fromage file dans l’aligot ?|La tomme fraîche|Le comté|Le roquefort|Le reblochon
+Qu’est-ce que la « mirepoix » en cuisine ?|Un mélange de légumes taillés en dés|Une sauce au vin|Une pâte à frire|Un fromage
+Qu’est-ce qu’un « roux » en cuisine ?|Un mélange de beurre et de farine cuits|Une sauce tomate|Un bouillon de bœuf|Un caramel
+Que signifie « blanchir » des légumes ?|Les plonger brièvement dans l’eau bouillante|Les éplucher|Les passer au vinaigre blanc|Les mixer
+Quelle sauce mère se prépare avec un fond brun ?|La sauce espagnole|La béchamel|La hollandaise|Le velouté
+Quel chef lyonnais a donné son nom à un concours mondial de cuisine ?|Paul Bocuse|Alain Ducasse|Pierre Gagnaire|Michel Guérard
+Avec quel fruit fait-on le kirsch ?|La cerise|La prune|La poire|La framboise
+Quelle région produit l’armagnac ?|La Gascogne|La Charente|La Normandie|L’Alsace
+Quelle région produit le cognac ?|La Charente|La Gascogne|La Bourgogne|Le Bordelais
+De quel pays vient le fromage manchego ?|L’Espagne|L’Italie|Le Portugal|La Grèce
+De quel pays vient le gouda ?|Les Pays-Bas|La Belgique|Le Danemark|La Suisse
+Quel est l’ingrédient principal du baba ganoush ?|L’aubergine|Les pois chiches|La courgette|Le poivron
+Qu’est-ce que le wasabi ?|Une racine de la famille du raifort|Une algue|Un poisson|Un champignon
+Comment s’appelle l’algue qui enveloppe les makis ?|Le nori|Le wakamé|Le kombu|La spiruline
+Quel riz italien est le plus utilisé pour le risotto ?|L’arborio|Le basmati|Le thaï|Le riz noir
+Quel est le principal ingrédient de la sauce gribiche ?|L’œuf dur|La tomate|Le fromage blanc|L’avocat
+## art 2
+Qui a écrit « Le Cid » ?|Pierre Corneille|Jean Racine|Molière|Voltaire
+Qui a écrit « Phèdre » ?|Jean Racine|Pierre Corneille|Molière|Marivaux
+Qui a écrit « Candide » ?|Voltaire|Jean-Jacques Rousseau|Denis Diderot|Montesquieu
+Qui a écrit « Gargantua » ?|François Rabelais|Michel de Montaigne|Pierre de Ronsard|François Villon
+Quel philosophe a écrit « Je pense, donc je suis » ?|René Descartes|Blaise Pascal|Voltaire|Jean-Paul Sartre
+Qui a écrit « La Gloire de mon père » ?|Marcel Pagnol|Jean Giono|Alphonse Daudet|Marcel Aymé
+Qui a écrit « Les Lettres de mon moulin » ?|Alphonse Daudet|Marcel Pagnol|Jean Giono|Frédéric Mistral
+Qui a écrit « Le Fantôme de l’Opéra » ?|Gaston Leroux|Maurice Leblanc|Jules Verne|Victor Hugo
+Qui a écrit « Frankenstein » ?|Mary Shelley|Bram Stoker|Edgar Allan Poe|Jane Austen
+Qui a écrit « Orgueil et Préjugés » ?|Jane Austen|Charlotte Brontë|Virginia Woolf|Mary Shelley
+Qui a écrit « Le Hobbit » ?|J. R. R. Tolkien|C. S. Lewis|J. K. Rowling|George R. R. Martin
+Qui a écrit « L’Île au trésor » ?|Robert Louis Stevenson|Daniel Defoe|Jules Verne|Jack London
+Qui a écrit « Charlie et la Chocolaterie » ?|Roald Dahl|Lewis Carroll|Enid Blyton|Dr Seuss
+Qui a peint « Guernica » ?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya
+Qui a peint « La Liberté guidant le peuple » ?|Eugène Delacroix|Jacques-Louis David|Théodore Géricault|Gustave Courbet
+Qui a peint « La Naissance de Vénus » ?|Botticelli|Raphaël|Titien|Michel-Ange
+Quel peintre belge a écrit « Ceci n’est pas une pipe » sous une pipe ?|René Magritte|Paul Delvaux|James Ensor|Salvador Dalí
+Qui a créé les Schtroumpfs ?|Peyo|André Franquin|Albert Uderzo|Hergé
+Qui a créé « Gaston Lagaffe » ?|André Franquin|Hergé|Morris|Peyo
+Comment s’appelle le capitaine ami de Tintin ?|Haddock|Crochet|Nemo|Achab
+Qui a écrit « Notre-Dame de Paris » ?|Victor Hugo|Alexandre Dumas|Émile Zola|Honoré de Balzac
+## art 3
+Qui a écrit « Les Liaisons dangereuses » ?|Choderlos de Laclos|Marivaux|Voltaire|Beaumarchais
+Qui a écrit « Le Mariage de Figaro » ?|Beaumarchais|Molière|Marivaux|Alfred de Musset
+Qui a écrit les « Essais » au XVIe siècle ?|Michel de Montaigne|François Rabelais|Blaise Pascal|René Descartes
+Qui a écrit « L’Amant », prix Goncourt 1984 ?|Marguerite Duras|Annie Ernaux|Françoise Sagan|Marguerite Yourcenar
+Quelle écrivaine française a reçu le prix Nobel de littérature 2022 ?|Annie Ernaux|Marguerite Duras|Amélie Nothomb|Leïla Slimani
+Quelle femme a été la première élue à l’Académie française, en 1980 ?|Marguerite Yourcenar|Simone de Beauvoir|Colette|Simone Veil
+Qui a écrit « Les Chants de Maldoror » ?|Lautréamont|Arthur Rimbaud|Gérard de Nerval|Alfred Jarry
+Qui a écrit « Ubu roi » ?|Alfred Jarry|Eugène Ionesco|Samuel Beckett|Jean Cocteau
+Qui a écrit « En attendant Godot » ?|Samuel Beckett|Eugène Ionesco|Jean Genet|Jean Anouilh
+Qui a écrit la pièce « Rhinocéros » (1959) ?|Eugène Ionesco|Samuel Beckett|Jean-Paul Sartre|Albert Camus
+Qui a écrit « Le Grand Meaulnes » ?|Alain-Fournier|Raymond Radiguet|André Gide|Romain Rolland
+Qui a écrit « Voyage au bout de la nuit » ?|Louis-Ferdinand Céline|André Malraux|Jean Giono|Henry de Montherlant
+Qui a écrit « La Condition humaine » ?|André Malraux|Albert Camus|Antoine de Saint-Exupéry|Jean-Paul Sartre
+Qui a écrit « Cent ans de solitude » ?|Gabriel García Márquez|Jorge Luis Borges|Pablo Neruda|Mario Vargas Llosa
+Qui a écrit « Guerre et Paix » ?|Léon Tolstoï|Fiodor Dostoïevski|Anton Tchekhov|Ivan Tourgueniev
+Qui a écrit « Crime et Châtiment » ?|Fiodor Dostoïevski|Léon Tolstoï|Nicolas Gogol|Alexandre Pouchkine
+Qui a écrit « La Divine Comédie » ?|Dante|Pétrarque|Boccace|Machiavel
+Qui a écrit « Le Prince » (1532) ?|Machiavel|Dante|Érasme|Thomas More
+Qui a peint « Le Radeau de La Méduse » ?|Théodore Géricault|Eugène Delacroix|Jacques-Louis David|Jean-Auguste-Dominique Ingres
+Qui a peint « Le Sacre de Napoléon » ?|Jacques-Louis David|Jean-Auguste-Dominique Ingres|Eugène Delacroix|Antoine-Jean Gros
+Quel tableau de Claude Monet a donné son nom à l’impressionnisme ?|Impression, soleil levant|Les Nymphéas|La Gare Saint-Lazare|Les Coquelicots
+Quel peintre post-impressionniste a fini sa vie en Polynésie ?|Paul Gauguin|Paul Cézanne|Henri de Toulouse-Lautrec|Georges Seurat
+Qui a peint « Un dimanche après-midi à l’île de la Grande Jatte » en pointillisme ?|Georges Seurat|Paul Signac|Camille Pissarro|Henri Matisse
+Quel architecte a conçu la pyramide du Louvre ?|Ieoh Ming Pei|Jean Nouvel|Renzo Piano|Le Corbusier
+## cult 2
+Combien d’arêtes a un cube ?|12|8|6|10
+Quel nombre s’écrit MMXXIV en chiffres romains ?|2024|2014|2026|1044
+Combien d’heures compte une semaine ?|168|144|172|160
+Quelle fête célèbre-t-on le 2 février avec des crêpes ?|La Chandeleur|Mardi gras|L’Épiphanie|La Toussaint
+Quelles sont les couleurs du drapeau allemand ?|Noir, rouge, or|Noir, blanc, rouge|Rouge, blanc, bleu|Noir, jaune, vert
+Quelle est la monnaie de l’Inde ?|La roupie|Le yuan|Le dinar|Le baht
+Combien de dominos compte un jeu classique double-six ?|28|24|32|36
+Quel coup d’échecs fait bouger le roi et une tour en même temps ?|Le roque|L’échec et mat|Le pat|La prise en passant
+Que signifie « RSVP » sur une invitation ?|Répondez s’il vous plaît|Rendez-vous sans prévenir|Réservé sur vos places|Rien sans votre présence
+Quel est le numéro d’appel d’urgence européen ?|112|911|115|999
+Quel numéro appelle-t-on pour joindre le SAMU en France ?|15|17|18|115
+Combien de cases compte un damier de dames internationales ?|100|64|81|144
+Quelle pièce d’échecs se déplace en forme de L ?|Le cavalier|Le fou|La tour|La dame
+Combien de feuilles a le trèfle porte-bonheur ?|4|3|5|6
+Quel est le plus petit nombre premier ?|2|1|0|3
+Combien font 2 puissance 10 ?|1 024|1 000|512|2 048
+Comment appelle-t-on les 50 ans de mariage ?|Les noces d’or|Les noces d’argent|Les noces de diamant|Les noces de platine
+Comment appelle-t-on les 25 ans de mariage ?|Les noces d’argent|Les noces d’or|Les noces de cristal|Les noces de perle
+Combien de zéros compte un milliard ?|9|6|12|8
+Quel monument parisien abrite le tombeau de Napoléon ?|Les Invalides|Le Panthéon|L’Arc de triomphe|La Madeleine
+Quel jeu de cartes utilise des « atouts » numérotés et « l’Excuse » ?|Le tarot|La belote|Le bridge|Le poker
+## cult 3
+Comment appelle-t-on les 60 ans de mariage ?|Les noces de diamant|Les noces d’or|Les noces de platine|Les noces de chêne
+Combien de faces a un dodécaèdre ?|12|10|20|8
+Combien font 13 × 17 ?|221|211|231|201
+Quelle est la racine carrée de 625 ?|25|15|35|45
+Comment appelle-t-on un polygone à 12 côtés ?|Un dodécagone|Un décagone|Un hendécagone|Un icosagone
+Que signifie le sigle « SNCF » ?|Société nationale des chemins de fer français|Service national de circulation ferroviaire|Société nouvelle des chemins de fer|Syndicat national des cheminots français
+Combien d’étoiles compte le drapeau de la Chine ?|5|1|4|6
+Quel pays a un drapeau qui n’est pas rectangulaire ?|Le Népal|Le Bhoutan|Le Japon|Le Vatican
+Quels sont les deux pays au drapeau carré ?|La Suisse et le Vatican|La Suisse et le Népal|Le Vatican et Monaco|Le Danemark et la Suisse
+Quelle œuvre sert d’hymne européen ?|L’« Ode à la joie » de Beethoven|« Le Beau Danube bleu » de Strauss|Le « Boléro » de Ravel|« La Marseillaise »
+Combien de lettres compte l’alphabet grec ?|24|26|22|28
+Quelle est la dernière lettre de l’alphabet grec ?|Oméga|Zêta|Psi|Epsilon
+Quel animal du zodiaque chinois correspond à l’année 2024 ?|Le Dragon|Le Serpent|Le Lapin|Le Tigre
+Quelle est la valeur arrondie du nombre d’or ?|1,618|3,141|2,718|1,414
+Combien vaut 0! (factorielle de zéro) ?|1|0|Rien, ce n’est pas défini|10
+Combien y a-t-il de nombres premiers inférieurs à 20 ?|8|6|7|9
+Combien de secondes compte une journée ?|86 400|36 000|72 000|100 000
+Combien de points vaut le valet d’atout à la belote ?|20|14|11|10
+Combien de points vaut le 9 d’atout à la belote ?|14|20|9|0
+Combien de cartes reçoit chaque joueur au début d’une partie de belote, avant la donne complémentaire ?|5|8|6|3
+Quel organisme international siège à Genève et gère la santé publique mondiale ?|L’OMS|L’UNESCO|L’OTAN|Le FMI
+Où siège l’UNESCO ?|À Paris|À Genève|À New York|À Bruxelles
+## tech 2
+Comment appelle-t-on le symbole « & » ?|L’esperluette|L’arobase|Le tilde|La barre oblique
+Quel raccourci annule la dernière action sous Windows ?|Ctrl + Z|Ctrl + Y|Ctrl + A|Ctrl + S
+Qui a cofondé Google avec Larry Page ?|Sergey Brin|Steve Wozniak|Paul Allen|Eric Schmidt
+Quel animal est la mascotte de Linux ?|Un manchot|Un renard|Un éléphant|Un chat
+Quel navigateur a pour logo un renard enroulé autour d’un globe ?|Firefox|Chrome|Safari|Edge
+Quelle plateforme de streaming musical est française ?|Deezer|Spotify|Tidal|SoundCloud
+Quelle entreprise a créé ChatGPT ?|OpenAI|Google|Microsoft|Meta
+Que désigne la « RAM » d’un ordinateur ?|La mémoire vive|Le disque dur|Le processeur|La carte graphique
+Quelle console portable Nintendo est sortie en 1989 ?|La Game Boy|La Game Gear|La Nintendo DS|La PSP
+Quelle console Nintendo de 2006 détectait les mouvements des manettes ?|La Wii|La Switch|La GameCube|La DS
+Dans quel jeu vidéo incarne-t-on des criminels à Los Santos ?|GTA V|Watch Dogs|Mafia|Saints Row
+Quel jeu mobile consiste à lancer des oiseaux sur des cochons ?|Angry Birds|Flappy Bird|Cut the Rope|Fruit Ninja
+Quel jeu de Riot Games oppose deux équipes de cinq « champions » ?|League of Legends|Dota 2|Overwatch|Smite
+Quelle société japonaise édite la série « Final Fantasy » ?|Square Enix|Capcom|Konami|Bandai Namco
+Comment s’appelle la princesse que Mario doit souvent sauver ?|Peach|Zelda|Daisy|Harmonie
+Comment appelle-t-on un faux message qui cherche à voler vos identifiants ?|L’hameçonnage|Le spam|Le cookie|Le streaming
+Quelle entreprise a créé le système iOS ?|Apple|Google|Microsoft|Samsung
+Quelle plateforme de streaming de jeux vidéo appartient à Amazon ?|Twitch|YouTube Gaming|Kick|Discord
+Comment s’appelle le petit fichier qu’un site enregistre dans votre navigateur ?|Un cookie|Un biscuit|Un patch|Un pixel
+Quelle entreprise a racheté Instagram en 2012 ?|Facebook|Google|Twitter|Snapchat
+Quelle entreprise finlandaise dominait le marché du téléphone portable au début des années 2000 ?|Nokia|Ericsson|Motorola|Siemens
+## tech 3
+En quelle année la première PlayStation est-elle sortie au Japon ?|1994|1996|1992|1998
+En quelle année Google a-t-il été fondé ?|1998|1994|2001|2004
+Quel langage de programmation doit son nom à une troupe d’humoristes britanniques ?|Python|Ruby|Java|Perl
+Qui est considérée comme la première programmeuse de l’histoire ?|Ada Lovelace|Grace Hopper|Margaret Hamilton|Hedy Lamarr
+Quel mathématicien britannique a contribué à casser le code Enigma ?|Alan Turing|John von Neumann|Charles Babbage|Claude Shannon
+Quel terminal français permettait dès 1982 de consulter l’annuaire et des services en ligne ?|Le Minitel|Le Bi-Bop|Le Tam-Tam|Le Tatoo
+Combien d’octets compte un kilo-octet selon le Système international ?|1 000|1 024|100|8 000
+Que signifie le « S » de « HTTPS » ?|Secure|Server|Simple|Speed
+Quel a été le premier navigateur web graphique à devenir populaire, en 1993 ?|Mosaic|Netscape|Internet Explorer|Opera
+Quel était le nom de Pac-Man à sa sortie au Japon ?|Puck-Man|Pakku-Man|Pac-Kun|Paku-Paku
+Quel jeu vidéo d’arcade de 1972 simulait le tennis de table ?|Pong|Tennis for Two|Breakout|Spacewar!
+Quel créateur japonais a imaginé Mario et Zelda ?|Shigeru Miyamoto|Hideo Kojima|Satoru Iwata|Yuji Naka
+Quel créateur est derrière la série « Metal Gear Solid » ?|Hideo Kojima|Shigeru Miyamoto|Hironobu Sakaguchi|Fumito Ueda
+Quel studio polonais a développé « The Witcher 3 » ?|CD Projekt Red|Techland|11 bit studios|People Can Fly
+Quelle console de Sega, sortie en 1998, fut sa dernière ?|La Dreamcast|La Saturn|La Mega Drive|La Master System
+Comment s’écrit le nombre 5 en binaire ?|101|110|111|100
+Combien de caractères pouvait contenir un tweet avant 2017 ?|140|160|280|120
+Que désigne le sigle « GPU » ?|Le processeur graphique|L’unité de puissance générale|La mémoire graphique|Le port USB général
+Que signifie l’acronyme « URL » ?|Uniform Resource Locator|Universal Remote Link|Unified Routing Language|User Resource Location
+Quelle cryptomonnaie a été créée par un mystérieux Satoshi Nakamoto ?|Le bitcoin|L’ether|Le dogecoin|Le litecoin
+Quel jeu du studio Mojang a été racheté par Microsoft en 2014 ?|Minecraft|Roblox|Terraria|Fortnite
+Que signifie « HTML » ?|HyperText Markup Language|High Tech Modern Language|Home Tool Markup Language|Hyper Transfer Mail Link
+`;
+
+  const parse = (t, lvl) => t.trim().split('\n').filter(l => l.trim()).map(l => { const a = l.split('|').map(x => x.trim()); a.lvl = lvl; return a; });
+  const CATS = RAW.map(c => ({ k: c.k, nom: c.nom, e: c.e, list: parse(c.q, 1) }));
+  PLUS.split(/^## /m).filter(b => b.trim()).forEach(b => {
+    const nl = b.indexOf('\n'), [k, lvl] = b.slice(0, nl).trim().split(/\s+/);
+    CATS.find(c => c.k === k).list.push(...parse(b.slice(nl + 1), +lvl));
+  });
   const ESTS = EST.trim().split('\n').map(l => { const [q, n, u] = l.split('|'); return { q: q.trim(), n: +n, u: (u || '').trim() }; });
   const byK = Object.fromEntries(CATS.map(c => [c.k, c]));
 
@@ -573,12 +1126,19 @@ Combien d’années dure un mandat présidentiel en France ?|5|ans
     const [k, i] = String(id).split('.');
     if (k === 'est') { const e = ESTS[+i]; return e && { id, t: 'est', cat: 'Estimation', e: '📏', q: e.q, n: e.n, u: e.u }; }
     const c = byK[k], l = c && c.list[+i];
-    return l && { id, t: 'qcm', cat: c.nom, e: c.e, q: l[0], a: l.slice(1, 5) };
+    return l && { id, t: 'qcm', cat: c.nom, e: c.e, q: l[0], a: l.slice(1, 5), lvl: l.lvl, libre: libreOk(l) };
   }
-  const ids = cats => (cats && cats.length ? cats : CATS.map(c => c.k)).filter(k => byK[k]).flatMap(k => byK[k].list.map((_, i) => k + '.' + i));
+  // en mode « réponse libre », on écarte les questions qui n'ont de sens qu'avec des propositions
+  function libreOk(l) {
+    const q = l[0], a = l[1];
+    if (/\b(ces|ceux-ci|celles-ci|parmi)\b|^Lequel|^Laquelle|^Quel accord|bonne orthographe|bonne forme|bien écrit|^Que (signifie|veut dire|désigne)|^Qu’est-ce qu|^Comment appelle-t-on (des|un|une|l’|la|le) (mots?|figure|expression|association|répétition|faux)/i.test(q)) return false;
+    return a.split(/\s+/).length <= 4 && a.length <= 28;
+  }
+  // lvl : 0 = tous niveaux, sinon 1 facile, 2 moyen, 3 difficile ; libre : seulement les questions jouables sans propositions
+  const ids = (cats, lvl, libre) => (cats && cats.length ? cats : CATS.map(c => c.k)).filter(k => byK[k]).flatMap(k => byK[k].list.map((l, i) => (!lvl || l.lvl === lvl) && (!libre || libreOk(l)) ? k + '.' + i : null).filter(Boolean));
   const estIds = () => ESTS.map((_, i) => 'est.' + i);
 
-  const Q = { CATS: CATS.map(c => ({ k: c.k, nom: c.nom, e: c.e, n: c.list.length })), get, ids, estIds, nEst: ESTS.length };
+  const Q = { CATS: CATS.map(c => ({ k: c.k, nom: c.nom, e: c.e, n: c.list.length })), get, ids, estIds, nEst: ESTS.length, NIV: ['Tous niveaux', 'Facile', 'Moyen', 'Difficile'] };
   root.Questions = Q;
   if (typeof module !== 'undefined') module.exports = Q;
 })(typeof window !== 'undefined' ? window : globalThis);

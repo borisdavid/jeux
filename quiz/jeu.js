@@ -7,9 +7,11 @@
   const BUZZ_MS = 8000;   // temps pour répondre après avoir buzzé
   const AUTO_MS = 9000;   // durée de l'écran de correction en enchaînement automatique
   const MAXP = 30;
-  const DEF = { mode: 'classique', n: 15, dur: 20, cats: null, est: true, auto: true };
+  const DEF = { mode: 'classique', n: 15, dur: 20, cats: null, est: true, auto: true, niv: 4 };
+  const NIV = ['Tous niveaux mélangés', 'Facile', 'Moyen', 'Difficile', 'De plus en plus dur'];
   const MODES = {
     classique: { nom: 'Classique', desc: 'Tout le monde répond, plus on est rapide, plus on marque.' },
+    libre: { nom: 'Réponse libre', desc: 'Aucune proposition : on tape sa réponse. Correction automatique tolérante aux fautes, l’hôte peut valider à la main.' },
     buzzer: { nom: 'Buzzer', desc: 'Le premier qui buzze répond seul. Une erreur coûte des points et passe la main.' }
   };
 
@@ -46,6 +48,7 @@
       if (k === 'n' && [5, 10, 15, 20, 30].includes(+v)) st.n = +v;
       if (k === 'dur' && [10, 15, 20, 30].includes(+v)) st.dur = +v;
       if (k === 'est' || k === 'auto') st[k] = !!v;
+      if (k === 'niv' && [0, 1, 2, 3, 4].includes(+v)) st.niv = +v;
       if (k === 'cats') st.cats = Array.isArray(v) && v.length ? v.slice(0, 20) : null;
     }
     return s;
@@ -65,10 +68,18 @@
     rnd = rnd || Math.random;
     if (!s.players.length) throw uerr('Il faut au moins un joueur.');
     const st = Object.assign({}, DEF, s.settings);
-    const pool = bank.ids(st.cats);
-    if (!pool.length) throw uerr('Aucune question dans ces catégories.');
-    const nEst = st.mode === 'classique' && st.est ? Math.round(st.n / 5) : 0;
-    const qcm = draw(s, pool, Math.min(st.n - nEst, pool.length), rnd);
+    const libre = st.mode === 'libre';
+    const nEst = st.mode !== 'buzzer' && st.est ? Math.round(st.n / 5) : 0, nq = st.n - nEst;
+    let qcm;
+    if (st.niv === 4) {
+      // progressif : un tiers de faciles, un tiers de moyennes, puis les difficiles
+      const k1 = Math.round(nq / 3), k2 = Math.round(2 * nq / 3);
+      qcm = [1, 2, 3].flatMap((l, j) => draw(s, bank.ids(st.cats, l, libre), [k1, k2 - k1, nq - k2][j], rnd));
+    } else {
+      const pool = bank.ids(st.cats, st.niv, libre);
+      qcm = draw(s, pool, Math.min(nq, pool.length), rnd);
+    }
+    if (!qcm.length) throw uerr('Aucune question dans ces catégories.');
     const est = nEst ? draw(s, bank.estIds(), nEst, rnd) : [];
     // estimations réparties dans la partie, jamais en premier
     const list = qcm.map(id => ({ id, o: shuffle([0, 1, 2, 3], rnd) }));
@@ -76,7 +87,7 @@
     s.used = s.used.concat(list.map(x => x.id)).slice(-2000);
     s.players.forEach(p => { p.score = 0; p.ok = 0; });
     s.parties = (s.parties || 0) + 1;
-    s.game = Object.assign({ n: s.parties, mode: st.mode, dur: st.dur, auto: st.auto, list, i: 0 }, fresh(now, st.dur));
+    s.game = Object.assign({ n: s.parties, mode: st.mode, niv: st.niv, dur: st.dur, auto: st.auto, list, i: 0 }, fresh(now, st.dur));
     return s;
   }
   function fresh(now, dur) {
@@ -96,7 +107,12 @@
     if (now < g.t0 - 500) throw uerr('Pas encore !');
     if (now > g.end + 1500) throw uerr('Trop tard !');
     const q = current(s, bank);
-    if (q.t === 'qcm') {
+    let ok;
+    if (q.t === 'qcm' && g.mode === 'libre') {
+      c = String(c || '').trim().slice(0, 60);
+      if (!c) throw uerr('Écris une réponse.');
+      ok = matches(q.a[0], c);
+    } else if (q.t === 'qcm') {
       if (g.mode === 'buzzer') throw uerr('Buzze d’abord !');
       if (![0, 1, 2, 3].includes(c)) throw uerr('Réponse invalide.');
     } else {
@@ -104,6 +120,7 @@
       if (!isFinite(c)) throw uerr('Entre un nombre.');
     }
     g.ans[id] = { c, t: Math.max(0, Math.min(g.dur * 1000, now - g.t0)) };
+    if (ok != null) g.ans[id].ok = ok;
     if (allAnswered(s)) reveal(s, bank, now);
     return s;
   }
@@ -154,12 +171,55 @@
         if (pts) g.gain[id] = pts;
       });
     } else if (g.mode !== 'buzzer') {
-      for (const id in g.ans) if (g.ans[id].c === 0) g.gain[id] = r10(P.max - (P.max - P.min) * g.ans[id].t / (g.dur * 1000));
+      for (const id in g.ans) if (g.mode === 'libre' ? g.ans[id].ok : g.ans[id].c === 0) g.gain[id] = speedPts(g, g.ans[id].t);
     }
     for (const id in g.gain) { const p = player(s, id); if (p) { p.score += g.gain[id]; if (g.gain[id] > 0) p.ok = (p.ok || 0) + 1; } }
     g.phase = 'reveal';
     g.nextAt = g.auto ? now + AUTO_MS : null;
     return s;
+  }
+
+  const speedPts = (g, t) => r10(P.max - (P.max - P.min) * t / (g.dur * 1000));
+
+  // réponse libre : l'hôte corrige à la main une réponse mal jugée (pendant la correction)
+  function setOk(s, id, ok) {
+    const g = s.game, a = g && g.ans[id], p = player(s, id);
+    if (!g || g.phase !== 'reveal' || g.mode !== 'libre' || !a || !p || typeof a.c !== 'string' || !!a.ok === !!ok) return s;
+    a.ok = !!ok; a.fix = true;
+    if (ok) { const pts = speedPts(g, a.t); g.gain[id] = pts; p.score += pts; p.ok = (p.ok || 0) + 1; }
+    else { p.score -= g.gain[id] || 0; delete g.gain[id]; p.ok = Math.max(0, (p.ok || 0) - 1); }
+    return s;
+  }
+
+  // compare une réponse tapée à la bonne réponse, en pardonnant accents, articles, majuscules et petites fautes
+  const ART = /^(le|la|les|l|un|une|des|du|de|d|au|aux|en|a|the|environ|vers)\s+/;
+  function norm(x) {
+    let t = String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+      .replace(/\(.*?\)/g, ' ').replace(/[’'`´\-.,;:!?«»"/]/g, ' ').replace(/\s+/g, ' ').trim();
+    let prev; do { prev = t; t = t.replace(ART, ''); } while (t !== prev);
+    return t;
+  }
+  function lev(a, b) {
+    if (Math.abs(a.length - b.length) > 3) return 9;
+    let d = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const n = [i];
+      for (let j = 1; j <= b.length; j++) n[j] = Math.min(d[j] + 1, n[j - 1] + 1, d[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      d = n;
+    }
+    return d[b.length];
+  }
+  const close = (a, b) => a === b || (a.length > 4 && lev(a, b) <= (a.length <= 6 ? 1 : a.length <= 12 ? 2 : 3));
+  function matches(answer, typed) {
+    const a = norm(answer), t = norm(typed);
+    if (!t) return false;
+    const na = a.replace(/\s/g, ''), nt = t.replace(/\s/g, '').replace(',', '.');
+    if (/^[\d.]+$/.test(na.replace(',', '.'))) return parseFloat(na.replace(',', '.')) === parseFloat(nt); // nombres : valeur exacte
+    if (close(a, t) || close(na, nt)) return true;
+    // noms propres : le dernier mot suffit (« Vinci », « Westphalie », « Wright »)
+    const w = a.split(' ');
+    if (w.length > 1) { const last = w[w.length - 1]; if (last.length >= 4 && !/^\d/.test(last) && close(last, t)) return true; }
+    return false;
   }
 
   function next(s, now) {
@@ -195,7 +255,7 @@
 
   const ranking = s => s.players.slice().sort((a, b) => b.score - a.score || (b.ok || 0) - (a.ok || 0));
 
-  const Quiz = { P, PREP, BUZZ_MS, AUTO_MS, MODES, DEF, newRoom, join, rename, removePlayer, setSettings, player, nameOf, start, current, orig, answer, buzz, buzzAnswer, reveal, next, pause, resume, skip, toLobby, due, tick, ranking, allAnswered };
+  const Quiz = { P, NIV, matches, setOk, PREP, BUZZ_MS, AUTO_MS, MODES, DEF, newRoom, join, rename, removePlayer, setSettings, player, nameOf, start, current, orig, answer, buzz, buzzAnswer, reveal, next, pause, resume, skip, toLobby, due, tick, ranking, allAnswered };
   root.Quiz = Quiz;
   if (typeof module !== 'undefined') module.exports = Quiz;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -10,7 +10,8 @@ const disp = (s, origIdx) => s.game.list[s.game.i].o.indexOf(origIdx); // positi
 const seen = new Set();
 for (const id of B.ids()) { const q = B.get(id); assert.strictEqual(q.a.length, 4, id); assert.strictEqual(new Set(q.a).size, 4, id); assert.ok(!seen.has(q.q), 'doublon ' + q.q); seen.add(q.q); }
 for (const id of B.estIds()) assert.ok(isFinite(B.get(id).n), id);
-assert.ok(B.ids().length >= 400 && B.CATS.length >= 10);
+assert.ok(B.ids().length >= 1000 && B.CATS.length >= 12);
+for (const l of [1, 2, 3]) assert.ok(B.ids(null, l).length >= 240, 'niveau ' + l);
 
 // joueurs
 assert.throws(() => Q.join(mk(2), 'x', 'alice'), /déjà pris/);
@@ -95,5 +96,34 @@ assert.throws(() => Q.join(mk(2), 'x', 'alice'), /déjà pris/);
 
 // les estimations ne sortent pas en mode buzzer ; réglages invalides ignorés
 { const s = mk(2); Q.setSettings(s, { mode: 'buzzer', n: 7, dur: 3 }); assert.strictEqual(s.settings.n, 15); Q.start(s, B, 0, rnd); assert.ok(s.game.list.every(x => !x.id.startsWith('est.'))); }
+
+// niveaux : progressif = faciles, puis moyennes, puis difficiles
+{
+  const s = mk(2); Q.setSettings(s, { n: 15, est: false }); Q.start(s, B, 0, rnd);
+  const lv = s.game.list.map(x => B.get(x.id).lvl);
+  assert.deepStrictEqual(lv, [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3]);
+  Q.setSettings(s, { niv: 3 }); Q.start(s, B, 0, rnd);
+  assert.ok(s.game.list.every(x => B.get(x.id).lvl === 3));
+}
+
+// réponse libre
+{
+  assert.ok(Q.matches('Léonard de Vinci', 'de vinci') && Q.matches('Le mercure', 'Mercur') && Q.matches('1 440', '1440') && Q.matches('Brasília', 'brasilia'));
+  assert.ok(!Q.matches('Canberra', 'Sydney') && !Q.matches('1 440', '1400') && !Q.matches('Mars', 'Mari'));
+  const s = mk(3); Q.setSettings(s, { mode: 'libre', n: 10, est: false, niv: 0 }); Q.start(s, B, 0, rnd);
+  const g = s.game;
+  assert.ok(g.list.every(x => B.get(x.id).libre));
+  const q = Q.current(s, B);
+  Q.answer(s, B, 'p0', q.a[0].toUpperCase(), g.t0);     // juste
+  Q.answer(s, B, 'p1', 'zzzz', g.t0 + 1000);            // faux
+  Q.answer(s, B, 'p2', q.a[1], g.t0 + 2000);            // mauvaise proposition
+  assert.strictEqual(g.phase, 'reveal');
+  assert.deepStrictEqual(s.players.map(p => p.score), [1000, 0, 0]);
+  Q.setOk(s, 'p1', true);                               // l'hôte accepte
+  assert.strictEqual(s.players[1].score, 980);
+  Q.setOk(s, 'p0', false);                              // et en refuse une
+  assert.strictEqual(s.players[0].score, 0);
+  assert.ok(!g.gain.p0);
+}
 
 console.log('quiz : tous les tests passent');

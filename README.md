@@ -6,7 +6,7 @@ Trois applis web gratuites, sans installation : chacun ouvre le lien sur son té
 |---|---|---|---|
 | **Tapis** · jetons de poker virtuels | https://borisdavid.github.io/jeux/table-poker/ | `table-poker/spectateur.html#CODE` (lien dans le menu de la table) | [docs/tapis.md](docs/tapis.md) |
 | **Faux-Semblant** · jeu de mots à imposteurs | https://borisdavid.github.io/jeux/mots/ | `mots/tv.html#CODE` (bouton « Écran TV ») | [docs/faux-semblant.md](docs/faux-semblant.md) |
-| **Ça Buzze !** · quiz multijoueur | https://borisdavid.github.io/jeux/quiz/ | `quiz/tv.html#CODE` (bouton « Écran TV ») | [docs/quiz.md](docs/quiz.md) |
+| **Ça Buzze !** · quiz multijoueur (1 000 questions, 3 niveaux) | https://borisdavid.github.io/jeux/quiz/ | `quiz/tv.html#CODE` (bouton « Écran TV ») | [docs/quiz.md](docs/quiz.md) |
 
 Page d’accueil avec tous les jeux : https://borisdavid.github.io/jeux/ (les anciens liens de table `jeux/#CODE` redirigent vers `table-poker/`).
 

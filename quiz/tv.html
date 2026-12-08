@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     const cats = st.cats && st.cats.length ? B.CATS.filter(c => st.cats.includes(c.k)) : null;
     return `<div class="kicker">Le salon</div><div class="q">Scannez le QR code pour rejoindre le quiz !</div>
       <div class="grid">${S.players.map(p => `<div class="p pop">${av(p.id)}${esc(p.name)}</div>`).join('')}</div>
-      <div style="margin-top:auto;font-size:2.6vmin" class="mut">Mode <b style="color:var(--ink)">${Q.MODES[st.mode].nom}</b> · ${st.n} questions · ${st.dur} s par question<br>${cats ? cats.map(c => c.e + ' ' + esc(c.nom)).join(' · ') : 'Toutes les catégories'}</div>`;
+      <div style="margin-top:auto;font-size:2.6vmin" class="mut">Mode <b style="color:var(--ink)">${Q.MODES[st.mode].nom}</b> · ${Q.NIV[st.niv]} · ${st.n} questions · ${st.dur} s par question<br>${cats ? cats.map(c => c.e + ' ' + esc(c.nom)).join(' · ') : 'Toutes les catégories'}</div>`;
   }
 
   const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
@@ -126,7 +126,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
         <div class="pod">${[1, 0, 2].map(i => ps[i] ? `<div class="p${i + 1} pop"><div style="font-size:6vmin">${['🥇', '🥈', '🥉'][i]}</div><b>${esc(ps[i].name)}</b>${ps[i].score.toLocaleString('fr-FR')} pts<br><span style="opacity:.7">${ps[i].ok || 0} bonnes réponses</span></div>` : '').join('')}</div>`;
     }
     const q = Q.current(S, B), t = now();
-    let h = `<div class="kicker">Question ${g.i + 1}/${g.list.length} · ${q.e} ${esc(q.cat)}${g.mode === 'buzzer' ? ' · buzzer' : ''}</div>`;
+    let h = `<div class="kicker">Question ${g.i + 1}/${g.list.length} · ${q.e} ${esc(q.cat)}${q.lvl ? ' · ' + Q.NIV[q.lvl] : ''}${g.mode === 'buzzer' ? ' · buzzer' : g.mode === 'libre' ? ' · réponse libre' : ''}</div>`;
     h += `<div class="q pop">${esc(q.q)}</div>`;
     if (g.phase === 'question') {
       if (t < g.t0) return h + `<div class="count" data-until="${g.t0}" data-span="1">${Math.ceil((g.t0 - t) / 1000)}</div>`;
@@ -137,12 +137,18 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
       const done = Object.keys(g.ans);
       const who = `<div class="who">${S.players.map(p => `<span title="${esc(p.name)}" style="opacity:${g.ans[p.id] ? 1 : .25}">${av(p.id)}</span>`).join('')}<span class="mut" style="align-self:center;margin-left:1vmin;font-size:2.4vmin">${done.length}/${S.players.length} ont répondu</span></div>`;
       if (q.t === 'est') return h + `<div class="banner"><div class="big">📏 Estimation</div><p class="mut" style="font-size:2.8vmin;margin:1.4vmin 0 0">Tapez un nombre sur votre téléphone (en ${esc(q.u || 'chiffres')}). Le plus proche gagne !</p></div>${who}${timer(g.end, g.dur * 1000)}`;
+      if (g.mode === 'libre') return h + `<div class="banner"><div class="big">✍️ À vos claviers !</div><p class="mut" style="font-size:2.8vmin;margin:1.4vmin 0 0">Pas de propositions : tapez votre réponse sur votre téléphone.</p></div>${who}${timer(g.end, g.dur * 1000)}`;
       return h + `<div class="ans">${[0, 1, 2, 3].map(k => { const o = Q.orig(S, k); return `<div class="opt o${k}"><b>${LET[k]}</b><span>${esc(q.a[o])}</span></div>`; }).join('')}</div>${who}${timer(g.end, g.dur * 1000)}`;
     }
     // correction
     if (q.t === 'est') {
       return h + `<div class="banner pop ok"><div class="mut" style="font-size:3vmin;color:var(--ink)">La réponse</div><div class="big">${fmt(q.n)} ${esc(q.u)}</div></div>
         <ul class="score" style="font-size:3vmin">${(g.rank || []).slice(0, 5).map((id, i) => `<li style="font-size:3vmin"><span class="mut">${i + 1}</span>${av(id)}<span class="grow">${nm(id)}</span><span>${fmt(g.ans[id].c)}</span><span class="pts">${g.gain[id] ? '+' + g.gain[id] : ''}</span></li>`).join('') || '<li class="mut">Personne n’a répondu.</li>'}</ul>${next(g)}`;
+    }
+    if (g.mode === 'libre') {
+      const ids = S.players.map(p => p.id).filter(id => g.ans[id]);
+      return h + `<div class="banner pop ok"><div class="mut" style="font-size:3vmin;color:var(--ink)">La réponse</div><div class="big">${esc(q.a[0])}</div></div>
+        <div class="grid" style="margin-top:2vmin">${ids.map(id => `<div class="p" style="border-color:${g.ans[id].ok ? 'var(--ok)' : 'var(--ko)'}">${av(id)}<span>${nm(id)} <span class="mut">· ${esc(g.ans[id].c)}</span></span><b style="color:${g.ans[id].ok ? 'var(--ok)' : 'var(--ko)'}">${g.ans[id].ok ? '✓' : '✗'}</b></div>`).join('') || '<span class="mut">Personne n’a répondu.</span>'}</div>${next(g)}`;
     }
     const cnt = [0, 0, 0, 0]; Object.values(g.ans).forEach(a => { if (a.c >= 0) cnt[a.c]++; });
     const tot = Math.max(1, Object.keys(g.ans).length);
