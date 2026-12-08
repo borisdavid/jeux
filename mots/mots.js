@@ -417,6 +417,32 @@
     ['Saiyan', 'Namek'], ['Terrien', 'Androïde'], ['Dragon Ball Z', 'Dragon Ball GT'], ['Dragon Ball Super', 'Dragon Ball Daima'], ['Akira Toriyama', 'Toyotarō'],
     ['Cha-La Head-Cha-La', 'Générique de Dragon Ball'], ['Club Dorothée', 'Récré A2'], ['Dragon Ball Sparking', 'Dragon Ball FighterZ'], ['Puissance de combat', 'Niveau de ki'], ['Aura', 'Énergie']
   ];
+
+  PAIRES['Dragon Ball'] = PAIRES['Dragon Ball'].concat([
+    // personnages
+    ['Sangoku enfant', 'Sangoku adulte'], ['Gohan enfant', 'Great Saiyaman'], ['Vegeta', 'Majin Vegeta'], ['Trunks enfant', 'Goten enfant'], ['Bra', 'Pan'],
+    ['Lunch', 'Lunch blonde'], ['Yajirobe', 'Karin'], ['Upa', 'Bora'], ['Arale', 'Senbei Norimaki'], ['Pilaf', 'Mai'],
+    ['Shû', 'Mai'], ['Armée du Ruban Rouge', 'Patrouille galactique'], ['Général Blue', 'Colonel Silver'], ['Commandant Red', 'Docteur Gero'], ['Sergent Metallic', 'C-8'],
+    ['Tambourine', 'Piccolo Daimaô'], ['Garlic Jr.', 'Turles'], ['Slug', 'Janemba'], ['Bojack', 'Hildegarn'], ['Paragus', 'Gine'],
+    ['Roi Vegeta', 'Tarble'], ['Kakarot', 'Sangoku'], ['Recoome', 'Burter'], ['Jeice', 'Guldo'], ['Commando Ginyu', 'Forces spéciales'],
+    ['Cui', 'Appule'], ['Roi Cold', 'Freezer'], ['Golden Freezer', 'Black Freezer'], ['Cell imparfait', 'Cell parfait'], ['Cell Jr.', 'Saibaman'],
+    ['Super Boo', 'Kid Boo'], ['Majin Boo gros', 'Boo maigre'], ['Spopovich', 'Yamu'], ['Kibito', 'Kibitoshin'], ['Kaioshin de l’Est', 'Vieux Kaioshin'],
+    ['Champa', 'Vados'], ['Cabba', 'Caulifla'], ['Kale', 'Kefla'], ['Toppo', 'Dyspo'], ['Grand Prêtre', 'Daishinkan'],
+    ['Merus', 'Moro'], ['Granolah', 'Gas'], ['Gamma 1', 'Gamma 2'], ['Orange Piccolo', 'Gohan Beast'], ['Docteur Hedo', 'Magenta'],
+    ['Fu', 'Mira'], ['Towa', 'Démon Dabura'], ['Glorio', 'Gomah'], ['Neva', 'Shin'], ['Panzy', 'Kaioshin miniature'],
+    ['Super 17', 'Hell Fighter 17'], ['Uub', 'Boo réincarné'], ['Goku Jr.', 'Vegeta Jr.'], ['Ryu Shenron', 'Ombre de dragon'], ['Giru', 'Arale'],
+    // techniques et formes
+    ['Kaioken x10', 'Kaioken x20'], ['Super Saiyan Rosé', 'Super Saiyan Blue Évolution'], ['Majin', 'Contrôle de Babidi'], ['Golden Form', 'Forme finale'], ['Forme parfaite', 'Forme imparfaite'],
+    ['Super Kamehameha', 'Kamehameha x10'], ['Final Shine', 'Big Bang Kamehameha'], ['Death Ball', 'Supernova'], ['Destructeur de disque', 'Kienzan double'], ['Death Beam', 'Rayon de Dodoria'],
+    ['Super Ghost Kamikaze', 'Galactic Donut'], ['Kikoho', 'Shin Kikoho'], ['Bakuhatsuha', 'Kiai'], ['Zanzoken', 'Image rémanente'], ['Body Change', 'Fusion par absorption'],
+    ['Hakai', 'Effacement de Zeno'], ['Mafuba', 'Piège Mafuba'], ['Régénération', 'Absorption'], ['Autodestruction', 'Explosion de Vegeta'], ['Bukujutsu', 'Lévitation'],
+    // objets, lieux, événements
+    ['Capsule Hoi-Poi', 'Capsule de vaisseau'], ['Vaisseau de Bulma', 'Navette de Freezer'], ['Bracelet de Kaio', 'Halo'], ['Chemin du serpent', 'Palais d’Enma'], ['Planète de Kaio', 'Planète des Kaioshin'],
+    ['Palais de Dieu', 'Tour de Karin'], ['Village Pingouin', 'West City'], ['Montagne Paozu', 'Kame House'], ['Île de Tortue Géniale', 'Île des Gros Poissons'], ['Planète Beerus', 'Planète Zeno'],
+    ['Arc Saiyan', 'Arc Namek'], ['Arc Cell', 'Arc Boo'], ['Arc Freezer', 'Arc Freezer ressuscité'], ['Arc Black Goku', 'Arc Moro'], ['Fusion de Zamasu', 'Zamasu immortel'],
+    ['Super Dragon Balls', 'Dragon Balls noires'], ['Dragon Balls de Namek', 'Dragon Balls de la Terre'], ['Vœu de Pilaf', 'Vœu d’Oolong'], ['Uniforme de la tortue', 'Tenue de Vegeta'], ['Carapace de Tortue Géniale', 'Poids d’entraînement'],
+    ['Gravité x100', 'Chambre de gravité'], ['Sablier de la Salle du temps', 'Porte de la Salle du temps'], ['Patrick Borg', 'Éric Legrand'], ['Dragon Ball Évolution', 'Film live américain'], ['Battle of Gods', 'La Résurrection de F']
+  ]);
   const LISTE = [];
   for (const cat in PAIRES) for (const p of PAIRES[cat]) LISTE.push({ cat, a: p[0], b: p[1] });
   const api = { PAIRES, LISTE, CATS: Object.keys(PAIRES) };

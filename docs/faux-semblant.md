@@ -39,7 +39,7 @@ Les scores s’additionnent de manche en manche.
 
 ## Catégories de mots
 
-1 525 paires réparties en 27 catégories, à choisir dans le salon avant de lancer (une, plusieurs, ou « Toutes ») :
+1 625 paires réparties en 27 catégories, à choisir dans le salon avant de lancer (une, plusieurs, ou « Toutes ») :
 Cuisine, Boissons, Maison & objets, Vêtements, Animaux, Métiers & gens, Lieux, Transports, Loisirs & sport, Fêtes & moments, Imaginaire & écrans, Nature & météo, Corps & santé, École & bureau, Musique & spectacles, Pays & villes, Soirée & apéro, Enfance, et côté geek : Anime & manga, Jeux vidéo, Musique & artistes, Films & séries, Super-héros & fantasy, Internet & réseaux, Sciences & espace, Sport & champions, Dragon Ball.
 
 Une paire déjà jouée ne revient pas tant que les catégories choisies ne sont pas épuisées. La liste est dans [`mots/mots.js`](../mots/mots.js).
