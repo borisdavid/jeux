@@ -315,6 +315,7 @@
         <button data-a="share">Inviter des joueurs (lien)</button>
         <button data-a="undo" ${S.prev ? '' : 'disabled'}>Annuler la dernière action</button>
         ${host ? '<button data-a="settings">Modifier les blindes et le tapis de recave</button>' : ''}
+        <a class="lnk" href="spectateur.html${esc(location.search)}#${esc(S.code)}" target="_blank" rel="noopener">Écran spectateur (à ouvrir sur une TV ou un ordi)</a>
         <button data-a="history">Historique</button>
         ${S.hand ? '<button data-a="cancelhand">Annuler la main en cours (rendre les mises)</button>' : ''}
         <button data-a="leave">Quitter la table sur ce téléphone</button>
