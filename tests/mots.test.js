@@ -84,3 +84,14 @@ assert.strictEqual(J.norm('le Le Parrain'), J.norm('Le Parrain'));
 assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
 // toutes les paires : deux mots distincts, même une fois normalisés
 { const M = require('../mots/mots.js'); for (const p of M.LISTE) assert.notStrictEqual(J.norm(p.a), J.norm(p.b), p.a + ' / ' + p.b); console.log('OK : ' + M.LISTE.length + ' paires'); }
+// plusieurs tours d'indices avant le vote
+{ const s = mk(4); s.settings.tours = 2; J.startRound(s, rnd); J.startClues(s);
+  const first = s.round.order.slice();
+  for (const id of first) J.clue(s, id, 'a' + id);
+  assert.strictEqual(s.round.phase, 'clues'); assert.strictEqual(s.round.pass, 2); assert.strictEqual(s.round.turn, 0);
+  for (const id of first) J.clue(s, id, 'b' + id);
+  assert.strictEqual(s.round.phase, 'vote');
+  assert.strictEqual(s.round.clues[first[0]], 'a' + first[0] + ' · b' + first[0]);
+  voteAll(s, s.round.alive[0]); if (s.round.phase === 'guess') J.guess(s, s.round.last.id, 'x');
+  if (s.round.phase === 'result') { J.nextLap(s); assert.strictEqual(s.round.pass, 1); }
+  console.log('OK : tours d’indices'); }

@@ -30,7 +30,7 @@
   function words(s) { return s.round ? dec(s.round.words, 'mots' + s.round.n + s.code) : null; }
 
   function newRoom(code, hostId, name, now) {
-    return { v: 1, code, hostId, created: now || Date.now(), players: [{ id: hostId, name: clean(name), score: 0 }], settings: { sosies: null, fantome: null, cats: null }, used: [], round: null, manches: 0 };
+    return { v: 1, code, hostId, created: now || Date.now(), players: [{ id: hostId, name: clean(name), score: 0 }], settings: { sosies: null, fantome: null, cats: null, tours: 1 }, used: [], round: null, manches: 0 };
   }
   function clean(n) { n = String(n || '').trim().replace(/\s+/g, ' ').slice(0, 18); if (!n) throw err('Choisis un prénom.'); return n; }
 
@@ -106,7 +106,7 @@
     s.round = {
       n, phase: 'reveal', compo: c, cat: w.cat,
       words: enc(w, 'mots' + n + s.code), sec,
-      alive: ids.slice(), order, turn: 0, lap: 1, clues: {}, history: [],
+      alive: ids.slice(), order, turn: 0, pass: 1, tours: tours(s), lap: 1, clues: {}, history: [],
       seen: {}, votes: {}, candidates: null, out: [], last: null, guess: null, winner: null, gains: null
     };
     return s;
@@ -131,11 +131,17 @@
     const cur = r.order[r.turn];
     if (!force && cur !== id) throw err('Ce n’est pas ton tour de parler.');
     text = String(text || '').trim().slice(0, 40);
-    r.clues[cur] = text;
+    // plusieurs tours d'indices avant le vote : les indices s'ajoutent les uns aux autres
+    r.clues[cur] = r.pass > 1 && r.clues[cur] != null ? [r.clues[cur], text].filter(Boolean).join(' · ') : text;
     r.turn++;
-    if (r.turn >= r.order.length) toVote(s);
+    if (r.turn >= r.order.length) {
+      if ((r.pass || 1) < (r.tours || 1)) { r.pass = (r.pass || 1) + 1; r.turn = 0; }
+      else toVote(s);
+    }
     return s;
   }
+
+  function tours(s) { const t = +((s.settings || {}).tours || 1); return Math.min(3, Math.max(1, t)); }
 
   function toVote(s) {
     const r = R(s);
@@ -256,7 +262,7 @@
     const order = [];
     for (let i = 1; i <= all.length; i++) { const id = all[(start + i) % all.length]; if (r.alive.includes(id)) order.push(id); }
     r.order = order.length ? order : r.alive.slice();
-    r.turn = 0; r.lap++; r.clues = {}; r.votes = {}; r.candidates = null; r.last = null; r.guess = null;
+    r.turn = 0; r.pass = 1; r.lap++; r.clues = {}; r.votes = {}; r.candidates = null; r.last = null; r.guess = null;
     r.phase = 'clues';
     return s;
   }
@@ -290,6 +296,6 @@
   function toLobby(s) { s.round = null; return s; }
   function resetScores(s) { s.players.forEach(p => { p.score = 0; }); return s; }
 
-  const api = { ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
+  const api = { tours, ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Jeu = api;
 })(this);

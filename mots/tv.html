@@ -77,13 +77,13 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     if (!r) return `<div class="phase">Le salon</div><div class="title">On attend les joueurs…</div>
       <div class="grid">${S.players.map(p => `<div class="p">${av(p.id)}<span class="grow">${esc(p.name)}</span></div>`).join('')}</div>
       <p class="mut" style="font-size:2.4vmin;margin-top:4vmin">Ouvrez le lien sur votre téléphone ou scannez le QR code, puis lancez la partie.</p>`;
-    let h = `<div class="phase">Manche ${r.n}${r.phase !== 'end' && r.phase !== 'reveal' ? ' · tour ' + r.lap : ''} · thème ${esc(r.cat)}</div>`;
+    let h = `<div class="phase">Manche ${r.n}${r.phase !== 'end' && r.phase !== 'reveal' ? ' · vote n°' + r.lap : ''} · thème ${esc(r.cat)}</div>`;
     const c = r.compo;
     const compo = `<p class="mut" style="font-size:2.2vmin">${c.init} Initiés · ${c.sosies} Sosie${c.sosies > 1 ? 's' : ''}${c.fantome ? ' · 1 Fantôme' : ''} · encore en jeu : ${r.alive.length}</p>`;
     if (r.phase === 'reveal') h += `<div class="title">Chacun regarde son mot en secret</div><div class="grid">${r.alive.map(id => `<div class="p ${r.seen[id] ? '' : 'dim'}">${av(id)}<span class="grow">${nm(id)}</span>${r.seen[id] ? '✓' : '…'}</div>`).join('')}</div>`;
     if (r.phase === 'clues') {
-      h += `<div class="title">À ${nm(r.order[r.turn])} de donner un indice</div>${compo}`;
-      h += `<div class="grid">${r.order.map((id, i) => `<div class="p ${i === r.turn ? 'cur' : i > r.turn ? 'dim' : ''}">${av(id)}<span class="grow">${nm(id)}${i < r.turn && r.clues[id] ? `<span class="clue">« ${esc(r.clues[id])} »</span>` : ''}</span></div>`).join('')}</div>`;
+      h += `<div class="title">À ${nm(r.order[r.turn])} de donner un indice</div>${(r.tours || 1) > 1 ? `<p class="phase" style="color:var(--coral)">Tour d’indices ${r.pass || 1} sur ${r.tours} avant le vote</p>` : ''}${compo}`;
+      h += `<div class="grid">${r.order.map((id, i) => `<div class="p ${i === r.turn ? 'cur' : i > r.turn ? 'dim' : ''}">${av(id)}<span class="grow">${nm(id)}${r.clues[id] ? `<span class="clue">« ${esc(r.clues[id])} »</span>` : ''}</span></div>`).join('')}</div>`;
       h += outList(r);
     }
     if (r.phase === 'vote') {
