@@ -51,7 +51,62 @@
       commit(st => E.addPlayer(st, myId, n)); return;
     }
     pendingName = null;
+    vcSync();
     render();
+  }
+
+  /* ---------- Cartes virtuelles ---------- */
+  const VC = window.Cards;
+  let myPub = null;
+  if (VC && window.crypto && crypto.subtle) VC.myKeys().then(k => { myPub = k.pub; vcSync(); }).catch(() => {});
+  const vcOn = () => S && S.settings.cards === 'virtuelles';
+  // déchiffre mes cartes et le tableau de la main en cours (gardés en mémoire, jamais diffusés)
+  function vcDecrypt() {
+    const h = S && S.hand;
+    if (!h || !h.vc || !VC) return;
+    const k = S.handNo + ':' + h.vc.eph;
+    if (ui.vcKey === k) return;
+    ui.vcKey = k; ui.hole = null; ui.boardSecret = null; ui.peek = false;
+    if (h.vc.hole[myId]) VC.open(h.vc.eph, h.vc.hole[myId]).then(c => { if (ui.vcKey === k) { ui.hole = c; render(); vcSync(); } }).catch(() => {});
+    if (h.vc.board[myId]) VC.open(h.vc.eph, h.vc.board[myId]).then(c => { if (ui.vcKey === k) { ui.boardSecret = c; vcSync(); } }).catch(() => {});
+  }
+  // tâches automatiques : publier ma clé, retourner le tableau au bon moment, montrer mes cartes à l'abattage
+  function vcSync() {
+    if (!S || !room) return;
+    vcDecrypt();
+    const me = E.player(S, myId), h = S.hand;
+    if (me && myPub && me.pub !== myPub && ui.pubSent !== myPub) { ui.pubSent = myPub; commit(s => E.setPub(s, myId, myPub), { quiet: true, keepPrev: true }).then(ok => { if (!ok) ui.pubSent = null; }); return; }
+    if (!h || !h.vc) return;
+    const need = E.BOARD_CARDS[h.street] || 0;
+    if (ui.boardSecret && (h.board || []).length < need) { const b = ui.boardSecret; commit(s => E.revealBoard(s, b), { quiet: true, keepPrev: true }); return; }
+    if (h.street === 'showdown' && ui.hole && h.order.includes(myId) && !h.folded[myId] && !(h.shown || {})[myId] && (h.board || []).length >= 5) {
+      const c = ui.hole; commit(s => E.showCards(s, myId, c), { quiet: true, keepPrev: true });
+    }
+  }
+  // meilleure main de chaque joueur dont les cartes sont montrées
+  function handScores(h) {
+    const out = {};
+    if (!h || !VC || (h.board || []).length < 5) return out;
+    for (const id in h.shown || {}) out[id] = VC.best(h.shown[id].concat(h.board));
+    return out;
+  }
+  function suggestWinners(h) {
+    const sc = handScores(h);
+    return h.pots.map(p => {
+      if (p.winners) return p.winners;
+      if (p.elig.some(id => !sc[id])) return null;
+      let best = null; p.elig.forEach(id => { if (!best || VC.cmp(sc[id], best) > 0) best = sc[id]; });
+      return p.elig.filter(id => VC.cmp(sc[id], best) === 0);
+    });
+  }
+  async function dealAndStart() {
+    const order = E.nextOrder(S);
+    const missing = order.map(id => E.player(S, id)).filter(p => !p.pub);
+    if (missing.length) return toast(missing.map(p => p.name).join(', ') + ' doi' + (missing.length > 1 ? 'vent' : 't') + ' ouvrir ou recharger l’appli pour recevoir des cartes virtuelles.');
+    let vc;
+    try { vc = await VC.deal(order.map(id => ({ id, pub: E.player(S, id).pub }))); }
+    catch (e) { return toast('Distribution impossible sur ce navigateur.'); }
+    commit(s => { if (E.nextOrder(s).join() !== order.join()) { const e = new Error('La table a changé pendant la distribution, réessaie.'); e.user = true; throw e; } E.startHand(s, Date.now(), vc); });
   }
 
   // Applique une modification à l'état le plus récent puis la diffuse à toute la table.
@@ -63,12 +118,14 @@
       const base = clone(cur); delete base.prev;
       const next = clone(base);
       fn(next);
-      if (!opts.noUndo) next.prev = JSON.stringify(base);
+      if (opts.keepPrev) { if (cur.prev) next.prev = cur.prev; }
+      else if (!opts.noUndo) next.prev = JSON.stringify(base);
       next.v = cur.v + 1; next.ts = Date.now();
       return next;
     }).then(r => {
       if (!r.ok) { if (!opts.quiet && r.error) toast(r.error.user ? r.error.message : 'Erreur : ' + (r.error.message || r.error)); return false; }
-      ui.raise = false; ui.winners = {}; render();
+      if (!opts.keepPrev) { ui.raise = false; ui.winners = {}; } // les tâches automatiques ne ferment pas le panneau de relance
+      render();
       return true;
     });
   }
@@ -201,6 +258,8 @@
         </div>
         <label for="nmode">Type de partie</label>
         <select id="nmode"><option value="cash">Partie libre (blindes fixes)</option><option value="tournoi">Tournoi (blindes qui montent toutes les 15 min)</option></select>
+        <label for="ncards">Cartes</label>
+        <select id="ncards"><option value="physiques">Physiques (on a un jeu de cartes)</option><option value="virtuelles">Virtuelles (pas de cartes : distribuées sur les téléphones)</option></select>
         <label for="npw">Mot de passe <span style="opacity:.7">(facultatif)</span></label>
         <input id="npw" autocomplete="off" autocapitalize="none" placeholder="Pour que personne d’autre n’entre">
         <button class="primary mt big">Créer la table</button>
@@ -227,7 +286,7 @@
       const n = document.getElementById('nn').value.trim();
       if (!n) return toast('Entre ton prénom.');
       store.set('name', n);
-      const s = E.newRoom('', myId, { stack: +document.getElementById('ns').value || 1000, sb: +document.getElementById('nsb').value || 0, bb: +document.getElementById('nbb').value || 10, mode: document.getElementById('nmode').value });
+      const s = E.newRoom('', myId, { stack: +document.getElementById('ns').value || 1000, sb: +document.getElementById('nsb').value || 0, bb: +document.getElementById('nbb').value || 10, mode: document.getElementById('nmode').value, cards: document.getElementById('ncards').value });
       try { E.setSettings(s, s.settings); } catch (er) { return toast(er.message); }
       s.log = []; E.addPlayer(s, myId, n); s.v = 1; s.ts = Date.now();
       createRoom(s, document.getElementById('npw').value.trim());
@@ -285,9 +344,15 @@
       else if (!h && p.stack === 0) { const el = (S.elim || []).find(e => e.id === p.id); sub = el ? 'éliminé(e) · ' + el.place + 'e' : 'plus de jetons'; }
       else if (inH && h.street !== 'showdown' && h.acted[p.id] && (h.bet[p.id] || 0) === 0) sub = 'check';
       const bet = inH && h.bet[p.id] ? 'mise ' + fmt(h.bet[p.id]) : '';
+      const shownSrc = h ? (h.shown || {}) : (S.last && S.last.shown) || {};
+      const boardSrc = h ? h.board : S.last && S.last.board;
+      if (VC && shownSrc[p.id]) {
+        const sc = boardSrc && boardSrc.length >= 5 ? VC.best(shownSrc[p.id].concat(boardSrc)) : null;
+        sub = shownSrc[p.id].map(c => VC.text(c)).join(' ') + (sc ? ' · ' + VC.name(sc) : '');
+      }
       return `<li class="pl ${h && h.toAct === p.id ? 'turn' : ''} ${folded ? 'fold' : ''}" data-a="player" data-id="${esc(p.id)}">
         <div class="nm">${esc(p.name)} ${tags.join('')}</div><div class="st">${fmt(p.stack)}</div>
-        <div class="sub">${esc(sub)}</div><div class="bt">${bet}</div></li>`;
+        <div class="sub ${VC && (h ? (h.shown || {}) : (S.last && S.last.shown) || {})[p.id] ? 'shown' : ''}">${esc(sub)}</div><div class="bt">${bet}</div></li>`;
     }).join('');
 
     let banner = '';
@@ -311,7 +376,9 @@
         <div class="felt">
           ${S.settings.mode === 'tournoi' ? `<div class="lvl" id="lvl">${esc(levelText())}</div>` : ''}
           <div class="street">${h ? E.STREET_LABEL[street] + ' · main n°' + S.handNo + ' · ' : ''}${S.hostId === myId ? `<button class="blinds" data-a="settings">Blindes ${fmt(S.settings.sb)} / ${fmt(S.settings.bb)} ✎</button>` : 'Blindes ' + fmt(S.settings.sb) + ' / ' + fmt(S.settings.bb)}</div>
-          <div class="cards" aria-label="${nCards} cartes au tableau">${[0, 1, 2, 3, 4].map(i => `<i class="${i < nCards ? 'on' : ''}"></i>`).join('')}</div>
+          ${h && h.vc ? `<div class="cards vc" aria-label="Tableau">${[0, 1, 2, 3, 4].map(i => (h.board || [])[i] ? VC.html(h.board[i]) : `<i></i>`).join('')}</div>`
+            : !h && S.last && S.last.board && S.last.board.length ? `<div class="cards vc" aria-label="Tableau de la main précédente">${S.last.board.map(c => VC.html(c)).join('')}</div>`
+            : `<div class="cards" aria-label="${nCards} cartes au tableau">${[0, 1, 2, 3, 4].map(i => `<i class="${i < nCards ? 'on' : ''}"></i>`).join('')}</div>`}
           <div class="pot ${bump ? 'bump' : ''}">${fmt(pot)}<small>POT</small></div>
           ${side ? `<div class="side">${side}</div>` : ''}
           <div class="status">${esc(status)}</div>
@@ -324,20 +391,41 @@
       ${ui.sheet ? sheet() : ''}`;
     const r = document.getElementById('rg');
     if (r) r.addEventListener('input', () => { ui.raiseTo = +r.value; document.getElementById('ra').textContent = fmt(ui.raiseTo); });
+    const dk = document.querySelector('.dock'); if (dk) document.body.style.paddingBottom = (dk.offsetHeight + 24) + 'px';
+  }
+
+  function holeHtml() {
+    const h = S.hand;
+    if (!h || !h.vc || !h.order.includes(myId) || h.folded[myId]) return '';
+    if (!ui.hole) return `<div class="hole"><span class="note">Réception de tes cartes…</span></div>`;
+    const sc = (h.board || []).length >= 3 ? VC.best(ui.hole.concat(h.board)) : null;
+    return `<button class="hole" data-a="peek" aria-label="${ui.peek ? 'Cacher mes cartes' : 'Voir mes cartes'}">
+      ${ui.peek ? ui.hole.map(c => VC.html(c, 'big')).join('') : VC.html(null, 'big') + VC.html(null, 'big')}
+      <span class="hint">${ui.peek ? (sc ? esc(VC.name(sc)) + '<br>' : '') + 'Touche pour cacher' : 'Touche pour voir<br>tes cartes'}</span></button>`;
   }
 
   function dock(me) {
     const h = S.hand;
+    const hole = holeHtml();
     const meLine = me ? `<div class="me"><span>Ton tapis</span><b>${fmt(me.stack)}</b></div>`
       : `<button class="primary big" data-a="sit">M’asseoir à la table</button>`;
     if (!h) {
       const ok = S.players.filter(p => !p.out && p.stack > 0).length >= 2;
       const rb = me && me.stack === 0 ? `<button class="ghost big mt" style="width:100%;margin:0 0 8px" data-a="myrebuy">Recaver (+${fmt(S.settings.stack)})</button>` : '';
       return `${meLine}${rb}<button class="primary big" data-a="start" ${ok ? '' : 'disabled'}>Distribuer la main n°${S.handNo + 1}</button>
-        <p class="note">${ok ? 'Le donneur appuie, puis distribue les cartes.' : 'Partage le code pour que les autres rejoignent.'}</p>`;
+        <p class="note">${ok ? (vcOn() ? 'Cartes virtuelles : chacun reçoit les siennes sur son téléphone.' : 'Le donneur appuie, puis distribue les cartes.') : 'Partage le code pour que les autres rejoignent.'}</p>`;
     }
     if (h.street === 'showdown') {
       const pots = h.pots;
+      let hint = '';
+      if (h.vc && !h.pending) {
+        const sug = suggestWinners(h);
+        if (sug.every(Boolean)) {
+          if (ui.sugKey !== S.handNo) { ui.sugKey = S.handNo; pots.forEach((p, i) => { ui.winners[i] = sug[i].slice(); }); }
+          const sc = handScores(h), w = sug[0];
+          hint = `<p class="note" style="text-align:left;color:var(--brass)">Meilleure main : <b>${w.map(id => esc((E.player(S, id) || {}).name || '?')).join(' & ')}</b> · ${esc(VC.name(sc[w[0]]))}. Vérifie les cartes puis donne le pot.</p>`;
+        } else hint = `<p class="note" style="text-align:left">En attente des cartes des joueurs… (ou choisis le gagnant à la main)</p>`;
+      }
       const blocks = pots.map((p, i) => {
         if (p.winners) return '';
         const sel = ui.winners[i] || [];
@@ -352,19 +440,19 @@
           <div class="bar"><i id="pbar" style="width:${100 * pendingLeft() / E.AWARD_DELAY}%"></i></div></div>
           <button class="fold big" style="width:100%" data-a="contest">✋ Contester</button>`;
       }
-      return `<div class="me"><span>Qui a la meilleure main ? (plusieurs = partage)</span></div>${blocks}<button class="primary big" data-a="award">Donner le pot</button>`;
+      return `<div class="me"><span>Qui a la meilleure main ? (plusieurs = partage)</span></div>${hint}${blocks}<button class="primary big" data-a="award">Donner le pot</button>`;
     }
     const actor = ui.actFor && ui.actFor === h.toAct ? ui.actFor : myId;
     if (h.toAct !== actor) {
       const tp = E.player(S, h.toAct);
-      return `${meLine}<p class="note">En attente de <b>${esc(tp ? tp.name : '?')}</b>.</p>
+      return `${hole}${meLine}<p class="note">En attente de <b>${esc(tp ? tp.name : '?')}</b>.</p>
         <button class="ghost mt" style="width:100%" data-a="actfor">Jouer à la place de ${esc(tp ? tp.name : '?')}</button>`;
     }
     const p = E.player(S, actor), toCall = E.toCall(S, actor), bet = h.bet[actor] || 0;
     const maxTo = bet + p.stack, minTo = Math.min(E.minRaiseTo(S), maxTo);
     const who = actor === myId ? '' : `<p class="note" style="color:var(--brass);margin:0 0 8px">Tu joues pour ${esc(p.name)}</p>`;
     const shot = S.settings.shot ? `<div class="shot ${shotLeft() <= 5 ? 'low' : ''}"><span>Temps de réflexion</span><b id="shot">${Math.max(0, Math.ceil(shotLeft()))} s</b></div>` : '';
-    const head = `${who}${shot}<div class="me"><span>${toCall > 0 ? 'À suivre : <b style="font-size:18px">' + fmt(Math.min(toCall, p.stack)) + '</b>' : 'Personne n’a misé'}</span><span>Tapis <b>${fmt(p.stack)}</b></span></div>`;
+    const head = `${actor === myId ? hole : ''}${who}${shot}<div class="me"><span>${toCall > 0 ? 'À suivre : <b style="font-size:18px">' + fmt(Math.min(toCall, p.stack)) + '</b>' : 'Personne n’a misé'}</span><span>Tapis <b>${fmt(p.stack)}</b></span></div>`;
     if (ui.raise) {
       if (!ui.raiseTo || ui.raiseTo < minTo || ui.raiseTo > maxTo) ui.raiseTo = minTo;
       const pot = E.pot(S), potTo = h.cur + pot + toCall;
@@ -416,6 +504,8 @@
         <div><label for="sbb">Grosse blinde</label><input id="sbb" type="number" inputmode="numeric" value="${S.settings.bb}"></div></div>
         <label for="smode">Type de partie</label>
         <select id="smode"><option value="cash" ${S.settings.mode !== 'tournoi' ? 'selected' : ''}>Partie libre (blindes fixes)</option><option value="tournoi" ${S.settings.mode === 'tournoi' ? 'selected' : ''}>Tournoi (blindes qui montent)</option></select>
+        <label for="scards">Cartes</label>
+        <select id="scards"><option value="physiques" ${S.settings.cards !== 'virtuelles' ? 'selected' : ''}>Physiques (vous avez un jeu de cartes)</option><option value="virtuelles" ${S.settings.cards === 'virtuelles' ? 'selected' : ''}>Virtuelles (distribuées sur les téléphones)</option></select>
         <div class="g3">
           <div><label for="slv">Niveau (min)</label><input id="slv" type="number" inputmode="numeric" value="${S.settings.levelMin || 15}"></div>
           <div><label for="ssh">Réflexion (s, 0 = off)</label><input id="ssh" type="number" inputmode="numeric" value="${S.settings.shot || 0}"></div>
@@ -586,7 +676,8 @@
       case 'close': confirmThen('Fermer la partie ?', 'La table sera supprimée pour tous les joueurs.', () => { if (room) room.remove(); setTimeout(leave, 300); }); break;
       case 'yes': { const fn = ui.sheet && ui.sheet.fn; ui.sheet = null; if (fn) fn(); render(); break; }
       case 'sit': commit(s => E.addPlayer(s, myId, store.get('name', 'Joueur'))); break;
-      case 'start': ui.actFor = null; commit(s => E.startHand(s)); break;
+      case 'start': ui.actFor = null; if (vcOn() && VC) dealAndStart(); else commit(s => E.startHand(s)); break;
+      case 'peek': ui.peek = !ui.peek; render(); break;
       case 'actfor': ui.actFor = h && h.toAct; render(); break;
       case 'act': { const actor = ui.actFor && h && ui.actFor === h.toAct ? ui.actFor : myId; commit(s => E.act(s, actor, el.dataset.t)); break; }
       case 'raise': ui.raise = true; ui.raiseTo = 0; render(); break;
@@ -613,7 +704,7 @@
     const f = e.target;
     if (f.id === 'fs') {
       const v = id => document.getElementById(id).value;
-      const st = { stack: v('ss'), sb: v('ssb'), bb: v('sbb'), mode: v('smode'), levelMin: v('slv'), shot: v('ssh'), value: v('sval') };
+      const st = { stack: v('ss'), sb: v('ssb'), bb: v('sbb'), mode: v('smode'), levelMin: v('slv'), shot: v('ssh'), value: v('sval'), cards: v('scards') };
       ui.sheet = null; commit(s => E.setSettings(s, st));
     } else if (f.id === 'fp') {
       const id = ui.sheet.id, v = document.getElementById('pst').value; ui.sheet = null; commit(s => E.setStack(s, id, v));

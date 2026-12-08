@@ -18,8 +18,9 @@ On joue au Texas Hold’em No Limit avec de vraies cartes, mais sans jetons : ch
 - **Tournoi** : blindes qui montent toutes les 15 min, chrono en pause possible, vainqueur annoncé.
 - **Bilan** : recaves, statistiques, bilan en euros à copier à la fin de la soirée.
 - **Confort** : sons, écran qui reste allumé, parties récentes, code à 4 chiffres pour récupérer sa place sur un autre téléphone, tables protégées par mot de passe.
+- **Cartes virtuelles** (option à la création ou dans les réglages, pour jouer sans jeu de cartes) : chaque téléphone reçoit ses 2 cartes, chiffrées pour lui seul (« touche pour voir ») ; le flop, le turn et la river se retournent tout seuls ; à l’abattage les cartes sont montrées, la meilleure main est calculée et pré-sélectionnée.
 - **Écran TV** : table, pot, joueurs et tapis en grand, QR code pour rejoindre.
 
 ## Fichiers
 
-Dossier `table-poker/` : `index.html` + `app.js` (interface), `engine.js` (règles de mise), `spectateur.html` (écran TV), `sync.js` (synchro, avec `../config.js`). Test : `tests/engine.test.js`.
+Dossier `table-poker/` : `index.html` + `app.js` (interface), `engine.js` (règles de mise), `cards.js` (cartes virtuelles : mélange, chiffrement, évaluation des mains), `spectateur.html` (écran TV), `sync.js` (synchro, avec `../config.js`). Tests : `tests/engine.test.js`, `tests/cards.test.js`.

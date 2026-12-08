@@ -106,6 +106,14 @@ select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line
 .chart svg{width:100%;height:170px;display:block;margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#d8e8e0;margin:6px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .banner.champ{font-size:18px;border-color:var(--brass);background:#3a3011}
+.pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:52px;border-radius:6px;background:linear-gradient(135deg,#fffdf6,#ece4cf);color:#1a1a1a;box-shadow:0 2px 0 #b9ad8e;font:800 17px/1 Archivo,system-ui,sans-serif;vertical-align:middle}
+.pc i{font-style:normal;font-size:16px;line-height:1.1}.pc.red{color:#c8302a}
+.pc.back{background:repeating-linear-gradient(45deg,#8e2b27 0 5px,#a8352f 5px 10px);border:3px solid #fbf7ec}
+.cards.vc{gap:6px}.cards.vc i{width:38px;height:52px}
+.pc.big{width:64px;height:88px;font-size:28px;border-radius:9px}.pc.big i{font-size:26px}
+.hole{display:flex;align-items:center;gap:10px;width:100%;background:#0e3226;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;min-height:0}
+.hole .hint{margin-left:auto;text-align:right;font-size:14px;color:var(--mut);font-weight:600}
+.sub.shown{color:var(--ink);font-weight:600}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:no-preference){.pl.turn{animation:glow 1.6s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 0 6px rgba(226,182,92,.08)}}}
 </style>
@@ -115,6 +123,7 @@ select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line
 <script src="../config.js"></script>
 <script src="sync.js"></script>
 <script src="engine.js"></script>
+<script src="cards.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

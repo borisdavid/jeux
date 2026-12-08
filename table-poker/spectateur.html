@@ -83,6 +83,11 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
 .recs{list-style:none;margin:0 0 .6vw;padding:0}.recs li{display:flex;justify-content:space-between;gap:1vw;font-size:1.05vw;padding:.35vw 0;border-bottom:1px solid var(--line)}.recs span{color:var(--mut)}
 .chart svg{width:100%;height:11vw;display:block}.legend{display:flex;flex-wrap:wrap;gap:.3vw .9vw;font-size:.9vw;color:#d5e5dd;margin-top:.4vw}.legend i{display:inline-block;width:.7vw;height:.7vw;border-radius:50%;margin-right:.3vw}
 .snd{position:fixed;right:1vw;top:1vw;z-index:6;font:600 14px Archivo,system-ui,sans-serif;background:var(--brass);color:#2a1d00;border:0;border-radius:20px;padding:8px 14px;cursor:pointer}
+.pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:4.2vw;height:6vw;border-radius:.5vw;background:linear-gradient(135deg,#fffdf6,#e9e0c8);color:#1a1a1a;box-shadow:0 .25vw 0 #b3a685;font:800 2vw/1 Archivo,system-ui,sans-serif}
+.pc i{font-style:normal;font-size:1.9vw;line-height:1.1}.pc.red{color:#c8302a}
+.pc.back{background:repeating-linear-gradient(45deg,#8e2b27 0 .4vw,#a8352f .4vw .8vw);border:.25vw solid #fbf7ec}
+.hand{position:absolute;left:50%;transform:translateX(-50%);top:-4.4vw;display:flex;gap:.3vw}.hand .pc{width:2.6vw;height:3.6vw;font-size:1.2vw}.hand .pc i{font-size:1.1vw}
+.hn{font-size:.95vw;color:var(--brass);font-weight:600}
 .hidden{display:none!important}
 @media (max-aspect-ratio:1/1){html,body{font-size:2.2vw;overflow:auto}.screen{grid-template-columns:1fr;height:auto}.stage{height:100vw}aside{border:0}}
 @media (prefers-reduced-motion:no-preference){.seat.turn{animation:pulse 1.4s ease-in-out infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 1vw rgba(226,182,92,.06),0 .8vw 1.5vw rgba(0,0,0,.45)}}
@@ -112,6 +117,7 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
 <script src="../config.js"></script>
 <script src="sync.js"></script>
 <script src="engine.js"></script>
+<script src="cards.js"></script>
 <script src="../qrcode.js"></script>
 <script>
 {
@@ -197,7 +203,9 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
     $('hand').textContent = h ? 'Main n°' + S.handNo : S.handNo ? S.handNo + ' main' + (S.handNo > 1 ? 's' : '') + ' jouée' + (S.handNo > 1 ? 's' : '') : 'Avant la première main';
     $('blinds').innerHTML = `Blindes <b>${fmt(S.settings.sb)} / ${fmt(S.settings.bb)}</b>`;
     $('street').textContent = h ? E.STREET_LABEL[street] : 'Entre deux mains';
-    $('cards').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < nC ? 'on' : ''}"></i>`).join('');
+    const board = h ? (h.vc ? h.board || [] : null) : (S.last && S.last.board && S.last.board.length ? S.last.board : null);
+    $('cards').innerHTML = board ? [0, 1, 2, 3, 4].map(i => board[i] ? Cards.html(board[i]) : (h ? '<i></i>' : '')).join('')
+      : [0, 1, 2, 3, 4].map(i => `<i class="${i < nC ? 'on' : ''}"></i>`).join('');
     $('pot').innerHTML = fmt(E.pot(S)) + '<small>POT</small>';
     let side = '';
     if (h) { const pots = h.pots || E.computePots(S); if (pots.length > 1) side = pots.map((p, i) => (i ? 'Annexe ' + i : 'Principal') + ' ' + fmt(p.amount)).join(' · '); }
@@ -225,8 +233,13 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
       else if (inH && h.street !== 'showdown' && h.toAct === p.id) st = S.settings.shot ? '<span class="shotc" id="shotc"></span>' : 'Réfléchit…';
       else if (inH && h.acted[p.id] && !(h.bet[p.id])) st = 'Check';
       const win = !h && S.last && S.last.pay[p.id] ? ' winner' : '';
+      const shown = (h ? h.shown : S.last && S.last.shown) || {};
+      const bd = h ? h.board : S.last && S.last.board;
+      let hand = '';
+      if (shown[p.id]) { const sc = bd && bd.length >= 5 ? Cards.best(shown[p.id].concat(bd)) : null; hand = `<div class="hand">${shown[p.id].map(c => Cards.html(c)).join('')}</div>${sc ? `<div class="hn">${esc(Cards.name(sc))}</div>` : ''}`; }
+      else if (inH && h.vc && !folded) hand = `<div class="hand">${Cards.html(null)}${Cards.html(null)}</div>`;
       out.push(`<div class="seat ${h && h.toAct === p.id ? 'turn' : ''} ${folded ? 'fold' : ''} ${p.out ? 'out' : ''}${win}" style="left:${cx}%;top:${cy}%">
-        <div class="tags">${tags.join('')}</div><div class="n">${esc(p.name)}</div><div class="s">${fmt(p.stack)}</div><div class="st">${st.startsWith('<span') ? st : esc(st)}${win ? '+' + fmt(S.last.pay[p.id]) : ''}</div></div>`);
+        <div class="tags">${tags.join('')}</div>${hand}<div class="n">${esc(p.name)}</div><div class="s">${fmt(p.stack)}</div><div class="st">${st.startsWith('<span') ? st : esc(st)}${win ? '+' + fmt(S.last.pay[p.id]) : ''}</div></div>`);
       if (inH && h.bet[p.id]) out.push(`<div class="bet" style="left:${bx}%;top:${by}%"><span class="chip"></span>${fmt(h.bet[p.id])}</div>`);
       if ((h ? h.dealer : S.dealer) === p.id) out.push(`<div class="dealer" style="left:${dx}%;top:${dy}%">D</div>`);
     });
