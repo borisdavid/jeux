@@ -1,0 +1,77 @@
+// Tests des règles de Faux-Semblant : node tests/mots.test.js
+const J = require('../mots/jeu.js');
+const assert = require('assert');
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const mk = n => { const s = J.newRoom('ABCD', 'p0', 'Alice'); for (let i = 1; i < n; i++) J.join(s, 'p' + i, 'Joueur' + i); return s; };
+const roles = s => Object.fromEntries(s.players.map(p => [p.id, J.secret(s, p.id).r]));
+const speakAll = s => { while (s.round.phase === 'clues') J.clue(s, s.round.order[s.round.turn], 'indice'); };
+const voteAll = (s, target) => { for (const id of s.round.alive) J.vote(s, id, id === target ? s.round.alive.find(x => x !== id) : target); };
+
+// composition
+assert.deepStrictEqual(J.compo(mk(3)), { n: 3, sosies: 1, fantome: 0, init: 2 });
+assert.deepStrictEqual(J.compo(mk(6)), { n: 6, sosies: 1, fantome: 1, init: 4 });
+assert.deepStrictEqual(J.compo(mk(8)), { n: 8, sosies: 2, fantome: 1, init: 5 });
+{ const s = mk(4); s.settings.sosies = 3; s.settings.fantome = true; const c = J.compo(s); assert.ok(c.sosies + c.fantome <= 1, 'pas trop d’imposteurs'); }
+assert.throws(() => J.startRound(mk(2)), /3 joueurs/);
+assert.throws(() => J.join(mk(3), 'x', 'alice'), /déjà pris/);
+
+// manche complète : les initiés gagnent
+for (let t = 0; t < 30; t++) {
+  const s = mk(6); J.startRound(s, rnd);
+  const r = roles(s), w = J.words(s);
+  assert.notStrictEqual(w.init, w.sosie);
+  assert.strictEqual(Object.values(r).filter(x => x === 'fantome').length, 1);
+  assert.notStrictEqual(r[s.round.order[0]], 'fantome', 'le Fantôme ne commence pas');
+  for (const p of s.players) { const sc = J.secret(s, p.id); assert.strictEqual(sc.w, sc.r === 'init' ? w.init : sc.r === 'sosie' ? w.sosie : null); }
+  s.players.forEach(p => J.seen(s, p.id));
+  assert.strictEqual(s.round.phase, 'clues');
+  let guard = 0;
+  while (s.round.phase !== 'end' && guard++ < 20) {
+    if (s.round.phase === 'result') J.nextLap(s);
+    speakAll(s);
+    assert.strictEqual(s.round.phase, 'vote');
+    const target = s.round.alive.find(id => r[id] !== 'init');
+    voteAll(s, target);
+    if (s.round.phase === 'guess') J.guess(s, target, 'mauvais mot');
+  }
+  assert.strictEqual(s.round.winner, 'init');
+  for (const p of s.players) assert.strictEqual(p.score, r[p.id] === 'init' ? 2 : 0);
+}
+
+// le Fantôme devine le mot
+{ const s = mk(5); J.startRound(s, rnd); const r = roles(s), w = J.words(s);
+  J.startClues(s); speakAll(s);
+  const f = Object.keys(r).find(id => r[id] === 'fantome'); voteAll(s, f);
+  assert.strictEqual(s.round.phase, 'guess');
+  assert.throws(() => J.guess(s, 'zz', 'x'), /Seul le Fantôme/);
+  J.guess(s, f, '  LE ' + w.init.toUpperCase() + 's ');
+  assert.strictEqual(s.round.winner, 'fantome'); assert.strictEqual(J.player(s, f).score, 8); }
+
+// les imposteurs gagnent quand il ne reste qu'un initié
+{ const s = mk(4); J.startRound(s, rnd); const r = roles(s); J.startClues(s);
+  let guard = 0;
+  while (s.round.phase !== 'end' && guard++ < 10) { if (s.round.phase === 'result') J.nextLap(s); speakAll(s); voteAll(s, s.round.alive.find(id => r[id] === 'init')); }
+  assert.strictEqual(s.round.winner, 'imp');
+  const so = Object.keys(r).find(id => r[id] === 'sosie'); assert.strictEqual(J.player(s, so).score, 5); }
+
+// égalité : revote entre ex æquo puis personne ne sort
+{ const s = mk(4); J.startRound(s, rnd); J.startClues(s); speakAll(s);
+  const [a, b, c, d] = s.round.alive;
+  J.vote(s, a, b); J.vote(s, b, a); J.vote(s, c, a); J.vote(s, d, b);
+  assert.deepStrictEqual(s.round.candidates.sort(), [a, b].sort()); assert.strictEqual(s.round.phase, 'vote');
+  assert.throws(() => J.vote(s, a, c), /visé/);
+  J.vote(s, a, b); J.vote(s, b, a); J.vote(s, c, a); J.vote(s, d, b);
+  assert.strictEqual(s.round.phase, 'result'); assert.strictEqual(s.round.last.id, null); assert.strictEqual(s.round.alive.length, 4);
+  J.nextLap(s); assert.strictEqual(s.round.lap, 2); assert.strictEqual(s.round.phase, 'clues'); }
+
+// un joueur quitte la partie pendant les indices
+{ const s = mk(6); J.startRound(s, rnd); J.startClues(s); const who = s.round.order[3];
+  J.clue(s, s.round.order[0], 'a'); J.removePlayer(s, who);
+  assert.ok(!s.round.alive.includes(who)); assert.strictEqual(s.round.phase === 'clues' || s.round.phase === 'end', true);
+  if (s.round.phase === 'clues') { speakAll(s); assert.strictEqual(s.round.phase, 'vote'); } }
+
+// secrets non lisibles en clair
+{ const s = mk(5); J.startRound(s, rnd); const w = J.words(s); assert.ok(!JSON.stringify(s).includes(w.init)); }
+
+assert.strictEqual(J.norm('L’Arc-en-ciel'), J.norm('arc en ciel'));
+console.log('OK : règles de Faux-Semblant');
