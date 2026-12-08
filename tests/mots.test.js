@@ -75,3 +75,7 @@ for (let t = 0; t < 30; t++) {
 
 assert.strictEqual(J.norm('L’Arc-en-ciel'), J.norm('arc en ciel'));
 console.log('OK : règles de Faux-Semblant');
+// choix des catégories
+{ const s = mk(4); s.settings.cats = ['Enfance', 'Pays & villes'];
+  for (let i = 0; i < 20; i++) { J.startRound(s, rnd); assert.ok(s.settings.cats.includes(s.round.cat)); s.round = null; }
+  console.log('OK : catégories'); }

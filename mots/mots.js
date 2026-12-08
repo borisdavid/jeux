@@ -75,6 +75,142 @@
       ['Sable', 'Galet'], ['Brouillard', 'Nuage'], ['Champignon', 'Mousse'], ['Plume', 'Feuille'], ['Pièce', 'Billet']
     ]
   };
+
+  // Paires supplémentaires (ajoutées aux thèmes existants ou nouveaux thèmes)
+  const PLUS = {
+    'Cuisine': [
+      ['Lasagnes', 'Gratin dauphinois'], ['Steak', 'Côtelette'], ['Poulet rôti', 'Dinde'], ['Pot-au-feu', 'Blanquette'], ['Ratatouille', 'Tian'],
+      ['Croque-monsieur', 'Panini'], ['Hot-dog', 'Merguez'], ['Nuggets', 'Cordon bleu'], ['Purée', 'Gratin'], ['Taboulé', 'Salade de pâtes'],
+      ['Éclair', 'Religieuse'], ['Mille-feuille', 'Paris-Brest'], ['Madeleine', 'Financier'], ['Chouquette', 'Profiterole'], ['Donut', 'Beignet'],
+      ['Muffin', 'Cupcake'], ['Cheesecake', 'Tarte au citron'], ['Crème brûlée', 'Flan'], ['Nutella', 'Pâte à tartiner'], ['Céréales', 'Muesli'],
+      ['Mozzarella', 'Burrata'], ['Comté', 'Emmental'], ['Chèvre', 'Brebis'], ['Figue', 'Datte'], ['Ananas', 'Noix de coco'],
+      ['Pastèque', 'Melon'], ['Abricot', 'Pêche'], ['Myrtille', 'Cassis'], ['Kiwi', 'Litchi'], ['Orange', 'Clémentine'],
+      ['Tomate', 'Poivron'], ['Pomme de terre', 'Patate douce'], ['Champignon de Paris', 'Truffe'], ['Ail', 'Oignon'], ['Brocoli', 'Chou-fleur'],
+      ['Haricot vert', 'Petit pois'], ['Épinard', 'Salade verte'], ['Basilic', 'Persil'], ['Moutarde', 'Wasabi'], ['Vinaigre', 'Huile d’olive'],
+      ['Crevette', 'Langoustine'], ['Homard', 'Crabe'], ['Calamar', 'Poulpe'], ['Caviar', 'Œufs de lump'], ['Foie gras', 'Pâté'],
+      ['Bonbon', 'Chewing-gum'], ['Sucette', 'Guimauve'], ['Pain perdu', 'Riz au lait'], ['Pancake', 'Blini'], ['Fajitas', 'Burrito']
+    ],
+    'Boissons': [
+      ['Eau gazeuse', 'Eau plate'], ['Sangria', 'Punch'], ['Vin rouge', 'Rosé'], ['Gin tonic', 'Vodka orange'], ['Tequila', 'Mezcal'],
+      ['Bière blonde', 'Bière brune'], ['Kombucha', 'Thé glacé'], ['Milkshake', 'Frappuccino'], ['Expresso', 'Café allongé'], ['Sirop', 'Jus de fruit'],
+      ['Ice tea', 'Limonade maison'], ['Vin chaud', 'Grog'], ['Cocktail', 'Mocktail'], ['Calvados', 'Cognac'], ['Lait de soja', 'Lait d’amande']
+    ],
+    'Maison & objets': [
+      ['Table', 'Bureau'], ['Chaise', 'Tabouret'], ['Armoire', 'Commode'], ['Étagère', 'Bibliothèque'], ['Rideau', 'Volet'],
+      ['Tapis', 'Paillasson'], ['Lampe', 'Lustre'], ['Ventilateur', 'Climatiseur'], ['Radiateur', 'Cheminée'], ['Sonnette', 'Interphone'],
+      ['Poubelle', 'Composteur'], ['Lave-linge', 'Lave-vaisselle'], ['Fer à repasser', 'Sèche-cheveux'], ['Casserole', 'Poêle'], ['Cuillère', 'Louche'],
+      ['Assiette', 'Bol'], ['Carafe', 'Bouteille'], ['Grille-pain', 'Bouilloire'], ['Cafetière', 'Théière'], ['Tire-bouchon', 'Décapsuleur'],
+      ['Éponge', 'Serpillière'], ['Coussin', 'Plaid'], ['Hamac', 'Transat'], ['Cadre photo', 'Tableau'], ['Pile', 'Chargeur'],
+      ['Télécommande', 'Manette'], ['Enceinte', 'Casque audio'], ['Agrafeuse', 'Trombone'], ['Calculatrice', 'Règle'], ['Gomme', 'Taille-crayon']
+    ],
+    'Vêtements': [
+      ['Pull', 'Sweat'], ['Chemise', 'Polo'], ['Veste', 'Manteau'], ['Doudoune', 'Parka'], ['Blouson en cuir', 'Perfecto'],
+      ['Ceinture', 'Bretelles'], ['Chapeau', 'Béret'], ['Talons', 'Ballerines'], ['Mocassins', 'Derbies'], ['Legging', 'Collant'],
+      ['Caleçon', 'Slip'], ['Soutien-gorge', 'Brassière'], ['Débardeur', 'T-shirt'], ['Salopette', 'Combinaison'], ['Kimono', 'Toge'],
+      ['Uniforme', 'Déguisement'], ['Nœud papillon', 'Foulard'], ['Boucles d’oreilles', 'Piercing'], ['Tatouage', 'Henné'], ['Perruque', 'Postiche']
+    ],
+    'Animaux': [
+      ['Éléphant', 'Rhinocéros'], ['Hippopotame', 'Morse'], ['Kangourou', 'Lièvre'], ['Koala', 'Panda'], ['Singe', 'Lémurien'],
+      ['Aigle', 'Faucon'], ['Pigeon', 'Mouette'], ['Corbeau', 'Pie'], ['Flamant rose', 'Cigogne'], ['Autruche', 'Émeu'],
+      ['Cochon', 'Sanglier'], ['Chèvre', 'Lama'], ['Cerf', 'Élan'], ['Écureuil', 'Castor'], ['Hérisson', 'Porc-épic'],
+      ['Tortue', 'Lézard'], ['Caméléon', 'Iguane'], ['Fourmi', 'Termite'], ['Araignée', 'Scorpion'], ['Coccinelle', 'Scarabée'],
+      ['Méduse', 'Étoile de mer'], ['Langouste', 'Écrevisse'], ['Poisson rouge', 'Poisson-clown'], ['Otarie', 'Manchot'], ['Loutre', 'Ragondin'],
+      ['Chien de garde', 'Chien d’aveugle'], ['Chaton', 'Chiot'], ['Poney', 'Mulet'], ['Dinosaure', 'Mammouth'], ['Panthère', 'Guépard']
+    ],
+    'Métiers & gens': [
+      ['Plombier', 'Électricien'], ['Architecte', 'Maçon'], ['Vétérinaire', 'Éleveur'], ['Agriculteur', 'Jardinier'], ['Caissier', 'Vendeur'],
+      ['Banquier', 'Comptable'], ['Informaticien', 'Hacker'], ['Scientifique', 'Inventeur'], ['Photographe', 'Caméraman'], ['Musicien', 'DJ'],
+      ['Danseur', 'Acrobate'], ['Clown', 'Magicien'], ['Soldat', 'Garde du corps'], ['Détective', 'Espion'], ['Gendarme', 'Douanier'],
+      ['Infirmière', 'Sage-femme'], ['Kiné', 'Ostéopathe'], ['Psychologue', 'Coach'], ['Prêtre', 'Moine'], ['Maire', 'Député'],
+      ['Steward', 'Contrôleur'], ['Capitaine', 'Matelot'], ['Bébé', 'Ado'], ['Belle-mère', 'Marraine'], ['Ex', 'Crush'],
+      ['Stagiaire', 'Apprenti'], ['Retraité', 'Rentier'], ['Touriste', 'Voyageur'], ['Fan', 'Groupie'], ['Arbitre', 'Entraîneur']
+    ],
+    'Lieux': [
+      ['École', 'Lycée'], ['Université', 'Bibliothèque universitaire'], ['Bureau', 'Open space'], ['Usine', 'Entrepôt'], ['Ferme', 'Grange'],
+      ['Boulangerie', 'Pâtisserie'], ['Boucherie', 'Poissonnerie'], ['Pharmacie de garde', 'Urgences'], ['Salle de sport', 'Piscine municipale'], ['Stade', 'Gymnase'],
+      ['Mairie', 'Préfecture'], ['Poste', 'Banque'], ['Station-service', 'Péage'], ['Parking', 'Garage'], ['Port', 'Marina'],
+      ['Plage de sable', 'Crique'], ['Station de ski', 'Refuge'], ['Grotte', 'Mine'], ['Cimetière', 'Crypte'], ['Château fort', 'Palais'],
+      ['Cathédrale', 'Chapelle'], ['Mosquée', 'Synagogue'], ['Laverie', 'Pressing'], ['Salon de coiffure', 'Institut de beauté'], ['Discothèque', 'Salle de concert'],
+      ['Montagne russe', 'Grande roue'], ['Parc d’attractions', 'Parc aquatique'], ['Escape game', 'Laser game'], ['Karting', 'Bowling'], ['Sauna', 'Hammam']
+    ],
+    'Transports': [
+      ['TGV', 'TER'], ['Avion de ligne', 'Jet privé'], ['Yacht', 'Voilier'], ['Pédalo', 'Barque'], ['Jet-ski', 'Hors-bord'],
+      ['Scooter', 'Mobylette'], ['Quad', 'Buggy'], ['Limousine', 'Décapotable'], ['Camping-car', 'Caravane'], ['Dépanneuse', 'Grue'],
+      ['Station spatiale', 'Navette spatiale'], ['Drone', 'Avion télécommandé'], ['Monocycle', 'Tandem'], ['Luge', 'Traîneau'], ['Gondole', 'Bateau-mouche'],
+      ['Autoroute', 'Nationale'], ['Rond-point', 'Feu rouge'], ['Ticket de métro', 'Carte d’embarquement'], ['Permis de conduire', 'Passeport'], ['Embouteillage', 'Grève']
+    ],
+    'Loisirs & sport': [
+      ['Basket', 'Volley'], ['Handball', 'Water-polo'], ['Ping-pong', 'Squash'], ['Surf', 'Planche à voile'], ['Kitesurf', 'Parapente'],
+      ['Équitation', 'Rodéo'], ['Escrime', 'Tir à l’arc'], ['Karaté', 'Taekwondo'], ['Lutte', 'Sumo'], ['Course à pied', 'Marche nordique'],
+      ['Cyclisme', 'VTT'], ['Formule 1', 'Rallye'], ['Patinage', 'Hockey sur glace'], ['Curling', 'Bobsleigh'], ['Saut à la perche', 'Saut en hauteur'],
+      ['Gymnastique', 'Trampoline'], ['Danse classique', 'Hip-hop'], ['Salsa', 'Tango'], ['Zumba', 'Aquagym'], ['Musculation', 'CrossFit'],
+      ['Monopoly', 'Cluedo'], ['Uno', 'Jungle Speed'], ['Scrabble', 'Mots croisés'], ['Sudoku', 'Rubik’s cube'], ['Domino', 'Mikado'],
+      ['Jardinage', 'Bricolage'], ['Tricot', 'Couture'], ['Poterie', 'Sculpture'], ['Lecture', 'Écriture'], ['Origami', 'Scrapbooking']
+    ],
+    'Fêtes & moments': [
+      ['Saint-Valentin', 'Fête des mères'], ['Pâques', 'Chandeleur'], ['14 Juillet', 'Fête de la musique'], ['Enterrement de vie de garçon', 'Baby shower'], ['Remise de diplôme', 'Pot de départ'],
+      ['Premier rendez-vous', 'Demande en mariage'], ['Lune de miel', 'Voyage de noces'], ['Rentrée scolaire', 'Fin d’année'], ['Lundi matin', 'Vendredi soir'], ['Réveillon', 'Brunch'],
+      ['Feu d’artifice', 'Feu de camp'], ['Bal masqué', 'Soirée à thème'], ['Fête foraine', 'Kermesse'], ['Gueule de bois', 'Insomnie'], ['Coup de foudre', 'Rupture'],
+      ['Départ en vacances', 'Retour de vacances'], ['Soldes', 'Black Friday'], ['Jour férié', 'Pont'], ['Heure d’été', 'Heure d’hiver'], ['Pleine lune', 'Éclipse']
+    ],
+    'Imaginaire & écrans': [
+      ['Loup-garou', 'Yéti'], ['Sirène', 'Nymphe'], ['Elfe', 'Lutin'], ['Troll', 'Ogre'], ['Géant', 'Cyclope'],
+      ['Baguette magique', 'Boule de cristal'], ['Tapis volant', 'Balai de sorcière'], ['Potion', 'Sortilège'], ['Super-héros', 'Super-vilain'], ['Spider-Man', 'Iron Man'],
+      ['Mickey', 'Donald'], ['Pikachu', 'Mario'], ['Shrek', 'Le Roi Lion'], ['Les Simpson', 'Les Bisounours'], ['Sherlock Holmes', 'Hercule Poirot'],
+      ['James Bond', 'Mission impossible'], ['Zorro', 'Robin des bois'], ['Pinocchio', 'Peter Pan'], ['Le Petit Prince', 'Le Petit Chaperon rouge'], ['Barbie', 'Ken'],
+      ['Série', 'Film'], ['Dessin animé', 'Manga'], ['Télé-réalité', 'Jeu télévisé'], ['Bande-annonce', 'Générique'], ['Spoiler', 'Rebondissement'],
+      ['WhatsApp', 'Messenger'], ['Snapchat', 'BeReal'], ['Google', 'Wikipédia'], ['Spotify', 'Deezer'], ['Emoji', 'Sticker'],
+      ['Wi-Fi', 'Bluetooth'], ['Mot de passe', 'Code PIN'], ['Clé USB', 'Disque dur'], ['Console', 'PC gamer'], ['Réalité virtuelle', 'Hologramme']
+    ],
+    'Nature & météo': [
+      ['Chêne', 'Bouleau'], ['Cactus', 'Aloe vera'], ['Marguerite', 'Pâquerette'], ['Tournesol', 'Coquelicot'], ['Lavande', 'Romarin'],
+      ['Herbe', 'Gazon'], ['Feuille morte', 'Branche'], ['Racine', 'Tronc'], ['Bourgeon', 'Graine'], ['Algue', 'Corail'],
+      ['Tremblement de terre', 'Tsunami'], ['Tornade', 'Ouragan'], ['Canicule', 'Sécheresse'], ['Inondation', 'Avalanche'], ['Éclair', 'Tonnerre'],
+      ['Rosée', 'Givre'], ['Verglas', 'Neige fondue'], ['Coucher de soleil', 'Lever de soleil'], ['Planète', 'Astéroïde'], ['Mars', 'Jupiter'],
+      ['Glacier', 'Iceberg'], ['Dune', 'Oasis'], ['Marais', 'Étang'], ['Falaise', 'Ravin'], ['Pierre précieuse', 'Perle']
+    ],
+    'Corps & santé': [
+      ['Main', 'Pied'], ['Genou', 'Coude'], ['Œil', 'Oreille'], ['Nez', 'Bouche'], ['Dent', 'Langue'],
+      ['Cheveux', 'Barbe'], ['Sourcil', 'Cil'], ['Ongle', 'Griffe'], ['Cœur', 'Poumon'], ['Cerveau', 'Crâne'],
+      ['Squelette', 'Muscle'], ['Sang', 'Sueur'], ['Rhume', 'Grippe'], ['Toux', 'Éternuement'], ['Hoquet', 'Bâillement'],
+      ['Pansement', 'Plâtre'], ['Piqûre', 'Vaccin'], ['Béquilles', 'Fauteuil roulant'], ['Thermomètre', 'Stéthoscope'], ['Pilule', 'Sirop contre la toux'],
+      ['Massage', 'Spa'], ['Régime', 'Jeûne'], ['Ronflement', 'Somnambulisme'], ['Chatouille', 'Démangeaison'], ['Bleu', 'Égratignure']
+    ],
+    'École & bureau': [
+      ['Maths', 'Physique'], ['Histoire', 'Géographie'], ['Anglais', 'Espagnol'], ['Récréation', 'Pause déjeuner'], ['Cartable', 'Trousse'],
+      ['Tableau noir', 'Tableau blanc'], ['Craie', 'Feutre'], ['Dictée', 'Rédaction'], ['Contrôle', 'Examen'], ['Bac', 'Brevet'],
+      ['Bulletin', 'Carnet de notes'], ['Heure de colle', 'Exclusion'], ['Cantine scolaire', 'Self'], ['Délégué', 'Chouchou'], ['Sortie scolaire', 'Classe verte'],
+      ['Réunion', 'Visioconférence'], ['Télétravail', 'Open space'], ['Augmentation', 'Prime'], ['CV', 'Lettre de motivation'], ['Entretien d’embauche', 'Période d’essai'],
+      ['Machine à café', 'Fontaine à eau'], ['Post-it', 'Bloc-notes'], ['Photocopieuse', 'Fax'], ['Salaire', 'Pourboire'], ['Démission', 'Licenciement']
+    ],
+    'Musique & spectacles': [
+      ['Trompette', 'Saxophone'], ['Flûte', 'Clarinette'], ['Harpe', 'Lyre'], ['Violoncelle', 'Contrebasse'], ['Ukulélé', 'Banjo'],
+      ['Micro', 'Haut-parleur'], ['Chorale', 'Fanfare'], ['Orchestre', 'Groupe de rock'], ['Jazz', 'Blues'], ['Reggae', 'Salsa'],
+      ['Techno', 'Électro'], ['Disco', 'Funk'], ['Rap français', 'R’n’B'], ['Chanson française', 'Variété'], ['Hymne national', 'Berceuse'],
+      ['Festival', 'Tournée'], ['Vinyle', 'CD'], ['Playlist', 'Album'], ['Clip', 'Live'], ['Ballet', 'Spectacle de danse'],
+      ['Stand-up', 'One-man-show'], ['Marionnettes', 'Mime'], ['Feu d’artifice', 'Son et lumière'], ['Applaudissements', 'Standing ovation'], ['Coulisses', 'Loge']
+    ],
+    'Pays & villes': [
+      ['France', 'Belgique'], ['Suisse', 'Autriche'], ['Allemagne', 'Pays-Bas'], ['Portugal', 'Brésil'], ['Grèce', 'Turquie'],
+      ['Maroc', 'Tunisie'], ['Égypte', 'Jordanie'], ['Canada', 'États-Unis'], ['Mexique', 'Cuba'], ['Australie', 'Nouvelle-Zélande'],
+      ['Inde', 'Thaïlande'], ['Corée', 'Japon'], ['Russie', 'Norvège'], ['Islande', 'Groenland'], ['Irlande', 'Écosse'],
+      ['New York', 'Los Angeles'], ['Rome', 'Florence'], ['Barcelone', 'Madrid'], ['Berlin', 'Vienne'], ['Tokyo', 'Séoul'],
+      ['Lyon', 'Bordeaux'], ['Lille', 'Strasbourg'], ['Bretagne', 'Normandie'], ['Corse', 'Sardaigne'], ['Las Vegas', 'Monaco']
+    ],
+    'Soirée & apéro': [
+      ['Apéro', 'Goûter'], ['Chips', 'Cacahuètes'], ['Olive', 'Cornichon'], ['Planche de charcuterie', 'Plateau de fromages'], ['Verrine', 'Toast'],
+      ['Beer-pong', 'Action ou vérité'], ['Karaoké', 'Blind test'], ['Loup-garou', 'Time’s Up'], ['Pyjama party', 'Crémaillère'], ['After', 'Before'],
+      ['Videur', 'Barman'], ['Piste de danse', 'Bar'], ['Slow', 'Rock’n’roll'], ['Selfie de groupe', 'Story'], ['Taxi de nuit', 'Dernier métro'],
+      ['Tournée générale', 'Happy hour'], ['Glaçon', 'Paille'], ['Shot', 'Cocktail maison'], ['Toast', 'Trinquer'], ['Ragots', 'Confidences']
+    ],
+    'Enfance': [
+      ['Doudou', 'Tétine'], ['Peluche', 'Poupée'], ['Toupie', 'Yoyo'], ['Billes', 'Osselets'], ['Marelle', 'Corde à sauter'],
+      ['Cerf-volant', 'Ballon de baudruche'], ['Bac à sable', 'Pataugeoire'], ['Château de sable', 'Bonhomme de neige'], ['Coloriage', 'Pâte à modeler'], ['Bulles de savon', 'Pistolet à eau'],
+      ['Petite souris', 'Père Fouettard'], ['Conte', 'Comptine'], ['Biberon', 'Petit pot'], ['Poussette', 'Porte-bébé'], ['Couche', 'Bavoir'],
+      ['Tricycle', 'Draisienne'], ['Maternelle', 'Crèche'], ['Goûter d’anniversaire', 'Chasse aux œufs'], ['Cabane', 'Tipi'], ['Train électrique', 'Circuit de voitures']
+    ]
+  };
+  for (const cat in PLUS) PAIRES[cat] = (PAIRES[cat] || []).concat(PLUS[cat]);
   const LISTE = [];
   for (const cat in PAIRES) for (const p of PAIRES[cat]) LISTE.push({ cat, a: p[0], b: p[1] });
   const api = { PAIRES, LISTE, CATS: Object.keys(PAIRES) };

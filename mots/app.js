@@ -148,8 +148,16 @@
     return `<div class="panel"><div class="phase">Réglages</div>
       <label>Sosies (mot proche)</label><div class="chips">${chip('so', 'auto', so, 'Auto')}${[1, 2, 3, 4].map(n => chip('so', n, so, n)).join('')}</div>
       <label>Fantôme (aucun mot)</label><div class="chips">${chip('fa', 'auto', fa, 'Auto')}${chip('fa', 'oui', fa, 'Oui')}${chip('fa', 'non', fa, 'Non')}</div>
-      <label>Thèmes des mots</label><div class="chips">${chip('cat', '', cats.length ? 'x' : '', 'Tous')}${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="cat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
       <p class="small" style="margin:14px 0 0">Avec ${c.n} joueur${c.n > 1 ? 's' : ''} : <b>${c.init} Initié${c.init > 1 ? 's' : ''}</b>, <b>${c.sosies} Sosie${c.sosies > 1 ? 's' : ''}</b>${c.fantome ? ', <b>1 Fantôme</b>' : ''}.</p></div>`;
+  }
+
+  function catsBlock() {
+    const cats = (S.settings && S.settings.cats) || [];
+    const count = cats.length ? cats.reduce((a, k) => a + (Mots.PAIRES[k] || []).length, 0) : Mots.LISTE.length;
+    return `<div class="panel"><div class="phase">Catégorie de mots</div>
+      <p class="mut small" style="margin:4px 0 12px">Choisis une ou plusieurs catégories avant de lancer (ou « Toutes » pour piocher partout).</p>
+      <div class="chips">${`<button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Toutes</button>`}${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="cat" data-v="${esc(k)}">${esc(k)} <span style="opacity:.6">${Mots.PAIRES[k].length}</span></button>`).join('')}</div>
+      <p class="small" style="margin:12px 0 0">${cats.length ? '<b>' + cats.map(esc).join(', ') + '</b> · ' : ''}${count} paires de mots</p></div>`;
   }
 
   function lobby() {
@@ -161,6 +169,7 @@
         <div class="row"><button class="btn-soft" data-a="share">Partager le lien</button><button class="btn-soft" data-a="tv">Écran TV</button></div></div>
       <h2>Joueurs (${n})</h2>${scoreList()}
       ${settingsBlock()}
+      ${catsBlock()}
       <button class="btn-main" data-a="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? 'Il faut au moins 3 joueurs' : S.manches ? 'Lancer la manche ' + (S.manches + 1) : 'Lancer la partie'}</button>
       ${S.manches && S.players.some(p => p.score) ? '<button class="btn-line" data-a="resetscores" style="margin-top:10px">Remettre les scores à zéro</button>' : ''}`;
   }
@@ -175,7 +184,7 @@
 
   function roundView() {
     const r = S.round, sc = J.secret(S, myId), mine = !!sc, isAlive = r.alive.includes(myId);
-    let h = `<div class="phase">Manche ${r.n}${r.phase !== 'end' && r.phase !== 'reveal' ? ' · tour ' + r.lap : ''}</div>`;
+    let h = `<div class="phase">Manche ${r.n}${r.phase !== 'end' && r.phase !== 'reveal' ? ' · tour ' + r.lap : ''} · ${esc(r.cat)}</div>`;
     if (!mine) h += `<div class="panel"><p class="big">Manche en cours</p><p class="mut">Tu joueras à la prochaine manche. En attendant, observe les indices !</p></div>`;
     else if (r.phase !== 'end') h += secretCard(sc);
     if (mine && !isAlive && r.phase !== 'end' && r.phase !== 'guess') h += `<p class="mut small" style="text-align:center;margin-top:-6px">Tu es éliminé·e : regarde la suite sans rien dévoiler.</p>`;
@@ -248,7 +257,7 @@
       ${r.guess && r.guess.ok ? `<p style="margin-bottom:0">${nm(r.guess.id)} a trouvé « ${esc(r.guess.text)} »</p>` : ''}</div>`;
     h += `<h2>Les rôles</h2><ul class="list">${Object.keys(r.reveal || {}).map(id => { const x = r.reveal[id]; const g = r.gains[id]; return `<li>${av(id, J.nameOf(S, id))}<span class="grow">${nm(id)} ${roleTag(x.r)}${!r.alive.includes(id) ? ' <span class="mut small">éliminé·e</span>' : ''}</span>${g ? `<span class="pts">+${g}</span>` : ''}</li>`; }).join('')}</ul>`;
     h += `<h2>Scores</h2>${scoreList()}`;
-    h += `<div class="stack" style="margin-top:16px"><button class="btn-main" data-a="start">Manche suivante</button><button class="btn-line" data-a="lobby">Retour au salon (réglages)</button></div>`;
+    h += `<div class="stack" style="margin-top:16px"><button class="btn-main" data-a="start">Manche suivante</button><button class="btn-line" data-a="lobby">Changer de catégorie ou de réglages</button></div>`;
     return h;
   }
 
