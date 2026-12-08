@@ -1,0 +1,53 @@
+# Faux-Semblant · jeu de mots à imposteurs
+
+**Jouer :** https://borisdavid.github.io/jeux/mots/
+**Écran TV :** bouton « Écran TV » dans le salon ou menu ⋯ (adresse `https://borisdavid.github.io/jeux/mots/tv.html#CODE`)
+
+De 3 à 20 joueurs, un téléphone chacun. Tout le monde reçoit un mot secret… presque.
+
+## Les rôles
+
+- **Initiés** : la majorité, ils ont tous le même mot.
+- **Sosies** : ils ont un mot proche (ex. « Café » contre « Thé ») et **ne savent pas** qu’ils sont Sosies.
+- **Fantôme** : il n’a aucun mot, il le sait, et doit bluffer.
+
+Composition automatique selon le nombre de joueurs (modifiable dans le salon) :
+
+| Joueurs | Sosies | Fantôme |
+|---|---|---|
+| 3–4 | 1 | 0 |
+| 5–6 | 1 | 1 |
+| 7–9 | 2 | 1 |
+| 10+ | 3 | 1 |
+
+## Déroulement d’une manche
+
+1. **Mot secret** : chacun touche sa carte pour voir son mot (elle se recache seule après 6 s), puis « J’ai vu mon mot ».
+2. **Indices** : chacun son tour, à voix haute, un mot ou une courte phrase qui évoque son mot sans le dire. Le Fantôme ne commence jamais. L’indice peut aussi être tapé pour l’afficher sur la TV.
+3. **Vote** : chacun vote sur son téléphone. Égalité → on revote entre les ex æquo ; nouvelle égalité → personne ne sort. L’éliminé·e révèle son rôle.
+4. **Dernière chance du Fantôme** : s’il est éliminé, il tape le mot des Initiés. S’il a juste, il gagne seul.
+5. On recommence les indices jusqu’à la victoire d’un camp.
+
+## Victoire et points
+
+- **Initiés** : gagnent quand tous les Sosies et le Fantôme sont éliminés → 2 pts chacun.
+- **Imposteurs** (Sosies + Fantôme) : gagnent quand il ne reste qu’un seul Initié → 5 pts par Sosie, 6 pts pour le Fantôme.
+- **Fantôme qui devine le mot** : 8 pts, seul.
+
+Les scores s’additionnent de manche en manche.
+
+## Catégories de mots
+
+720 paires réparties en 18 catégories, à choisir dans le salon avant de lancer (une, plusieurs, ou « Toutes ») :
+Cuisine, Boissons, Maison & objets, Vêtements, Animaux, Métiers & gens, Lieux, Transports, Loisirs & sport, Fêtes & moments, Imaginaire & écrans, Nature & météo, Corps & santé, École & bureau, Musique & spectacles, Pays & villes, Soirée & apéro, Enfance.
+
+Une paire déjà jouée ne revient pas tant que les catégories choisies ne sont pas épuisées. La liste est dans [`mots/mots.js`](../mots/mots.js).
+
+## Si quelqu’un part
+
+- Dans le salon ou en fin de manche : « × » à côté de son nom.
+- Pendant la manche : menu ⋯ › « Quitter la partie » (ou le retirer en fin de manche). « Clore le vote maintenant » et « X a parlé » débloquent la partie si un joueur ne répond plus.
+
+## Fichiers
+
+`mots/index.html` + `mots/app.js` (téléphone), `mots/tv.html` (écran TV), `mots/jeu.js` (règles), `mots/mots.js` (paires de mots), `mots/sync.js` (synchro, clés `rooms/mots-CODE`), `tests/mots.test.js`.

@@ -1,13 +1,18 @@
-# Tapis — jetons de poker sur téléphone
+# Jeux de soirée sur téléphone
 
-Appli web pour jouer au Texas Hold'em en vrai sans jetons : les cartes restent physiques, chaque joueur rejoint la table sur son téléphone (code à 4 lettres ou lien) et mise, suit, relance ou se couche. Pot, blindes, tour de parole et pots annexes sont gérés et synchronisés en temps réel.
+Deux applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
 
-- `engine.js` : règles de mise (No Limit), pots annexes, partage
-- `app.js` : interface et synchronisation (MQTT public, état de la table en message retenu)
-- Test du moteur : `node tests/engine.test.js`
+| Appli | Lien | Écran TV | Doc |
+|---|---|---|---|
+| **Tapis** · jetons de poker virtuels | https://borisdavid.github.io/jeux/ | `spectateur.html#CODE` (lien dans le menu de la table) | [docs/tapis.md](docs/tapis.md) |
+| **Faux-Semblant** · jeu de mots à imposteurs | https://borisdavid.github.io/jeux/mots/ | `mots/tv.html#CODE` (bouton « Écran TV ») | [docs/faux-semblant.md](docs/faux-semblant.md) |
 
-## Faux-Semblant (dossier `mots/`)
+Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme chaque lien en appli.
 
-Jeu de soirée à rôles secrets autour d'un mot, sur le même principe (room par code/QR, état synchronisé, écran TV `mots/tv.html#CODE`).
-Initiés (mot commun), Sosies (mot proche, sans le savoir), Fantôme (aucun mot, peut deviner s'il est éliminé).
-Clés de room préfixées `mots-` dans la même base Firebase. Test des règles : `node tests/mots.test.js`
+## Technique
+
+- Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
+- Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
+  - Tapis : `rooms/CODE` (ou `CODE~empreinte` pour une table avec mot de passe)
+  - Faux-Semblant : `rooms/mots-CODE`
+- Tests : `node tests/engine.test.js` (poker) et `node tests/mots.test.js` (Faux-Semblant).
