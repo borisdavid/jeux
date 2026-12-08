@@ -90,7 +90,7 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
 </style>
 </head>
 <body>
-<div class="gate" id="gate"><form id="gf"><h1>Écran spectateur</h1><p>Entre le code de la table à afficher.</p><input id="gc" maxlength="6" autocomplete="off" placeholder="K7QF"><button>Afficher la table</button></form></div>
+<div class="gate" id="gate"><form id="gf"><h1>Écran spectateur</h1><p>Entre le code de la table à afficher.</p><input id="gc" maxlength="6" autocomplete="off" placeholder="K7QF"><input id="gp" autocomplete="off" placeholder="Mot de passe (si besoin)" style="margin-top:10px;letter-spacing:0;text-transform:none"><button>Afficher la table</button></form></div>
 <div class="screen">
   <div class="stage" id="stage">
     <div class="topbar"><div class="brand">Tapis<span id="hand"></span></div><div class="lvlbox"><div class="blinds" id="blinds"></div><div id="lvl"></div></div></div>
@@ -109,16 +109,14 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
 <div class="win hidden" id="win"></div>
 <button class="snd" id="snd">🔊 Activer le son</button>
 <div class="status"><span class="dot" id="dot"></span><span id="conn">Connexion…</span></div>
-<script src="mqtt.min.js"></script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
 <script src="engine.js"></script>
 <script src="qrcode.js"></script>
 <script>
 {
   const E = window.Engine;
   const qs = new URLSearchParams(location.search);
-  const BROKERS = { emqx: 'wss://broker.emqx.io:8084/mqtt', hivemq: 'wss://broker.hivemq.com:8884/mqtt' };
-  const BROKER = qs.get('broker') || BROKERS[qs.get('b')] || BROKERS.emqx;
-  const NS = 'tapis-poker-v1/';
   const $ = id => document.getElementById(id);
   const fmt = n => Number(n || 0).toLocaleString('fr-FR');
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -128,32 +126,31 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
   $('snd').addEventListener('click', () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); soundOn = true; $('snd').classList.add('hidden'); sfx.level(); } catch (e) {} });
   const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const eur = v => Number(v).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
-  let S = null, code = null, client = null, lastWin = null, winTimer = null, turnSince = Date.now(), turnKey = '';
+  let S = null, code = null, room = null, lastWin = null, winTimer = null, turnSince = Date.now(), turnKey = '';
 
-  function start(c) {
-    code = c; $('gate').classList.add('hidden');
-    if (location.hash !== '#' + c) history.replaceState(null, '', '#' + c);
-    $('code').textContent = c;
+  function start(k) {
+    code = k.split('~')[0]; $('gate').classList.add('hidden');
+    if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
+    $('code').textContent = code + (k.includes('~') ? ' 🔒' : '');
     const base = location.href.replace(/spectateur\.html.*$/, '').split('#')[0];
-    const extra = location.search;
-    const joinUrl = base + extra + '#' + c;
-    $('url').textContent = joinUrl.replace(/^https?:\/\//, '');
+    const joinUrl = base + location.search + '#' + k;
+    $('url').textContent = k.includes('~') ? 'Scanne le QR code : il contient le mot de passe' : joinUrl.replace(/^https?:\/\//, '');
     try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); $('qr').src = q.createDataURL(8, 2); } catch (e) { $('qr').classList.add('hidden'); }
-    client = mqtt.connect(BROKER, { clientId: 'tv_' + Math.random().toString(36).slice(2, 10), clean: true, keepalive: 30, reconnectPeriod: 2000 });
-    client.on('connect', () => { conn(true); client.subscribe(NS + c + '/state', { qos: 1 }); });
-    client.on('close', () => conn(false)); client.on('offline', () => conn(false)); client.on('error', () => {});
-    client.on('message', (t, buf) => {
-      const txt = new TextDecoder().decode(buf); if (!txt) { S = null; render(); return; }
-      let s; try { s = JSON.parse(txt); } catch (e) { return; }
-      if (S && s.v < S.v) return;
-      const prevLast = S && S.last ? S.last.handNo : null;
-      const old = S;
-      S = s;
-      animate(old, S);
-      if (S.last && lastWin !== null && S.last.handNo !== prevLast && !S.hand) celebrate();
-      lastWin = S.last ? S.last.handNo : 0;
-      render();
+    room = Sync.open(k, {
+      onConn: conn,
+      onState: s => {
+        if (!s || !s.code) { S = null; render(); return; }
+        if (S && s.v < S.v) return;
+        const prevLast = S && S.last ? S.last.handNo : null;
+        const old = S;
+        S = s;
+        animate(old, S);
+        if (S.last && lastWin !== null && S.last.handNo !== prevLast && !S.hand) celebrate();
+        lastWin = S.last ? S.last.handNo : 0;
+        render();
+      }
     });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') room.reconnect(); });
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   }
   function conn(on) { $('dot').classList.toggle('on', on); $('conn').textContent = on ? 'En direct' : 'Reconnexion…'; }
@@ -290,10 +287,10 @@ h2{font:600 1vw Archivo,system-ui,sans-serif;letter-spacing:.12em;color:var(--mu
     $('clock').textContent = t;
   }, 1000);
 
-  $('gf').addEventListener('submit', e => { e.preventDefault(); const c = $('gc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length >= 4) start(c); });
+  $('gf').addEventListener('submit', async e => { e.preventDefault(); const c = $('gc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return; let k = c; const pw = $('gp').value.trim(); if (pw) { try { k = await Sync.roomKey(c, pw); } catch (er) {} } start(k); });
   document.addEventListener('dblclick', () => { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); });
-  const hc = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (hc.length >= 4) start(hc); else $('gc').focus();
+  const ph = Sync.parseHash(location.hash);
+  if (ph) start(ph.key); else $('gc').focus();
   render();
 }
 </script>

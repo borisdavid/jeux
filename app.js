@@ -2,12 +2,6 @@
 {
   const E = window.Engine;
   const qs = new URLSearchParams(location.search);
-  const BROKERS = {
-    emqx: 'wss://broker.emqx.io:8084/mqtt',
-    hivemq: 'wss://broker.hivemq.com:8884/mqtt'
-  };
-  const BROKER = qs.get('broker') || BROKERS[qs.get('b')] || BROKERS.emqx;
-  const NS = 'tapis-poker-v1/';
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
   const store = {
@@ -18,7 +12,7 @@
   if (!myId) { myId = Array.from({ length: 12 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join(''); store.set('id', myId); }
 
   let S = null;            // état de la table
-  let code = null, client = null, connected = false, pendingCreate = null, pendingName = null;
+  let code = null, connected = false, pendingCreate = null, pendingName = null;
   let ui = { raise: false, raiseTo: 0, actFor: null, sheet: null, winners: {}, notFoundTimer: null };
   let lastTurnKey = '';
 
@@ -31,75 +25,81 @@
     document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
   }
 
-  /* ---------- Synchronisation ---------- */
-  function topic() { return NS + code + '/state'; }
+  /* ---------- Synchronisation (voir sync.js) ---------- */
+  let room = null, key = null;
+  const clone = o => JSON.parse(JSON.stringify(o));
 
-  function connect() {
-    if (client) { try { client.end(true); } catch (e) {} }
-    if (!window.mqtt) { toast('Impossible de charger le module réseau.'); return; }
-    client = mqtt.connect(BROKER, {
-      clientId: 'tp_' + myId + '_' + Math.random().toString(36).slice(2, 6),
-      clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 10000
-    });
-    client.on('connect', () => {
-      connected = true; render();
-      client.subscribe(topic(), { qos: 1 }, () => {
-        if (pendingCreate) { const s = pendingCreate; pendingCreate = null; publish(s); }
-        else if (!S) {
-          clearTimeout(ui.notFoundTimer);
-          ui.notFoundTimer = setTimeout(() => { if (!S && code) { toast('Partie introuvable : vérifie le code.'); leave(); } }, 7000);
-        }
-      });
-    });
-    client.on('close', () => { connected = false; render(); });
-    client.on('offline', () => { connected = false; render(); });
-    client.on('error', () => {});
-    client.on('message', (t, buf) => {
-      if (t !== topic()) return;
-      const txt = new TextDecoder().decode(buf);
-      let s = null; if (txt) { try { s = JSON.parse(txt); } catch (e) { return; } }
-      if (!s || !s.code) { if (S) { toast('La partie a été fermée.'); leave(); } return; }
-      if (S && s.v < S.v) return;
-      const old = S;
-      S = s; clearTimeout(ui.notFoundTimer);
-      fx(old, S);
-      if (pendingName && !E.player(S, myId)) {
-        const n = pendingName; pendingName = null;
-        const twin = S.players.find(p => p.name.toLowerCase() === n.toLowerCase());
-        if (twin) { ui.sheet = { k: 'reclaim', id: twin.id, ask: n }; render(); return; }
-        commit(st => E.addPlayer(st, myId, n)); return;
-      }
-      pendingName = null;
-      render();
-    });
+  function onState(s) {
+    if (!s || !s.code) {
+      if (S) { toast('La partie a été fermée.'); leave(); return; }
+      if (pendingCreate) { const c = pendingCreate; pendingCreate = null; room.set(c); return; }
+      toast(key && key.includes('~') ? 'Partie introuvable : vérifie le code et le mot de passe.' : 'Partie introuvable. Vérifie le code (et le mot de passe si la table en a un).');
+      leave(); return;
+    }
+    if (pendingCreate) { // code déjà pris par une autre table : on en tire un autre
+      if (s.hostId !== myId) { const c = pendingCreate; pendingCreate = null; createRoom(c, ui.createPw); return; }
+      pendingCreate = null;
+    }
+    const old = S;
+    S = s;
+    fx(old, S);
+    remember();
+    if (pendingName && !E.player(S, myId)) {
+      const n = pendingName; pendingName = null;
+      const twin = S.players.find(p => p.name.toLowerCase() === n.toLowerCase());
+      if (twin) { ui.sheet = { k: 'reclaim', id: twin.id, ask: n }; render(); return; }
+      commit(st => E.addPlayer(st, myId, n)); return;
+    }
+    pendingName = null;
+    render();
   }
 
-  function publish(s) {
-    S = s; render();
-    if (client) client.publish(topic(), JSON.stringify(s), { qos: 1, retain: true });
-  }
-
-  // Applique une modification à une copie de l'état puis la diffuse à toute la table
+  // Applique une modification à l'état le plus récent puis la diffuse à toute la table.
+  // Avec Firebase, c'est une transaction : deux actions simultanées ne peuvent pas s'écraser.
   function commit(fn, opts) {
-    if (!S) return;
-    if (!connected) { toast('Hors ligne, reconnexion en cours…'); return false; }
-    const base = JSON.parse(JSON.stringify(S));
-    delete base.prev;
-    const next = JSON.parse(JSON.stringify(base));
-    try { fn(next); } catch (e) { if (!(opts && opts.quiet)) toast(e.user ? e.message : 'Erreur : ' + e.message); console.error(e); return false; }
-    if (!(opts && opts.noUndo)) next.prev = JSON.stringify(base);
-    next.v = S.v + 1; next.ts = Date.now();
-    ui.raise = false; ui.winners = {};
-    publish(next);
-    return true;
+    if (!S || !room) return Promise.resolve(false);
+    opts = opts || {};
+    return room.commit(cur => {
+      const base = clone(cur); delete base.prev;
+      const next = clone(base);
+      fn(next);
+      if (!opts.noUndo) next.prev = JSON.stringify(base);
+      next.v = cur.v + 1; next.ts = Date.now();
+      return next;
+    }).then(r => {
+      if (!r.ok) { if (!opts.quiet && r.error) toast(r.error.user ? r.error.message : 'Erreur : ' + (r.error.message || r.error)); return false; }
+      ui.raise = false; ui.winners = {}; render();
+      return true;
+    });
   }
 
   function undo() {
     if (!S || !S.prev) return toast('Rien à annuler.');
-    const p = JSON.parse(S.prev);
-    p.v = S.v + 1; p.ts = Date.now(); p.log.unshift('↶ Dernière action annulée');
-    if (p.log.length > 40) p.log.length = 40;
-    ui.sheet = null; publish(p);
+    ui.sheet = null;
+    room.commit(cur => {
+      if (!cur.prev) { const e = new Error('Rien à annuler.'); e.user = true; throw e; }
+      const p = JSON.parse(cur.prev);
+      p.v = cur.v + 1; p.ts = Date.now(); p.log.unshift('↶ Dernière action annulée');
+      if (p.log.length > 40) p.log.length = 40;
+      return p;
+    }).then(r => { if (!r.ok && r.error) toast(r.error.message || 'Erreur'); render(); });
+  }
+
+  // parties récentes (pour y revenir depuis l'accueil)
+  function remember() {
+    if (!S || !key) return;
+    const list = store.get('recent', []).filter(r => r.key !== key);
+    const me = E.player(S, myId);
+    list.unshift({ key, code: S.code, at: Date.now(), players: S.players.map(p => p.name).slice(0, 6), me: me ? me.name : null, prot: key.includes('~') });
+    store.set('recent', list.slice(0, 6));
+  }
+
+  async function createRoom(st, pw) {
+    const c = Array.from({ length: 4 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
+    st.code = c;
+    let k; try { k = await Sync.roomKey(c, pw); } catch (e) { return toast('Le mot de passe nécessite une connexion sécurisée (https).'); }
+    ui.createPw = pw;
+    enterRoom(k, null, st);
   }
 
   /* ---------- Sons et effets ---------- */
@@ -132,17 +132,19 @@
     if (b.last && (!a.last || a.last.handNo !== b.last.handNo) && !b.hand) { if (b.last.pay[myId]) sfx.win(); else sfx.chip(); ui.bump = true; }
   }
 
-  function enterRoom(c, asName, create) {
-    code = c; S = null; pendingName = asName || null; pendingCreate = create || null;
-    store.set('room', { code: c });
-    if (location.hash !== '#' + c) history.replaceState(null, '', '#' + c);
+  function enterRoom(k, asName, create) {
+    if (room) room.close();
+    key = k; code = k.split('~')[0]; S = null; pendingName = asName || null; pendingCreate = create || null; connected = false;
+    store.set('room', { key: k });
+    if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
     document.body.classList.remove('home');
-    connect(); render(); keepAwake();
+    room = Sync.open(k, { onState, onConn: on => { connected = on; render(); }, onError: () => toast('Impossible de charger le module réseau.') });
+    render(); keepAwake();
   }
 
   function leave() {
-    if (client) { try { client.end(true); } catch (e) {} client = null; }
-    S = null; code = null; connected = false; ui.sheet = null;
+    if (room) { room.close(); room = null; }
+    S = null; code = null; key = null; connected = false; ui.sheet = null; pendingCreate = null;
     store.set('room', null);
     history.replaceState(null, '', location.pathname + location.search);
     renderHome();
@@ -153,14 +155,22 @@
     try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {}
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && code) { keepAwake(); if (client && !client.connected) client.reconnect(); }
+    if (document.visibilityState === 'visible' && code) { keepAwake(); if (room) room.reconnect(); }
   });
 
   /* ---------- Accueil ---------- */
+  function ago(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'à l’instant'; if (m < 60) return 'il y a ' + m + ' min';
+    const h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h';
+    return 'il y a ' + Math.round(h / 24) + ' j';
+  }
+
   function renderHome() {
     document.body.classList.add('home');
     const nm = store.get('name', '');
-    const hashCode = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    const ph = Sync.parseHash(location.hash);
+    const recent = store.get('recent', []);
     $app.innerHTML = `
     <div class="wrap">
       <div class="hero">
@@ -168,10 +178,14 @@
         <h1>Tapis</h1>
         <p>Les cartes sur la table, les jetons dans le téléphone. Chacun rejoint la partie et joue ses mises depuis son écran.</p>
       </div>
-      <form class="panel" id="fJoin" ${hashCode ? '' : 'style="order:2"'}>
+      ${recent.length ? `<div class="panel"><h2>Parties récentes</h2><div class="list mt">${recent.map(r => `<button data-a="recent" data-k="${esc(r.key)}">${r.prot ? '🔒 ' : ''}<b>${esc(r.code)}</b> · ${esc((r.players || []).join(', '))}<br><span class="note" style="font-weight:400">${ago(r.at)}${r.me ? ' · tu jouais ' + esc(r.me) : ''}</span></button>`).join('')}</div></div>` : ''}
+      <div id="homeForms">
+      <form class="panel" id="fJoin">
         <h2>Rejoindre une partie</h2>
         <label for="jc">Code de la table</label>
-        <input id="jc" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex. K7QF" value="${esc(hashCode)}">
+        <input id="jc" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex. K7QF" value="${esc(ph ? ph.code : '')}">
+        ${ph && ph.key.includes('~') ? '<p class="note" style="text-align:left">🔒 Table protégée : le mot de passe est inclus dans ton lien.</p>'
+          : '<label for="jp">Mot de passe <span style="opacity:.7">(si la table en a un)</span></label><input id="jp" autocomplete="off" autocapitalize="none">'}
         <label for="jn">Ton prénom</label>
         <input id="jn" maxlength="16" autocomplete="nickname" value="${esc(nm)}">
         <button class="primary mt big">Rejoindre</button>
@@ -187,32 +201,42 @@
         </div>
         <label for="nmode">Type de partie</label>
         <select id="nmode"><option value="cash">Partie libre (blindes fixes)</option><option value="tournoi">Tournoi (blindes qui montent toutes les 15 min)</option></select>
+        <label for="npw">Mot de passe <span style="opacity:.7">(facultatif)</span></label>
+        <input id="npw" autocomplete="off" autocapitalize="none" placeholder="Pour que personne d’autre n’entre">
         <button class="primary mt big">Créer la table</button>
       </form>
-      <p class="note">Texas Hold’em No Limit · cartes physiques, jetons virtuels</p>
+      </div>
+      <p class="note">Texas Hold’em No Limit · cartes physiques, jetons virtuels${Sync.kind === 'firebase' ? '' : ' · synchro de secours'}</p>
     </div>`;
     const join = document.getElementById('fJoin'), nw = document.getElementById('fNew');
-    if (!hashCode) join.parentNode.insertBefore(nw, join);
-    join.addEventListener('submit', e => {
+    if (!ph) join.parentNode.insertBefore(nw, join);
+    join.addEventListener('submit', async e => {
       e.preventDefault();
       const c = document.getElementById('jc').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
       const n = document.getElementById('jn').value.trim();
       if (c.length < 4) return toast('Entre le code de la table.');
       if (!n) return toast('Entre ton prénom.');
-      store.set('name', n); enterRoom(c, n);
+      store.set('name', n);
+      let k = c;
+      if (ph && ph.code === c && ph.key.includes('~')) k = ph.key;
+      else { const pw = (document.getElementById('jp') || {}).value; if (pw) { try { k = await Sync.roomKey(c, pw); } catch (er) { return toast('Mot de passe impossible ici (connexion non sécurisée).'); } } }
+      enterRoom(k, n);
     });
     nw.addEventListener('submit', e => {
       e.preventDefault();
       const n = document.getElementById('nn').value.trim();
       if (!n) return toast('Entre ton prénom.');
       store.set('name', n);
-      const c = Array.from({ length: 4 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
-      const s = E.newRoom(c, myId, { stack: +document.getElementById('ns').value || 1000, sb: +document.getElementById('nsb').value || 0, bb: +document.getElementById('nbb').value || 10, mode: document.getElementById('nmode').value });
+      const s = E.newRoom('', myId, { stack: +document.getElementById('ns').value || 1000, sb: +document.getElementById('nsb').value || 0, bb: +document.getElementById('nbb').value || 10, mode: document.getElementById('nmode').value });
       try { E.setSettings(s, s.settings); } catch (er) { return toast(er.message); }
       s.log = []; E.addPlayer(s, myId, n); s.v = 1; s.ts = Date.now();
-      enterRoom(c, null, s);
+      createRoom(s, document.getElementById('npw').value.trim());
     });
   }
+  $app.addEventListener('click', e => {
+    const el = e.target.closest('[data-a=recent]'); if (!el) return;
+    enterRoom(el.dataset.k, store.get('name', null));
+  });
 
   /* ---------- Table ---------- */
   function render() {
@@ -372,7 +396,7 @@
         <button data-a="share">Inviter des joueurs (lien)</button>
         <button data-a="undo" ${S.prev ? '' : 'disabled'}>Annuler la dernière action</button>
         ${host ? '<button data-a="settings">Modifier les blindes et le tapis de recave</button>' : ''}
-        <a class="lnk" href="spectateur.html${esc(location.search)}#${esc(S.code)}" target="_blank" rel="noopener">Écran spectateur (à ouvrir sur une TV ou un ordi)</a>
+        <a class="lnk" href="spectateur.html${esc(location.search)}#${esc(key)}" target="_blank" rel="noopener">Écran spectateur (à ouvrir sur une TV ou un ordi)</a>
         <button data-a="settle">Bilan de la soirée (qui doit quoi)</button>
         <button data-a="stats">Statistiques</button>
         <button data-a="history">Historique</button>
@@ -441,8 +465,8 @@
     } else if (sh.k === 'stats') {
       body = `<h3>Statistiques</h3>${statsHtml()}<button class="ghost mt" style="width:100%" data-a="x">Fermer</button>`;
     } else if (sh.k === 'share') {
-      const url = location.origin + location.pathname + location.search + '#' + S.code;
-      body = `<h3>Inviter des joueurs</h3><p>Code de la table : <b style="font-size:24px;letter-spacing:.08em">${esc(S.code)}</b></p>
+      const url = location.origin + location.pathname + location.search + '#' + key;
+      body = `<h3>Inviter des joueurs</h3><p>Code de la table : <b style="font-size:24px;letter-spacing:.08em">${esc(S.code)}</b>${key.includes('~') ? '<br><span class="note">Table protégée : le lien contient déjà le mot de passe. Avec le code seul, il faudra le mot de passe.</span>' : ''}</p>
         <input readonly value="${esc(url)}" id="surl"><div class="row mt"><button class="primary" data-a="copy">Copier le lien</button>${navigator.share ? '<button data-a="nshare">Envoyer…</button>' : ''}</div>
         <button class="ghost mt" style="width:100%" data-a="x">Fermer</button>`;
     }
@@ -510,7 +534,7 @@
       if (c) c.textContent = Math.ceil(left / 1000); if (b) b.style.width = (100 * left / E.AWARD_DELAY) + '%';
       const mine = h.pending.by === myId || !E.player(S, h.pending.by);
       if ((left <= 0 && mine) || (left <= -1) || (Date.now() - ui.pendSeen > E.AWARD_DELAY + 4000)) {
-        if (!ui.confirming || ui.confirming !== ui.pendKey) { ui.confirming = ui.pendKey; commit(s => E.confirmAward(s), { quiet: true }); }
+        if (!ui.confirming || ui.confirming !== ui.pendKey) { ui.confirming = ui.pendKey; commit(s => E.confirmAward(s), { quiet: true }).then(ok => { if (!ok) setTimeout(() => { ui.confirming = null; }, 1500); }); }
       }
     }
     if (h && S.settings.shot && h.toAct) {
@@ -559,7 +583,7 @@
         break;
       }
       case 'cancelhand': confirmThen('Annuler la main ?', 'Toutes les mises de cette main sont rendues aux joueurs.', () => commit(s => E.cancelHand(s))); break;
-      case 'close': confirmThen('Fermer la partie ?', 'La table sera supprimée pour tous les joueurs.', () => { if (client) client.publish(topic(), '', { qos: 1, retain: true }); setTimeout(leave, 300); }); break;
+      case 'close': confirmThen('Fermer la partie ?', 'La table sera supprimée pour tous les joueurs.', () => { if (room) room.remove(); setTimeout(leave, 300); }); break;
       case 'yes': { const fn = ui.sheet && ui.sheet.fn; ui.sheet = null; if (fn) fn(); render(); break; }
       case 'sit': commit(s => E.addPlayer(s, myId, store.get('name', 'Joueur'))); break;
       case 'start': ui.actFor = null; commit(s => E.startHand(s)); break;
@@ -595,7 +619,7 @@
       const id = ui.sheet.id, v = document.getElementById('pst').value; ui.sheet = null; commit(s => E.setStack(s, id, v));
     } else if (f.id === 'fk') {
       const target = ui.sheet.id, pin = document.getElementById('pin').value;
-      if (commit(s => E.reclaim(s, myId, target, pin))) { myId = target; store.set('id', myId); ui.sheet = null; toast('Place récupérée !'); render(); }
+      commit(s => E.reclaim(s, myId, target, pin)).then(ok => { if (ok) { myId = target; store.set('id', myId); window.__tapis.myId = myId; ui.sheet = null; toast('Place récupérée !'); render(); } });
     } else if (f.id === 'fr') {
       const n = document.getElementById('rn').value.trim(); if (!n) return; store.set('name', n); ui.sheet = null; commit(s => E.addPlayer(s, myId, n));
     }
@@ -608,10 +632,11 @@
 
   /* ---------- Démarrage ---------- */
   const saved = store.get('room', null);
-  const hc = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (saved && saved.code && (!hc || hc === saved.code)) enterRoom(saved.code, store.get('name', null));
+  const ph = Sync.parseHash(location.hash);
+  const savedKey = saved && (saved.key || saved.code);
+  if (savedKey && (!ph || ph.key === savedKey)) enterRoom(savedKey, store.get('name', null));
   else renderHome();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.__tapis = { get state() { return S; }, myId };
+  window.__tapis = { get state() { return S; }, myId, get key() { return key; }, sync: Sync.kind };
 }

@@ -1,0 +1,122 @@
+/* Synchronisation de l'état d'une table entre tous les appareils.
+   - Firebase Realtime Database si config.js contient une config (transactions : aucun conflit possible)
+   - sinon broker MQTT public (message retenu), en secours.
+   L'état est stocké en JSON texte pour éviter que Firebase ne supprime les tableaux/objets vides. */
+(function (root) {
+  const qs = new URLSearchParams(location.search);
+  const CFG = root.TAPIS_CONFIG || {};
+  const BROKERS = { emqx: 'wss://broker.emqx.io:8084/mqtt', hivemq: 'wss://broker.hivemq.com:8884/mqtt' };
+  const emu = qs.get('fbemu');
+  const fbConfig = emu ? { apiKey: 'demo', projectId: 'demo-tapis', databaseURL: 'http://' + emu + '?ns=demo-tapis' } : CFG.firebase;
+  const KIND = qs.get('sync') === 'mqtt' || !fbConfig || !fbConfig.databaseURL ? 'mqtt' : 'firebase';
+  const NS = 'tapis-poker-v1/';
+
+  function load(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('chargement ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  let libs = null;
+  function ready() {
+    if (libs) return libs;
+    libs = KIND === 'firebase'
+      ? load('firebase-app-compat.js').then(() => load('firebase-database-compat.js')).then(() => {
+          if (!root.firebase.apps.length) root.firebase.initializeApp(fbConfig);
+          return root.firebase.database();
+        })
+      : (root.mqtt ? Promise.resolve() : load('mqtt.min.js'));
+    return libs;
+  }
+
+  // Clé de la table : le code, plus une empreinte du mot de passe s'il y en a un
+  async function roomKey(code, password) {
+    code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!password) return code;
+    const data = new TextEncoder().encode(code + ':' + password.trim().toLowerCase());
+    const h = await crypto.subtle.digest('SHA-256', data);
+    return code + '~' + Array.from(new Uint8Array(h)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // "#K7QF" ou "#K7QF~a1b2c3..."
+  function parseHash(h) {
+    const m = String(h || '').replace(/^#/, '').match(/^([A-Za-z0-9]{4,6})(~[a-f0-9]{16})?$/);
+    return m ? { code: m[1].toUpperCase(), key: m[1].toUpperCase() + (m[2] || '') } : null;
+  }
+
+  function open(key, cb) {
+    const st = { cur: null, closed: false };
+    let api;
+    const p = ready().then(db => {
+      if (st.closed) return;
+      if (KIND === 'firebase') {
+        const ref = db.ref('rooms/' + key);
+        const connRef = db.ref('.info/connected');
+        const onConn = connRef.on('value', s => cb.onConn && cb.onConn(!!s.val()));
+        const onVal = ref.on('value', snap => {
+          const v = snap.val();
+          let s = null; if (v && v.json) { try { s = JSON.parse(v.json); } catch (e) { return; } }
+          st.cur = s; cb.onState(s);
+        }, () => cb.onState(null));
+        api = {
+          set: s => ref.set({ v: s.v, json: JSON.stringify(s), ts: Date.now() }),
+          remove: () => ref.remove(),
+          commit: build => new Promise(resolve => {
+            let error = null;
+            ref.transaction(raw => {
+              error = null;
+              if (!raw || !raw.json) return; // rien en cache : abandon
+              let cur; try { cur = JSON.parse(raw.json); } catch (e) { return; }
+              try { const next = build(cur); return { v: next.v, json: JSON.stringify(next), ts: Date.now() }; }
+              catch (e) { error = e; return; }
+            }, (err, committed) => resolve({ ok: !!committed && !err && !error, error: error || err }), false);
+          }),
+          close: () => { ref.off('value', onVal); connRef.off('value', onConn); }
+        };
+      } else {
+        const broker = qs.get('broker') || BROKERS[qs.get('b')] || BROKERS.emqx;
+        const topic = NS + key + '/state';
+        const client = root.mqtt.connect(broker, { clientId: 'tp_' + Math.random().toString(36).slice(2, 12), clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 10000 });
+        let subscribed = false, gotAny = false;
+        client.on('connect', () => {
+          cb.onConn && cb.onConn(true);
+          client.subscribe(topic, { qos: 1 }, () => {
+            if (!subscribed) { subscribed = true; setTimeout(() => { if (!gotAny && !st.closed) cb.onState(null, { timeout: true }); }, 2500); }
+          });
+        });
+        ['close', 'offline'].forEach(e => client.on(e, () => cb.onConn && cb.onConn(false)));
+        client.on('error', () => {});
+        client.on('message', (t, buf) => {
+          if (t !== topic) return;
+          gotAny = true;
+          const txt = new TextDecoder().decode(buf);
+          let s = null; if (txt) { try { s = JSON.parse(txt); } catch (e) { return; } }
+          if (s && st.cur && s.v < st.cur.v) return;
+          st.cur = s; cb.onState(s);
+        });
+        const pub = s => { st.cur = s; cb.onState(s); client.publish(topic, JSON.stringify(s), { qos: 1, retain: true }); };
+        api = {
+          set: s => pub(s),
+          remove: () => client.publish(topic, '', { qos: 1, retain: true }),
+          commit: build => {
+            if (!client.connected) return Promise.resolve({ ok: false, error: { user: true, message: 'Hors ligne, reconnexion en cours…' } });
+            try { pub(build(st.cur)); return Promise.resolve({ ok: true }); }
+            catch (e) { return Promise.resolve({ ok: false, error: e }); }
+          },
+          close: () => { try { client.end(true); } catch (e) {} },
+          reconnect: () => { if (!client.connected) client.reconnect(); }
+        };
+      }
+    }).catch(e => { console.error(e); cb.onError && cb.onError(e); });
+    return {
+      kind: KIND,
+      get state() { return st.cur; },
+      set: s => p.then(() => api && api.set(s)),
+      remove: () => p.then(() => api && api.remove()),
+      commit: build => p.then(() => api ? api.commit(build) : { ok: false, error: { user: true, message: 'Connexion en cours…' } }),
+      reconnect: () => p.then(() => api && api.reconnect && api.reconnect()),
+      close: () => { st.closed = true; p.then(() => api && api.close()); }
+    };
+  }
+
+  root.Sync = { open, roomKey, parseHash, kind: KIND };
+})(this);
