@@ -1,4 +1,4 @@
-const E = require('../engine.js');
+const E = require('../table-poker/engine.js');
 const assert = require('assert');
 function room(n, stacks){ const s=E.newRoom('X','a',{stack:1000,sb:5,bb:10}); 'abcdef'.slice(0,n).split('').forEach((id,i)=>{E.addPlayer(s,id,id.toUpperCase()); if(stacks) s.players[i].stack=stacks[i];}); return s; }
 const total = s => s.players.reduce((a,p)=>a+p.stack,0) + (s.hand?E.pot(s):0);

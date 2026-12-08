@@ -1,7 +1,7 @@
 # Tapis · jetons de poker sur téléphone
 
-**Jouer :** https://borisdavid.github.io/jeux/
-**Écran TV :** depuis la table, menu ⋯ › « Écran spectateur » (adresse `https://borisdavid.github.io/jeux/spectateur.html#CODE`)
+**Jouer :** https://borisdavid.github.io/jeux/table-poker/
+**Écran TV :** depuis la table, menu ⋯ › « Écran spectateur » (adresse `https://borisdavid.github.io/jeux/table-poker/spectateur.html#CODE`)
 
 On joue au Texas Hold’em No Limit avec de vraies cartes, mais sans jetons : chaque joueur mise, suit, relance ou se couche sur son téléphone. Pot, blindes, tour de parole et pots annexes sont calculés automatiquement.
 
@@ -22,4 +22,4 @@ On joue au Texas Hold’em No Limit avec de vraies cartes, mais sans jetons : ch
 
 ## Fichiers
 
-`index.html` + `app.js` (interface), `engine.js` (règles de mise), `spectateur.html` (écran TV), `sync.js` + `config.js` (synchro), `tests/engine.test.js`.
+Dossier `table-poker/` : `index.html` + `app.js` (interface), `engine.js` (règles de mise), `spectateur.html` (écran TV), `sync.js` (synchro, avec `../config.js`). Test : `tests/engine.test.js`.

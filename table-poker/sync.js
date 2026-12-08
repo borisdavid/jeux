@@ -21,11 +21,11 @@
   function ready() {
     if (libs) return libs;
     libs = KIND === 'firebase'
-      ? load('firebase-app-compat.js').then(() => load('firebase-database-compat.js')).then(() => {
+      ? load('../firebase-app-compat.js').then(() => load('../firebase-database-compat.js')).then(() => {
           if (!root.firebase.apps.length) root.firebase.initializeApp(fbConfig);
           return root.firebase.database();
         })
-      : (root.mqtt ? Promise.resolve() : load('mqtt.min.js'));
+      : (root.mqtt ? Promise.resolve() : load('../mqtt.min.js'));
     return libs;
   }
 

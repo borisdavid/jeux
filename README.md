@@ -4,13 +4,16 @@ Deux applis web gratuites, sans installation : chacun ouvre le lien sur son tél
 
 | Appli | Lien | Écran TV | Doc |
 |---|---|---|---|
-| **Tapis** · jetons de poker virtuels | https://borisdavid.github.io/jeux/ | `spectateur.html#CODE` (lien dans le menu de la table) | [docs/tapis.md](docs/tapis.md) |
+| **Tapis** · jetons de poker virtuels | https://borisdavid.github.io/jeux/table-poker/ | `table-poker/spectateur.html#CODE` (lien dans le menu de la table) | [docs/tapis.md](docs/tapis.md) |
 | **Faux-Semblant** · jeu de mots à imposteurs | https://borisdavid.github.io/jeux/mots/ | `mots/tv.html#CODE` (bouton « Écran TV ») | [docs/faux-semblant.md](docs/faux-semblant.md) |
+
+Page d’accueil avec les deux jeux : https://borisdavid.github.io/jeux/ (les anciens liens de table `jeux/#CODE` redirigent vers `table-poker/`).
 
 Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme chaque lien en appli.
 
 ## Technique
 
+- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, Firebase, MQTT, QR code).
 - Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
 - Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
   - Tapis : `rooms/CODE` (ou `CODE~empreinte` pour une table avec mot de passe)

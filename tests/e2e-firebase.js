@@ -1,7 +1,7 @@
 const { chromium } = require('/tmp/deps/node_modules/playwright-core');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-  const Q = '?fbemu=localhost:9000', URL = 'http://localhost:8080/' + Q;
+  const Q = '?fbemu=localhost:9000', URL = 'http://localhost:8080/table-poker/' + Q;
   const mk = async () => { const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.on('pageerror', e => console.log('PAGEERR', e.message)); return p; };
   const A = await mk(), B = await mk(), C = await mk();
   await A.goto(URL); console.log('sync kind', await A.evaluate(() => window.__tapis.sync));
