@@ -7,7 +7,7 @@
   const CFG = root.TAPIS_CONFIG || {};
   const BROKERS = { emqx: 'wss://broker.emqx.io:8084/mqtt', hivemq: 'wss://broker.hivemq.com:8884/mqtt' };
   const emu = qs.get('fbemu');
-  const fbConfig = emu ? { apiKey: 'demo', projectId: 'demo-tapis', databaseURL: 'http://' + emu + '?ns=demo-tapis' } : CFG.firebase;
+  const fbConfig = emu ? { projectId: 'demo-tapis', databaseURL: 'http://' + emu + '?ns=demo-tapis' } : CFG.firebase;
   const KIND = qs.get('sync') === 'mqtt' || !fbConfig || !fbConfig.databaseURL ? 'mqtt' : 'firebase';
   const NS = 'tapis-poker-v1/';
 
@@ -56,9 +56,9 @@
           const v = snap.val();
           let s = null; if (v && v.json) { try { s = JSON.parse(v.json); } catch (e) { return; } }
           st.cur = s; cb.onState(s);
-        }, () => cb.onState(null));
+        }, e => { cb.onError && cb.onError(e); });
         api = {
-          set: s => ref.set({ v: s.v, json: JSON.stringify(s), ts: Date.now() }),
+          set: s => ref.set({ v: s.v, json: JSON.stringify(s), ts: Date.now() }).catch(e => cb.onError && cb.onError(e)),
           remove: () => ref.remove(),
           commit: build => new Promise(resolve => {
             let error = null;

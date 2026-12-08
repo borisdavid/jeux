@@ -138,7 +138,7 @@
     store.set('room', { key: k });
     if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
     document.body.classList.remove('home');
-    room = Sync.open(k, { onState, onConn: on => { connected = on; render(); }, onError: () => toast('Impossible de charger le module réseau.') });
+    room = Sync.open(k, { onState, onConn: on => { connected = on; render(); }, onError: e => { toast(/permission/i.test(String(e && (e.code || e.message))) ? 'Accès refusé par la base de données : vérifie les règles Firebase.' : 'Problème de connexion au serveur.'); leave(); } });
     render(); keepAwake();
   }
 
