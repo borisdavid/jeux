@@ -60,8 +60,15 @@
       let s = null; if (txt) { try { s = JSON.parse(txt); } catch (e) { return; } }
       if (!s || !s.code) { if (S) { toast('La partie a été fermée.'); leave(); } return; }
       if (S && s.v < S.v) return;
+      const old = S;
       S = s; clearTimeout(ui.notFoundTimer);
-      if (pendingName && !E.player(S, myId)) { const n = pendingName; pendingName = null; commit(st => E.addPlayer(st, myId, n)); return; }
+      fx(old, S);
+      if (pendingName && !E.player(S, myId)) {
+        const n = pendingName; pendingName = null;
+        const twin = S.players.find(p => p.name.toLowerCase() === n.toLowerCase());
+        if (twin) { ui.sheet = { k: 'reclaim', id: twin.id, ask: n }; render(); return; }
+        commit(st => E.addPlayer(st, myId, n)); return;
+      }
       pendingName = null;
       render();
     });
@@ -75,15 +82,16 @@
   // Applique une modification à une copie de l'état puis la diffuse à toute la table
   function commit(fn, opts) {
     if (!S) return;
-    if (!connected) { toast('Hors ligne, reconnexion en cours…'); return; }
+    if (!connected) { toast('Hors ligne, reconnexion en cours…'); return false; }
     const base = JSON.parse(JSON.stringify(S));
     delete base.prev;
     const next = JSON.parse(JSON.stringify(base));
-    try { fn(next); } catch (e) { toast(e.user ? e.message : 'Erreur : ' + e.message); console.error(e); return; }
+    try { fn(next); } catch (e) { if (!(opts && opts.quiet)) toast(e.user ? e.message : 'Erreur : ' + e.message); console.error(e); return false; }
     if (!(opts && opts.noUndo)) next.prev = JSON.stringify(base);
     next.v = S.v + 1; next.ts = Date.now();
     ui.raise = false; ui.winners = {};
     publish(next);
+    return true;
   }
 
   function undo() {
@@ -92,6 +100,36 @@
     p.v = S.v + 1; p.ts = Date.now(); p.log.unshift('↶ Dernière action annulée');
     if (p.log.length > 40) p.log.length = 40;
     ui.sheet = null; publish(p);
+  }
+
+  /* ---------- Sons et effets ---------- */
+  let AC = null;
+  const soundOn = () => store.get('sound', true);
+  function unlockAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+  document.addEventListener('pointerdown', unlockAudio, { passive: true });
+  function tone(freqs, dur, type, vol) {
+    if (!soundOn() || !AC) return;
+    try {
+      let t = AC.currentTime;
+      for (const f of freqs) {
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(AC.destination);
+        g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.start(t); o.stop(t + dur); t += dur * 0.7;
+      }
+    } catch (e) {}
+  }
+  const sfx = {
+    turn: () => tone([660, 880], 0.18, 'triangle', 0.2),
+    chip: () => { tone([2400], 0.04, 'square', 0.05); setTimeout(() => tone([2000], 0.04, 'square', 0.05), 60); },
+    win: () => tone([523, 659, 784, 1046], 0.16, 'triangle', 0.18),
+    alarm: () => tone([440, 330, 440, 330], 0.15, 'sawtooth', 0.12)
+  };
+  function fx(a, b) {
+    if (!a || !b) return;
+    const pa = a.hand ? E.pot(a) : 0, pb = b.hand ? E.pot(b) : 0;
+    if (b.hand && pb > pa) { sfx.chip(); ui.bump = true; }
+    if (b.last && (!a.last || a.last.handNo !== b.last.handNo) && !b.hand) { if (b.last.pay[myId]) sfx.win(); else sfx.chip(); ui.bump = true; }
   }
 
   function enterRoom(c, asName, create) {
@@ -147,6 +185,8 @@
           <div><label for="nsb">Petite blinde</label><input id="nsb" type="number" inputmode="numeric" min="0" value="5"></div>
           <div><label for="nbb">Grosse blinde</label><input id="nbb" type="number" inputmode="numeric" min="1" value="10"></div>
         </div>
+        <label for="nmode">Type de partie</label>
+        <select id="nmode"><option value="cash">Partie libre (blindes fixes)</option><option value="tournoi">Tournoi (blindes qui montent toutes les 15 min)</option></select>
         <button class="primary mt big">Créer la table</button>
       </form>
       <p class="note">Texas Hold’em No Limit · cartes physiques, jetons virtuels</p>
@@ -167,7 +207,7 @@
       if (!n) return toast('Entre ton prénom.');
       store.set('name', n);
       const c = Array.from({ length: 4 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
-      const s = E.newRoom(c, myId, { stack: +document.getElementById('ns').value || 1000, sb: +document.getElementById('nsb').value || 0, bb: +document.getElementById('nbb').value || 10 });
+      const s = E.newRoom(c, myId, { stack: +document.getElementById('ns').value || 1000, sb: +document.getElementById('nsb').value || 0, bb: +document.getElementById('nbb').value || 10, mode: document.getElementById('nmode').value });
       try { E.setSettings(s, s.settings); } catch (er) { return toast(er.message); }
       s.log = []; E.addPlayer(s, myId, n); s.v = 1; s.ts = Date.now();
       enterRoom(c, null, s);
@@ -193,7 +233,10 @@
 
     // vibre quand c'est mon tour
     const tk = h ? S.handNo + ':' + street + ':' + h.toAct + ':' + h.cur : '';
-    if (h && h.toAct === myId && tk !== lastTurnKey && navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (e) {} }
+    if (tk !== lastTurnKey) {
+      ui.turnSeen = Date.now(); ui.shotWarned = 0;
+      if (h && h.toAct === myId) { sfx.turn(); if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (e) {} } }
+    }
     lastTurnKey = tk;
 
     let side = '';
@@ -215,7 +258,7 @@
       if (folded) sub = 'couché';
       else if (p.out) sub = 'absent';
       else if (!inH && h) sub = 'main suivante';
-      else if (!h && p.stack === 0) sub = 'plus de jetons';
+      else if (!h && p.stack === 0) { const el = (S.elim || []).find(e => e.id === p.id); sub = el ? 'éliminé(e) · ' + el.place + 'e' : 'plus de jetons'; }
       else if (inH && h.street !== 'showdown' && h.acted[p.id] && (h.bet[p.id] || 0) === 0) sub = 'check';
       const bet = inH && h.bet[p.id] ? 'mise ' + fmt(h.bet[p.id]) : '';
       return `<li class="pl ${h && h.toAct === p.id ? 'turn' : ''} ${folded ? 'fold' : ''}" data-a="player" data-id="${esc(p.id)}">
@@ -228,7 +271,11 @@
       const parts = Object.keys(S.last.pay).map(id => { const p = E.player(S, id); return esc(p ? p.name : '?') + ' remporte ' + fmt(S.last.pay[id]); });
       banner = `<div class="banner"><b>Main n°${S.last.handNo}</b> : ${parts.join(', ')}</div>`;
     }
+    if (!h && S.settings.mode === 'tournoi' && S.tourney && S.players.filter(p => p.stack > 0).length === 1) {
+      banner = `<div class="banner champ">🏆 <b>${esc(S.players.find(p => p.stack > 0).name)}</b> remporte le tournoi !</div>` + banner;
+    }
 
+    const bump = ui.bump; ui.bump = false;
     $app.innerHTML = `
       <div class="top">
         <button class="code" data-a="share" aria-label="Partager le code">${esc(S.code)} <span style="font-size:14px;color:var(--mut);letter-spacing:0">partager</span></button>
@@ -238,9 +285,10 @@
       </div>
       <div class="wrap">
         <div class="felt">
+          ${S.settings.mode === 'tournoi' ? `<div class="lvl" id="lvl">${esc(levelText())}</div>` : ''}
           <div class="street">${h ? E.STREET_LABEL[street] + ' · main n°' + S.handNo + ' · ' : ''}${S.hostId === myId ? `<button class="blinds" data-a="settings">Blindes ${fmt(S.settings.sb)} / ${fmt(S.settings.bb)} ✎</button>` : 'Blindes ' + fmt(S.settings.sb) + ' / ' + fmt(S.settings.bb)}</div>
           <div class="cards" aria-label="${nCards} cartes au tableau">${[0, 1, 2, 3, 4].map(i => `<i class="${i < nCards ? 'on' : ''}"></i>`).join('')}</div>
-          <div class="pot">${fmt(pot)}<small>POT</small></div>
+          <div class="pot ${bump ? 'bump' : ''}">${fmt(pot)}<small>POT</small></div>
           ${side ? `<div class="side">${side}</div>` : ''}
           <div class="status">${esc(status)}</div>
         </div>
@@ -272,6 +320,14 @@
         return `<div><b>${pots.length > 1 ? (i ? 'Pot annexe ' + i : 'Pot principal') + ' · ' : 'Pot · '}${fmt(p.amount)}</b>
           <div class="pick">${p.elig.map(id => { const pl = E.player(S, id); return `<button data-a="win" data-i="${i}" data-id="${esc(id)}" class="${sel.includes(id) ? 'sel' : ''}">${esc(pl ? pl.name : '?')}</button>`; }).join('')}</div></div>`;
       }).join('');
+      if (h.pending) {
+        const names = [...new Set(h.pending.w.flat())].map(id => { const pl = E.player(S, id); return esc(pl ? pl.name : '?'); }).join(', ');
+        const by = E.player(S, h.pending.by);
+        return `<div class="pending"><div><b>${names}</b> ${h.pending.w.flat().length > 1 ? 'se partagent le pot' : 'remporte le pot'}</div>
+          <div class="note">Désigné par ${esc(by ? by.name : '?')} · validé dans <b id="pcount">${Math.ceil(pendingLeft() / 1000)}</b> s</div>
+          <div class="bar"><i id="pbar" style="width:${100 * pendingLeft() / E.AWARD_DELAY}%"></i></div></div>
+          <button class="fold big" style="width:100%" data-a="contest">✋ Contester</button>`;
+      }
       return `<div class="me"><span>Qui a la meilleure main ? (plusieurs = partage)</span></div>${blocks}<button class="primary big" data-a="award">Donner le pot</button>`;
     }
     const actor = ui.actFor && ui.actFor === h.toAct ? ui.actFor : myId;
@@ -283,7 +339,8 @@
     const p = E.player(S, actor), toCall = E.toCall(S, actor), bet = h.bet[actor] || 0;
     const maxTo = bet + p.stack, minTo = Math.min(E.minRaiseTo(S), maxTo);
     const who = actor === myId ? '' : `<p class="note" style="color:var(--brass);margin:0 0 8px">Tu joues pour ${esc(p.name)}</p>`;
-    const head = `${who}<div class="me"><span>${toCall > 0 ? 'À suivre : <b style="font-size:18px">' + fmt(Math.min(toCall, p.stack)) + '</b>' : 'Personne n’a misé'}</span><span>Tapis <b>${fmt(p.stack)}</b></span></div>`;
+    const shot = S.settings.shot ? `<div class="shot ${shotLeft() <= 5 ? 'low' : ''}"><span>Temps de réflexion</span><b id="shot">${Math.max(0, Math.ceil(shotLeft()))} s</b></div>` : '';
+    const head = `${who}${shot}<div class="me"><span>${toCall > 0 ? 'À suivre : <b style="font-size:18px">' + fmt(Math.min(toCall, p.stack)) + '</b>' : 'Personne n’a misé'}</span><span>Tapis <b>${fmt(p.stack)}</b></span></div>`;
     if (ui.raise) {
       if (!ui.raiseTo || ui.raiseTo < minTo || ui.raiseTo > maxTo) ui.raiseTo = minTo;
       const pot = E.pot(S), potTo = h.cur + pot + toCall;
@@ -316,7 +373,12 @@
         <button data-a="undo" ${S.prev ? '' : 'disabled'}>Annuler la dernière action</button>
         ${host ? '<button data-a="settings">Modifier les blindes et le tapis de recave</button>' : ''}
         <a class="lnk" href="spectateur.html${esc(location.search)}#${esc(S.code)}" target="_blank" rel="noopener">Écran spectateur (à ouvrir sur une TV ou un ordi)</a>
+        <button data-a="settle">Bilan de la soirée (qui doit quoi)</button>
+        <button data-a="stats">Statistiques</button>
         <button data-a="history">Historique</button>
+        ${host && S.settings.mode === 'tournoi' && S.tourney ? `<button data-a="pause">${S.tourney.pausedAt ? 'Reprendre le chrono du tournoi' : 'Mettre le chrono du tournoi en pause'}</button><button data-a="resettour">Remettre le tournoi au niveau 1</button>` : ''}
+        <button data-a="sound">Sons : ${soundOn() ? 'activés' : 'coupés'}</button>
+        <button data-a="reclaimlist">Reprendre ma place (changement de téléphone)</button>
         ${S.hand ? '<button data-a="cancelhand">Annuler la main en cours (rendre les mises)</button>' : ''}
         <button data-a="leave">Quitter la table sur ce téléphone</button>
         ${host ? '<button data-a="close" style="color:#ffb3ad">Fermer la partie pour tout le monde</button>' : ''}
@@ -328,7 +390,14 @@
         <div><label for="ss">Tapis / recave</label><input id="ss" type="number" inputmode="numeric" value="${S.settings.stack}"></div>
         <div><label for="ssb">Petite blinde</label><input id="ssb" type="number" inputmode="numeric" value="${S.settings.sb}"></div>
         <div><label for="sbb">Grosse blinde</label><input id="sbb" type="number" inputmode="numeric" value="${S.settings.bb}"></div></div>
-        <p class="note">${S.hand ? 'Une main est en cours : les nouvelles blindes s’appliqueront dès la main suivante.' : 'Les nouvelles blindes s’appliquent dès la prochaine main.'}</p>
+        <label for="smode">Type de partie</label>
+        <select id="smode"><option value="cash" ${S.settings.mode !== 'tournoi' ? 'selected' : ''}>Partie libre (blindes fixes)</option><option value="tournoi" ${S.settings.mode === 'tournoi' ? 'selected' : ''}>Tournoi (blindes qui montent)</option></select>
+        <div class="g3">
+          <div><label for="slv">Niveau (min)</label><input id="slv" type="number" inputmode="numeric" value="${S.settings.levelMin || 15}"></div>
+          <div><label for="ssh">Réflexion (s, 0 = off)</label><input id="ssh" type="number" inputmode="numeric" value="${S.settings.shot || 0}"></div>
+          <div><label for="sval">Valeur d’une cave (€)</label><input id="sval" type="text" inputmode="decimal" value="${S.settings.value || 0}"></div>
+        </div>
+        <p class="note">${S.settings.mode === 'tournoi' ? 'En tournoi, les blindes ci-dessus sont celles du niveau 1 ; elles doublent à peu près à chaque niveau. Changer la structure relance au niveau 1.' : S.hand ? 'Une main est en cours : les nouvelles blindes s’appliqueront dès la main suivante.' : 'Les nouvelles blindes s’appliquent dès la prochaine main.'}</p>
         <div class="row mt"><button type="button" class="ghost" data-a="x">Annuler</button><button class="primary">Enregistrer</button></div></form>`;
     } else if (sh.k === 'player') {
       const p = E.player(S, sh.id);
@@ -341,13 +410,36 @@
         <button data-a="rebuy" ${busy ? 'disabled' : ''}>Recaver (+${fmt(S.settings.stack)})</button>
         <button data-a="out">${p.out ? 'Revenir en jeu' : 'S’absenter (ne reçoit pas de cartes)'}</button>
         <button data-a="up">Monter d’une place</button><button data-a="down">Descendre d’une place</button>
-        ${p.id === myId ? '<button data-a="rename">Changer de prénom</button>' : ''}
+        ${p.id === myId ? `<p class="note" style="text-align:left">Ton code de récupération : <b style="font-size:20px;color:var(--ink);letter-spacing:.1em">${esc(p.pin || '')}</b><br>Garde-le pour reprendre ta place depuis un autre téléphone.</p><button data-a="rename">Changer de prénom</button>` : ''}
         <button data-a="kick" ${busy ? 'disabled' : ''} style="color:#ffb3ad">Retirer de la table</button>
         <button class="ghost" data-a="x">Fermer</button></div>`;
     } else if (sh.k === 'confirm') {
       body = `<h3>${esc(sh.title)}</h3><p>${esc(sh.text)}</p><div class="row"><button class="ghost" data-a="x">Non</button><button class="allin" data-a="yes">Oui</button></div>`;
     } else if (sh.k === 'rename') {
       body = `<h3>Ton prénom</h3><form id="fr"><input id="rn" maxlength="16" value="${esc((E.player(S, myId) || {}).name || '')}"><button class="primary mt">Valider</button></form>`;
+    } else if (sh.k === 'reclaimlist') {
+      body = `<h3>Reprendre ma place</h3><p class="note" style="text-align:left">Choisis ton nom. Il te faudra ton code de récupération (visible sur ton ancien téléphone en touchant ton nom, ou demande au créateur).</p>
+        <div class="list">${S.players.filter(p => p.id !== myId).map(p => `<button data-a="reclaimpick" data-id="${esc(p.id)}">${esc(p.name)} · ${fmt(p.stack)}</button>`).join('')}<button class="ghost" data-a="x">Annuler</button></div>`;
+    } else if (sh.k === 'reclaim') {
+      const p = E.player(S, sh.id);
+      body = `<h3>${sh.ask ? 'Un joueur « ' + esc(p ? p.name : '') + ' » est déjà à la table' : 'Reprendre la place de ' + esc(p ? p.name : '')}</h3>
+        <p>${sh.ask ? 'C’est toi sur un autre téléphone ? Entre ton code de récupération pour retrouver ta place et ton tapis.' : 'Entre son code de récupération.'}</p>
+        <form id="fk"><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code à 4 chiffres" style="text-align:center;letter-spacing:.3em;font-size:22px"><button class="primary mt big">Reprendre la place</button></form>
+        ${sh.ask ? `<button class="ghost mt" style="width:100%" data-a="notme">Non, je suis un autre joueur</button>` : '<button class="ghost mt" style="width:100%" data-a="x">Annuler</button>'}
+        ${S.hostId === myId ? '' : '<p class="note">Code oublié ? Le créateur de la table le voit en touchant ton nom.</p>'}`;
+    } else if (sh.k === 'settle') {
+      const B = E.settle(S), val = S.settings.value;
+      const nm = id => { const p = E.player(S, id); return esc(p ? p.name : '?'); };
+      body = `<h3>Bilan de la soirée</h3>
+        <table class="tbl"><thead><tr><th>Joueur</th><th>Caves</th><th>Jetons</th><th>Gain</th>${val ? '<th>€</th>' : ''}</tr></thead><tbody>
+        ${B.rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.buyins}</td><td>${fmt(r.chips)}</td><td class="${r.net > 0 ? 'up' : r.net < 0 ? 'down' : ''}">${r.net > 0 ? '+' : ''}${fmt(r.net)}</td>${val ? `<td class="${r.eur > 0 ? 'up' : r.eur < 0 ? 'down' : ''}">${r.eur > 0 ? '+' : ''}${eur(r.eur)}</td>` : ''}</tr>`).join('')}
+        </tbody></table>
+        ${val ? `<h3 class="mt">Remboursements</h3>${B.tx.length ? `<ul class="tx">${B.tx.map(t => `<li><b>${nm(t.from)}</b> doit <b class="up">${eur(t.eur)}</b> à <b>${nm(t.to)}</b></li>`).join('')}</ul>` : '<p class="note">Personne ne doit rien à personne.</p>'}
+          <p class="note">1 cave = ${fmt(S.settings.stack)} jetons = ${eur(val)} · ${eur(B.pot)} en jeu au total</p>`
+          : `<p class="note">${S.hostId === myId ? 'Indique la valeur d’une cave en euros dans les réglages pour voir qui doit combien à qui.' : 'Le créateur peut indiquer la valeur d’une cave en euros pour calculer les remboursements.'}</p>`}
+        <div class="row mt"><button class="ghost" data-a="x">Fermer</button>${val ? '<button data-a="copysettle">Copier le bilan</button>' : ''}</div>`;
+    } else if (sh.k === 'stats') {
+      body = `<h3>Statistiques</h3>${statsHtml()}<button class="ghost mt" style="width:100%" data-a="x">Fermer</button>`;
     } else if (sh.k === 'share') {
       const url = location.origin + location.pathname + location.search + '#' + S.code;
       body = `<h3>Inviter des joueurs</h3><p>Code de la table : <b style="font-size:24px;letter-spacing:.08em">${esc(S.code)}</b></p>
@@ -358,6 +450,78 @@
   }
 
   function confirmThen(title, text, fn) { ui.sheet = { k: 'confirm', title, text, fn }; render(); }
+
+  const eur = v => (v == null ? '' : Number(v).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }));
+  const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  function levelText() {
+    if (!S || S.settings.mode !== 'tournoi') return '';
+    if (!S.tourney) return 'Tournoi · le chrono démarre à la première main';
+    const L = E.level(S, Date.now());
+    return 'Niveau ' + (L.idx + 1) + ' · ' + (L.paused ? 'en pause' : (L.next ? 'prochain ' + L.next[0] + '/' + L.next[1] + ' dans ' + mmss(L.left) : 'dernier niveau'));
+  }
+  // compte à rebours local (insensible aux décalages d'horloge entre téléphones)
+  function pendingLeft() {
+    const p = S && S.hand && S.hand.pending; if (!p) return 0;
+    const k = S.handNo + ':' + p.at;
+    if (ui.pendKey !== k) { ui.pendKey = k; ui.pendSeen = p.by === myId ? p.at : Date.now(); }
+    return Math.max(0, E.AWARD_DELAY - (Date.now() - ui.pendSeen));
+  }
+  function shotLeft() { return S && S.settings.shot ? S.settings.shot - (Date.now() - (ui.turnSeen || Date.now())) / 1000 : 99; }
+
+  function statsHtml() {
+    const st = S.stats || {}, ps = S.players;
+    const pct = (a, b) => (b ? Math.round(100 * a / b) + ' %' : '–');
+    const rows = ps.map(p => ({ p, x: st[p.id] || { hands: 0, won: 0, vpip: 0, raises: 0, calls: 0, best: 0 } }));
+    const top = (f, min) => rows.filter(r => r.x.hands >= (min || 1)).sort((a, b) => f(b) - f(a))[0];
+    const recs = [];
+    if (S.best) recs.push(['Plus gros pot', fmt(S.best.amount) + ' · ' + S.best.ids.map(id => (E.player(S, id) || {}).name || '?').join(' & ') + ' (main ' + S.best.handNo + ')']);
+    const w = top(r => r.x.won); if (w && w.x.won) recs.push(['Le plus de mains gagnées', w.p.name + ' · ' + w.x.won]);
+    const ag = top(r => r.x.raises / r.x.hands, 3); if (ag && ag.x.raises) recs.push(['Le plus agressif', ag.p.name + ' · ' + (ag.x.raises / ag.x.hands).toFixed(1) + ' relance/main']);
+    const lo = top(r => -(r.x.vpip / r.x.hands), 5); if (lo) recs.push(['Le plus prudent', lo.p.name + ' · joue ' + pct(lo.x.vpip, lo.x.hands) + ' des mains']);
+    return `${recs.length ? `<ul class="recs">${recs.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[1])}</b></li>`).join('')}</ul>` : '<p class="note">Les stats apparaissent après quelques mains.</p>'}
+      ${chartSvg(340, 170)}
+      <table class="tbl"><thead><tr><th>Joueur</th><th>Mains</th><th>Gagnées</th><th>Joue</th><th>Relances</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${esc(r.p.name)}</td><td>${r.x.hands}</td><td>${r.x.won}</td><td>${pct(r.x.vpip, r.x.hands)}</td><td>${r.x.raises}</td></tr>`).join('')}</tbody></table>
+      <p class="note">« Joue » = part des mains où le joueur a mis des jetons volontairement avant le flop.</p>`;
+  }
+  const PAL = ['#e2b65c', '#5aa0e6', '#e0574f', '#7fe0a5', '#c38bf0', '#f08bc0', '#5fd0d3', '#f0a35a', '#b8c96a', '#9aa4ff', '#ff7f6b', '#d9d9d9'];
+  function chartSvg(W, H) {
+    const hist = (S.hist || []);
+    if (hist.length < 2) return '';
+    const pts = [{ n: hist[0].n - 1, s: Object.fromEntries(S.players.map(p => [p.id, S.settings.stack])) }].concat(hist);
+    let max = -Infinity, min = Infinity; pts.forEach(h => Object.values(h.s).forEach(v => { if (v > max) max = v; if (v < min) min = v; })); const pad = Math.max(1, (max - min) * 0.1); max += pad; min = Math.max(0, min - pad);
+    const X = i => 8 + (W - 16) * i / (pts.length - 1), Y = v => H - 18 - (H - 30) * (v - min) / ((max - min) || 1);
+    const lines = S.players.map((p, k) => {
+      const d = pts.map((h, i) => (h.s[p.id] == null ? null : (X(i).toFixed(1) + ',' + Y(h.s[p.id]).toFixed(1)))).filter(Boolean);
+      return d.length > 1 ? `<polyline points="${d.join(' ')}" fill="none" stroke="${PAL[k % PAL.length]}" stroke-width="2.2" stroke-linejoin="round"/>` : '';
+    }).join('');
+    const legend = S.players.map((p, k) => `<span><i style="background:${PAL[k % PAL.length]}"></i>${esc(p.name)}</span>`).join('');
+    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Évolution des tapis"><line x1="8" x2="${W - 8}" y1="${Y(S.settings.stack)}" y2="${Y(S.settings.stack)}" stroke="rgba(255,255,255,.2)" stroke-dasharray="4 4"/>${lines}</svg><div class="legend">${legend}</div></div>`;
+  }
+
+  // horloge : chrono du tournoi, validation du gagnant, temps de réflexion
+  setInterval(() => {
+    if (!S) return;
+    const lv = document.getElementById('lvl'); if (lv) lv.textContent = levelText();
+    const h = S.hand;
+    if (h && h.pending) {
+      const left = pendingLeft();
+      const c = document.getElementById('pcount'), b = document.getElementById('pbar');
+      if (c) c.textContent = Math.ceil(left / 1000); if (b) b.style.width = (100 * left / E.AWARD_DELAY) + '%';
+      const mine = h.pending.by === myId || !E.player(S, h.pending.by);
+      if ((left <= 0 && mine) || (left <= -1) || (Date.now() - ui.pendSeen > E.AWARD_DELAY + 4000)) {
+        if (!ui.confirming || ui.confirming !== ui.pendKey) { ui.confirming = ui.pendKey; commit(s => E.confirmAward(s), { quiet: true }); }
+      }
+    }
+    if (h && S.settings.shot && h.toAct) {
+      const left = shotLeft(), el = document.getElementById('shot');
+      if (el) { el.textContent = Math.max(0, Math.ceil(left)) + ' s'; el.parentNode.classList.toggle('low', left <= 5); }
+      if (h.toAct === myId) {
+        if (left <= 10 && left > 0 && ui.shotWarned < 1) { ui.shotWarned = 1; sfx.turn(); }
+        if (left <= 0 && ui.shotWarned < 2) { ui.shotWarned = 2; sfx.alarm(); try { navigator.vibrate && navigator.vibrate([300, 100, 300]); } catch (e) {} }
+      }
+    }
+  }, 250);
 
   /* ---------- Événements ---------- */
   $app.addEventListener('click', e => {
@@ -379,6 +543,21 @@
       }
       case 'nshare': navigator.share({ title: 'Table de poker ' + S.code, text: 'Rejoins la table ' + S.code, url: document.getElementById('surl').value }).catch(() => {}); break;
       case 'undo': undo(); break;
+      case 'settle': ui.sheet = { k: 'settle' }; render(); break;
+      case 'stats': ui.sheet = { k: 'stats' }; render(); break;
+      case 'pause': ui.sheet = null; commit(s => E.pauseTourney(s, Date.now())); break;
+      case 'resettour': confirmThen('Remettre le tournoi à zéro ?', 'Le chrono repart du niveau 1 à la prochaine main.', () => commit(s => E.resetTourney(s))); break;
+      case 'sound': store.set('sound', !soundOn()); unlockAudio(); sfx.turn(); render(); break;
+      case 'reclaimlist': ui.sheet = { k: 'reclaimlist' }; render(); break;
+      case 'reclaimpick': ui.sheet = { k: 'reclaim', id: el.dataset.id }; render(); break;
+      case 'notme': { ui.sheet = null; const n = store.get('name', 'Joueur'); commit(s => E.addPlayer(s, myId, n + ' 2')); break; }
+      case 'contest': commit(s => E.contestAward(s, myId)); break;
+      case 'copysettle': {
+        const B = E.settle(S); const nm = id => (E.player(S, id) || {}).name || '?';
+        const txt = 'Bilan poker (table ' + S.code + ')\n' + B.rows.map(r => r.name + ' : ' + (r.eur > 0 ? '+' : '') + eur(r.eur)).join('\n') + '\n\n' + (B.tx.map(t => nm(t.from) + ' → ' + nm(t.to) + ' : ' + eur(t.eur)).join('\n') || 'Personne ne doit rien.');
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Bilan copié !'), () => toast('Copie impossible sur ce navigateur.'));
+        break;
+      }
       case 'cancelhand': confirmThen('Annuler la main ?', 'Toutes les mises de cette main sont rendues aux joueurs.', () => commit(s => E.cancelHand(s))); break;
       case 'close': confirmThen('Fermer la partie ?', 'La table sera supprimée pour tous les joueurs.', () => { if (client) client.publish(topic(), '', { qos: 1, retain: true }); setTimeout(leave, 300); }); break;
       case 'yes': { const fn = ui.sheet && ui.sheet.fn; ui.sheet = null; if (fn) fn(); render(); break; }
@@ -394,7 +573,7 @@
         const i = +el.dataset.i, id = el.dataset.id, cur = ui.winners[i] || [];
         ui.winners[i] = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id); render(); break;
       }
-      case 'award': { const w = h.pots.map((p, i) => ui.winners[i] || []); commit(s => E.award(s, w)); break; }
+      case 'award': { const w = h.pots.map((p, i) => ui.winners[i] || []); commit(s => E.award(s, w, myId, Date.now())); break; }
       case 'player': ui.sheet = { k: 'player', id: el.dataset.id }; render(); break;
       case 'myrebuy': commit(s => E.rebuy(s, myId)); break;
       case 'rebuy': { const id = ui.sheet.id; ui.sheet = null; commit(s => E.rebuy(s, id)); break; }
@@ -409,10 +588,14 @@
     e.preventDefault();
     const f = e.target;
     if (f.id === 'fs') {
-      const st = { stack: document.getElementById('ss').value, sb: document.getElementById('ssb').value, bb: document.getElementById('sbb').value };
+      const v = id => document.getElementById(id).value;
+      const st = { stack: v('ss'), sb: v('ssb'), bb: v('sbb'), mode: v('smode'), levelMin: v('slv'), shot: v('ssh'), value: v('sval') };
       ui.sheet = null; commit(s => E.setSettings(s, st));
     } else if (f.id === 'fp') {
       const id = ui.sheet.id, v = document.getElementById('pst').value; ui.sheet = null; commit(s => E.setStack(s, id, v));
+    } else if (f.id === 'fk') {
+      const target = ui.sheet.id, pin = document.getElementById('pin').value;
+      if (commit(s => E.reclaim(s, myId, target, pin))) { myId = target; store.set('id', myId); ui.sheet = null; toast('Place récupérée !'); render(); }
     } else if (f.id === 'fr') {
       const n = document.getElementById('rn').value.trim(); if (!n) return; store.set('name', n); ui.sheet = null; commit(s => E.addPlayer(s, myId, n));
     }

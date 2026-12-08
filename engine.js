@@ -15,9 +15,10 @@
   E.newRoom = function (code, hostId, settings) {
     return {
       v: 0, code, hostId,
-      settings: Object.assign({ stack: 1000, sb: 5, bb: 10 }, settings || {}),
+      settings: Object.assign({ stack: 1000, sb: 5, bb: 10, mode: 'cash', levelMin: 15, shot: 0, value: 0 }, settings || {}),
       players: [], phase: 'lobby', dealer: null, handNo: 0,
-      hand: null, last: null, log: []
+      hand: null, last: null, log: [],
+      tourney: null, elim: [], stats: {}, best: null, hist: []
     };
   };
 
@@ -26,11 +27,23 @@
     const p = P(s, id);
     if (p) { p.name = nm; return; }
     if (s.players.length >= 12) err('La table est pleine (12 joueurs).');
-    s.players.push({ id, name: nm, stack: s.settings.stack, out: false, buyins: 1 });
+    s.players.push({ id, name: nm, stack: s.settings.stack, out: false, buyins: 1, pin: String(1000 + Math.floor(Math.random() * 9000)) });
     log(s, nm + ' rejoint la table');
   };
 
   function inHand(s, id) { return s.hand && s.hand.order.includes(id) && !s.hand.folded[id]; }
+
+  // un téléphone reprend la place d'un joueur existant grâce à son code
+  E.reclaim = function (s, newId, targetId, pin) {
+    const t = P(s, targetId); if (!t) err('Joueur introuvable.');
+    if (String(pin).trim() !== String(t.pin)) err('Code incorrect.');
+    const ghost = P(s, newId);
+    if (ghost && ghost.id !== targetId) {
+      if (s.hand && s.hand.order.includes(newId)) err('Termine d’abord la main en cours.');
+      s.players = s.players.filter(p => p.id !== newId);
+    }
+    log(s, t.name + ' reprend sa place sur un autre téléphone');
+  };
 
   E.removePlayer = function (s, id) {
     if (s.hand && s.hand.order.includes(id)) err('Impossible pendant une main où il joue.');
@@ -57,6 +70,7 @@
     const p = P(s, id); if (!p) return;
     if (s.hand && s.hand.order.includes(id)) err('Recave possible entre deux mains.');
     p.stack += s.settings.stack; p.buyins = (p.buyins || 1) + 1;
+    s.elim = (s.elim || []).filter(e => e.id !== id);
     log(s, p.name + ' recave (+' + s.settings.stack + ')');
   };
 
@@ -67,13 +81,21 @@
   };
 
   E.setSettings = function (s, st) {
+    const o = s.settings;
+    const pick = (k, d) => (st[k] === undefined || st[k] === '' ? d : st[k]);
     const n = {
-      stack: Math.max(1, Math.floor(+st.stack || s.settings.stack)),
-      sb: Math.max(0, Math.floor(+st.sb || 0)),
-      bb: Math.max(1, Math.floor(+st.bb || s.settings.bb))
+      stack: Math.max(1, Math.floor(+pick('stack', o.stack) || o.stack)),
+      sb: Math.max(0, Math.floor(+pick('sb', o.sb) || 0)),
+      bb: Math.max(1, Math.floor(+pick('bb', o.bb) || o.bb)),
+      mode: pick('mode', o.mode || 'cash') === 'tournoi' ? 'tournoi' : 'cash',
+      levelMin: Math.max(1, Math.min(120, Math.floor(+pick('levelMin', o.levelMin || 15) || 15))),
+      shot: Math.max(0, Math.min(600, Math.floor(+pick('shot', o.shot || 0) || 0))),
+      value: Math.max(0, Math.round((+String(pick('value', o.value || 0)).replace(',', '.') || 0) * 100) / 100)
     };
     if (n.sb > n.bb) err('La petite blinde doit être ≤ à la grosse.');
-    const ch = n.sb !== s.settings.sb || n.bb !== s.settings.bb;
+    const ch = n.sb !== o.sb || n.bb !== o.bb;
+    if (n.mode !== (o.mode || 'cash')) { s.tourney = null; log(s, n.mode === 'tournoi' ? 'Mode tournoi activé' : 'Mode partie libre activé'); }
+    else if (s.tourney && (ch || n.levelMin !== o.levelMin)) s.tourney = null; // structure modifiée : on repart du niveau 1
     s.settings = n;
     if (ch) log(s, 'Blindes : ' + n.sb + ' / ' + n.bb);
   };
@@ -96,8 +118,37 @@
     return amt;
   }
 
-  E.startHand = function (s) {
+  /* ---- Tournoi : niveaux de blindes qui montent avec le temps ---- */
+  const LADDER = [1, 2, 3, 4, 6, 8, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1000];
+  E.levels = function (s) {
+    const st = s.settings, bb0 = st.bb, sbr = st.bb ? st.sb / st.bb : 0.5;
+    return LADDER.map(m => { const bb = bb0 * m; return [Math.round(bb * sbr), bb]; });
+  };
+  E.level = function (s, now) {
+    const t = s.tourney; if (!t) return null;
+    const lv = E.levels(s), ms = s.settings.levelMin * 60000;
+    const el = (t.pausedAt || now) - t.start - (t.paused || 0);
+    const idx = Math.min(lv.length - 1, Math.max(0, Math.floor(el / ms)));
+    return { idx, sb: lv[idx][0], bb: lv[idx][1], next: lv[idx + 1] || null, left: Math.max(0, ms * (idx + 1) - el), paused: !!t.pausedAt };
+  };
+  E.startTourney = function (s, now) { s.tourney = { start: now, paused: 0, pausedAt: null }; log(s, 'Tournoi lancé · niveaux de ' + s.settings.levelMin + ' min'); };
+  E.pauseTourney = function (s, now) {
+    const t = s.tourney; if (!t) return;
+    if (t.pausedAt) { t.paused += now - t.pausedAt; t.pausedAt = null; log(s, 'Reprise du chrono'); }
+    else { t.pausedAt = now; log(s, 'Chrono en pause'); }
+  };
+  E.resetTourney = function (s) { s.tourney = null; s.elim = []; log(s, 'Chrono du tournoi remis à zéro'); };
+
+  function stat(s, id) { s.stats = s.stats || {}; return s.stats[id] || (s.stats[id] = { hands: 0, won: 0, vpip: 0, raises: 0, calls: 0, folds: 0, best: 0 }); }
+
+  E.startHand = function (s, now) {
     if (s.hand) err('Une main est déjà en cours.');
+    if (now == null) now = Date.now();
+    if (s.settings.mode === 'tournoi') {
+      if (!s.tourney) E.startTourney(s, now);
+      const L = E.level(s, now);
+      if (L.sb !== s.settings.sb || L.bb !== s.settings.bb) { s.settings.sb = L.sb; s.settings.bb = L.bb; log(s, 'Niveau ' + (L.idx + 1) + ' · blindes ' + L.sb + ' / ' + L.bb); }
+    }
     const elig = s.players.filter(p => !p.out && p.stack > 0);
     if (elig.length < 2) err('Il faut au moins 2 joueurs avec des jetons.');
     const order = elig.map(p => p.id);
@@ -118,6 +169,8 @@
     h.sb = hu ? dealer : nextIn(h, dealer, () => true);
     h.bb = nextIn(h, h.sb, () => true);
     s.phase = 'hand'; s.last = null;
+    order.forEach(id => { stat(s, id).hands++; });
+    h.vp = {};
     log(s, '— Main n°' + s.handNo + ' · bouton : ' + name(s, dealer) + ' —');
     const a = put(s, h.sb, s.settings.sb), b = put(s, h.bb, s.settings.bb);
     log(s, name(s, h.sb) + ' petite blinde ' + a);
@@ -125,6 +178,7 @@
     h.cur = s.settings.bb;
     h.toAct = nextIn(h, h.bb, id => canAct(h, id));
     advance(s, true);
+    if (s.hand) s.hand.turnAt = now;
   };
 
   E.toCall = function (s, id) { const h = s.hand; return Math.max(0, h.cur - (h.bet[id] || 0)); };
@@ -142,13 +196,13 @@
       type = total > h.cur ? 'raise' : 'call'; amount = total;
     }
     if (type === 'fold') {
-      h.folded[id] = true; log(s, p.name + ' se couche');
+      h.folded[id] = true; stat(s, id).folds++; log(s, p.name + ' se couche');
     } else if (type === 'check') {
       if (toCall > 0) err('Tu ne peux pas checker, il faut suivre ' + toCall + '.');
       log(s, p.name + ' checke');
     } else if (type === 'call') {
       if (toCall <= 0) { log(s, p.name + ' checke'); }
-      else { const a = put(s, id, toCall); log(s, p.name + ' suit ' + a + (h.allin[id] ? ' (tapis)' : '')); }
+      else { const a = put(s, id, toCall); stat(s, id).calls++; if (h.street === 'preflop') h.vp[id] = 1; log(s, p.name + ' suit ' + a + (h.allin[id] ? ' (tapis)' : '')); }
     } else if (type === 'raise') {
       amount = Math.floor(+amount || 0);
       const maxTo = bet + p.stack;
@@ -160,11 +214,12 @@
       const wasBet = h.cur === 0;
       put(s, id, amount - bet);
       if (inc >= h.minRaise) { h.minRaise = inc; h.acted = {}; }
-      h.cur = amount; h.lastAggr = id;
+      h.cur = amount; h.lastAggr = id; stat(s, id).raises++; if (h.street === 'preflop') h.vp[id] = 1;
       log(s, p.name + (wasBet ? ' mise ' : ' relance à ') + amount + (isAllin ? ' (tapis)' : ''));
     } else err('Action inconnue');
     h.acted[id] = true;
     advance(s, false);
+    if (s.hand) s.hand.turnAt = Date.now();
   };
 
   function advance(s, fromStart) {
@@ -222,16 +277,30 @@
   };
 
   // winners : tableau (un par pot) de listes d’ids
-  E.award = function (s, winners) {
+  // Désignation du gagnant : en attente quelques secondes pour laisser les autres contester
+  E.award = function (s, winners, by, now) {
     const h = s.hand;
     if (!h || h.street !== 'showdown') err('Pas d’abattage en cours.');
-    const pots = h.pots.map((p, i) => {
-      const w = p.winners || (winners[i] || []).filter(id => p.elig.includes(id));
-      if (!w.length) err('Choisis au moins un gagnant pour chaque pot.');
-      return Object.assign({}, p, { winners: w });
+    if (h.pending) err('Un gagnant est déjà proposé.');
+    const w = h.pots.map((p, i) => {
+      const x = p.winners || (winners[i] || []).filter(id => p.elig.includes(id));
+      if (!x.length) err('Choisis au moins un gagnant pour chaque pot.');
+      return x;
     });
+    h.pending = { w, by: by || null, at: now || Date.now() };
+    const names = [...new Set(w.flat())].map(id => name(s, id)).join(', ');
+    log(s, (by ? name(s, by) : 'Quelqu’un') + ' désigne : ' + names);
+  };
+  E.contestAward = function (s, by) {
+    const h = s.hand; if (!h || !h.pending) err('Rien à contester.');
+    h.pending = null; log(s, '✋ ' + (by ? name(s, by) : 'Quelqu’un') + ' conteste, redésignez le gagnant');
+  };
+  E.confirmAward = function (s) {
+    const h = s.hand; if (!h || !h.pending) err('Rien à valider.');
+    const pots = h.pots.map((p, i) => Object.assign({}, p, { winners: h.pending.w[i] }));
     finish(s, pots);
   };
+  E.AWARD_DELAY = 6000;
 
   function finish(s, pots) {
     const h = s.hand, pay = {};
@@ -248,8 +317,44 @@
     const parts = Object.keys(pay).map(id => name(s, id) + ' +' + pay[id]);
     log(s, 'Gagnant' + (parts.length > 1 ? 's' : '') + ' : ' + parts.join(', '));
     s.last = { handNo: s.handNo, pay, total, uncontested: pots.length === 1 && pots[0].elig.length === 1 && h.street !== 'showdown' };
+    for (const id in pay) { const st = stat(s, id); st.won++; st.best = Math.max(st.best || 0, total); }
+    for (const id in h.vp || {}) stat(s, id).vpip++;
+    if (!s.best || total > s.best.amount) s.best = { amount: total, ids: Object.keys(pay), handNo: s.handNo };
+    s.hist = s.hist || [];
+    s.hist.push({ n: s.handNo, s: Object.fromEntries(s.players.map(p => [p.id, p.stack])) });
+    if (s.hist.length > 60) s.hist.splice(0, s.hist.length - 60);
+    if (s.settings.mode === 'tournoi') {
+      s.elim = s.elim || [];
+      const alive = s.players.filter(p => p.stack > 0).length;
+      const busted = h.order.filter(id => P(s, id) && P(s, id).stack === 0 && !s.elim.some(e => e.id === id));
+      busted.forEach(id => { s.elim.push({ id, place: alive + busted.length, handNo: s.handNo }); log(s, name(s, id) + ' est éliminé(e) · ' + (alive + busted.length) + 'e'); });
+      if (alive === 1) log(s, '🏆 ' + s.players.find(p => p.stack > 0).name + ' remporte le tournoi !');
+    }
     s.hand = null; s.phase = 'lobby';
   }
+
+  // Bilan : gains en jetons et en euros, et remboursements minimum
+  E.settle = function (s) {
+    const st = s.settings, val = st.value || 0;
+    const rows = s.players.map(p => {
+      const inPot = s.hand && s.hand.contrib[p.id] ? s.hand.contrib[p.id] : 0;
+      const net = p.stack + inPot - st.stack * (p.buyins || 1);
+      return { id: p.id, name: p.name, buyins: p.buyins || 1, chips: p.stack + inPot, net, eur: val ? Math.round(net / st.stack * val * 100) / 100 : null };
+    });
+    const tx = [];
+    if (val) {
+      const cr = rows.filter(r => r.eur > 0).map(r => ({ id: r.id, v: Math.round(r.eur * 100) })).sort((a, b) => b.v - a.v);
+      const db = rows.filter(r => r.eur < 0).map(r => ({ id: r.id, v: Math.round(-r.eur * 100) })).sort((a, b) => b.v - a.v);
+      let i = 0, j = 0;
+      while (i < db.length && j < cr.length) {
+        const m = Math.min(db[i].v, cr[j].v);
+        if (m > 0) tx.push({ from: db[i].id, to: cr[j].id, eur: m / 100 });
+        db[i].v -= m; cr[j].v -= m;
+        if (!db[i].v) i++; if (!cr[j].v) j++;
+      }
+    }
+    return { rows: rows.sort((a, b) => b.net - a.net), tx, pot: rows.reduce((a, r) => a + r.buyins, 0) * val };
+  };
 
   E.cancelHand = function (s) {
     const h = s.hand; if (!h) return;
