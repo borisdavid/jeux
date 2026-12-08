@@ -95,3 +95,23 @@ assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
   voteAll(s, s.round.alive[0]); if (s.round.phase === 'guess') J.guess(s, s.round.last.id, 'x');
   if (s.round.phase === 'result') { J.nextLap(s); assert.strictEqual(s.round.pass, 1); }
   console.log('OK : tours d’indices'); }
+// corrections partagées de la liste
+{ const M = require('../mots/mots.js'); const p0 = M.LISTE[0], k0 = J.keyOf(p0.a, p0.b, p0.cat), p1 = M.LISTE[1], k1 = J.keyOf(p1.a, p1.b, p1.cat);
+  let f = J.fixEdit(null, k0, 'Pomme', 'Poire');
+  assert.deepStrictEqual(J.pairs(f, null).find(p => p.key === k0).a, 'Pomme');
+  assert.throws(() => J.fixEdit(f, k0, 'Thé', 'the'), /différents/);
+  f = J.fixDelete(f, k1); assert.ok(!J.pairs(f, null).some(p => p.key === k1));
+  assert.strictEqual(J.pairs(f, null).length, M.LISTE.length - 1);
+  f = J.fixRestore(f, k1); assert.strictEqual(J.pairs(f, null).length, M.LISTE.length);
+  f = J.fixEdit(f, k0, p0.a, p0.b); assert.ok(!(k0 in f.edit), 'revenir au mot d’origine efface la correction');
+  f = J.fixAdd(f, 'Enfance', 'Lego', 'Playmobil', 'id1');
+  // une partie sur la seule paire ajoutée
+  const all = J.pairs(f, ['Enfance']).filter(p => !p.added); for (const p of all) J.fixDelete(f, p.key);
+  const s = mk(4); s.settings.cats = ['Enfance']; J.startRound(s, rnd, f);
+  const w = J.words(s); assert.deepStrictEqual([w.init, w.sosie].sort(), ['Lego', 'Playmobil']); assert.strictEqual(w.key, 'x:id1');
+  f = J.fixEdit(f, 'x:id1', 'Lego', 'Kapla'); assert.strictEqual(f.add[0].b, 'Kapla');
+  f = J.fixDelete(f, 'x:id1'); assert.strictEqual(f.add.length, 0);
+  console.log('OK : corrections de la liste'); }
+// deux paires identiques dans deux catégories restent indépendantes
+{ const M = require('../mots/mots.js'); const twins = M.LISTE.filter(p => p.a === 'Goku' && p.b === 'Vegeta'); assert.strictEqual(twins.length, 2);
+  const f = J.fixDelete(null, J.keyOf('Goku', 'Vegeta', 'Dragon Ball')); assert.strictEqual(J.pairs(f, null).filter(p => p.a === 'Goku' && p.b === 'Vegeta').length, 1); console.log('OK : clés par catégorie'); }

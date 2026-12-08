@@ -44,6 +44,11 @@ Cuisine, Boissons, Maison & objets, Vêtements, Animaux, Métiers & gens, Lieux,
 
 Une paire déjà jouée ne revient pas tant que les catégories choisies ne sont pas épuisées. La liste est dans [`mots/mots.js`](../mots/mots.js).
 
+## Corriger la liste de mots
+
+Bouton « Corriger ou ajouter des paires de mots » (accueil, menu ⋯, lien « Corriger la liste » dans le salon, et « Une erreur dans cette paire ? » en fin de manche) :
+chercher une paire, la corriger, la supprimer (restaurable) ou en ajouter une. Les corrections sont enregistrées dans la base (`rooms/mots-CORRECTIONS`) et valent pour toutes les parties suivantes, sur tous les téléphones.
+
 ## Si quelqu’un part
 
 - Dans le salon ou en fin de manche : « × » à côté de son nom.

@@ -28,6 +28,24 @@
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   const clone = o => JSON.parse(JSON.stringify(o));
 
+  /* ---------- Corrections partagées de la liste de mots (rooms/mots-CORRECTIONS) ---------- */
+  let FIX = null;
+  const fixRoom = Sync.open('CORRECTIONS', {
+    onState: f => { FIX = f && f.code === 'CORR' ? f : null; if (ui.sheet && /^w/.test(ui.sheet.k) || !S || !S.round) render(); },
+    onError: () => {}
+  });
+  function saveFix(fn, msg, stay) {
+    let p;
+    try {
+      if (FIX) p = fixRoom.commit(cur => { const n = fn(clone(cur)); n.v = cur.v + 1; n.code = 'CORR'; return n; });
+      else { const n = fn({ v: 1, code: 'CORR', edit: {}, add: [] }); n.v = 1; p = Promise.resolve(fixRoom.set(n)).then(() => ({ ok: true })); }
+    } catch (e) { toast(e.user ? e.message : 'Erreur'); return; }
+    p.then(r => {
+      if (r && !r.ok) { toast(r.error && r.error.user ? r.error.message : 'Impossible d’enregistrer (connexion ?)'); return; }
+      toast(msg); if (!stay) ui.sheet = { k: 'words' }; render();
+    });
+  }
+
   /* ---------- Synchronisation ---------- */
   function onState(s) {
     if (!s || !s.code) {
@@ -125,6 +143,7 @@
         <div style="margin-top:14px"><button class="btn-main" data-a="create">Créer une partie</button></div></div>
       <div class="panel"><label for="jc">Code de la partie</label><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:700"><button data-a="join" style="flex:none">Rejoindre</button></div></div>
       <button class="btn-line" data-a="rules">Comment on joue ?</button>
+      <button class="btn-line" data-a="words" style="margin-top:10px">Corriger ou ajouter des paires de mots</button>
       <p class="mut small" style="text-align:center;margin-top:22px">3 à 20 joueurs · un téléphone chacun · un écran TV en option</p></div>`;
   }
 
@@ -154,11 +173,13 @@
 
   function catsBlock() {
     const cats = (S.settings && S.settings.cats) || [];
-    const count = cats.length ? cats.reduce((a, k) => a + (Mots.PAIRES[k] || []).length, 0) : Mots.LISTE.length;
+    const all = J.pairs(FIX, null), per = {};
+    all.forEach(p => { per[p.cat] = (per[p.cat] || 0) + 1; });
+    const count = cats.length ? cats.reduce((a, k) => a + (per[k] || 0), 0) : all.length;
     return `<div class="panel"><div class="phase">Catégorie de mots</div>
       <p class="mut small" style="margin:4px 0 12px">Choisis une ou plusieurs catégories avant de lancer (ou « Toutes » pour piocher partout).</p>
-      <div class="chips">${`<button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Toutes</button>`}${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="cat" data-v="${esc(k)}">${esc(k)} <span style="opacity:.6">${Mots.PAIRES[k].length}</span></button>`).join('')}</div>
-      <p class="small" style="margin:12px 0 0">${cats.length ? '<b>' + cats.map(esc).join(', ') + '</b> · ' : ''}${count} paires de mots</p></div>`;
+      <div class="chips">${`<button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Toutes</button>`}${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="cat" data-v="${esc(k)}">${esc(k)} <span style="opacity:.6">${per[k] || 0}</span></button>`).join('')}</div>
+      <p class="small" style="margin:12px 0 0">${cats.length ? '<b>' + cats.map(esc).join(', ') + '</b> · ' : ''}${count} paires de mots · <button class="btn-small" data-a="words" style="min-height:32px;background:none;color:var(--gold);padding:0">Corriger la liste</button></p></div>`;
   }
 
   function lobby() {
@@ -259,7 +280,7 @@
       ${r.guess && r.guess.ok ? `<p style="margin-bottom:0">${nm(r.guess.id)} a trouvé « ${esc(r.guess.text)} »</p>` : ''}</div>`;
     h += `<h2>Les rôles</h2><ul class="list">${Object.keys(r.reveal || {}).map(id => { const x = r.reveal[id]; const g = r.gains[id]; return `<li>${av(id, J.nameOf(S, id))}<span class="grow">${nm(id)} ${roleTag(x.r)}${!r.alive.includes(id) ? ' <span class="mut small">éliminé·e</span>' : ''}</span>${g ? `<span class="pts">+${g}</span>` : ''}</li>`; }).join('')}</ul>`;
     h += `<h2>Scores</h2>${scoreList()}`;
-    h += `<div class="stack" style="margin-top:16px"><button class="btn-main" data-a="start">Manche suivante</button><button class="btn-line" data-a="lobby">Changer de catégorie ou de réglages</button></div>`;
+    h += `<div class="stack" style="margin-top:16px"><button class="btn-main" data-a="start">Manche suivante</button><button class="btn-line" data-a="lobby">Changer de catégorie ou de réglages</button>${w.key ? `<button class="btn-line" data-a="wedit" data-k="${esc(w.key)}">Une erreur dans cette paire ? Corriger ou supprimer</button>` : ''}</div>`;
     return h;
   }
 
@@ -273,9 +294,43 @@
       <p><b>Fin.</b> Les Initiés gagnent s’ils éliminent tous les Sosies et le Fantôme. Les imposteurs (Sosies et Fantôme) gagnent s’il ne reste plus qu’un seul Initié.</p>
       <p><b>Points.</b> Initiés gagnants : ${J.POINTS.init} pts chacun. Imposteurs gagnants : ${J.POINTS.sosie} pts par Sosie, ${J.POINTS.fantome} pts pour le Fantôme. Fantôme qui devine : ${J.POINTS.devine} pts.</p>
       <p class="mut small">Astuce : on ne montre jamais son écran. Un écran TV peut afficher la partie (menu ⋯).</p></div><button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
+    if (s.k === 'words') {
+      const q = J.norm(ui.wq || ''), all = J.pairs(FIX, null);
+      const list = all.filter(p => (!ui.wc || p.cat === ui.wc) && (!q || J.norm(p.a).includes(q) || J.norm(p.b).includes(q)));
+      const del = Object.keys((FIX && FIX.edit) || {}).filter(k => FIX.edit[k] === null);
+      const cats = [...new Set(all.map(p => p.cat))];
+      return `<h2>Paires de mots</h2><p class="mut small" style="margin-top:-4px">Les corrections valent pour toutes les parties, sur tous les téléphones.</p>
+        <div class="row"><input id="wq" placeholder="Chercher un mot" value="${esc(ui.wq || '')}"></div>
+        <select id="wc" style="width:100%;min-height:46px;margin-top:8px;border-radius:12px;background:#120c17;color:var(--ink);border:1px solid var(--line);padding:0 10px;font:inherit"><option value="">Toutes les catégories (${all.length})</option>${cats.map(c => `<option ${ui.wc === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <button class="btn-main" data-a="wadd" style="margin:12px 0 4px">Ajouter une paire</button>
+        <ul class="list">${list.slice(0, 80).map(p => `<li><span class="grow">${esc(p.a)} <span class="mut">/</span> ${esc(p.b)}<br><span class="mut small">${esc(p.cat)}${p.edited ? ' · corrigée' : ''}${p.added ? ' · ajoutée' : ''}</span></span><button class="btn-small" data-a="wedit" data-k="${esc(p.key)}">Modifier</button></li>`).join('')}</ul>
+        ${list.length > 80 ? `<p class="mut small">… et ${list.length - 80} autres : affine la recherche.</p>` : list.length ? '' : '<p class="mut">Aucune paire trouvée.</p>'}
+        ${del.length ? `<button class="btn-line btn-small" data-a="wdeleted" style="margin-top:10px">${ui.showDeleted ? 'Masquer' : 'Voir'} les paires supprimées (${del.length})</button>${ui.showDeleted ? `<ul class="list">${del.map(k => `<li><span class="grow mut">${esc(k.split('§')[1].replace('|', ' / '))} <span class="small">(${esc(k.split('§')[0])})</span></span><button class="btn-small" data-a="wrestore" data-k="${esc(k)}">Restaurer</button></li>`).join('')}</ul>` : ''}` : ''}
+        <button class="btn-line" data-a="close" style="margin-top:14px">Fermer</button>`;
+    }
+    if (s.k === 'wedit') {
+      const p = J.pairs(FIX, null).find(x => x.key === s.key);
+      if (!p) return `<h2>Paire introuvable</h2><p class="mut">Elle a peut-être déjà été supprimée.</p><button class="btn-line" data-a="words">Voir la liste</button>`;
+      return `<h2>Corriger la paire</h2><p class="mut small">${esc(p.cat)}${p.edited ? ` · à l’origine : ${esc(p.orig.a)} / ${esc(p.orig.b)}` : ''}</p>
+        <label for="wa">Premier mot</label><input id="wa" maxlength="40" value="${esc(p.a)}">
+        <label for="wb">Second mot (proche)</label><input id="wb" maxlength="40" value="${esc(p.b)}">
+        <div class="stack" style="margin-top:14px"><button class="btn-main" data-a="wsave">Enregistrer</button>
+        ${p.edited ? '<button class="btn-soft" data-a="wrestore">Revenir à l’original</button>' : ''}
+        <button class="btn-soft" data-a="wdel" style="color:var(--coral)">Supprimer cette paire</button>
+        <button class="btn-line" data-a="words">Retour à la liste</button></div>`;
+    }
+    if (s.k === 'wadd') {
+      const cats = [...new Set(J.pairs(FIX, null).map(p => p.cat))];
+      return `<h2>Ajouter une paire</h2><p class="mut small">Deux mots proches : l’un ira aux Initiés, l’autre aux Sosies.</p>
+        <label for="wcat">Catégorie</label><select id="wcat" style="width:100%;min-height:50px;border-radius:12px;background:#120c17;color:var(--ink);border:1px solid var(--line);padding:0 10px;font:inherit">${cats.map(c => `<option ${ui.wc === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <label for="wa">Premier mot</label><input id="wa" maxlength="40">
+        <label for="wb">Second mot (proche)</label><input id="wb" maxlength="40">
+        <div class="stack" style="margin-top:14px"><button class="btn-main" data-a="wadded">Ajouter</button><button class="btn-line" data-a="words">Retour à la liste</button></div>`;
+    }
     if (s.k === 'menu') return `<h2>Partie ${esc(code)}</h2><div class="stack">
       <button class="btn-soft" data-a="share">Partager le lien de la partie</button>
       <button class="btn-soft" data-a="tv">Ouvrir l’écran TV</button>
+      <button class="btn-soft" data-a="words">Corriger ou ajouter des paires de mots</button>
       ${S && J.player(S, myId) ? '<button class="btn-soft" data-a="renameask">Changer de prénom</button>' : ''}
       ${S && S.round && S.round.phase !== 'end' ? '<button class="btn-soft" data-a="lobbyask">Arrêter la manche (retour au salon)</button>' : ''}
       ${S && J.player(S, myId) ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
@@ -298,7 +353,8 @@
   function confirmThen(title, text, fn, ok) { ui.sheet = { k: 'confirm', title, text, ok }; ui.confirmFn = fn; render(); }
 
   /* ---------- Actions ---------- */
-  $app.addEventListener('input', e => { if (e.target.id === 'cl') ui.clue = e.target.value; if (e.target.id === 'gs') ui.guess = e.target.value; });
+  $app.addEventListener('input', e => { if (e.target.id === 'wq') { ui.wq = e.target.value; render(); } if (e.target.id === 'cl') ui.clue = e.target.value; if (e.target.id === 'gs') ui.guess = e.target.value; });
+  $app.addEventListener('change', e => { if (e.target.id === 'wc') { ui.wc = e.target.value; render(); } });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const m = { nm: 'create', jc: 'join', jn: 'joinname', cl: 'clue', gs: 'guess', rn: 'rename' }[e.target.id];
@@ -332,7 +388,15 @@
       case 'so': commit(s => J.setSettings(s, { sosies: el.dataset.v === 'auto' ? null : +el.dataset.v })); break;
       case 'fa': commit(s => J.setSettings(s, { fantome: el.dataset.v === 'auto' ? null : el.dataset.v === 'oui' })); break;
       case 'cat': { const v = el.dataset.v; commit(s => { const c = (s.settings.cats || []).slice(); if (!v) return J.setSettings(s, { cats: null }); const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); J.setSettings(s, { cats: c.length ? c : null }); }); break; }
-      case 'start': ui.show = false; commit(s => J.startRound(s)); break;
+      case 'start': { ui.show = false; const fx = FIX; commit(s => J.startRound(s, null, fx)); break; }
+      case 'words': ui.sheet = { k: 'words' }; render(); break;
+      case 'wedit': ui.sheet = { k: 'wedit', key: el.dataset.k }; render(); break;
+      case 'wadd': ui.sheet = { k: 'wadd' }; render(); break;
+      case 'wsave': { const key = ui.sheet.key, a = val('wa'), b = val('wb'); saveFix(f => J.fixEdit(f, key, a, b), 'Paire corrigée pour toutes les parties.'); break; }
+      case 'wdel': { const key = ui.sheet.key; confirmThen('Supprimer cette paire ?', 'Elle ne sera plus tirée, dans aucune partie. Tu pourras la restaurer.', () => saveFix(f => J.fixDelete(f, key), 'Paire supprimée.'), 'Supprimer'); break; }
+      case 'wrestore': { const key = el.dataset.k || ui.sheet.key; saveFix(f => J.fixRestore(f, key), 'Paire d’origine restaurée.', ui.sheet && ui.sheet.k === 'words'); break; }
+      case 'wadded': { const c = val('wcat'), a = val('wa'), b = val('wb'); saveFix(f => J.fixAdd(f, c, a, b), 'Paire ajoutée.'); break; }
+      case 'wdeleted': ui.showDeleted = !ui.showDeleted; render(); break;
       case 'resetscores': confirmThen('Remettre les scores à zéro ?', '', () => commit(s => J.resetScores(s)), 'Remettre à zéro'); break;
       case 'reveal':
         ui.show = !ui.show; clearTimeout(hideTimer);

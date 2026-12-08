@@ -76,22 +76,69 @@
 
   function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  function startRound(s, rnd) {
+  /* ---------- Paires de mots et corrections partagées ----------
+     fix = { edit: { 'Catégorie§motA|motB': null (supprimée) | { a, b, cat? } }, add: [{ id, cat, a, b }] } */
+  const keyOf = (a, b, cat) => cat + '§' + a + '|' + b;
+  // empreinte d'une paire (les paires déjà jouées sont mémorisées sans dévoiler les mots)
+  const hashKey = k => { let h = 5381; for (const c of k) h = (h * 33 + c.codePointAt(0)) >>> 0; return h.toString(36); };
+  function pairs(fix, cats) {
+    fix = fix || {};
+    const edit = fix.edit || {}, out = [];
+    for (const p of MotsLib.LISTE) {
+      const k = keyOf(p.a, p.b, p.cat);
+      if (k in edit && edit[k] === null) continue;
+      const e = edit[k];
+      out.push({ key: k, cat: (e && e.cat) || p.cat, a: e ? e.a : p.a, b: e ? e.b : p.b, edited: !!e, orig: p });
+    }
+    for (const x of fix.add || []) out.push({ key: 'x:' + x.id, cat: x.cat, a: x.a, b: x.b, added: true });
+    return cats ? out.filter(p => cats.includes(p.cat)) : out;
+  }
+  function checkPair(a, b) {
+    a = String(a || '').trim().replace(/\s+/g, ' ').slice(0, 40); b = String(b || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!a || !b) throw err('Remplis les deux mots.');
+    if (norm(a) === norm(b)) throw err('Les deux mots doivent être différents.');
+    return { a, b };
+  }
+  // modifications de la liste partagée (fix est modifié et renvoyé)
+  function fixEdit(fix, key, a, b) {
+    fix = fix || {}; fix.edit = fix.edit || {}; fix.add = fix.add || [];
+    const w = checkPair(a, b);
+    if (key.startsWith('x:')) { const x = fix.add.find(y => 'x:' + y.id === key); if (!x) throw err('Paire introuvable.'); x.a = w.a; x.b = w.b; return fix; }
+    const o = MotsLib.LISTE.find(p => keyOf(p.a, p.b, p.cat) === key);
+    if (o && o.a === w.a && o.b === w.b) delete fix.edit[key]; else fix.edit[key] = w;
+    return fix;
+  }
+  function fixDelete(fix, key) {
+    fix = fix || {}; fix.edit = fix.edit || {}; fix.add = fix.add || [];
+    if (key.startsWith('x:')) fix.add = fix.add.filter(y => 'x:' + y.id !== key); else fix.edit[key] = null;
+    return fix;
+  }
+  function fixRestore(fix, key) { if (fix && fix.edit) delete fix.edit[key]; return fix; }
+  function fixAdd(fix, cat, a, b, id) {
+    fix = fix || {}; fix.edit = fix.edit || {}; fix.add = fix.add || [];
+    const w = checkPair(a, b);
+    if (!cat) throw err('Choisis une catégorie.');
+    fix.add.push({ id: id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cat: String(cat).slice(0, 40), a: w.a, b: w.b });
+    return fix;
+  }
+
+  function startRound(s, rnd, fix) {
     rnd = rnd || Math.random;
     const ids = s.players.map(p => p.id);
     if (ids.length < 3) throw err('Il faut au moins 3 joueurs.');
     const c = compo(s);
-    // paire de mots pas encore jouée dans cette partie
+    // paire de mots pas encore jouée dans cette partie (corrections partagées appliquées)
     const cats = s.settings.cats && s.settings.cats.length ? s.settings.cats : null;
-    let pool = MotsLib.LISTE.map((p, i) => i).filter(i => !cats || cats.includes(MotsLib.LISTE[i].cat));
-    if (!pool.length) pool = MotsLib.LISTE.map((p, i) => i);
-    let free = pool.filter(i => !s.used.includes(i));
-    if (!free.length) { s.used = s.used.filter(i => !pool.includes(i)); free = pool; }
-    const idx = free[Math.floor(rnd() * free.length)];
-    s.used.push(idx);
-    const pair = MotsLib.LISTE[idx];
+    let pool = pairs(fix, cats);
+    if (!pool.length) pool = pairs(fix, null);
+    if (!pool.length) throw err('Aucune paire de mots disponible.');
+    const used = new Set(s.used || []);
+    let free = pool.filter(p => !used.has(hashKey(p.key)));
+    if (!free.length) { const keys = new Set(pool.map(p => hashKey(p.key))); s.used = (s.used || []).filter(k => !keys.has(k)); free = pool; }
+    const pair = free[Math.floor(rnd() * free.length)];
+    s.used = (s.used || []).concat(hashKey(pair.key));
     const flip = rnd() < 0.5;
-    const w = { init: flip ? pair.b : pair.a, sosie: flip ? pair.a : pair.b, cat: pair.cat };
+    const w = { init: flip ? pair.b : pair.a, sosie: flip ? pair.a : pair.b, cat: pair.cat, key: pair.key };
 
     const mix = shuffle(ids.slice(), rnd);
     const roles = {};
@@ -296,6 +343,6 @@
   function toLobby(s) { s.round = null; return s; }
   function resetScores(s) { s.players.forEach(p => { p.score = 0; }); return s; }
 
-  const api = { tours, ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
+  const api = { pairs, keyOf, checkPair, fixEdit, fixDelete, fixRestore, fixAdd, tours, ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Jeu = api;
 })(this);
