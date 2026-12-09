@@ -294,8 +294,13 @@
     if (g.kind === 'L') {
       h += slots(g);
       h += `<div class="banner pop ${r && r.pts ? 'ok' : mine ? 'ko' : ''}">${mine ? `<div class="word">${[...mine.w].map(c => tile(c, 'sm')).join('')}</div>
-        <p style="margin:8px 0 0">${r.ok ? `Mot valide · <b>+${r.pts}</b>${mine.w.length === g.nl ? ' (toutes les lettres : points doublés !)' : ''}` : 'Pas dans le dictionnaire · 0'}</p>` : '<div class="big" style="font-size:30px">Pas de mot</div>'}</div>`;
-      h += `<ul class="list">${ids.map(id => `<li>${av(id, M.nameOf(S, id))}<span class="grow">${nm(id)} <span class="mut">· ${esc(g.ans[id].w)}</span>${g.res[id].top ? ' <span class="tag">le plus long</span>' : ''}</span><span style="color:${g.res[id].ok ? 'var(--ok)' : 'var(--ko)'};font-weight:700">${g.res[id].ok ? '+' + g.res[id].pts : '✗'}</span></li>`).join('') || '<li class="mut">Personne n’a proposé de mot.</li>'}</ul>`;
+        <p style="margin:8px 0 0">${r.ok ? `${r.voted ? 'Accepté par vote' : 'Mot valide'} · <b>+${r.pts}</b>${mine.w.length === g.nl ? ' (toutes les lettres : points doublés !)' : ''}` : 'Pas dans le dictionnaire · 0'}</p>
+        ${!r.ok ? (!r.claim ? '<button class="btn-soft" data-a="claim" style="margin-top:12px;background:rgba(255,255,255,.12)">Réclamer : ce mot existe !</button>'
+          : r.claim.done === 'no' ? '<p class="small" style="margin:8px 0 0">Réclamation refusée par les autres joueurs.</p>'
+          : `<p class="small" style="margin:8px 0 0">Réclamation en cours : ${r.claim.yes.length} pour, ${r.claim.no.length} contre</p>`) : ''}` : '<div class="big" style="font-size:30px">Pas de mot</div>'}</div>`;
+      h += `<ul class="list">${ids.map(id => { const x = g.res[id], c = x.claim, voting = c && !c.done && id !== myId;
+        return `<li style="flex-wrap:wrap">${av(id, M.nameOf(S, id))}<span class="grow">${nm(id)} <span class="mut">· ${esc(g.ans[id].w)}</span>${x.top ? ' <span class="tag">le plus long</span>' : ''}${x.voted ? ' <span class="tag">accepté par vote</span>' : ''}${c && c.done === 'no' ? ' <span class="tag">réclamation refusée</span>' : ''}</span><span style="color:${x.ok ? 'var(--ok)' : 'var(--ko)'};font-weight:700">${x.ok ? '+' + x.pts : '✗'}</span>
+        ${voting ? `<div class="vote"><span class="small">${nm(id)} réclame : ce mot existe-t-il ?</span><div class="row"><button class="btn-small ${c.yes.includes(myId) ? 'yes' : ''}" data-a="vote" data-id="${id}" data-v="1">✓ Il existe (${c.yes.length})</button><button class="btn-small ${c.no.includes(myId) ? 'no' : ''}" data-a="vote" data-id="${id}" data-v="0">✗ Refusé (${c.no.length})</button></div></div>` : ''}</li>`; }).join('') || '<li class="mut">Personne n’a proposé de mot.</li>'}</ul>`;
       if (g.best && g.best.len) h += `<div class="panel"><div class="kicker">Le plus long possible : ${g.best.len} lettres</div><p style="margin:4px 0 0;word-break:break-word">${g.best.words.map(esc).join(' · ')}${g.best.count > g.best.words.length ? ' …' : ''}</p></div>`;
     } else {
       h += `<div class="target"><span class="mut small">Le compte</span><b>${g.target}</b></div><div class="plaques">${g.plates.map(v => plaque(v, 'ro')).join('')}</div>`;
@@ -328,6 +333,7 @@
       <p>Un mot valide rapporte <b>1 point par lettre</b>, et le double s’il utilise toutes les lettres. Un mot absent du dictionnaire rapporte 0 : prudence !</p>
       <p><b>Calcul.</b> Le tireur choisit combien de grandes plaques (25, 50, 75, 100) parmi les six ; le reste vient des petites (1 à 10). Un nombre entre 101 et 999 est tiré au hasard. Avec + − × ÷, approchez-vous le plus possible du compte. Chaque plaque sert au plus une fois, les résultats intermédiaires sont des entiers positifs.</p>
       <p>Compte exact : <b>${M.P.exact} points</b>. Sinon, le ou les plus proches marquent <b>${M.P.close} points</b>.</p>
+      <p><b>Réclamation.</b> Si ton mot est refusé alors qu’il existe, touche « Réclamer » : les autres joueurs votent. Il est accepté si plus de la moitié d’entre eux dit oui, et il comptera ensuite comme valide pour le reste de la soirée.</p>
       <p>À la fin de chaque manche, on voit les propositions de chacun et la meilleure solution trouvée par l’ordinateur.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     const g = S && S.game;
@@ -407,6 +413,8 @@
       case 'clear': ui.sel = []; render(); break;
       case 'mix': { const o = ui.order; for (let i = o.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [o[i], o[j]] = [o[j], o[i]]; } render(); break; }
       case 'sendL': { const w = ui.sel.map(i => g.letters[i]).join(''); if (!w) return; commit((s, n) => M.answer(s, myId, { w }, n)); break; }
+      case 'claim': commit(s => M.claim(s, myId)); break;
+      case 'vote': commit(s => M.vote(s, myId, el.dataset.id, el.dataset.v === '1')); break;
       case 'cancel': commit(s => M.cancel(s, myId)); break;
       // calcul
       case 'pl': {

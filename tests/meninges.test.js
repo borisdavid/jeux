@@ -111,3 +111,31 @@ assert.throws(() => M.join(mk(2), 'x', 'alice'), /déjà pris/);
   }
 }
 console.log('Méninges : tous les tests passent');
+
+// réclamations : vote des autres joueurs
+{
+  const s = mk(4); M.setSettings(s, { n: 4, nl: 9 }); M.start(s, 0);
+  const g = s.game; M.autoLetters(s, 0, rnd); g.letters = 'ESARTINLO';
+  M.answer(s, 'p0', { w: 'TRALION' }, g.t0); M.answer(s, 'p1', { w: 'SALE' }, g.t0); M.answer(s, 'p2', { w: 'RAINOS' }, g.t0);
+  M.reveal(s, D, g.t0 + 1);
+  assert.ok(!g.res.p0.ok && g.res.p1.top);
+  assert.throws(() => M.claim(s, 'p3'), /Rien/);
+  M.claim(s, 'p0'); M.claim(s, 'p2');
+  assert.throws(() => M.vote(s, 'p0', 'p0', true), /propre mot/);
+  M.vote(s, 'p1', 'p0', true); assert.ok(!g.res.p0.ok);
+  M.vote(s, 'p2', 'p0', false); M.vote(s, 'p2', 'p0', true); // on peut changer d'avis
+  assert.ok(g.res.p0.ok && g.res.p0.pts === 7 && g.res.p0.top && !g.res.p1.top);
+  assert.strictEqual(M.player(s, 'p0').score, 7);
+  assert.throws(() => M.vote(s, 'p3', 'p0', false), /terminé/);
+  M.vote(s, 'p0', 'p2', false); M.vote(s, 'p1', 'p2', false);
+  assert.strictEqual(g.res.p2.claim.done, 'no'); assert.ok(!g.res.p2.ok);
+  // le mot accepté l'est d'office pour la suite de la salle
+  M.next(s, 1); M.next(s, 1); M.skip(s, D, 2); M.skip(s, D, 2); M.next(s, 3);
+  assert.strictEqual(g.kind, 'L'); M.autoLetters(s, 3, rnd); g.letters = 'TRALIONXE';
+  M.answer(s, 'p3', { w: 'tralion' }, g.t0); M.reveal(s, D, g.t0);
+  assert.ok(g.res.p3.ok);
+  // seul joueur : accepté directement
+  const t = mk(1); M.start(t, 0); M.autoLetters(t, 0, rnd); t.game.letters = 'ESARTINLO';
+  M.answer(t, 'p0', { w: 'LOTERNA' }, t.game.t0); M.claim(t, 'p0'); assert.ok(t.game.res.p0.ok);
+}
+console.log('Réclamations : OK');

@@ -184,8 +184,8 @@
     if (g.kind === 'L') {
       let top = 0;
       for (const id in g.ans) {
-        const w = g.ans[id].w, ok = !D || D.has(w);
-        const pts = ok ? w.length * (w.length === g.nl ? P.allMult : 1) : 0;
+        const w = g.ans[id].w, ok = !D || D.has(w) || (s.extra || []).includes(w);
+        const pts = ok ? wordPts(g, w) : 0;
         g.res[id] = { ok, pts };
         if (ok) top = Math.max(top, w.length);
       }
@@ -208,6 +208,42 @@
     }
     return s;
   }
+  const wordPts = (g, w) => w.length * (w.length === g.nl ? P.allMult : 1);
+
+  /* ---------- Réclamations : un mot refusé par le dictionnaire, soumis au vote des autres ---------- */
+  function claim(s, id) {
+    const g = s.game, r = g && g.res && g.res[id];
+    if (!g || g.phase !== 'reveal' || g.kind !== 'L' || !r) throw uerr('Rien à réclamer.');
+    if (r.ok || r.claim) return false;
+    r.claim = { yes: [], no: [] };
+    if (s.players.length < 2) accept(s, id);
+    return s;
+  }
+  function vote(s, voter, id, yes) {
+    const g = s.game, r = g && g.res && g.res[id], c = r && r.claim;
+    if (!c || c.done) throw uerr('Le vote est terminé.');
+    if (voter === id) throw uerr('Tu ne peux pas voter pour ton propre mot.');
+    if (!player(s, voter)) throw uerr('Tu ne fais pas partie de la partie.');
+    c.yes = c.yes.filter(x => x !== voter); c.no = c.no.filter(x => x !== voter);
+    (yes ? c.yes : c.no).push(voter);
+    const others = s.players.length - 1;
+    if (c.yes.length > others / 2) accept(s, id);
+    else if (c.no.length >= others / 2) c.done = 'no';
+    return s;
+  }
+  function accept(s, id) {
+    const g = s.game, r = g.res[id], w = g.ans[id].w;
+    if (r.claim) r.claim.done = 'yes';
+    r.ok = true; r.pts = wordPts(g, w); r.voted = true;
+    const p = player(s, id);
+    if (p) { p.score += r.pts; p.best = Math.max(p.best || 0, w.length); }
+    // ce mot est désormais accepté dans cette salle
+    s.extra = (s.extra || []).concat(w).slice(-300);
+    let top = 0;
+    for (const k in g.res) if (g.res[k].ok) top = Math.max(top, g.ans[k].w.length);
+    for (const k in g.res) g.res[k].top = g.res[k].ok && g.ans[k].w.length === top;
+  }
+
   function next(s, now) {
     const g = s.game;
     if (!g || g.phase !== 'reveal') return false;
@@ -304,7 +340,7 @@
     return (memo[key] = best);
   }
 
-  const Men = { DEF, SEQ, P, MAXP, PREP, DRAW_MS, MINV, MINC, VOY, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, start, canPick, pickLetter, autoLetters, pickPlates, answer, cancel, reveal, next, skip, toLobby, due, tick, dico, setDico, solve, replay, fits, norm, vowels };
+  const Men = { DEF, SEQ, P, MAXP, PREP, DRAW_MS, MINV, MINC, VOY, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, start, canPick, pickLetter, autoLetters, pickPlates, answer, cancel, reveal, claim, vote, next, skip, toLobby, due, tick, dico, setDico, solve, replay, fits, norm, vowels };
   if (typeof module !== 'undefined') module.exports = Men;
   root.Men = Men;
 })(typeof window !== 'undefined' ? window : globalThis);
