@@ -1,6 +1,6 @@
 # Jeux de soirée sur téléphone
 
-Six applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
+Sept applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
 
 | Appli | Lien | Écran TV | Doc |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Six applis web gratuites, sans installation : chacun ouvre le lien sur son tél�
 | **Méninges** · lettres et calcul (mot le plus long, compte le plus proche) | https://borisdavid.github.io/jeux/meninges/ | `meninges/tv.html#CODE` (bouton « Écran TV ») | [docs/meninges.md](docs/meninges.md) |
 | **Dans la Confidence** · mot secret à deviner et Complice à démasquer | https://borisdavid.github.io/jeux/confidence/ | `confidence/tv.html#CODE` (bouton « Écran TV ») | [docs/confidence.md](docs/confidence.md) |
 | **C’est du Pipeau !** · réponses chiffrées et menteur caché | https://borisdavid.github.io/jeux/pipeau/ | `pipeau/tv.html#CODE` (bouton « Écran TV ») | [docs/pipeau.md](docs/pipeau.md) |
+| **Tac au Bac !** · petit bac éclair (lettre, catégories, Stop !) | https://borisdavid.github.io/jeux/bac/ | `bac/tv.html#CODE` (bouton « Écran TV ») | [docs/bac.md](docs/bac.md) |
 
 Page d’accueil avec tous les jeux : https://borisdavid.github.io/jeux/ (les anciens liens de table `jeux/#CODE` redirigent vers `table-poker/`).
 
@@ -17,7 +18,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
 
 ## Technique
 
-- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, Firebase, MQTT, QR code).
+- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `bac/` (Tac au Bac !) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, Firebase, MQTT, QR code).
 - Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
 - Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
   - Tapis : `rooms/CODE` (ou `CODE~empreinte` pour une table avec mot de passe)
@@ -26,4 +27,5 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - Méninges : `rooms/men-CODE`
   - Dans la Confidence : `rooms/conf-CODE`
   - C’est du Pipeau ! : `rooms/pipeau-CODE`
-- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) et `node tests/pipeau.test.js` (C’est du Pipeau !).
+  - Tac au Bac ! : `rooms/bac-CODE`
+- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) et `node tests/bac.test.js` (Tac au Bac !).

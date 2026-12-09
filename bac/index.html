@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tac au Bac ! · le petit bac éclair</title>
+<meta name="description" content="Le petit bac sur téléphone : une lettre, des catégories, un chrono. Le premier qui a tout rempli crie Stop ! Puis on corrige ensemble et on compte les points.">
+<meta name="theme-color" content="#131a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE: cour de récré, rapide et taquin ; « Stop ! », « Stylos levés ! », « Refusé ! »
+   IDEA: une copie d'écolier à grands carreaux : la lettre surlignée au fluo, les réponses à l'encre bleue, la correction au stylo rouge
+   COLOUR and TYPE: bleu nuit encrier, papier crème à lignes Seyès, rouge correcteur, jaune fluo, vert « bien » ; Bricolage Grotesque (titres, lettre), Caveat (écriture des réponses), DM Sans (le reste) */
+:root{--bg:#131a2e;--bg2:#1b2440;--card:#26315a;--ink:#f4efe2;--mut:#a7b0cc;--line:rgba(244,239,226,.12);
+--red:#ff5a4e;--fluo:#ffdf4a;--ok:#4fd69c;--paper:#fbf6e9;--pink:#f3c6d0;--blue:#2846a6;--paperink:#1f2540;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 30px);background:radial-gradient(120% 55% at 50% -10%,#263463 0,var(--bg) 62%) fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:700;background:var(--card)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--fluo);outline-offset:2px}
+button:disabled{opacity:.4}
+.btn-main{background:var(--fluo);color:#2a2200;width:100%;font-size:18px}
+.btn-stop{background:var(--red);color:#fff;width:100%;min-height:72px;font:800 28px/1 "Bricolage Grotesque",sans-serif;border-radius:20px;box-shadow:0 6px 0 #a8271f;letter-spacing:.02em}
+.btn-stop:active{transform:translateY(4px);box-shadow:0 2px 0 #a8271f}
+.btn-stop:disabled{background:var(--card);color:var(--mut);box-shadow:0 6px 0 #161d36;font-size:18px;opacity:1}
+.btn-soft{background:var(--card);width:100%}
+.btn-line{background:none;border:1px solid var(--line);width:100%}
+.btn-small{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0d1222;padding:0 14px;font-size:17px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+h1,.disp{font-family:"Bricolage Grotesque",sans-serif;font-weight:800}
+h1{font-size:54px;line-height:.92;margin:0;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(transparent 55%,var(--fluo) 55%,var(--fluo) 92%,transparent 92%);color:var(--ink);padding:0 4px}
+h2{font-size:22px;margin:24px 0 10px;font-weight:700}
+.mut{color:var(--mut)}.small{font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+.code{font:700 22px/1 "DM Sans",sans-serif;letter-spacing:.14em;background:none;padding:0 4px;min-height:44px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}.dot.on{background:var(--ok)}
+.grow{flex:1}
+.ico{width:46px;min-height:46px;padding:0;display:grid;place-items:center;font-size:20px}
+.hero{padding:calc(env(safe-area-inset-top) + 36px) 0 8px;text-align:center}
+.hero img{width:96px;height:96px;border-radius:24px;margin-bottom:14px}
+.hero p{margin:16px 0 0;color:var(--mut)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;color:#131a2e}
+.av.s{width:26px;height:26px;font-size:13px}
+.who{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.pts{font-weight:700;color:var(--fluo);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;border-radius:21px;padding:0 15px;background:var(--card);font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg)}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--fluo);font-weight:700;margin:6px 0 10px}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 10px}
+.bar i{display:block;height:100%;width:100%;background:var(--fluo);border-radius:5px;transition:width .25s linear}
+.bar.low i{background:var(--red)}
+/* la lettre */
+.head{display:flex;align-items:center;gap:14px;margin:2px 0 12px}
+.letter{width:86px;height:86px;flex:none;border-radius:20px;background:var(--fluo);color:#2a2200;display:grid;place-items:center;font:800 64px/1 "Bricolage Grotesque",sans-serif;transform:rotate(-4deg);box-shadow:0 5px 0 #c9a920}
+.clock{font:800 44px/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.count{position:fixed;inset:0;z-index:30;background:rgba(19,26,46,.94);display:grid;place-items:center;text-align:center}
+.count .letter{width:180px;height:180px;font-size:140px;border-radius:36px;margin:0 auto 20px}
+.count .n{font:800 90px/1 "Bricolage Grotesque",sans-serif}
+/* la copie */
+.sheetp{background:var(--paper);color:var(--paperink);border-radius:18px;padding:6px 14px 10px 26px;position:relative;
+  background-image:linear-gradient(90deg,transparent 18px,var(--pink) 18px,var(--pink) 20px,transparent 20px),repeating-linear-gradient(transparent 0 23px,rgba(40,70,166,.13) 23px 24px);box-shadow:0 6px 0 #cfc5aa}
+.field{display:block;padding:8px 0 4px;border-bottom:1px dashed rgba(31,37,64,.18)}
+.field:last-child{border-bottom:0}
+.field .cat{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#5a6185;text-transform:uppercase;letter-spacing:.05em}
+.field input{background:none;border:0;border-radius:6px;min-height:44px;padding:0 4px;color:var(--blue);font:700 30px/1 Caveat,cursive}
+.field input::placeholder{color:rgba(40,70,166,.3)}
+.field input:disabled{color:var(--blue);opacity:.7}
+.field .bad{color:#c0322a;text-transform:none;letter-spacing:0;font-weight:600}
+.stopban{text-align:center;padding:10px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;margin:0 0 12px}
+/* correction */
+.ccat{background:var(--paper);color:var(--paperink);border-radius:16px;padding:10px 12px;margin:0 0 12px;box-shadow:0 4px 0 #cfc5aa}
+.ccat h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#5a6185}
+.ans{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed rgba(31,37,64,.15)}
+.ans .w{flex:1;font:700 26px/1.05 Caveat,cursive;color:var(--blue);word-break:break-word}
+.ans .w small{display:inline-block;width:100%;text-decoration:none;font:500 12px/1.2 "DM Sans",sans-serif;color:#6a7090}
+.ans.x .w{color:#c0322a;text-decoration:line-through;text-decoration-thickness:2px}
+.ans.none .w{color:#9aa0b8;font-family:"DM Sans",sans-serif;font-size:15px;font-weight:500}
+.ans .mine{font-size:12px;color:#6a7090;text-align:right;white-space:nowrap}
+.nope{min-height:40px;padding:0 10px;border-radius:10px;font-size:14px;background:#ebe3cf;color:#5a6185;white-space:nowrap}
+.nope.on{background:#c0322a;color:#fff}
+.score{font:800 18px/1 "Bricolage Grotesque",sans-serif;min-width:36px;text-align:right}
+.score.p15{color:#b8860b}.score.p10{color:#1f8a5b}.score.p5{color:#2846a6}.score.p0{color:#b0b4c6}
+.banner{text-align:center;padding:16px 14px;border-radius:22px;background:linear-gradient(160deg,#263463,#1b2440);border:1px solid var(--line);margin:0 0 14px}
+.banner .bigname{font:800 40px/1.05 "Bricolage Grotesque",sans-serif}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0 18px}
+.pod>div{flex:1;text-align:center;border-radius:14px 14px 4px 4px;background:var(--card);padding:10px 6px}
+.pod .p1{background:linear-gradient(#ffe97a,#e0b81f);color:#2a2200;min-height:150px}.pod .p2{min-height:115px;background:var(--paper);color:var(--paperink)}.pod .p3{min-height:90px;background:#e7a070;color:#2a1300}
+.pod b{display:block;font:800 18px/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 2px;word-break:break-word}
+.qr{display:block;margin:8px auto;width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}
+.sheet h2{margin-top:4px}
+.stack>*+*{margin-top:10px}
+.rules p{margin:8px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.85) rotate(-8deg);opacity:.3}to{transform:rotate(-4deg);opacity:1}}.fade{animation:fade .3s}@keyframes fade{from{opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="cats.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
