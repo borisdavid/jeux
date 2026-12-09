@@ -81,6 +81,20 @@
     if (ui.boardSecret && (h.board || []).length < need) { const b = ui.boardSecret; commit(s => E.revealBoard(s, b), { quiet: true, keepPrev: true }); return; }
     if (h.street === 'showdown' && ui.hole && h.order.includes(myId) && !h.folded[myId] && !(h.shown || {})[myId] && (h.board || []).length >= 5) {
       const c = ui.hole; commit(s => E.showCards(s, myId, c), { quiet: true, keepPrev: true });
+      return;
+    }
+    // cartes virtuelles : dès que toutes les mains sont connues, le pot part directement au meilleur jeu
+    if (h.street === 'showdown' && !h.pending && suggestWinners(h).every(Boolean)) {
+      commit(s => {
+        const hh = s.hand;
+        if (!hh || hh.street !== 'showdown' || hh.pending) { const e = new Error('inchangé'); e.user = true; throw e; }
+        const w = suggestWinners(hh);
+        if (!w.every(Boolean)) { const e = new Error('inchangé'); e.user = true; throw e; }
+        const sc = handScores(hh), best = VC.name(sc[w[0][0]]);
+        E.award(s, w, null, Date.now()); E.confirmAward(s);
+        if (/désigne/.test(s.log[1] || '')) s.log.splice(1, 1);
+        s.log[0] += ' · ' + best;
+      }, { quiet: true });
     }
   }
   // meilleure main de chaque joueur dont les cartes sont montrées
@@ -320,6 +334,7 @@
       ui.turnSeen = Date.now(); ui.shotWarned = 0;
       if (h && h.toAct === myId) { sfx.turn(); if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (e) {} } }
     }
+    if (tk !== lastTurnKey) ui.armed = null;
     lastTurnKey = tk;
 
     let side = '';
@@ -358,7 +373,9 @@
     let banner = '';
     if (!h && S.last) {
       const parts = Object.keys(S.last.pay).map(id => { const p = E.player(S, id); return esc(p ? p.name : '?') + ' remporte ' + fmt(S.last.pay[id]); });
-      banner = `<div class="banner"><b>Main n°${S.last.handNo}</b> : ${parts.join(', ')}</div>`;
+      const wid = Object.keys(S.last.pay)[0], L = S.last;
+      const wn = VC && L.shown && L.shown[wid] && L.board && L.board.length >= 5 ? ' · ' + esc(VC.name(VC.best(L.shown[wid].concat(L.board)))) : '';
+      banner = `<div class="banner"><b>Main n°${S.last.handNo}</b> : ${parts.join(', ')}${wn}</div>`;
     }
     if (!h && S.settings.mode === 'tournoi' && S.tourney && S.players.filter(p => p.stack > 0).length === 1) {
       banner = `<div class="banner champ">🏆 <b>${esc(S.players.find(p => p.stack > 0).name)}</b> remporte le tournoi !</div>` + banner;
@@ -464,15 +481,19 @@
         <div class="row"><button class="ghost big" data-a="rcancel">Retour</button><button class="raise big" data-a="rok">${h.cur ? 'Relancer à' : 'Miser'} ${fmt(ui.raiseTo)}</button></div>`;
     }
     const canRaise = maxTo > h.cur;
+    // double appui : le 1er met le bouton en surbrillance, le 2e valide
+    const btn = (t, cls, label) => ui.armed === t
+      ? `<button class="${cls} big armed" data-a="act" data-t="${t}">Confirmer<small>${label}</small></button>`
+      : `<button class="${cls} big" data-a="act" data-t="${t}">${label}</button>`;
     return `${head}<div class="row">
-      <button class="fold big" data-a="act" data-t="fold">Coucher</button>
-      ${toCall > 0 ? `<button class="call big" data-a="act" data-t="call">${toCall >= p.stack ? 'Tapis ' + fmt(p.stack) : 'Suivre ' + fmt(toCall)}</button>`
-        : `<button class="chk big" data-a="act" data-t="check">Check</button>`}
+      ${btn('fold', 'fold', 'Coucher')}
+      ${toCall > 0 ? btn('call', 'call', toCall >= p.stack ? 'Tapis ' + fmt(p.stack) : 'Suivre ' + fmt(toCall)) : btn('check', 'chk', 'Check')}
       </div>
       <div class="row mt">
         ${canRaise && maxTo > minTo ? `<button class="raise big" data-a="raise">${h.cur ? 'Relancer' : 'Miser'}</button>` : ''}
-        ${canRaise ? `<button class="allin big" data-a="act" data-t="allin">Tapis (${fmt(p.stack)})</button>` : ''}
-      </div>`;
+        ${canRaise ? btn('allin', 'allin', 'Tapis (' + fmt(p.stack) + ')') : ''}
+      </div>
+      <p class="note">${ui.armed ? 'Touche à nouveau pour confirmer' : 'Deux appuis pour valider (anti-erreur)'}</p>`;
   }
 
   function sheet() {
@@ -680,8 +701,14 @@
       case 'start': ui.actFor = null; if (vcOn() && VC) dealAndStart(); else commit(s => E.startHand(s)); break;
       case 'peek': ui.peek = !ui.peek; render(); break;
       case 'actfor': ui.actFor = h && h.toAct; render(); break;
-      case 'act': { const actor = ui.actFor && h && ui.actFor === h.toAct ? ui.actFor : myId; commit(s => E.act(s, actor, el.dataset.t)); break; }
-      case 'raise': ui.raise = true; ui.raiseTo = 0; render(); break;
+      case 'act': {
+        const t = el.dataset.t;
+        clearTimeout(ui.armTimer);
+        if (ui.armed !== t) { ui.armed = t; ui.armTimer = setTimeout(() => { ui.armed = null; render(); }, 4000); render(); break; }
+        ui.armed = null;
+        const actor = ui.actFor && h && ui.actFor === h.toAct ? ui.actFor : myId; commit(s => E.act(s, actor, t)); break;
+      }
+      case 'raise': ui.armed = null; ui.raise = true; ui.raiseTo = 0; render(); break;
       case 'rcancel': ui.raise = false; render(); break;
       case 'rq': ui.raiseTo = +el.dataset.v; render(); break;
       case 'rok': { const actor = ui.actFor && h && ui.actFor === h.toAct ? ui.actFor : myId; const v = ui.raiseTo; commit(s => E.act(s, actor, 'raise', v)); break; }
