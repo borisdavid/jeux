@@ -25,6 +25,8 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 .bar{height:1.4vmin;border-radius:1vmin;background:rgba(255,255,255,.1);overflow:hidden;margin:auto 0 0}
 .bar i{display:block;height:100%;background:var(--hot);transition:width .25s linear}
 .bar.low i{background:var(--ko)}
+.tline{display:flex;align-items:center;gap:2vmin;margin-top:auto}.tline .bar{flex:1;margin:0}
+.secs{font:800 9vmin/1 Sora,sans-serif;color:var(--hot);min-width:14vmin;text-align:right;font-variant-numeric:tabular-nums}.secs.low{color:var(--ko)}
 .tiles{display:flex;gap:1.4vmin;justify-content:center;margin:3vmin 0}
 .tile{width:10vmin;height:10vmin;display:grid;place-items:center;border-radius:1.6vmin;background:var(--tile);color:var(--tileink);font:800 6.4vmin/1 Sora,sans-serif;box-shadow:0 .8vmin 0 var(--tsh)}
 .tile.empty{background:rgba(255,255,255,.05);box-shadow:none;border:.3vmin dashed rgba(255,255,255,.18)}
@@ -117,7 +119,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
       <div style="margin-top:auto;font-size:2.6vmin" class="mut">${M.SEQ[st.seq]} · ${st.n} manches · ${st.dur} s de réflexion${st.seq !== 'C' ? ' · ' + st.nl + ' lettres' : ''}</div>`;
   }
 
-  const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
+  const timer = (until, span) => { const l = Math.max(0, until - now()); return `<div class="tline"><div class="bar ${l < 10000 ? 'low' : ''}"><i data-until="${until}" data-span="${span}" style="width:${100 * l / span}%"></i></div><b class="secs ${l < 10000 ? 'low' : ''}" data-until="${until}" data-span="1">${Math.ceil(l / 1000)}</b></div>`; };
   const tile = (c, cls) => `<span class="tile ${cls || ''}">${esc(c)}</span>`;
   const slots = g => `<div class="tiles">${Array.from({ length: g.nl }, (_, i) => g.letters[i] ? tile(g.letters[i], i === g.letters.length - 1 && g.phase === 'draw' ? 'pop' : '') : tile('', 'empty')).join('')}</div>`;
   const plaques = g => `<div class="plaques">${g.plates.map(v => `<div class="plaque">${v}</div>`).join('')}</div>`;
@@ -172,7 +174,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     document.querySelectorAll('[data-until]').forEach(el => {
       const left = Math.max(0, +el.dataset.until - t);
       if (el.tagName === 'I') { el.style.width = (100 * left / +el.dataset.span) + '%'; el.parentNode.classList.toggle('low', left < 10000); }
-      else el.textContent = Math.ceil(left / 1000);
+      else { el.textContent = Math.ceil(left / 1000); if (el.classList.contains('secs')) el.classList.toggle('low', left < 10000); }
     });
     if (g.phase === 'think' && t > g.t0) { const s = Math.ceil((g.end - t) / 1000); if (s !== lastSec) { lastSec = s; if (s > 0 && s <= 10) beep(s <= 3 ? 990 : 880, .07); } }
     if (room && D && M.due(S, t - 2500) && t - tickAt > 3000) {

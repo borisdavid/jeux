@@ -128,7 +128,7 @@
     document.querySelectorAll('[data-until]').forEach(el => {
       const until = +el.dataset.until, span = +el.dataset.span, left = Math.max(0, until - t);
       if (el.tagName === 'I') { el.style.width = (100 * left / span) + '%'; el.parentNode.classList.toggle('low', left < 10000); }
-      else el.textContent = Math.ceil(left / 1000);
+      else { el.textContent = Math.ceil(left / 1000); if (el.classList.contains('secs')) el.classList.toggle('low', left < 10000); }
     });
     // l'hôte fait avancer la partie à l'heure ; les autres (et la TV) prennent le relais s'il ne répond plus
     if (D && M.due(S, isHost() ? t : t - 1500)) {
@@ -208,7 +208,7 @@
       <p class="mut small" style="text-align:center">Chacun son tour tire les lettres ou les plaques. Astuce : ouvre l’écran TV sur une télé ou un ordinateur.</p>`;
   }
 
-  const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
+  const timer = (until, span) => { const l = Math.max(0, until - now()); return `<div class="tline"><div class="bar ${l < 10000 ? 'low' : ''}"><i data-until="${until}" data-span="${span}" style="width:${100 * l / span}%"></i></div><b class="secs ${l < 10000 ? 'low' : ''}" data-until="${until}" data-span="1">${Math.ceil(l / 1000)}</b></div>`; };
   const header = g => `<div class="kicker">Manche ${g.i + 1}/${g.total} · ${g.kind === 'L' ? 'Lettres' : 'Calcul'}</div>`;
 
   function gameView() {
