@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Au Micro ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#140f2b;--bg2:#1d1740;--card:#2a2257;--ink:#f7f1ff;--mut:#b3a8d6;--line:rgba(247,241,255,.12);--pink:#ff4fa3;--cyan:#3de0ff;--sun:#ffd23f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#3a1f63 0,var(--bg) 62%) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:1.4vmin;background:var(--card);padding:1.2vmin 2.4vmin;font-weight:700}
+button:focus-visible{outline:.4vmin solid var(--cyan);outline-offset:.3vmin}
+.disp{font-family:Bungee,Impact,sans-serif;font-weight:400}
+.screen{display:grid;grid-template-columns:1fr 27vw;gap:2.4vw;height:100vh;padding:2.4vw}
+.screen.solo{grid-template-columns:1fr;padding:0}
+.screen.solo .side{display:none}
+.main{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.brand{display:flex;align-items:center;gap:1.4vmin;font:400 3vmin/1 Bungee,Impact,sans-serif;text-shadow:0 0 1.4vmin rgba(255,79,163,.7)}
+.brand img{width:5.6vmin;height:5.6vmin;border-radius:1.4vmin}
+.evt{color:var(--mut);font-weight:700;font-size:2.2vmin;margin-top:-.6vmin}
+.kicker{font-size:1.8vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+.next{list-style:none;margin:0;padding:0;overflow:hidden;flex:1;min-height:0}
+.next li{padding:1vmin 0;border-bottom:1px solid var(--line);display:flex;gap:1.4vmin;align-items:baseline}
+.next .n{font:400 2.2vmin/1 Bungee,sans-serif;color:var(--mut);width:3.4vmin;flex:none}
+.next .b{min-width:0;flex:1}
+.next .s{font-weight:700;font-size:2.4vmin;color:var(--sun);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next .t{font-size:2vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next li:first-child .s{font-size:2.9vmin}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.4vmin;display:flex;gap:1.6vmin;align-items:center}
+.codebox img{width:14vmin;height:14vmin;background:#fff;border-radius:1vmin;padding:.6vmin;image-rendering:pixelated;flex:none}
+.code{font:400 3.6vmin/1 Bungee,sans-serif;letter-spacing:.1em}
+.mut{color:var(--mut)}
+.player{position:relative;width:100%;aspect-ratio:16/9;max-height:100%;background:#000;border-radius:1.6vmin;overflow:hidden;margin:auto 0}
+.screen.solo .player{border-radius:0;height:100vh;aspect-ratio:auto}
+.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vmin;z-index:3}
+.intro{background:radial-gradient(90% 90% at 50% 40%,#5a2390,#140f2b);border-radius:1.6vmin}
+.intro .who{font:400 9vmin/1.05 Bungee,Impact,sans-serif;color:var(--sun);text-shadow:0 0 3vmin rgba(255,210,63,.45);word-break:break-word}
+.intro .title{font:700 5vmin/1.15 "DM Sans",sans-serif;margin-top:2.4vmin}
+.intro .artist{font-size:3vmin;color:var(--mut);margin-top:.6vmin}
+.intro .count{font:400 6vmin/1 Bungee,sans-serif;color:var(--pink);margin-top:3vmin}
+.big{font:400 8vmin/1.05 Bungee,Impact,sans-serif;text-shadow:0 0 3vmin rgba(255,79,163,.6)}
+.msg{background:rgba(20,15,43,.94);border-radius:1.6vmin}
+.msg h2{font-size:4vmin;margin:0 0 1.6vmin}
+.msg p{font-size:2.6vmin;max-width:70vmin;margin:.6vmin 0}
+.ticker{display:flex;align-items:center;gap:2vmin;margin-top:1.6vmin;min-height:6vmin}
+.ticker .s{font:400 3.4vmin/1.1 Bungee,Impact,sans-serif;color:var(--sun);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.ticker .t{font-size:2.6vmin;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.screen.solo .ticker{display:none}
+.ctl{position:fixed;left:50%;bottom:2vmin;transform:translateX(-50%);display:flex;gap:1vmin;z-index:9;background:rgba(20,15,43,.9);padding:1vmin;border-radius:2vmin;border:1px solid var(--line);transition:opacity .3s}
+.ctl.off{opacity:0;pointer-events:none}
+.ctl button{font-size:1.8vmin}
+.go{background:var(--pink);color:#2a0018;font-size:3vmin;padding:2vmin 4vmin;border-radius:2vmin;margin-top:3vmin;box-shadow:0 0 3vmin rgba(255,79,163,.4)}
+.paused{position:absolute;top:2vmin;left:2vmin;z-index:4;background:rgba(20,15,43,.9);padding:1vmin 2vmin;border-radius:1.4vmin;font:400 2.6vmin/1 Bungee,sans-serif}
+.center{display:grid;place-items:center;height:100vh;text-align:center}
+input{font:inherit;font-size:4vmin;padding:1vmin 2vmin;border-radius:1.4vmin;border:1px solid var(--line);background:#0d0a1f;color:var(--ink);text-transform:uppercase;letter-spacing:.14em;width:30vmin;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+(function () {
+  const K = window.Kar;
+  const $app = document.getElementById('app');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now();
+  const h = Sync.parseHash(location.hash);
+  window.addEventListener('hashchange', () => location.reload());
+  let S = null, room = null, started = false, solo = false, qr = '';
+  let blocked = false, player = null, ytReady = false, loaded = null, ytErr = null, lastSeq = -1, playing = false, kick = null;
+
+  if (!h) {
+    $app.innerHTML = `<div class="center"><div><div class="big">Au Micro !</div><p class="mut" style="font-size:3vmin">Code de la soirée :</p>
+      <input id="c" maxlength="6" autofocus> <button class="go" id="ok">Afficher</button></div></div>`;
+    const go = () => { const c = document.getElementById('c').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length >= 4) { location.hash = c; location.reload(); } };
+    document.getElementById('ok').onclick = go;
+    document.getElementById('c').onkeydown = e => { if (e.key === 'Enter') go(); };
+    return;
+  }
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + h.code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  // structure fixe : le lecteur YouTube ne doit jamais être recréé
+  $app.innerHTML = `<div class="screen" id="screen">
+    <div class="main">
+      <div class="player" id="pl"><div id="yt"></div><div id="layer"></div></div>
+      <div class="ticker" id="ticker"></div>
+    </div>
+    <div class="side">
+      <div><div class="brand"><img src="icon.svg" alt="">Au Micro !</div></div>
+      <div class="evt" id="evt"></div>
+      <div class="kicker">À suivre</div>
+      <ul class="next" id="next"></ul>
+      <div class="codebox">${qr ? `<img src="${qr}" alt="">` : ''}<div><div class="mut">Ajoutez vos chansons</div><div class="code">${esc(h.code)}</div><div class="mut" style="font-size:1.6vmin">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
+    </div>
+  </div>
+  <div class="ctl off" id="ctl">
+    <button data-k="next">⏭ Suivante</button><button data-k="pause">⏸ Pause</button><button data-k="restart">↺ Au début</button>
+    <button data-k="solo">▣ Vidéo seule</button><button data-k="fs">⛶ Plein écran</button>
+  </div>`;
+  const $ = id => document.getElementById(id);
+
+  function commit(fn) {
+    if (!room || !S) return;
+    room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (fn(n, now()) === false) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; });
+  }
+  const tvNext = () => commit((s, t) => K.next(s, t, 'tv', S.now ? S.now.id : null) === false ? false : undefined);
+
+  room = Sync.open(h.key, {
+    onState: s => { S = s; if (!s) { $('layer').innerHTML = `<div class="layer msg"><h2>Soirée introuvable</h2><p>Vérifie le code ${esc(h.code)}.</p></div>`; return; } render(); },
+    onError: () => { $('layer').innerHTML = '<div class="layer msg"><h2>Problème de connexion</h2><p>Recharge la page.</p></div>'; }
+  });
+
+  /* ---------- Lecteur YouTube ---------- */
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('yt', {
+      width: '100%', height: '100%',
+      playerVars: { autoplay: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, origin: location.origin },
+      events: {
+        onReady: () => { ytReady = true; render(); },
+        onStateChange: e => {
+          playing = e.data === 1 || e.data === 3;
+          if (e.data === 0 && S && S.now && loaded === S.now.id) tvNext(); // vidéo terminée : chanson suivante
+        },
+        onError: e => { ytErr = e.data; render(); }
+      }
+    });
+  };
+  const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = () => { ytErr = 'api'; render(); };
+  document.head.appendChild(tag);
+
+  function phase() {
+    if (!S || !S.now) return 'idle';
+    return now() - S.now.at < K.INTRO ? 'intro' : 'play';
+  }
+
+  function syncPlayer() {
+    const so = S && S.now && S.songs[S.now.id];
+    const ph = phase();
+    if (!player || !ytReady) return;
+    if (!so || !so.yt || !started) { if (loaded) { try { player.stopVideo(); } catch (e) {} loaded = null; } return; }
+    const key = so.id + ':' + so.yt;
+    if (loaded !== so.id || player._k !== key) {
+      ytErr = null; blocked = false; loaded = so.id; player._k = key; lastSeq = S.now.seq || 0;
+      if (ph === 'play' && !S.now.paused) player.loadVideoById(so.yt); else player.cueVideoById(so.yt);
+      clearTimeout(kick); kick = null;
+      return;
+    }
+    if ((S.now.seq || 0) !== lastSeq) { lastSeq = S.now.seq || 0; try { player.seekTo(0, true); } catch (e) {} }
+    const st = player.getPlayerState ? player.getPlayerState() : -1;
+    if (ph === 'intro' || S.now.paused) { if (st === 1 || st === 3) player.pauseVideo(); return; }
+    if (st !== 1 && st !== 3 && st !== 0 && !ytErr) {
+      player.playVideo();
+      // si le navigateur bloque la lecture automatique, on propose un bouton
+      if (!kick) kick = setTimeout(() => { kick = null; if (!playing && phase() === 'play' && !(S.now && S.now.paused)) { blocked = true; render(); } }, 3500);
+    }
+  }
+
+  /* ---------- Rendu ---------- */
+  let lastHtml = {};
+  function put(id, html) { if (lastHtml[id] !== html) { lastHtml[id] = html; $(id).innerHTML = html; } }
+  function render() {
+    if (!S) return;
+    put('evt', esc(S.name));
+    const nx = S.queue.slice(0, 8).map((id, i) => { const so = S.songs[id]; return `<li><span class="n">${i + 1}</span><div class="b"><div class="s">${esc(K.singers(so))}</div><div class="t">${esc(so.title)}${so.artist ? ' · ' + esc(so.artist) : ''}${so.yt ? '' : ' <span class="mut">(sans vidéo)</span>'}</div></div></li>`; }).join('');
+    put('next', nx + (S.queue.length > 8 ? `<li class="mut">… et ${S.queue.length - 8} autres</li>` : '') || '<li class="mut">La file est vide : ajoutez des chansons depuis vos téléphones !</li>');
+    const so = S.now && S.songs[S.now.id];
+    const ph = phase();
+    put('ticker', so ? `<span class="s">🎤 ${esc(K.singers(so))}</span><span class="t">${esc(so.title)}${so.artist ? ' · <span class="mut">' + esc(so.artist) + '</span>' : ''}</span>` : '');
+    let layer = '';
+    if (!started) {
+      layer = `<div class="layer intro"><div class="big">Au Micro !</div><p style="font-size:3vmin;margin:2vmin 0 0">${esc(S.name)} · ${S.queue.length + (so ? 1 : 0)} chanson${S.queue.length + (so ? 1 : 0) > 1 ? 's' : ''} dans la file</p>
+        <button class="go" id="start">▶ Allumer l’écran</button><p class="mut" style="font-size:2vmin">Un clic est nécessaire pour que le navigateur autorise le son.</p></div>`;
+    } else if (!so) {
+      const first = S.queue[0] && S.songs[S.queue[0]];
+      layer = `<div class="layer intro"><div class="big">Au Micro !</div>
+        ${first ? `<p style="font-size:3vmin;margin-top:3vmin">Première chanson : <b style="color:var(--sun)">${esc(K.singers(first))}</b> · ${esc(first.title)}</p><button class="go" id="go">▶ Lancer la soirée</button>`
+          : `<p style="font-size:3vmin;margin-top:3vmin">Scannez le QR code et ajoutez vos chansons !</p>`}</div>`;
+    } else if (ph === 'intro') {
+      const left = Math.max(1, Math.ceil((S.now.at + K.INTRO - now()) / 1000));
+      layer = `<div class="layer intro"><div class="kicker" style="font-size:2.6vmin">Au micro</div><div class="who">${esc(K.singers(so))}</div>
+        <div class="title">${esc(so.title)}</div>${so.artist ? `<div class="artist">${esc(so.artist)}</div>` : ''}
+        <div class="count">${S.now.paused ? '⏸' : left}</div></div>`;
+    } else if (!so.yt) {
+      layer = `<div class="layer msg"><h2>Pas de vidéo pour cette chanson</h2><p>${esc(so.singer)} peut ajouter le lien depuis son téléphone : appuyer sur la chanson › « Ajouter le lien YouTube ».</p>
+        <p class="mut">Ou chantez a cappella 😄</p><button class="go" data-k="next">⏭ Chanson suivante</button></div>`;
+    } else if (ytErr) {
+      layer = `<div class="layer msg"><h2>${ytErr === 'api' ? 'YouTube ne répond pas' : 'Cette vidéo refuse d’être lue ailleurs que sur YouTube'}</h2>
+        <p>Remplacez le lien depuis un téléphone (appuyer sur la chanson › Modifier), par exemple avec une autre version karaoké.</p>
+        <button class="go" data-k="next">⏭ Chanson suivante</button></div>`;
+    } else if (blocked && !playing) {
+      layer = `<div class="layer msg"><h2>Le navigateur a bloqué la lecture</h2><button class="go" id="kick">▶ Lancer la vidéo</button></div>`;
+    }
+    if (S.now && S.now.paused && ph === 'play') layer += '<div class="paused">⏸ En pause</div>';
+    put('layer', layer);
+    const p = document.querySelector('[data-k=pause]'); if (p) p.textContent = S.now && S.now.paused ? '▶ Reprendre' : '⏸ Pause';
+    syncPlayer();
+  }
+  setInterval(render, 300);
+
+  /* ---------- Commandes (souris / clavier de la télé) ---------- */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'start') { started = true; if (player && player.mute) { try { player.unMute(); } catch (x) {} } render(); return; }
+    if (t.id === 'go') { commit((s, tt) => { if (s.now) return false; K.next(s, tt, 'tv', null); }); return; }
+    if (t.id === 'kick') { blocked = false; player && player.playVideo(); return; }
+    const k = t.dataset.k;
+    if (k === 'next') tvNext();
+    else if (k === 'pause') commit(s => { if (!s.now) return false; s.now.paused = !s.now.paused; });
+    else if (k === 'restart') commit((s, tt) => { if (!s.now) return false; K.restart(s, tt, s.hostId); });
+    else if (k === 'solo') { solo = !solo; $('screen').classList.toggle('solo', solo); }
+    else if (k === 'fs') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); commit(s => { if (!s.now) return false; s.now.paused = !s.now.paused; }); }
+    if (e.key === 'n' || e.key === 'N' || e.key === 'ArrowRight') tvNext();
+    if (e.key === 'v' || e.key === 'V') { solo = !solo; $('screen').classList.toggle('solo', solo); }
+  });
+  let hide = null;
+  document.addEventListener('mousemove', () => { if (!started) return; $('ctl').classList.remove('off'); clearTimeout(hide); hide = setTimeout(() => $('ctl').classList.add('off'), 3000); });
+  // l'écran reste allumé
+  (async () => { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} })();
+})();
+</script>
+</body>
+</html>

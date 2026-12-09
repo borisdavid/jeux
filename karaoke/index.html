@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Au Micro ! · la playlist du karaoké</title>
+<meta name="description" content="Organisez votre soirée karaoké : chacun ajoute ses chansons depuis son téléphone, avec qui il chante et le lien YouTube ; la télé affiche la file et lance les vidéos.">
+<meta name="theme-color" content="#140f2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE: bar à karaoké entre copains ; « Au micro ! », « C’est à toi ! », « Tu passes juste après »
+   IDEA: une enseigne néon de bar karaoké : la file d'attente est un ticket de passage, la chanson en cours une scène éclairée
+   COLOUR and TYPE: nuit indigo, néon rose pour l'action, cyan pour la vidéo, jaune projecteur pour « c'est à toi » ; Bungee (enseigne) pour les titres, DM Sans pour le reste */
+:root{--bg:#140f2b;--bg2:#1d1740;--card:#2a2257;--ink:#f7f1ff;--mut:#b3a8d6;--line:rgba(247,241,255,.12);
+--pink:#ff4fa3;--cyan:#3de0ff;--sun:#ffd23f;--ko:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 30px);background:radial-gradient(120% 55% at 50% -10%,#3a1f63 0,var(--bg) 62%) fixed}
+button,input{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:700;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}
+button:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button:disabled{opacity:.4}
+.btn-main{background:var(--pink);color:#2a0018;width:100%;font-size:18px;box-shadow:0 0 24px rgba(255,79,163,.35)}
+.btn-soft{background:var(--card);width:100%}
+.btn-line{background:none;border:1px solid var(--line);width:100%}
+.btn-small{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn-danger{background:none;border:1px solid rgba(255,107,107,.5);color:var(--ko);width:100%}
+.btn-danger.armed{background:var(--ko);color:#2a0000}
+input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0d0a1f;padding:0 14px;font-size:17px}
+input::placeholder{color:#6f6596}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+label .opt{font-weight:400;opacity:.75}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+h1,.disp{font-family:Bungee,Impact,sans-serif;font-weight:400}
+h1{font-size:46px;line-height:1;margin:0;color:var(--ink);text-shadow:0 0 18px rgba(255,79,163,.7),0 0 2px #fff}
+h2{font-size:20px;margin:22px 0 10px;font-weight:700}
+.mut{color:var(--mut)}.small{font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+.code{font:700 20px/1 "DM Sans",sans-serif;letter-spacing:.14em;background:none;padding:0 4px;min-height:44px}
+.evt{flex:1;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ko);flex:none}.dot.on{background:#5fe0a0}
+.ico{width:46px;min-height:46px;padding:0;font-size:20px;flex:none}
+.hero{padding:calc(env(safe-area-inset-top) + 36px) 0 8px;text-align:center}
+.hero img{width:96px;height:96px;border-radius:24px;margin-bottom:14px}
+.hero p{margin:14px 0 0;color:var(--mut)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.grow{flex:1}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin:0 0 8px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--mut);white-space:nowrap}
+.tag.yt{background:rgba(61,224,255,.14);color:var(--cyan)}
+.tag.no{background:rgba(255,210,63,.12);color:var(--sun)}
+.tag.me{background:var(--sun);color:#2a2000}
+/* scène : chanson en cours */
+.stage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#4b1f7a,#21134a);border:1px solid rgba(255,79,163,.4);box-shadow:0 0 30px rgba(255,79,163,.18);margin:6px 0 14px}
+.stage .thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;opacity:.45}
+.stage .txt{padding:14px 16px 16px}
+.stage .thumb+.txt{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,rgba(10,6,30,.92) 40%)}
+.stage .t{font:400 22px/1.15 Bungee,Impact,sans-serif;word-break:break-word}
+.stage .s{color:var(--sun);font-weight:700;margin-top:4px}
+.stage.mine{border-color:var(--sun);box-shadow:0 0 34px rgba(255,210,63,.35)}
+.remote{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.remote button{flex-direction:column;gap:2px;min-height:62px;padding:0 4px;font-size:12px;font-weight:600;background:var(--bg2);border:1px solid var(--line)}
+.remote button b{font-size:20px;line-height:1}
+.me-banner{border-radius:16px;padding:12px 14px;margin:0 0 14px;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.35);color:var(--sun);font-weight:700}
+/* onglets et liste */
+.tabs{display:flex;gap:6px;margin:18px 0 6px;background:var(--bg2);border-radius:14px;padding:4px}
+.tabs button{flex:1;min-height:42px;padding:0 6px;font-size:14px;background:none;border-radius:10px;font-weight:600;color:var(--mut)}
+.tabs button.on{background:var(--card);color:var(--ink)}
+.songs{list-style:none;margin:0;padding:0}
+.songs li{border-bottom:1px solid var(--line)}
+.songs li:last-child{border-bottom:0}
+.songs button{width:100%;background:none;border-radius:0;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 2px;min-height:64px;font-weight:400}
+.songs .n{width:30px;flex:none;text-align:center;font:400 16px/1 Bungee,sans-serif;color:var(--mut)}
+.songs .b{flex:1;min-width:0}
+.songs .ti{font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.songs .su{font-size:14px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.songs .su b{color:var(--ink);font-weight:600}
+.songs li.mine .n{color:var(--sun)}
+.songs li.mine .su b{color:var(--sun)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+/* formulaire */
+.ytbox{display:flex;gap:8px;margin-top:8px}
+.ytbox>*{flex:1}
+.preview{display:flex;gap:12px;align-items:center;margin-top:10px;font-size:14px}
+.preview img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{min-height:38px;border-radius:19px;padding:0 13px;background:var(--card);font-weight:500;font-size:14px}
+.chip.on{background:var(--cyan);color:#00202a}
+.warn{color:var(--sun);font-size:14px;margin-top:8px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.qr{display:block;margin:8px auto;width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.bigcode{font:400 40px/1 Bungee,sans-serif;letter-spacing:.12em;text-align:center;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:90dvh;overflow:auto}
+.sheet h2{margin-top:4px}
+.stack>*+*{margin-top:10px}
+.recent{list-style:none;margin:0;padding:0}
+.recent button{width:100%;justify-content:space-between;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:0 2px;font-weight:600}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switch:last-child{border-bottom:0}
+.switch .grow{font-size:15px}
+.switch .grow small{display:block;color:var(--mut)}
+.tog{width:56px;min-height:32px;border-radius:16px;background:var(--card);padding:0;position:relative;flex:none}
+.tog::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--mut);transition:left .15s}
+.tog.on{background:var(--pink)}.tog.on::after{left:28px;background:#fff}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
