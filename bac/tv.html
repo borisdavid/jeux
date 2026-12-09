@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tac au Bac ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#131a2e;--bg2:#1b2440;--card:#26315a;--ink:#f4efe2;--mut:#a7b0cc;--line:rgba(244,239,226,.12);--red:#ff5a4e;--fluo:#ffdf4a;--ok:#4fd69c;--paper:#fbf6e9;--pink:#f3c6d0;--blue:#2846a6;--paperink:#1f2540;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#263463 0,var(--bg) 62%) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 30vmin;gap:4vmin;height:100vh;padding:4vmin 5vmin}
+.main{display:flex;flex-direction:column;min-height:0}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.brand{display:flex;align-items:center;gap:1.4vmin;font:800 3.4vmin/1 "Bricolage Grotesque",sans-serif}
+.brand img{width:6vmin;height:6vmin;border-radius:1.4vmin}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:70%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:4.4vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.kicker{font-size:2.2vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--fluo);font-weight:700;margin-bottom:1.6vmin}
+.disp{font:800 6vmin/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.letter{width:30vmin;height:30vmin;flex:none;border-radius:6vmin;background:var(--fluo);color:#2a2200;display:grid;place-items:center;font:800 24vmin/1 "Bricolage Grotesque",sans-serif;transform:rotate(-4deg);box-shadow:0 1.4vmin 0 #c9a920}
+.letter.sm{width:11vmin;height:11vmin;font-size:8.5vmin;border-radius:2.4vmin;box-shadow:0 .6vmin 0 #c9a920}
+.clock{font:800 12vmin/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.bar{height:1.4vmin;border-radius:1vmin;background:rgba(255,255,255,.1);overflow:hidden;margin:1.4vmin 0 0}
+.bar i{display:block;height:100%;background:var(--fluo);transition:width .25s linear}
+.bar.low i{background:var(--red)}
+.av{width:4.6vmin;height:4.6vmin;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#131a2e;flex:none;font-size:2.2vmin}
+.score{list-style:none;margin:0;padding:0;overflow:hidden}
+.score li{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.3vmin}
+.score .g{font-weight:700;color:var(--ok);font-size:2vmin}
+.pts{color:var(--fluo);font-weight:700;font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:flex;flex-wrap:wrap;gap:1.4vmin}
+.p{display:flex;align-items:center;gap:1.2vmin;background:var(--bg2);border:1px solid var(--line);border-radius:5vmin;padding:.8vmin 2vmin .8vmin .8vmin;font-size:2.8vmin}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+.paper{background:var(--paper);color:var(--paperink);border-radius:2.4vmin;padding:2vmin 2.6vmin 2vmin 4.4vmin;box-shadow:0 1vmin 0 #cfc5aa;
+  background-image:linear-gradient(90deg,transparent 2.6vmin,var(--pink) 2.6vmin,var(--pink) 2.9vmin,transparent 2.9vmin),repeating-linear-gradient(transparent 0 3.9vmin,rgba(40,70,166,.13) 3.9vmin 4vmin)}
+.cats{list-style:none;margin:0;padding:0;columns:2;column-gap:4vmin;font-size:3.3vmin}
+.cats li{font-weight:700;font-size:1em;line-height:1.2;padding:.7vmin 0;break-inside:avoid}
+.prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(24vmin,1fr));gap:1.2vmin 2.4vmin;margin-top:auto}
+.prog div{display:flex;align-items:center;gap:1vmin;font-size:2.3vmin}
+.dots{display:flex;gap:.5vmin;margin-left:auto}
+.dots i{width:1.4vmin;height:1.4vmin;border-radius:50%;background:rgba(255,255,255,.15)}
+.dots i.on{background:var(--fluo)}
+.stopban{display:inline-block;padding:1.2vmin 2.6vmin;border-radius:2vmin;background:var(--red);color:#fff;font:800 3.6vmin/1 "Bricolage Grotesque",sans-serif;margin-top:2vmin}
+/* la grille des copies */
+.tab{flex:1;min-height:0;overflow:hidden;border-radius:2vmin}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--paper);color:var(--paperink)}
+th,td{border-bottom:.2vmin dashed rgba(31,37,64,.18);padding:calc(var(--fs) * .3) 1vmin;text-align:left;vertical-align:middle;overflow:hidden}
+th{font-size:var(--fs-h);text-transform:uppercase;letter-spacing:.05em;color:#5a6185}
+thead th{background:#efe7d2;color:var(--paperink);text-transform:none;letter-spacing:0;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
+td{font:700 var(--fs)/1.05 Caveat,cursive;color:var(--blue);word-break:break-word}
+td.x{color:#c0322a;text-decoration:line-through;text-decoration-thickness:.25vmin}
+td.e{color:#b0b4c6}
+td sup{font:800 calc(var(--fs) * .55)/1 "Bricolage Grotesque",sans-serif;text-decoration:none;display:inline-block;margin-left:.6vmin;vertical-align:.4em}
+.s15 sup{color:#b8860b}.s10 sup{color:#1f8a5b}.s5 sup{color:#2846a6}.s0 sup{color:#b0b4c6}
+td .nr{font:700 calc(var(--fs) * .45)/1 "DM Sans",sans-serif;color:#c0322a;margin-left:.6vmin;text-decoration:none;display:inline-block}
+tfoot td{font:800 var(--fs-h)/1 "Bricolage Grotesque",sans-serif;color:var(--paperink);background:#efe7d2}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vmin;margin:auto 0}
+.pod>div{width:24vmin;text-align:center;border-radius:2vmin 2vmin .6vmin .6vmin;padding:2vmin}
+.pod b{display:block;font:800 4vmin/1.1 "Bricolage Grotesque",sans-serif;margin:1vmin 0}
+.pod .p1{background:linear-gradient(#ffe97a,#e0b81f);color:#2a2200;height:44vmin}.pod .p2{height:34vmin;background:var(--paper);color:var(--paperink)}.pod .p3{height:27vmin;background:#e7a070;color:#2a1300}
+#snd{position:fixed;right:2vmin;bottom:2vmin;background:rgba(255,255,255,.08);color:var(--mut);border:0;border-radius:3vmin;padding:1vmin 2vmin;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(.6) rotate(-20deg);opacity:.2}to{transform:rotate(-4deg);opacity:1}}}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><div><div class="brand" style="justify-content:center"><img src="icon.svg" alt="">Tac au Bac !</div><p class="mut" id="msg">Connexion…</p></div></div>
+<button id="snd">🔇 Activer le son</button>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="cats.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.Bac, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const COLORS = ['#ffdf4a', '#7fd3ff', '#ff8a7a', '#8ee6b4', '#c9a6ff', '#ffb3c7', '#e8e08a', '#8fe3ee', '#ffc58a', '#b8c4ff'];
+  const color = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const now = () => Sync.now();
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  let S = null, qr = '', room = null;
+  const nm = id => esc(C.nameOf(S, id));
+  const av = id => `<span class="av" style="background:${color(id)}">${esc(C.nameOf(S, id).slice(0, 1).toUpperCase())}</span>`;
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  /* --- son (activé par un clic, exigence des navigateurs) --- */
+  let ac = null;
+  const snd = document.getElementById('snd');
+  snd.onclick = () => { if (ac) { ac.close(); ac = null; snd.textContent = '🔇 Activer le son'; } else { ac = new (window.AudioContext || window.webkitAudioContext)(); snd.textContent = '🔊 Son activé'; beep(660, .12); } };
+  function beep(f, d, type, when) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  }
+  const jingle = (fs, type) => fs.forEach((f, i) => beep(f, .2, type || 'triangle', i * .12));
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la partie sur un téléphone.';
+  else room = Sync.open(code, { onState: s => { const old = S; S = s; sounds(old, s); render(); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
+
+  function sounds(a, b) {
+    const ga = a && a.game, gb = b && b.game;
+    if (!gb || !ga) return;
+    if (ga.phase === 'write' && gb.phase === 'write' && !ga.stopBy && gb.stopBy) jingle([880, 660, 880, 660], 'square');
+    if (ga.phase === gb.phase) return;
+    if (gb.phase === 'check') jingle([784, 523]);
+    if (gb.phase === 'reveal') jingle([523, 659, 784, 1047]);
+    if (gb.phase === 'end') jingle([523, 659, 784, 659, 784, 1047]);
+  }
+
+  function side() {
+    const g = S.game;
+    return `<div class="side"><div class="brand"><img src="icon.svg" alt="">Tac au Bac !</div>
+      <div class="codebox">${qr ? `<img src="${qr}" alt="">` : ''}<div class="mut">Pour rejoindre</div><div class="code">${esc(S.code)}</div></div>
+      ${g ? `<div class="kicker" style="margin:1vmin 0 0">Classement</div><ul class="score">${C.ranking(S).map(p => `<li>${av(p.id)}<span class="grow">${esc(p.name)}</span>${g.res && g.phase === 'reveal' && g.res.pts[p.id] ? `<span class="g">+${g.res.pts[p.id]}</span>` : ''}<span class="pts">${p.score}</span></li>`).join('')}</ul>` : ''}</div>`;
+  }
+
+  function lobby() {
+    const st = Object.assign({}, C.DEF, S.settings);
+    return `<div class="kicker">Le salon</div><div class="disp">Le petit bac éclair</div>
+      <p class="mut" style="font-size:2.8vmin;margin:1.4vmin 0 4vmin">Scannez le QR code ou allez sur la page du jeu avec le code <b style="color:var(--ink)">${esc(S.code)}</b>.<br>${st.n} manches · ${st.k} catégories · ${st.t} s par manche.</p>
+      <div class="grid">${S.players.map(p => `<div class="p">${av(p.id)}${esc(p.name)}</div>`).join('')}</div>`;
+  }
+
+  function write(g) {
+    const t = now();
+    if (t < g.start) return `<div class="center"><div><div class="kicker">Manche ${g.i + 1}/${g.total} · la lettre est…</div><div class="letter pop" style="margin:4vmin auto">${esc(g.letter)}</div><div class="clock" data-until="${g.start}">${Math.ceil((g.start - t) / 1000)}</div></div></div>`;
+    const over = t >= g.end;
+    return `<div class="kicker">Manche ${g.i + 1}/${g.total}</div>
+      <div style="display:flex;gap:5vmin;align-items:center"><div class="letter">${esc(g.letter)}</div>
+        <div style="flex:1">${over ? '<div class="clock" style="color:var(--red)">Stylos levés !</div>' : `<div class="clock" data-until="${g.end}" data-fmt="mm">${mmss(g.end - t)}</div><div class="bar"><i data-until="${g.end}" data-span="${g.t * 1000}" style="width:${Math.min(100, 100 * (g.end - t) / (g.t * 1000))}%"></i></div>`}
+        ${g.stopBy ? `<div class="stopban">${nm(g.stopBy)} a crié « Stop ! »</div>` : ''}</div></div>
+      <div class="paper" style="margin:4vmin 0 3vmin"><ul class="cats" style="font-size:${g.list.length > 6 ? 3.3 : 4.2}vmin">${g.list.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
+      <div class="prog">${S.players.map(p => { const k = C.filled(g, p.id); return `<div>${av(p.id)}<span class="grow">${esc(p.name)}</span><span class="dots">${g.list.map((_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`;
+  }
+
+  // grille catégories × joueurs (correction ou résultats)
+  function table(g, reveal) {
+    const ps = S.players, cols = ps.length;
+    const fs = Math.max(1.6, Math.min(5, 30 / Math.max(cols, 3), 40 / (g.list.length + 2)));
+    const cell = (ci, id) => {
+      const w = g.ans[id] && g.ans[id][ci];
+      if (reveal) {
+        const c = g.res.cells[ci + '|' + id];
+        if (c.st === 'empty') return `<td class="e">—</td>`;
+        return `<td class="${['letter', 'rej'].includes(c.st) ? 'x' : ''} s${c.pts}">${esc(c.w)}<sup>${c.pts}</sup></td>`;
+      }
+      if (!w) return `<td class="e">—</td>`;
+      const bad = !C.fits(g.letter, w), n = (g.rej[ci + '|' + id] || []).length;
+      return `<td class="${bad || C.refused(S, ci, id) ? 'x' : ''}">${esc(w)}${n ? `<span class="nr">✗${n}</span>` : ''}</td>`;
+    };
+    return `<div class="tab" style="--fs:${fs}vmin;--fs-h:${Math.max(1.4, fs * .55)}vmin"><table><colgroup><col style="width:${cols > 8 ? 16 : 20}%">${ps.map(() => '<col>').join('')}</colgroup>
+      <thead><tr><th></th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead>
+      <tbody>${g.list.map((c, ci) => `<tr><th>${esc(c)}</th>${ps.map(p => cell(ci, p.id)).join('')}</tr>`).join('')}</tbody>
+      ${reveal ? `<tfoot><tr><td>Total</td>${ps.map(p => `<td>+${g.res.pts[p.id] || 0}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
+  }
+
+  function check(g) {
+    const n = S.players.length, k = Object.keys(g.ok).length;
+    return `<div style="display:flex;gap:3vmin;align-items:center;margin-bottom:2.4vmin"><div class="letter sm">${esc(g.letter)}</div><div><div class="kicker" style="margin:0">Manche ${g.i + 1}/${g.total} · correction</div><div class="disp" style="font-size:4.6vmin">Refusez les réponses douteuses sur vos téléphones</div><div class="mut" style="font-size:2.4vmin">${k}/${n} ont fini de corriger</div></div></div>${table(g, false)}`;
+  }
+
+  function reveal(g) {
+    const top = Math.max(...Object.values(g.res.pts)), best = S.players.filter(p => g.res.pts[p.id] === top && top > 0);
+    return `<div style="display:flex;gap:3vmin;align-items:center;margin-bottom:2.4vmin"><div class="letter sm">${esc(g.letter)}</div><div><div class="kicker" style="margin:0">Manche ${g.i + 1}/${g.total} · résultats</div><div class="disp" style="font-size:4.6vmin">${best.length ? 'Meilleure copie : ' + best.map(p => esc(p.name)).join(' et ') + ' (' + top + ' pts)' : 'Personne ne marque !'}</div><div class="mut" style="font-size:2.2vmin">15 : seul·e à trouver · 10 : réponse unique · 5 : même réponse qu’un autre</div></div></div>${table(g, true)}`;
+  }
+
+  function end() {
+    const ps = C.ranking(S);
+    return `<div class="kicker">Partie terminée</div><div class="disp">${esc(ps[0].name)} gagne !</div>
+      <div class="pod">${[1, 0, 2].map(i => ps[i] ? `<div class="p${i + 1}"><div style="font-size:5vmin">${['🥇', '🥈', '🥉'][i]}</div><b>${esc(ps[i].name)}</b>${ps[i].score} pts<div style="font-size:1.8vmin;opacity:.8;margin-top:1vmin">${ps[i].found || 0} bonnes réponses</div></div>` : '<div style="visibility:hidden"></div>').join('')}</div>`;
+  }
+
+  function game() {
+    const g = S.game;
+    if (g.phase === 'write') return write(g);
+    if (g.phase === 'check') return check(g);
+    if (g.phase === 'reveal') return reveal(g);
+    return end();
+  }
+
+  function render() {
+    if (!S) { document.getElementById('msg').textContent = 'Partie introuvable.'; return; }
+    $.className = 'screen';
+    $.innerHTML = `<div class="main">${S.game ? game() : lobby()}</div>${side()}`;
+  }
+
+  // chrono, bips des 5 dernières secondes, et relais si plus aucun téléphone ne fait avancer la partie
+  let key = '', lastSec = -1, tickAt = 0;
+  setInterval(() => {
+    if (!S || !S.game) return;
+    const g = S.game, t = now();
+    const k = [g.n, g.i, g.phase, g.phase === 'write' && t >= g.start, g.phase === 'write' && t >= g.end].join('|');
+    if (k !== key) { if (key && g.phase === 'write' && t >= g.start && t < g.start + 1500) jingle([660, 990]); key = k; render(); }
+    document.querySelectorAll('[data-until]').forEach(el => {
+      const left = Math.max(0, +el.dataset.until - t);
+      if (el.tagName === 'I') { el.style.width = Math.min(100, 100 * left / +el.dataset.span) + '%'; el.parentNode.classList.toggle('low', left < 15000); }
+      else el.textContent = el.dataset.fmt === 'mm' ? mmss(left) : Math.max(1, Math.ceil(left / 1000));
+    });
+    const until = g.phase === 'write' ? (t < g.start ? g.start : g.end) : 0;
+    if (until) { const s = Math.ceil((until - t) / 1000); if (s !== lastSec) { lastSec = s; if (s > 0 && s <= (t < g.start ? 3 : 5)) beep(s <= 3 ? 990 : 880, .07); } }
+    if (room && C.due(S, t - 2500) && t - tickAt > 3000) {
+      tickAt = t;
+      room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (!C.tick(n, now())) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; });
+    }
+  }, 250);
+}
+</script>
+</body>
+</html>
