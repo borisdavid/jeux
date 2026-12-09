@@ -15,7 +15,7 @@
   const TIMES = [60, 90, 120, 180];
   const KS = [4, 5, 6, 8, 10];
   const NS = [3, 5, 8, 10];
-  const CATS = { classique: 'Classiques', fun: 'Originales', mix: 'Un peu des deux' };
+  const CATS = { mix: 'Classiques + originales', classique: 'Classiques', fun: 'Originales', geek: 'Geek (Pokémon, mangas…)', tout: 'Tout mélangé' };
   const P = { unique: 10, shared: 5, alone: 15 };
   const EASY = 'ABCDEFGHIJLMNOPRSTUV', HARD = 'KQWXYZ';
   const MAXLEN = 40;
@@ -91,23 +91,33 @@
   /* ---------- Tirages ---------- */
   function pool(mode) {
     const C = root.BAC_CATS || {};
-    return mode === 'mix' ? (C.classique || []).concat(C.fun || []) : (C[mode] || []).slice();
+    const of = m => (C[m] || []).slice();
+    if (mode === 'mix') return of('classique').concat(of('fun'));
+    if (mode === 'tout') return of('classique').concat(of('fun'), of('geek'));
+    return of(mode);
   }
+  const group = c => ((root.BAC_CATS || {}).groups || {})[c] || c;
   function pickCats(s, mode, k, rnd) {
     const all = pool(mode);
     if (all.length < k) throw uerr('Pas assez de catégories.');
     let used = new Set(s.used || []);
     let free = all.filter(c => !used.has(c));
-    if (free.length < k) { s.used = (s.used || []).filter(c => !all.includes(c)); used = new Set(s.used); free = all.slice(); }
-    const out = [];
-    // en mode mélange : au moins une classique sur deux
-    if (mode === 'mix') {
+    if (free.length < k * 2) { s.used = (s.used || []).filter(c => !all.includes(c)); free = all.slice(); }
+    const out = [], per = {}, cap = Math.max(1, Math.ceil(k / 3)); // au plus k/3 catégories d'un même groupe (ex. Pokémon)
+    const take = list => {
+      const ok = list.filter(c => !out.includes(c) && (per[group(c)] || 0) < cap);
+      if (!ok.length) return false;
+      const c = ok[Math.floor(rnd() * ok.length)];
+      out.push(c); per[group(c)] = (per[group(c)] || 0) + 1;
+      return true;
+    };
+    // en mode mélangé : au moins une classique sur deux
+    if (mode === 'mix' || mode === 'tout') {
       const cl = free.filter(c => (root.BAC_CATS.classique || []).includes(c));
-      const nc = Math.min(Math.ceil(k / 2), cl.length);
-      for (let i = 0; i < nc; i++) out.push(cl.splice(Math.floor(rnd() * cl.length), 1)[0]);
-      free = free.filter(c => !out.includes(c));
+      for (let i = 0; i < Math.ceil(k / 2) && take(cl); i++);
     }
-    while (out.length < k) out.push(free.splice(Math.floor(rnd() * free.length), 1)[0]);
+    while (out.length < k && take(free));
+    while (out.length < k) out.push(free.filter(c => !out.includes(c))[0]); // filet de sécurité
     s.used = (s.used || []).concat(out).slice(-400);
     // ordre mélangé
     for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
@@ -263,7 +273,7 @@
     return true;
   }
 
-  const Bac = { DEF, TIMES, KS, NS, CATS, P, MINP, MAXP, COUNT_MS, STOP_MS, GRACE, EASY, HARD, MAXLEN, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, pool, pickCats, start, reroll, write, filled, stop, toCheck, reject, done, refused, grade, reveal, next, toLobby, due, tick, key, fits, plain, tidy };
+  const Bac = { DEF, TIMES, KS, NS, CATS, P, MINP, MAXP, COUNT_MS, STOP_MS, GRACE, EASY, HARD, MAXLEN, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, pool, group, pickCats, start, reroll, write, filled, stop, toCheck, reject, done, refused, grade, reveal, next, toLobby, due, tick, key, fits, plain, tidy };
   if (typeof module !== 'undefined') module.exports = Bac;
   root.Bac = Bac;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -187,7 +187,7 @@
   function home() {
     const name = store.get('name', '');
     const h = (location.hash || '').replace('#', '').toUpperCase();
-    const n = C.pool('mix').length;
+    const n = C.pool('tout').length;
     return `<div class="wrap"><div class="hero"><img src="icon.svg" alt=""><h1>Tac au <em>Bac</em> !</h1><p>Le petit bac éclair : une lettre, des catégories,<br>le premier qui a tout rempli crie « Stop ! »</p></div>
       <div class="panel"><label for="nm">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille">
         <div style="margin-top:14px"><button class="btn-main" data-a="create">Créer une partie</button></div></div>

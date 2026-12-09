@@ -21,7 +21,7 @@ De 2 à 16 joueurs, un téléphone chacun. Chacun écrit sa copie sur son télé
 
 ## Réglages
 
-- **Catégories** : classiques (Pays, Animal, Métier… 40), originales (« Chose qui pique », « Excuse pour être en retard »… 150), ou un peu des deux (au moins la moitié de classiques). Pas de répétition d’une manche à l’autre tant que la liste n’est pas épuisée.
+- **Catégories** : classiques + originales (par défaut, au moins la moitié de classiques), classiques seules (Pays, Animal, Métier… 40), originales seules (« Chose qui pique », « Excuse pour être en retard »… 145), **geek** (78 : Pokémon par type de Feu à Fée, attaques et légendaires ; Dragon Ball, One Piece, Naruto, My Hero Academia, Demon Slayer, L’Attaque des Titans, Ghibli et autres animés ; mangas, jeux vidéo, Harry Potter, Star Wars, Marvel…) ou tout mélangé. Pas plus d’un tiers des catégories d’une même famille (ex. Pokémon) dans une manche. Pas de répétition d’une manche à l’autre tant que la liste n’est pas épuisée.
 - **Catégories par manche** : 4, 5, 6, 8 ou 10.
 - **Temps** : 60 s, 90 s, 2 min ou 3 min.
 - **Manches** : 3, 5, 8 ou 10.
@@ -33,4 +33,4 @@ De 2 à 16 joueurs, un téléphone chacun. Chacun écrit sa copie sur son télé
 
 ## Fichiers
 
-`bac/index.html` + `bac/app.js` (téléphone), `bac/tv.html` (écran TV), `bac/jeu.js` (règles et points), `bac/cats.js` (catégories, une par ligne), `bac/sync.js` (synchro, clés `rooms/bac-CODE`), `tests/bac.test.js`.
+`bac/index.html` + `bac/app.js` (téléphone), `bac/tv.html` (écran TV), `bac/jeu.js` (règles et points), `bac/cats.js` (catégories, une par ligne ; en geek, `Famille|Catégorie`), `bac/sync.js` (synchro, clés `rooms/bac-CODE`), `tests/bac.test.js`.

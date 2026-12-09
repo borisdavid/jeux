@@ -1,4 +1,4 @@
-/* Tac au Bac ! — les catégories. « classique » : celles du petit bac de toujours ; « fun » : plus originales.
+/* Tac au Bac ! — les catégories. « classique » : celles du petit bac de toujours ; « fun » : plus originales ; « geek » : Pokémon, mangas, animés, jeux vidéo…
    Une catégorie par ligne. Chargé par le téléphone, la TV et les tests (window.BAC_CATS). */
 (function (root) {
   const classique = `
@@ -190,6 +190,89 @@ Ville de France
 Île
 Montagne ou massif`;
 
+  const geek = `
+Pokémon|Pokémon de type Normal
+Pokémon|Pokémon de type Feu
+Pokémon|Pokémon de type Eau
+Pokémon|Pokémon de type Plante
+Pokémon|Pokémon de type Électrik
+Pokémon|Pokémon de type Glace
+Pokémon|Pokémon de type Combat
+Pokémon|Pokémon de type Poison
+Pokémon|Pokémon de type Sol
+Pokémon|Pokémon de type Vol
+Pokémon|Pokémon de type Psy
+Pokémon|Pokémon de type Insecte
+Pokémon|Pokémon de type Roche
+Pokémon|Pokémon de type Spectre
+Pokémon|Pokémon de type Dragon
+Pokémon|Pokémon de type Ténèbres
+Pokémon|Pokémon de type Acier
+Pokémon|Pokémon de type Fée
+Pokémon|Pokémon (n’importe lequel)
+Pokémon|Attaque Pokémon
+Pokémon|Pokémon légendaire ou fabuleux
+Pokémon|Pokémon de 1re génération
+Pokémon|Dresseur ou personnage de Pokémon
+Pokémon|Ville, région ou objet de Pokémon
+Dragon Ball|Personnage de Dragon Ball
+Dragon Ball|Technique ou attaque de Dragon Ball
+Dragon Ball|Méchant de Dragon Ball
+Dragon Ball|Lieu, planète ou objet de Dragon Ball
+One Piece|Personnage de One Piece
+One Piece|Pirate de One Piece
+One Piece|Fruit du démon ou attaque de One Piece
+One Piece|Île ou lieu de One Piece
+Naruto|Personnage de Naruto
+Naruto|Technique, clan ou village de Naruto
+Personnage de My Hero Academia
+Personnage de Demon Slayer
+Personnage de L’Attaque des Titans
+Personnage de Jujutsu Kaisen
+Personnage de Bleach
+Personnage de Hunter × Hunter
+Personnage de Death Note
+Personnage de Fullmetal Alchemist
+Personnage des Chevaliers du Zodiaque
+Personnage de JoJo’s Bizarre Adventure
+Personnage de Fairy Tail
+Personnage de One Punch Man
+Personnage de Sailor Moon
+Personnage de Yu-Gi-Oh!
+Personnage de Digimon
+Personnage d’anime des années 80-90
+Film ou personnage du studio Ghibli
+Manga|Titre de manga
+Manga|Titre d’anime
+Manga|Personnage de manga (n’importe lequel)
+Manga|Attaque ou technique de manga
+Manga|Méchant de manga ou d’anime
+Manga|Mangaka (auteur de manga)
+Manga|Mot japonais
+Manga|Plat japonais
+Personnage de l’univers Mario
+Personnage ou lieu de Zelda
+Personnage de jeu de combat
+Personnage de Final Fantasy
+Champion de League of Legends
+Jeu Nintendo
+Console de jeu
+Créature ou objet de Minecraft
+Harry Potter|Personnage de Harry Potter
+Harry Potter|Sort ou objet magique de Harry Potter
+Personnage de Star Wars
+Personnage du Seigneur des Anneaux
+Super-héros ou méchant Marvel
+Personnage de DC Comics
+Personnage de Game of Thrones
+Personnage des Simpson
+Personnage de Kaamelott
+Personnage d’Astérix
+Mot de geek`;
+
   const lines = t => t.split('\n').map(x => x.trim()).filter(Boolean);
-  root.BAC_CATS = { classique: lines(classique), fun: lines(fun) };
+  // geek : « Groupe|Catégorie » (au plus quelques catégories d'un même groupe par manche)
+  const groups = {};
+  const g = lines(geek).map(l => { const [a, b] = l.includes('|') ? l.split('|') : [null, l]; if (a) groups[b] = a; return b; });
+  root.BAC_CATS = { classique: lines(classique), fun: lines(fun), geek: g, groups };
 })(typeof window !== 'undefined' ? window : globalThis);

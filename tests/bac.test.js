@@ -8,7 +8,9 @@ const mk = n => { const s = C.newRoom('ABCD', 'p0', 'Alice', 0); for (let i = 1;
 // catégories : assez nombreuses, sans doublon
 const K = globalThis.BAC_CATS, seen = new Set();
 assert.ok(K.classique.length >= 30 && K.fun.length >= 100);
-for (const c of K.classique.concat(K.fun)) {
+assert.ok(K.geek.length >= 60 && K.geek.filter(c => K.groups[c] === 'Pokémon').length >= 20);
+assert.ok(K.geek.includes('Pokémon de type Fée') && K.geek.includes('Personnage de Dragon Ball') && K.geek.includes('Personnage de One Piece'));
+for (const c of K.classique.concat(K.fun, K.geek)) {
   assert.ok(c.length <= 45, 'trop long : ' + c);
   assert.ok(!seen.has(C.plain(c)), 'doublon : ' + c);
   seen.add(C.plain(c));
@@ -146,6 +148,23 @@ assert.throws(() => C.start(mk(1), 0, rnd), /au moins 2/);
   for (let i = 0; i < 5; i++) { s.game.phase = 'reveal'; C.next(s, 0, rnd); s.game.list.forEach(c => { assert.ok(!seenCats.has(c), c); seenCats.add(c); }); }
   const t = mk(2); C.setSettings(t, { cats: 'classique', k: 10, n: 10 }); C.start(t, 0, rnd);
   for (let i = 0; i < 9; i++) { assert.ok(t.game.list.every(c => K.classique.includes(c))); t.game.phase = 'reveal'; C.next(t, 0, rnd); } // la liste se recycle sans erreur
+}
+
+// mode geek : jamais plus d'un tiers de catégories d'un même groupe ; « tout » mélange les trois listes
+{
+  for (const k of [4, 6, 10]) {
+    const s = mk(2); C.setSettings(s, { cats: 'geek', k, n: 10 }); C.start(s, 0, rnd);
+    for (let i = 0; i < 9; i++) {
+      const L = s.game.list, per = {};
+      assert.strictEqual(new Set(L).size, k);
+      L.forEach(c => { assert.ok(K.geek.includes(c)); per[C.group(c)] = (per[C.group(c)] || 0) + 1; });
+      assert.ok(Math.max(...Object.values(per)) <= Math.ceil(k / 3), JSON.stringify(per));
+      s.game.phase = 'reveal'; C.next(s, 0, rnd);
+    }
+  }
+  assert.strictEqual(C.pool('tout').length, K.classique.length + K.fun.length + K.geek.length);
+  const t = mk(2); C.setSettings(t, { cats: 'tout', k: 10 }); C.start(t, 0, rnd);
+  assert.ok(t.game.list.filter(c => K.classique.includes(c)).length >= 5);
 }
 
 // relance de la manche, départs
