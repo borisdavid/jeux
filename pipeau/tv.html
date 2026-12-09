@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C’est du Pipeau ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#1c1216;--bg2:#27191e;--card:#38242b;--ink:#fff1dc;--mut:#c2a9a4;--line:rgba(255,241,220,.12);--hot:#ff6a3d;--wood:#e0a25e;--ok:#5fe0b5;--paper:#fff1dc;--paperink:#2b1a14;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#4a2630 0,var(--bg) 62%) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 32vmin;gap:4vmin;height:100vh;padding:4vmin 5vmin}
+.main{display:flex;flex-direction:column;min-height:0}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.brand{display:flex;align-items:center;gap:1.4vmin;font:400 3.4vmin/1 Shrikhand,serif}
+.brand img{width:6vmin;height:6vmin;border-radius:1.4vmin}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:70%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:4.4vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.kicker{font-size:2.2vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--wood);font-weight:700;margin-bottom:1.6vmin}
+.q{font:700 4.8vmin/1.15 "DM Sans",sans-serif;letter-spacing:-.01em;margin:1vmin 0 3vmin}
+.qcard{background:var(--paper);color:var(--paperink);border-radius:2.4vmin;padding:2.6vmin 3vmin;box-shadow:0 1vmin 0 #c9a77f}
+.qcard .q{margin:0}
+.bar{height:1.4vmin;border-radius:1vmin;background:rgba(255,255,255,.1);overflow:hidden;margin:1.4vmin 0 0}
+.bar i{display:block;height:100%;background:var(--wood);transition:width .25s linear}
+.bar.low i{background:var(--hot)}
+.clock{font:400 12vmin/1 Shrikhand,serif;text-align:center;font-variant-numeric:tabular-nums}
+.who{display:flex;flex-wrap:wrap;gap:1vmin;margin:2vmin 0}
+.av{width:4.6vmin;height:4.6vmin;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#1c1216;flex:none;font-size:2.2vmin}
+.score{list-style:none;margin:0;padding:0;overflow:hidden}
+.score li{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.3vmin}
+.score .g{font-weight:700;color:var(--ok);font-size:2vmin}
+.pts{color:var(--wood);font-weight:700;font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:flex;flex-wrap:wrap;gap:1.4vmin}
+.p{display:flex;align-items:center;gap:1.2vmin;background:var(--bg2);border:1px solid var(--line);border-radius:5vmin;padding:.8vmin 2vmin .8vmin .8vmin;font-size:2.8vmin}
+.banner{text-align:center;padding:2.4vmin;border-radius:3vmin;border:1px solid var(--line)}
+.banner.ok{background:linear-gradient(160deg,#1d5a49,#123a30)}.banner.ko{background:linear-gradient(160deg,#b8421f,#5a1d0c)}
+.banner .big{font:400 7vmin/1 Shrikhand,serif;margin:1vmin 0}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vmin;margin:auto 0}
+.pod>div{width:24vmin;text-align:center;border-radius:2vmin 2vmin .6vmin .6vmin;padding:2vmin}
+.pod b{display:block;font:400 4vmin/1.1 Shrikhand,serif;margin:1vmin 0}
+.pod .p1{background:linear-gradient(#ffd27a,#d9962a);color:#2b1a00;height:44vmin}.pod .p2{height:34vmin;background:var(--paper);color:var(--paperink)}.pod .p3{height:27vmin;background:#c98b5f;color:#2a1300}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+/* la grande règle */
+.ruler{position:relative;margin:4vmin 3vmin 0;flex:1;min-height:30vmin}
+.ruler .line{position:absolute;left:0;right:0;bottom:6vmin;height:1.2vmin;border-radius:1vmin;background:linear-gradient(90deg,var(--wood),#f3c487)}
+.ruler .over{position:absolute;right:0;bottom:6vmin;height:1.2vmin;border-radius:0 1vmin 1vmin 0;background:repeating-linear-gradient(90deg,var(--hot) 0 1vmin,transparent 1vmin 2vmin)}
+.ruler .tick{position:absolute;bottom:2vmin;transform:translateX(-50%);font-size:2.2vmin;color:var(--mut);white-space:nowrap}
+.ruler .tick::before{content:"";position:absolute;left:50%;top:-2.8vmin;width:.3vmin;height:2vmin;background:var(--mut)}
+.tagp{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4vmin;transition:left .6s}
+.tagp .lab{background:var(--paper);color:var(--paperink);border-radius:1.2vmin;padding:.6vmin 1.4vmin;font-weight:700;font-size:2.4vmin;white-space:nowrap;box-shadow:0 .5vmin 0 rgba(0,0,0,.35);display:flex;align-items:center;gap:.8vmin}
+.tagp .lab .av{width:3vmin;height:3vmin;font-size:1.6vmin}
+.tagp .v{font:400 2.4vmin/1 Shrikhand,serif;color:var(--wood);white-space:nowrap}
+.tagp .stem{width:.3vmin;background:rgba(255,241,220,.35)}
+.tagp.liar .lab{background:var(--hot);color:#2b0f05}
+.tagp.liar .v{color:var(--hot)}
+.tagp.truth .lab{background:none;border:.35vmin dashed var(--ok);color:var(--ok);box-shadow:none}
+.tagp.truth .v{color:var(--ok)}
+.votes{list-style:none;margin:2vmin 0 0;padding:0}
+.votes li{display:inline-flex;align-items:center;gap:1vmin;margin:0 2.4vmin 1vmin 0;font-size:2.6vmin}
+.votes .n{font:400 3.4vmin/1 Shrikhand,serif}
+#snd{position:fixed;right:2vmin;bottom:2vmin;background:rgba(255,255,255,.08);color:var(--mut);border:0;border-radius:3vmin;padding:1vmin 2vmin;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.85);opacity:.2}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><div><div class="brand" style="justify-content:center"><img src="icon.svg" alt="">C’est du Pipeau !</div><p class="mut" id="msg">Connexion…</p></div></div>
+<button id="snd">🔇 Activer le son</button>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="questions.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.Pip, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const COLORS = ['#f2b84b', '#7fd3ff', '#ff8a7a', '#9be39b', '#c9a6ff', '#ffb3c7', '#e8e08a', '#8fe3ee', '#ffc58a', '#b8c4ff'];
+  const color = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const now = () => Sync.now();
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  let S = null, qr = '', room = null;
+  const nm = id => esc(C.nameOf(S, id));
+  const av = id => `<span class="av" style="background:${color(id)}">${esc(C.nameOf(S, id).slice(0, 1).toUpperCase())}</span>`;
+  const F = v => esc(C.fmt(S.game.q, v));
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  /* --- son (activé par un clic, exigence des navigateurs) --- */
+  let ac = null;
+  const snd = document.getElementById('snd');
+  snd.onclick = () => { if (ac) { ac.close(); ac = null; snd.textContent = '🔇 Activer le son'; } else { ac = new (window.AudioContext || window.webkitAudioContext)(); snd.textContent = '🔊 Son activé'; beep(660, .12); } };
+  function beep(f, d, type, when) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  }
+  const jingle = (fs, type) => fs.forEach((f, i) => beep(f, .2, type || 'triangle', i * .12));
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la partie sur un téléphone.';
+  else room = Sync.open(code, { onState: s => { const old = S; S = s; sounds(old, s); render(); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
+
+  function sounds(a, b) {
+    const ga = a && a.game, gb = b && b.game;
+    if (!gb || !ga || ga.phase === gb.phase) return;
+    if (gb.phase === 'debate') jingle([523, 659, 784, 1047]);
+    if (gb.phase === 'vote') jingle([440, 554]);
+    if (gb.phase === 'reveal') gb.liars.some(id => gb.res.liars[id] && gb.res.liars[id].caught) ? jingle([523, 659, 784]) : jingle([784, 740, 698, 659], 'square'); // fausse note
+    if (gb.phase === 'end') jingle([523, 659, 784, 1047, 784, 1047]);
+  }
+
+  function side() {
+    const ps = C.ranking(S), g = S.game;
+    return `<div class="side"><div class="brand"><img src="icon.svg" alt="">C’est du Pipeau !</div>
+      <div class="codebox">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div class="code">${esc(S.code)}</div><div class="mut">Scanne pour jouer</div></div>
+      ${S.game || S.parties ? `<div class="kicker">Classement</div><ul class="score">${ps.slice(0, 12).map((p, i) => `<li><span class="mut">${i + 1}</span>${av(p.id)}<span class="grow">${esc(p.name)}</span>${g && g.phase === 'reveal' && g.res.pts[p.id] ? `<span class="g">+${g.res.pts[p.id]}</span>` : ''}<span class="pts">${p.score}</span></li>`).join('')}</ul>` : ''}</div>`;
+  }
+
+  function lobby() {
+    const st = Object.assign({}, C.DEF, S.settings), n = S.players.length;
+    return `<div class="kicker">Le salon</div><div class="q">Scannez le QR code pour rejoindre la partie !</div>
+      <div class="grid">${S.players.map(p => `<div class="p pop">${av(p.id)}${esc(p.name)}</div>`).join('')}</div>
+      <div style="margin-top:auto;font-size:2.6vmin" class="mut">${n < C.MINP ? 'Encore ' + (C.MINP - n) + ' joueur' + (C.MINP - n > 1 ? 's' : '') + ' minimum · ' : ''}Questions : ${C.LVL[st.lvl]} · débat ${st.deb / 60} min · ${st.n ? st.n + ' manches' : 'une manche par joueur'}${st.liars === 2 ? ' · 2 Pipeaux' : ''}</div>`;
+  }
+
+  const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
+  const clock = until => `<div class="clock" data-until="${until}" data-fmt="mm">${mmss(until - now())}</div>`;
+
+  // la règle graduée : chaque étiquette à sa valeur, empilées pour ne pas se chevaucher
+  function ruler(g, reveal) {
+    const q = g.q, o = C.over(q), pos = v => 3 + 90 * (Math.min(v, o) - q.min) / (o - q.min);
+    const items = C.board(S).map(x => ({ id: x.id, v: x.v, cls: reveal && g.liars.includes(x.id) ? 'liar' : '', lab: av(x.id) + nm(x.id) }));
+    if (reveal) for (const id of g.liars) if (g.truth[id] != null && g.ans[id] != null) items.push({ id, v: g.truth[id], cls: 'truth', lab: 'vrai ' + nm(id) });
+    items.sort((a, b) => a.v - b.v);
+    const rows = [], gap = 11;
+    for (const it of items) {
+      const x = pos(it.v); let r = rows.findIndex(last => x - last >= gap);
+      if (r < 0) { r = rows.length; rows.push(x); } else rows[r] = x;
+      it.x = x; it.r = r;
+    }
+    const ticks = [0, .25, .5, .75, 1].map(k => Math.round(q.min + k * (q.max - q.min)));
+    return `<div class="ruler"><div class="line" style="right:${100 - pos(q.max)}%"></div><div class="over" style="left:${pos(q.max)}%"></div>
+      ${ticks.map(t => `<div class="tick" style="left:${pos(t)}%">${esc(C.fmt(q, t))}</div>`).join('')}
+      ${items.map(it => `<div class="tagp ${it.cls} pop" style="left:${it.x}%;transform:translateX(${it.x < 12 ? -20 : it.x > 86 ? -80 : -50}%);bottom:calc(7.4vmin + ${it.r * 7}vmin)"><div class="lab">${it.lab}</div><div class="v">${esc(C.fmt(q, it.v))}</div></div>`).join('')}</div>`;
+  }
+
+  function game() {
+    const g = S.game;
+    if (g.phase === 'end') {
+      const ps = C.ranking(S);
+      return `<div class="kicker">Partie terminée</div><div class="q pop">${esc(ps[0].name)} remporte la partie !</div>
+        <div class="pod">${[1, 0, 2].map(i => ps[i] ? `<div class="p${i + 1} pop"><div style="font-size:6vmin">${['🥇', '🥈', '🥉'][i]}</div><b>${esc(ps[i].name)}</b>${ps[i].score} pts</div>` : '').join('')}</div>`;
+    }
+    let h = `<div class="kicker">Manche ${g.i + 1}/${g.total}${g.liars.length > 1 ? ' · 2 Pipeaux cachés' : ''}</div><div class="qcard"><div class="q">${esc(g.q.q)}</div></div>`;
+    if (g.phase === 'answer') {
+      return h + `<div style="margin:auto;text-align:center"><div style="font:400 7vmin/1.1 Shrikhand,serif">Répondez sur vos téléphones…</div><p class="mut" style="font-size:3vmin">Tout le monde dit la vérité. Enfin… presque tout le monde.</p></div>
+        <div class="who">${S.players.map(p => `<span title="${esc(p.name)}" style="opacity:${g.ans[p.id] != null ? 1 : .25}">${av(p.id)}</span>`).join('')}<span class="mut" style="align-self:center;margin-left:1vmin;font-size:2.4vmin">${Object.keys(g.ans).length}/${S.players.length} ont répondu</span></div>`;
+    }
+    if (g.phase === 'debate') return h + ruler(g) + `<div style="display:flex;align-items:center;gap:3vmin"><div style="flex:1;font:400 4vmin/1.1 Shrikhand,serif">Chacun s’explique ! Qui joue du pipeau ?</div>${clock(g.debEnd)}</div>${timer(g.debEnd, g.deb * 1000)}`;
+    if (g.phase === 'vote') return h + ruler(g) + `<div style="display:flex;align-items:center;gap:3vmin"><div style="flex:1"><div style="font:400 4vmin/1.1 Shrikhand,serif">Votez en secret !</div>
+        <div class="who">${S.players.map(p => `<span title="${esc(p.name)}" style="opacity:${g.votes[p.id] ? 1 : .25}">${av(p.id)}</span>`).join('')}<span class="mut" style="align-self:center;margin-left:1vmin;font-size:2.4vmin">${Object.keys(g.votes).length}/${S.players.length} ont voté</span></div></div>${clock(g.voteEnd)}</div>${timer(g.voteEnd, C.VOTE_MS)}`;
+    // résultats
+    const R = g.res;
+    if (g.void) return h + `<div class="banner pop" style="margin:auto 0;background:var(--bg2)"><div style="font-size:3vmin">Manche annulée</div><div class="big">${g.liars.map(nm).join(' et ')}</div><div style="font-size:3vmin">jouait du pipeau mais n’a pas répondu.</div></div>`;
+    h += ruler(g, true);
+    h += `<div style="display:flex;gap:2vmin;margin-top:1vmin">${g.liars.map(id => { const L = R.liars[id]; return `<div class="banner ${L.caught ? 'ok' : 'ko'} pop" style="flex:1"><div style="font-size:2.6vmin">${L.caught ? 'Démasqué !' : 'Le Pipeau s’en sort !'}</div><div class="big">${nm(id)}</div><div style="font-size:2.4vmin">${L.timid ? 'Trop timide : pipeau trop proche de la vérité, 0 point.' : `${L.fooled} berné${L.fooled > 1 ? 's' : ''}${L.extreme ? ' · réponse extrême, bonus !' : ''}`}</div></div>`; }).join('')}</div>`;
+    const ids = Object.keys(R.count).sort((a, b) => R.count[b] - R.count[a]);
+    h += `<ul class="votes">${ids.map(id => `<li><span class="n">${R.count[id]}</span>${av(id)}${nm(id)}</li>`).join('') || '<li class="mut">Aucun vote.</li>'}</ul>`;
+    return h;
+  }
+
+  function render() {
+    if (!S) { document.getElementById('msg').textContent = 'Partie introuvable.'; return; }
+    $.className = 'screen';
+    $.innerHTML = `<div class="main">${S.game ? game() : lobby()}</div>${side()}`;
+  }
+
+  // chrono, bips des 10 dernières secondes, et relais si plus aucun téléphone ne fait avancer la partie
+  let key = '', lastSec = -1, tickAt = 0;
+  setInterval(() => {
+    if (!S || !S.game) return;
+    const g = S.game, t = now();
+    const k = [g.n, g.i, g.phase].join('|');
+    if (k !== key) { key = k; render(); }
+    document.querySelectorAll('[data-until]').forEach(el => {
+      const left = Math.max(0, +el.dataset.until - t);
+      if (el.tagName === 'I') { el.style.width = (100 * left / +el.dataset.span) + '%'; el.parentNode.classList.toggle('low', left < 20000); }
+      else el.textContent = el.dataset.fmt === 'mm' ? mmss(left) : Math.ceil(left / 1000);
+    });
+    const until = g.phase === 'debate' ? g.debEnd : g.phase === 'vote' ? g.voteEnd : 0;
+    if (until) { const s = Math.ceil((until - t) / 1000); if (s !== lastSec) { lastSec = s; if (s > 0 && s <= 10) beep(s <= 3 ? 990 : 880, .07); } }
+    if (room && C.due(S, t - 2500) && t - tickAt > 3000) {
+      tickAt = t;
+      room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (!C.tick(n, now())) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; });
+    }
+  }, 250);
+}
+</script>
+</body>
+</html>
