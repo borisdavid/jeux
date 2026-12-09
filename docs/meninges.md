@@ -33,7 +33,7 @@ On compose son mot en touchant les lettres (⌫ pour effacer, « Mélanger » po
 Le dictionnaire contient 182 583 mots de 2 à 10 lettres : noms, adjectifs, pluriels, féminins et verbes conjugués, sans noms propres. Les accents ne comptent pas.
 
 - Mot valide : **1 point par lettre**, **doublé** s’il utilise toutes les lettres.
-- Mot absent du dictionnaire : 0.
+- Mot absent du dictionnaire : 0, mais on peut le **réclamer** (bouton « Réclamer : ce mot existe ! »). Les autres joueurs votent sur leur téléphone (✓ Il existe / ✗ Refusé, on peut changer d’avis). Le mot est accepté si plus de la moitié des autres joueurs dit oui, et refusé dès que la moitié dit non. Un mot accepté rapporte ses points normalement et devient valide pour toute la suite des parties dans cette salle. Seul joueur : accepté directement. La TV affiche le décompte du vote.
 - Les résultats montrent le mot de chacun, qui a le plus long, et les mots les plus longs possibles.
 
 ## Manche de calcul
