@@ -49,7 +49,8 @@
     this.rand = rng(this.seed);
     this.grand = rng((opts.gseed >>> 0) || (this.seed ^ 0x9e3779b9));
     this.lvl0 = opts.level || 1;
-    this.rush = !!opts.rush; // en multijoueur, ça accélère aussi avec le temps
+    this.rush = !!opts.rush;
+    this.np = opts.four ? 7 : NP; // option : seulement les 7 pièces de quatre cubes // en multijoueur, ça accélère aussi avec le temps
     this.grid = Array.from({ length: ROWS }, () => new Array(W).fill(0));
     this.queue = []; this.hold = 0; this.held = false;
     this.score = 0; this.lines = 0; this.combo = 0; this.sent = 0; this.level = this.lvl0;
@@ -61,7 +62,7 @@
   const P = Game.prototype;
   P.fill = function () {
     while (this.queue.length < 7) {
-      const bag = []; for (let i = 1; i <= NP; i++) bag.push(i);
+      const bag = []; for (let i = 1; i <= this.np; i++) bag.push(i);
       for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
       this.queue.push(...bag);
     }
@@ -193,7 +194,7 @@
   const decode = s => { const out = []; for (let y = 0; y < H; y++) { const r = []; for (let x = 0; x < W; x++) { const c = (s || '')[y * W + x]; r.push(c === 'x' ? GARB : +c || 0); } out.push(r); } return out; };
 
   /* ---------- La salle : joueurs, manches, classement ---------- */
-  const DEF = { lvl: 1 };
+  const DEF = { lvl: 1, four: false };
   const LVLS = [[1, 'Tranquille'], [4, 'Normal'], [7, 'Rapide']];
   function clean(name) { return String(name || '').trim().replace(/\s+/g, ' ').slice(0, 18) || 'Joueur'; }
   function err(m) { const e = new Error(m); e.user = true; return e; }
@@ -215,13 +216,13 @@
     if (s.hostId === id && s.players.length) s.hostId = s.players[0].id;
     if (!s.players.length) return;
   }
-  function setSettings(s, o) { s.settings = { ...DEF, ...s.settings }; if (o.lvl != null) s.settings.lvl = +o.lvl || 1; }
+  function setSettings(s, o) { s.settings = { ...DEF, ...s.settings }; if (o.lvl != null) s.settings.lvl = +o.lvl || 1; if (o.four != null) s.settings.four = o.four === true || o.four === 'true'; }
   function startRound(s, now) {
     if (s.round && !s.round.over) throw err('Une manche est déjà en cours.');
     if (s.players.length < MINP) throw err('Il faut au moins ' + MINP + ' joueur.');
     const n = (s.rounds || 0) + 1;
     s.rounds = n;
-    s.round = { n, seed: (Math.floor(Math.random() * 2147483647) ^ (now & 0xffff)) >>> 0 || 7, at: now + 4000, ids: s.players.map(p => p.id), lvl: (s.settings || DEF).lvl || 1, over: false, rank: [] };
+    s.round = { n, seed: (Math.floor(Math.random() * 2147483647) ^ (now & 0xffff)) >>> 0 || 7, at: now + 4000, ids: s.players.map(p => p.id), lvl: (s.settings || DEF).lvl || 1, four: !!(s.settings || DEF).four, over: false, rank: [] };
   }
   const STALE = 12000; // plus de nouvelles depuis 12 s : le téléphone a décroché, on le compte K.O.
   // lives : { id: résumé publié } ; renvoie les joueurs encore en jeu

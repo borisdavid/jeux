@@ -9,6 +9,7 @@ Jeu original de blocs qui tombent : de 1 à 12 joueurs, un téléphone chacun. L
 ## Règles
 
 - Plateau de 10 × 20. Neuf pièces en cubes « bonbons » : sept de quatre cubes et deux petites de trois (le bâtonnet et le coin). Tirage par sacs de neuf ; **tout le monde reçoit la même suite de pièces** dans une manche.
+- Réglage « Pièces » (hôte, et sur l’accueil pour l’entraînement solo) : les 9 pièces (défaut) ou seulement les 7 de quatre cubes.
 - Une ligne complète disparaît. La pile dépasse le haut : **K.O.**
 - Lignes envoyées à un adversaire (au hasard parmi ceux encore en jeu, jamais deux fois de suite le même quand c’est possible) : 2 lignes d’un coup → 1, 3 → 2, 4 → 4 ; série (lignes à plusieurs poses de suite) +1 à +4 ; plateau entièrement vidé +4.
 - Lignes reçues : annoncées en rouge à gauche du plateau, elles montent par le bas (avec un trou dans une colonne) à la pose suivante qui n’efface rien, 10 au plus d’un coup. Effacer des lignes avant les annule d’autant.
