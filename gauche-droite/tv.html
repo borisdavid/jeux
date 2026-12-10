@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauche ou Droite ? · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#14131b;--bg2:#1e1c27;--card:#2a2735;--ink:#f6f1e7;--mut:#aaa3b6;--line:rgba(246,241,231,.12);--g:#ff4f6d;--gd:#b8233e;--d:#4d8dff;--dd:#2350b0;--gold:#f2c063;--paper:#f6f1e7;--paperink:#1c1a24;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(60% 50% at 0% -5%,rgba(255,79,109,.22) 0,transparent 70%),radial-gradient(60% 50% at 100% -5%,rgba(77,141,255,.22) 0,transparent 70%),var(--bg) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 32vmin;gap:4vmin;height:100vh;padding:4vmin 5vmin}
+.main{display:flex;flex-direction:column;min-height:0}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.brand{display:flex;align-items:center;gap:1.4vmin;font:800 3.2vmin/1 "Bricolage Grotesque",sans-serif}
+.brand img{width:6vmin;height:6vmin;border-radius:1.4vmin}
+.brand .cg{color:var(--g)}.brand .cd{color:var(--d)}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:70%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:4.4vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.kicker{font-size:2.2vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:1.6vmin;display:flex;justify-content:space-between;gap:2vmin}
+.theme{background:var(--paper);color:var(--paperink);border-radius:3vmin;padding:3vmin 4vmin;text-align:center;box-shadow:-1.2vmin 1.2vmin 0 var(--gd),1.2vmin 1.2vmin 0 var(--dd)}
+.theme .q{font:800 8vmin/1.02 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.theme .sub{font-style:italic;color:#6d6678;font-size:2.8vmin;margin-top:1.2vmin}
+.theme.sm{padding:1.8vmin 3vmin;box-shadow:none}.theme.sm .q{font-size:4.6vmin}
+.bar{height:1.4vmin;border-radius:1vmin;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .25s linear}
+.bar.low i{background:var(--g)}
+.secs{font:800 7vmin/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;min-width:9vmin;text-align:right}
+.av{width:4.6vmin;height:4.6vmin;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#14131b;flex:none;font-size:2.2vmin}
+.score{list-style:none;margin:0;padding:0;overflow:hidden}
+.score li{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.3vmin}
+.score .gain{font-weight:700;color:var(--gold);font-size:2vmin}
+.pts{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:flex;flex-wrap:wrap;gap:1.4vmin}
+.p{display:flex;align-items:center;gap:1.2vmin;background:var(--bg2);border:1px solid var(--line);border-radius:5vmin;padding:.8vmin 2vmin .8vmin .8vmin;font-size:2.8vmin}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+/* hémicycle */
+.arena{flex:1;min-height:0;display:grid;grid-template-columns:22vmin 1fr 22vmin;align-items:end;gap:2vmin;margin-top:3vmin}
+.hemi{width:100%;max-height:100%;display:block}
+.hemi text{fill:#14131b;font-weight:700;font-family:"DM Sans",sans-serif}
+.hemi .seat{transition:opacity .3s}
+@media (prefers-reduced-motion:no-preference){.hemi.rev .seat{animation:seat .5s backwards;animation-delay:calc(var(--i) * 40ms)}@keyframes seat{from{opacity:0;transform:translateY(-3%)}}}
+.camp{text-align:center;padding-bottom:2vmin}
+.camp b{display:block;white-space:nowrap;font:800 8.5vmin/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.camp span{font-size:2.6vmin;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.camp.cg{color:var(--g)}.camp.cd{color:var(--d)}
+.camp ul{list-style:none;margin:1.2vmin 0 0;padding:0;font-size:2.3vmin;color:var(--ink);max-height:22vmin;overflow:hidden}
+.verdict{text-align:center;margin-top:1vmin}
+.verdict .vt{font:800 6.4vmin/1 "Bricolage Grotesque",sans-serif}
+.verdict .vl{font-size:3vmin;color:var(--mut);font-style:italic;margin-top:.8vmin}
+.gauge{display:flex;height:3vmin;border-radius:1.5vmin;overflow:hidden;background:var(--card);margin-top:2vmin}
+.gauge i{height:100%;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.gauge .g{background:var(--g)}.gauge .d{background:var(--d)}
+.awards{display:grid;grid-template-columns:repeat(2,1fr);gap:2vmin;margin:auto 0}
+.aw{border-radius:2.4vmin;padding:2.4vmin;background:var(--card)}
+.aw .at{font-size:2.1vmin;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.85}
+.aw b{display:block;font:800 5vmin/1.05 "Bricolage Grotesque",sans-serif;margin:.8vmin 0}
+.aw span{font-size:2.4vmin}
+.aw.gauche{background:linear-gradient(160deg,var(--g),var(--gd))}.aw.droite{background:linear-gradient(160deg,var(--d),var(--dd))}
+.aw.centre{background:var(--paper);color:var(--paperink)}.aw.libre{background:linear-gradient(160deg,#5b4a1d,#2c2412);color:var(--gold)}
+.hl{font-size:2.5vmin;margin-top:2vmin}
+#snd{position:fixed;right:2vmin;bottom:2vmin;background:rgba(255,255,255,.08);color:var(--mut);border:0;border-radius:3vmin;padding:1vmin 2vmin;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.85);opacity:.2}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><div><div class="brand" style="justify-content:center"><img src="icon.svg" alt=""><span><span class="cg">Gauche</span> ou <span class="cd">Droite ?</span></span></div><p class="mut" id="msg">Connexion…</p></div></div>
+<button id="snd">🔇 Activer le son</button>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="themes.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.GD, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const COLORS = ['#f2b84b', '#7fd3ff', '#ff8a7a', '#9be39b', '#c9a6ff', '#ffb3c7', '#e8e08a', '#8fe3ee', '#ffc58a', '#b8c4ff'];
+  const color = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const SEAT = { g: '#ff4f6d', d: '#4d8dff', on: '#f6f1e7', off: '#3a3647' };
+  const now = () => Sync.now();
+  let S = null, qr = '', room = null;
+  const nm = id => esc(C.nameOf(S, id));
+  const av = id => `<span class="av" style="background:${color(id)}">${esc(C.nameOf(S, id).slice(0, 1).toUpperCase())}</span>`;
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  /* --- son (activé par un clic, exigence des navigateurs) --- */
+  let ac = null;
+  const snd = document.getElementById('snd');
+  snd.onclick = () => { if (ac) { ac.close(); ac = null; snd.textContent = '🔇 Activer le son'; } else { ac = new (window.AudioContext || window.webkitAudioContext)(); snd.textContent = '🔊 Son activé'; beep(660, .12); } };
+  function beep(f, d, type, when) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  }
+  const jingle = (fs, type) => fs.forEach((f, i) => beep(f, .2, type || 'triangle', i * .12));
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la partie sur un téléphone.';
+  else room = Sync.open(code, { onState: s => { const old = S; S = s; sounds(old, s); render(old); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
+
+  function sounds(a, b) {
+    const ga = a && a.game, gb = b && b.game;
+    if (!gb || !ga) return;
+    if (gb.phase === 'vote' && (ga.phase !== 'vote' || ga.theme.x !== gb.theme.x)) jingle([523, 659]);
+    if (gb.phase === 'reveal' && ga.phase !== 'reveal') jingle([392, 523, 659, 784]);
+    if (gb.phase === 'end' && ga.phase !== 'end') jingle([523, 659, 784, 1047, 784, 1047]);
+  }
+
+  function side() {
+    const ps = C.ranking(S), g = S.game;
+    return `<div class="side"><div class="brand"><img src="icon.svg" alt=""><span><span class="cg">Gauche</span> ou <span class="cd">Droite ?</span></span></div>
+      <div class="codebox">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div class="code">${esc(S.code)}</div><div class="mut">Scanne pour jouer</div></div>
+      ${S.game || S.parties ? `<div class="kicker">Dans le moule</div><ul class="score">${ps.slice(0, 12).map((p, i) => `<li><span class="mut">${i + 1}</span>${av(p.id)}<span class="grow">${esc(p.name)}</span>${g && g.phase === 'reveal' && g.res.pts[p.id] ? `<span class="gain">+${g.res.pts[p.id]}</span>` : ''}<span class="pts">${p.score}</span></li>`).join('')}</ul>` : ''}</div>`;
+  }
+
+  function lobby() {
+    const st = Object.assign({}, C.DEF, S.settings), n = S.players.length, f = C.famName(st.fam);
+    return `<div class="kicker">L’hémicycle se remplit</div><div style="font:800 6vmin/1.05 'Bricolage Grotesque',sans-serif;margin-bottom:3vmin">La raclette, c’est de gauche ou de droite ?<br><span class="mut" style="font-size:3.4vmin">Scannez le QR code pour voter.</span></div>
+      <div class="grid">${S.players.map(p => `<div class="p pop">${av(p.id)}${esc(p.name)}</div>`).join('')}</div>
+      <div style="margin-top:auto;font-size:2.6vmin" class="mut">${n < C.MINP ? 'Encore ' + (C.MINP - n) + ' joueur minimum · ' : ''}Thèmes : ${f[1]} ${esc(f[0])} · ${st.n} manches · ${st.t ? st.t + ' s pour voter' : 'vote sans limite de temps'} · ${st.anon ? 'bulletin secret' : 'votes à visage découvert'}</div>`;
+  }
+
+  const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
+
+  function game(old) {
+    const g = S.game;
+    if (g.phase === 'end') {
+      const aw = C.awards(S), hl = C.highlights(g), names = ids => ids.map(nm).join(', ');
+      return `<div class="kicker">Bilan de la partie</div><div style="font:800 7vmin/1 'Bricolage Grotesque',sans-serif" class="pop">Les résultats officiels</div>
+        ${aw.length ? `<div class="awards">${aw.map(a => `<div class="aw ${a.k} pop"><div class="at">${esc(a.t)}</div><b>${names(a.who)}</b><span>${esc(a.v)}</span></div>`).join('')}</div>` : '<div style="margin:auto"></div>'}
+        ${hl ? `<div class="hl"><b>Le plus clivant :</b> ${esc(hl.split.x)} (${hl.split.g} contre ${hl.split.d}) · <b>Le plus consensuel :</b> ${esc(hl.cons.x)} (${hl.cons.g} contre ${hl.cons.d})</div>` : ''}`;
+    }
+    const f = C.famName(g.theme.f);
+    let h = `<div class="kicker"><span>Manche ${g.i + 1}/${g.total}</span><span>${f[1]} ${esc(f[0])}</span></div>`;
+    const items = C.hemiItems(S, SEAT);
+    if (g.phase === 'vote') {
+      const k = Object.keys(g.votes).length;
+      return h + `<div class="theme pop"><div class="q">${esc(g.theme.x)}</div><div class="sub">c’est de gauche ou de droite ?</div></div>
+        <div class="arena"><div class="camp cg"><b>?</b><span>Gauche</span></div>${C.svgHemi(items)}<div class="camp cd"><b>?</b><span>Droite</span></div></div>
+        <div style="display:flex;align-items:center;gap:3vmin"><div style="flex:1"><div style="font:800 3.6vmin/1.1 'Bricolage Grotesque',sans-serif">Votez sur vos téléphones !</div><div class="mut" style="font-size:2.4vmin">${k}/${S.players.length} ont voté</div>${g.voteEnd ? timer(g.voteEnd, g.t * 1000) : ''}</div>${g.voteEnd ? `<div class="secs" data-until="${g.voteEnd}">${Math.ceil(Math.max(0, g.voteEnd - now()) / 1000)}</div>` : ''}</div>`;
+    }
+    const R = g.res, fresh = !old || !old.game || old.game.phase !== 'reveal' || old.game.i !== g.i;
+    const names = side => g.anon ? '' : `<ul>${S.players.filter(p => g.votes[p.id] === side).map(p => `<li>${esc(p.name)}</li>`).join('')}</ul>`;
+    return h + `<div class="theme sm"><div class="q">${esc(g.theme.x)}</div></div>
+      <div class="arena"><div class="camp cg"><b>${R.pct == null ? '–' : R.pct + ' %'}</b><span>Gauche · ${R.g}</span>${names('g')}</div>${C.svgHemi(items).replace('class="hemi"', `class="hemi${fresh ? ' rev' : ''}"`)}<div class="camp cd"><b>${R.pct == null ? '–' : 100 - R.pct + ' %'}</b><span>${R.d} · Droite</span>${names('d')}</div></div>
+      ${R.pct == null ? '' : `<div class="gauge"><i class="g" style="width:${R.pct}%"></i><i class="d" style="width:${100 - R.pct}%"></i></div>`}
+      <div class="verdict pop"><div class="vt">${esc(R.title)}</div><div class="vl">${esc(R.line)}</div></div>`;
+  }
+
+  function render(old) {
+    if (!S) { document.getElementById('msg').textContent = 'Partie introuvable.'; return; }
+    $.className = 'screen';
+    $.innerHTML = `<div class="main">${S.game ? game(old) : lobby()}</div>${side()}`;
+  }
+
+  // chrono, bips des 5 dernières secondes, et relais si plus aucun téléphone ne fait avancer la partie
+  let lastSec = -1, tickAt = 0;
+  setInterval(() => {
+    if (!S || !S.game) return;
+    const g = S.game, t = now();
+    document.querySelectorAll('[data-until]').forEach(el => {
+      const left = Math.max(0, +el.dataset.until - t);
+      if (el.tagName === 'I') { el.style.width = (100 * left / +el.dataset.span) + '%'; el.parentNode.classList.toggle('low', left < 6000); }
+      else el.textContent = Math.ceil(left / 1000);
+    });
+    if (g.phase === 'vote' && g.voteEnd) { const s = Math.ceil((g.voteEnd - t) / 1000); if (s !== lastSec) { lastSec = s; if (s > 0 && s <= 5) beep(s <= 2 ? 990 : 880, .07); } }
+    if (room && C.due(S, t - 2500) && t - tickAt > 3000) {
+      tickAt = t;
+      room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (!C.tick(n, now())) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; });
+    }
+  }, 250);
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Jeux de soirée sur téléphone
 
-Neuf applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
+Dix applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
 
 | Appli | Lien | Écran TV | Doc |
 |---|---|---|---|
@@ -13,6 +13,7 @@ Neuf applis web gratuites, sans installation : chacun ouvre le lien sur son tél
 | **Au Micro !** · organiser une soirée karaoké (playlist partagée, vidéos YouTube) | https://borisdavid.github.io/jeux/karaoke/ | `karaoke/tv.html#CODE` (menu ⋯ › « Ouvrir l’écran TV ») | [docs/karaoke.md](docs/karaoke.md) |
 | **Dame de Pique** · jeu de plis (cœurs et dame de pique), cartes virtuelles | https://borisdavid.github.io/jeux/dame/ | `dame/tv.html#CODE` (bouton « Écran TV ») | [docs/dame.md](docs/dame.md) |
 | **Tac au Bac !** · petit bac éclair (lettre, catégories, Stop !) | https://borisdavid.github.io/jeux/bac/ | `bac/tv.html#CODE` (bouton « Écran TV ») | [docs/bac.md](docs/bac.md) |
+| **Gauche ou Droite ?** · un thème, chacun vote « de gauche » ou « de droite », on découvre la proportion | https://borisdavid.github.io/jeux/gauche-droite/ | `gauche-droite/tv.html#CODE` (bouton « Écran TV ») | [docs/gauche-droite.md](docs/gauche-droite.md) |
 
 Page d’accueil avec tous les jeux, rangés en « Jeux de cartes » (Tapis, Dame de Pique) et « Jeux d’ambiance » : https://borisdavid.github.io/jeux/ (les anciens liens de table `jeux/#CODE` redirigent vers `table-poker/`).
 
@@ -20,7 +21,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
 
 ## Technique
 
-- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `dame/` (Dame de Pique) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, Firebase, MQTT, QR code).
+- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `dame/` (Dame de Pique), `gauche-droite/` (Gauche ou Droite ?) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, Firebase, MQTT, QR code).
 - Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
 - Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
   - Tapis : `rooms/CODE` (ou `CODE~empreinte` pour une table avec mot de passe)
@@ -32,4 +33,5 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - Au Micro ! : `rooms/karaoke-CODE` (code à 5 caractères, la soirée reste tant que l’organisateur ne la supprime pas)
   - Tac au Bac ! : `rooms/bac-CODE`
   - Dame de Pique : `rooms/dame-CODE`
-- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/bac.test.js` (Tac au Bac !) et `node tests/dame.test.js` (Dame de Pique).
+  - Gauche ou Droite ? : `rooms/gd-CODE`
+- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/bac.test.js` (Tac au Bac !) `node tests/dame.test.js` (Dame de Pique) et `node tests/gauche-droite.test.js` (Gauche ou Droite ?).
