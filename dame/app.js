@@ -112,11 +112,17 @@
 
   // le pli terminé reste affiché un instant avant de laisser jouer la suite
   const showLast = g => g && g.phase !== 'pass' && g.last && !g.trick.length && now() - g.last.at < LAST_MS;
-  let lastKey = '';
+  let lastKey = '', botKey = '', botAt = 0;
   setInterval(() => {
     if (!S || !S.game) return;
     const k = showLast(S.game) ? 'L' + S.game.last.at : '';
     if (k !== lastKey) { lastKey = k; if (!ui.sheet) render(); }
+    // les robots jouent depuis le téléphone de l'hôte ; les autres prennent le relais s'il ne répond plus
+    const t = now(), g = S.game;
+    if (C.player(S, myId) && C.due(S, isHost() ? t : t - 2500)) {
+      const bk = g.turn + '|' + g.at + '|' + g.tn + '|' + g.trick.length;
+      if (bk !== botKey || t - botAt > 3000) { botKey = bk; botAt = t; commit((s, n) => C.tick(s, n) ? undefined : false); }
+    }
   }, 150);
 
   /* ---------- Écrans ---------- */
@@ -146,7 +152,7 @@
         <div style="margin-top:14px"><button class="btn-main" data-a="create">Créer une table</button></div></div>
       <div class="panel"><label for="jc">Code de la table</label><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:700"><button data-a="join" style="flex:none">Rejoindre</button></div></div>
       <button class="btn-line" data-a="rules">Comment on joue ?</button>
-      <p class="mut small" style="text-align:center;margin-top:22px">${C.MINP} à ${C.MAXP} joueurs (idéal à 4) · cartes virtuelles · écran TV facultatif</p></div>`;
+      <p class="mut small" style="text-align:center;margin-top:22px">${C.MINP} à ${C.MAXP} joueurs (idéal à 4) · robots pour compléter la table · écran TV facultatif</p></div>`;
   }
 
   function joinForm() {
@@ -167,9 +173,10 @@
         <img id="qrimg" class="qr" alt="QR code pour rejoindre">
         <div class="row"><button class="btn-soft" data-a="share">Partager le lien</button><button class="btn-soft" data-a="tv">Écran TV</button></div></div>
       <h2>Autour de la table (${n}/${C.MAXP})</h2>
-      <ul class="list">${S.players.map((p, i) => `<li><span class="mut" style="width:16px;text-align:right">${i + 1}</span>${av(p.id, p.name)}<span class="grow">${esc(p.name)}${p.id === myId ? ' <span class="mut small">(toi)</span>' : ''}${p.id === S.hostId ? ' <span class="tag">hôte</span>' : ''}</span>
+      <ul class="list">${S.players.map((p, i) => `<li><span class="mut" style="width:16px;text-align:right">${i + 1}</span>${av(p.id, p.name)}<span class="grow">${esc(p.name)}${p.bot ? ' <span class="tag">🤖 robot</span>' : ''}${p.id === myId ? ' <span class="mut small">(toi)</span>' : ''}${p.id === S.hostId ? ' <span class="tag">hôte</span>' : ''}</span>
         ${isHost() && n > 1 ? `<button class="btn-small" data-a="up" data-id="${p.id}" aria-label="Monter ${esc(p.name)}" ${i ? '' : 'disabled'}>↑</button>` : ''}
         ${isHost() || p.id === myId ? `<button class="btn-small" data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}" style="background:none;color:var(--mut)">×</button>` : ''}</li>`).join('')}</ul>
+      ${isHost() && n < C.MAXP ? '<button class="btn-line" data-a="bot" style="margin-top:10px">🤖 Ajouter un robot</button>' : ''}
       <p class="mut small">On joue dans l’ordre de la liste, dans le sens des aiguilles d’une montre : asseyez-vous dans cet ordre ${isHost() ? '(les flèches ↑ changent les places)' : ''}.</p>
       <div class="panel"><div class="kicker">Réglages</div>
         <label>Fin de partie quand un joueur atteint</label><div class="chips">${C.LIMITS.map(v => chip('limit', v, st.limit, v + ' points')).join('')}</div>
@@ -299,6 +306,7 @@
       <p><b>Les cœurs :</b> on ne peut pas entamer à cœur tant qu’un cœur n’a pas été joué (sauf s’il ne reste que des cœurs en main).</p>
       <p><b>Grand chelem :</b> qui ramasse tous les cœurs <i>et</i> la dame marque 0, et tous les autres prennent 26 points (option).</p>
       <p>Le téléphone n’autorise que les cartes jouables (les autres sont grisées) : touchez une carte pour la choisir, puis le bouton (ou la carte à nouveau) pour la jouer.</p>
+      <p><b>Robots :</b> il manque du monde ? L’hôte ajoute des robots à la table (bouton « Ajouter un robot »). Ils passent leurs cartes et jouent tout seuls, en évitant les cœurs et la dame.</p>
       <p>À 3, 5 ou 6 joueurs, on retire quelques petits carreaux et piques pour que tout le monde ait autant de cartes, et on ne passe pas « en face ».</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     const g = S && S.game;
@@ -381,7 +389,8 @@
       case 'quit': confirmThen('Quitter la table ?', S.game && S.game.phase !== 'end' ? 'La partie en cours sera arrêtée pour tout le monde.' : 'Tu seras retiré·e de la liste des joueurs.', () => commit(s => C.removePlayer(s, myId)).then(ok => { if (ok) leave(); }), 'Quitter'); break;
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => C.rename(s, myId, n)); break; }
-      case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Sa place se libère.', () => commit(s => C.removePlayer(s, id)), 'Retirer'); break; }
+      case 'bot': commit(s => C.addBot(s)); break;
+      case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); if (C.isBot(S, id)) return commit(s => C.removePlayer(s, id)); confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Sa place se libère.', () => commit(s => C.removePlayer(s, id)), 'Retirer'); break; }
       case 'up': { const id = el.dataset.id; commit(s => C.move(s, id, -1)); break; }
       case 'limit': case 'moon': { const v = el.dataset.v; commit(s => C.setSettings(s, { [a]: v })); break; }
       case 'start': commit((s, n) => C.start(s, n)); break;

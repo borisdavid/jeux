@@ -28,7 +28,7 @@ assert.strictEqual(C.verdictOf(.2)[1], 'De droite');
 // salle
 assert.throws(() => C.join(mk(2), 'x', 'alice'), /déjà pris/);
 assert.throws(() => C.start(mk(1), 0, rnd), /au moins 2/);
-{ const s = mk(3); C.setSettings(s, { fam: 'geek', t: '15', n: '10', anon: 'true' }); assert.deepStrictEqual(s.settings, { fam: 'geek', t: 15, n: 10, anon: true });
+{ const s = mk(3); C.setSettings(s, { fam: 'geek', t: '15', n: '10', anon: 'true' }); assert.deepStrictEqual(s.settings, { fam: 'geek', t: 15, n: 10, anon: true, pts: true, pick: 4 });
   C.setSettings(s, { fam: 'nope', t: 7, n: 3 }); assert.strictEqual(s.settings.fam, 'geek'); assert.strictEqual(s.settings.t, 15); }
 
 // une manche : vote, dépouillement automatique quand tout le monde a voté, points de majorité
@@ -67,6 +67,37 @@ assert.throws(() => C.start(mk(1), 0, rnd), /au moins 2/);
   assert.strictEqual(C.leanLabel(C.lean(C.player(s, 'p3'))), 'Révolutionnaire');
 }
 
+// mode sans points : les votes sont comptés, personne ne marque
+{
+  const s = mk(3); C.setSettings(s, { pts: 'false', fam: 'clivant' }); C.start(s, 0, rnd);
+  assert.strictEqual(s.game.pts, false); assert.strictEqual(s.game.theme.f, 'clivant');
+  C.vote(s, 'p0', 'g', 0); C.vote(s, 'p1', 'g', 0); C.vote(s, 'p2', 'd', 0);
+  assert.deepStrictEqual(s.game.res.pts, {}); assert.ok(s.players.every(p => p.score === 0));
+  assert.strictEqual(C.player(s, 'p0').maj, 1); assert.strictEqual(C.player(s, 'p2').min, 1);
+}
+
+// un joueur choisit le thème une manche sur deux (jamais la première), chacun son tour
+{
+  const s = mk(3); C.setSettings(s, { pick: 2 }); C.start(s, 0, rnd);
+  assert.strictEqual(s.game.phase, 'vote');
+  C.reveal(s, 0, rnd); C.next(s, 1000, rnd);
+  const g = s.game, who = g.picker;
+  assert.strictEqual(g.phase, 'pick'); assert.ok(who); assert.strictEqual(g.sugg.length, 3); assert.strictEqual(g.pickEnd, 1000 + C.PICK_MS);
+  const other = s.players.find(p => p.id !== who && p.id !== s.hostId);
+  if (other) assert.throws(() => C.choose(s, other.id, 'Les crêpes', 1000), /pas à toi/);
+  C.choose(s, who, '  Les   crêpes au sucre ', 2000);
+  assert.strictEqual(g.phase, 'vote'); assert.strictEqual(g.theme.x, 'Les crêpes au sucre'); assert.strictEqual(g.theme.by, who); assert.strictEqual(g.voteEnd, 2000 + 30000);
+  C.reveal(s, 0, rnd); C.next(s, 0, rnd); assert.strictEqual(s.game.phase, 'vote');
+  C.reveal(s, 0, rnd); C.next(s, 5000, rnd);
+  assert.strictEqual(g.phase, 'pick'); assert.notStrictEqual(g.picker, who); // un autre joueur
+  assert.ok(!C.due(s, 5000 + C.PICK_MS - 1)); assert.ok(C.tick(s, 5000 + C.PICK_MS));
+  assert.strictEqual(g.phase, 'vote'); assert.ok(g.theme.x && !g.theme.by);
+  // le joueur désigné s'en va : thème tiré au sort
+  C.reveal(s, 0, rnd); C.next(s, 0, rnd); C.reveal(s, 0, rnd); C.next(s, 0, rnd);
+  assert.strictEqual(g.phase, 'pick'); C.removePlayer(s, g.picker, 0); assert.strictEqual(g.phase, 'vote');
+}
+{ const s = mk(2); C.setSettings(s, { pick: 0 }); C.start(s, 0, rnd); for (let i = 0; i < 6; i++) { C.reveal(s, 0, rnd); C.next(s, 0, rnd); assert.strictEqual(s.game.phase, 'vote'); } }
+
 // personne ne vote : abstention ; thème perso et changement de thème
 {
   const s = mk(2); C.setSettings(s, { t: 0 }); C.start(s, 0, rnd);
@@ -88,7 +119,7 @@ assert.throws(() => C.start(mk(1), 0, rnd), /au moins 2/);
 
 // pas de thème répété dans une partie de 30 manches
 {
-  const s = mk(2); C.setSettings(s, { n: 30 }); C.start(s, 0, rnd);
+  const s = mk(2); C.setSettings(s, { n: 30, pick: 0 }); C.start(s, 0, rnd);
   const xs = new Set([s.game.theme.x]);
   for (let i = 1; i < 30; i++) { C.reveal(s, 0, rnd); C.next(s, 0, rnd); xs.add(s.game.theme.x); }
   assert.strictEqual(xs.size, 30);

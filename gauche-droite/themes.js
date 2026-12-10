@@ -3,6 +3,173 @@
 (function (root) {
   const T = s => s.trim().split('\n').map(x => x.trim()).filter(Boolean);
   root.GD_THEMES = {
+    clivant: T(`
+La chasse
+La corrida
+Le nucléaire
+Les éoliennes
+Les radars automatiques
+La limitation à 30 km/h en ville
+Les pistes cyclables partout
+Les trottinettes en libre-service
+La voiture en centre-ville
+Le permis de conduire à 17 ans
+Les SUV en ville
+Les jets privés
+La semaine de quatre jours
+La retraite à 60 ans
+Travailler le dimanche
+Les 35 heures
+Le RTT
+Le smic
+Les grandes surfaces ouvertes le dimanche
+L’uniforme à l’école
+Les devoirs à la maison
+Les notes à l’école
+Le redoublement
+L’école privée
+Le service militaire
+Le service civique obligatoire
+Le vote obligatoire
+Le vote à 16 ans
+Le tirage au sort des députés
+Les impôts sur l’héritage
+L’impôt sur la fortune
+Les niches fiscales
+Les startups
+Les auto-entrepreneurs
+Les syndicats
+Les grèves
+Les manifs du samedi
+Les fonctionnaires
+Les patrons
+Les actionnaires
+La Bourse
+Le CAC 40
+Les banques
+Les stock-options
+Le livret A
+Être propriétaire
+Être locataire
+Les HLM
+Les résidences secondaires
+Airbnb
+La vidéosurveillance
+La police municipale armée
+Les caméras piétons
+Le bracelet électronique
+Les gendarmes
+Les pompiers
+Les militaires
+Le défilé du 14 juillet
+La Marseillaise
+Le drapeau sur le balcon
+La monarchie
+Le château de Versailles
+Les châteaux de la Loire
+Les traditions
+Le progrès
+La mondialisation
+Le made in France
+Le circuit court
+Les AMAP
+L’agriculture bio
+Les pesticides
+Les OGM
+Les végans
+La viande rouge tous les jours
+Le foie gras à Noël
+Les zoos
+Les cirques avec animaux
+Les animaux de compagnie au restaurant
+La légalisation du cannabis
+L’alcool à 16 ans
+Le paquet de cigarettes à 15 €
+La cigarette électronique
+Le Dry January
+La loi anti-fessée
+Les crèches publiques
+Les allocations familiales
+Le congé paternité long
+Le mariage
+Le PACS
+Le divorce
+La famille nombreuse
+Les enfants rois
+L’éducation stricte
+Les colonies de vacances
+Le scoutisme
+La galanterie
+L’écriture inclusive au bureau
+Le politiquement correct
+Les humoristes qui « osent tout dire »
+Le service public
+La SNCF
+La Poste
+La Sécurité sociale
+Les mutuelles privées
+Les cliniques privées
+Les médecins en secteur 2
+La télévision publique
+La redevance télé
+Les chaînes d’info en continu
+Les réseaux sociaux
+L’influenceur millionnaire
+Les jeux d’argent en ligne
+Le Loto du patrimoine
+Les grandes écoles
+L’université gratuite
+Le bac
+Parcoursup
+L’apprentissage
+Le télétravail obligatoire
+Les open spaces
+Les bureaux en flex office
+Le costume au travail
+La retraite par capitalisation
+Les entrepreneurs
+Les héritiers
+Le luxe
+Les marques de luxe
+Les soldes
+Le Black Friday
+La fast fashion
+La seconde main
+La sobriété énergétique
+Le chauffage à 19 °C
+L’avion
+Le TGV
+Les autoroutes privatisées
+Les péages urbains
+Les zones à faibles émissions
+Le tout-électrique
+Les centrales à charbon
+L’Europe
+L’euro
+Le franc
+La Corse
+Paris
+La province
+Les néoruraux
+Les Parisiens en vacances
+Les touristes
+Les cités balnéaires bétonnées
+Les golfs
+Les stations de ski
+La neige artificielle
+Les piscines privées
+L’arrosage du gazon en été
+Les feux d’artifice
+Les fêtes de village
+La fête de la musique
+Les festivals géants
+Les stades de foot
+Le PSG
+Le football féminin
+Le rugby à XIII
+Le salaire des footballeurs
+Les JO dans sa ville
+`),
     bouffe: T(`
 La raclette
 Le quinoa
@@ -531,5 +698,5 @@ Ronfler
 Voler la couette
 `)
   };
-  root.GD_FAMILLES = { tout: ['Tout mélangé', '🎲'], bouffe: ['À table', '🍽️'], quotidien: ['La vie de tous les jours', '🏠'], situations: ['Petites manies', '🙃'], loisirs: ['Loisirs et vacances', '⛱️'], culture: ['Musique, écrans et look', '🎬'], geek: ['Geek', '🎮'], nature: ['Bêtes et nature', '🐾'] };
+  root.GD_FAMILLES = { tout: ['Tout mélangé', '🎲'], clivant: ['Ça clive !', '⚡'], bouffe: ['À table', '🍽️'], quotidien: ['La vie de tous les jours', '🏠'], situations: ['Petites manies', '🙃'], loisirs: ['Loisirs et vacances', '⛱️'], culture: ['Musique, écrans et look', '🎬'], geek: ['Geek', '🎮'], nature: ['Bêtes et nature', '🐾'] };
 })(typeof window !== 'undefined' ? window : globalThis);

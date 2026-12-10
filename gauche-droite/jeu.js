@@ -7,10 +7,13 @@
    +1 point si l'on a voté comme la majorité. En fin de partie : qui est le plus à gauche, le plus à droite, le plus centriste… */
 (function (root) {
   const MINP = 2, MAXP = 30;
-  const DEF = { fam: 'tout', t: 30, n: 15, anon: false };
+  const DEF = { fam: 'tout', t: 30, n: 15, anon: false, pts: true, pick: 4 };
+  const PICKS = [0, 4, 2];               // un joueur choisit le thème : jamais, 1 manche sur 4, 1 sur 2
+  const PICK_MS = 45000;                 // temps pour choisir
   const TS = [0, 15, 30, 45, 60];        // temps de vote (0 = sans limite)
   const NS = [10, 15, 20, 30];           // nombre de manches
   const P = { maj: 1 };
+  const CLIVE = .5;
 
   const uerr = m => { const e = new Error(m); e.user = true; return e; };
   const clean = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 18) || 'Joueur';
@@ -35,6 +38,8 @@
       s.used = (s.used || []).filter(k => !all.some(t => norm(t.x) === k));
       free = all.filter(t => t.x !== avoid);
     }
+    // en « Tout mélangé », un thème sur deux vient de « Ça clive ! », pour que ça débatte
+    if (fam === 'tout' && rnd() < CLIVE) { const c = free.filter(t => t.f === 'clivant'); if (c.length) free = c; }
     const t = free[Math.floor(rnd() * free.length)];
     s.used = (s.used || []).concat(norm(t.x)).slice(-1500);
     return t;
@@ -53,6 +58,8 @@
     return s;
   }
   function removePlayer(s, id, now) {
+    const g0 = s.game;
+    if (g0 && g0.phase === 'pick' && g0.picker === id) pickRandom(s, now || 0);
     s.players = s.players.filter(p => p.id !== id);
     if (s.hostId === id && s.players.length) s.hostId = s.players[0].id;
     const g = s.game;
@@ -69,6 +76,8 @@
       if (k === 't' && TS.includes(+v)) st.t = +v;
       if (k === 'n' && NS.includes(+v)) st.n = +v;
       if (k === 'anon') st.anon = v === true || v === 'true' || v === '1';
+      if (k === 'pick' && PICKS.includes(+v)) st.pick = +v;
+      if (k === 'pts') st.pts = v === true || v === 'true' || v === '1';
     }
     return s;
   }
@@ -78,19 +87,59 @@
   function start(s, now, rnd) {
     if (s.players.length < MINP) throw uerr('Il faut au moins ' + MINP + ' joueurs.');
     const st = cfg(s);
-    s.players.forEach(p => { p.score = 0; p.g = 0; p.d = 0; p.maj = 0; p.min = 0; });
+    s.players.forEach(p => { p.score = 0; p.g = 0; p.d = 0; p.maj = 0; p.min = 0; p.pk = 0; });
     s.parties = (s.parties || 0) + 1;
-    s.game = { n: s.parties, i: -1, total: st.n, fam: st.fam, t: st.t, anon: st.anon, hist: [] };
+    s.game = { n: s.parties, i: -1, total: st.n, fam: st.fam, t: st.t, anon: st.anon, hist: [], pts: st.pts !== false, pick: st.pick };
     newRound(s, now, rnd);
     return s;
   }
   function newRound(s, now, rnd) {
+    rnd = rnd || Math.random;
     const g = s.game;
     g.i++;
+    g.votes = {}; g.res = null; g.picker = null; g.sugg = null;
+    // de temps en temps (jamais à la première manche), un joueur choisit le thème : celui qui l'a fait le moins souvent
+    if (g.pick && g.i > 0 && (g.i + 1) % g.pick === 0) {
+      const lo = Math.min(...s.players.map(p => p.pk || 0)), c = s.players.filter(p => (p.pk || 0) === lo);
+      const pl = c[Math.floor(rnd() * c.length)];
+      pl.pk = (pl.pk || 0) + 1;
+      g.phase = 'pick'; g.picker = pl.id; g.pickEnd = now + PICK_MS;
+      g.sugg = suggestions(s, g.fam, 3, rnd);
+      g.theme = { x: '', f: 'joueur', by: pl.id };
+      g.voteEnd = null;
+      return;
+    }
     g.phase = 'vote';
-    g.theme = pickTheme(s, g.fam, g.theme && g.theme.x, rnd || Math.random);
-    g.votes = {}; g.res = null;
+    g.theme = pickTheme(s, g.fam, g.theme && g.theme.x, rnd);
     g.voteEnd = g.t ? now + g.t * 1000 : null;
+  }
+  // quelques idées pour celui qui choisit (sans les marquer comme utilisées)
+  function suggestions(s, fam, k, rnd) {
+    const used = new Set(s.used || []), all = pool(fam).filter(t => !used.has(norm(t.x)));
+    const out = [];
+    while (out.length < k && all.length) out.push(all.splice(Math.floor(rnd() * all.length), 1)[0].x);
+    return out;
+  }
+  // le joueur désigné (ou l'hôte) propose son thème
+  function choose(s, id, text, now) {
+    const g = s.game;
+    if (!g || g.phase !== 'pick') throw uerr('Le thème est déjà choisi.');
+    if (id !== g.picker && id !== s.hostId) throw uerr('Ce n’est pas à toi de choisir.');
+    const x = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    if (x.length < 2) throw uerr('Écris un thème.');
+    const sug = pool('tout').find(t => t.x === x);
+    if (sug) s.used = (s.used || []).concat(norm(x)).slice(-1500);
+    g.theme = { x, f: 'joueur', by: g.picker };
+    g.phase = 'vote'; g.voteEnd = g.t ? now + g.t * 1000 : null;
+    return s;
+  }
+  // le temps de choisir est écoulé (ou l'hôte passe) : thème tiré au sort
+  function pickRandom(s, now, rnd) {
+    const g = s.game;
+    if (!g || g.phase !== 'pick') throw uerr('Le thème est déjà choisi.');
+    g.theme = pickTheme(s, g.fam, null, rnd || Math.random);
+    g.phase = 'vote'; g.voteEnd = g.t ? now + g.t * 1000 : null;
+    return s;
   }
   // l'hôte n'aime pas le thème : un autre (les votes sont effacés, le chrono repart)
   function skipTheme(s, now, rnd) {
@@ -158,7 +207,7 @@
       const v = g.votes[p.id]; if (!v) continue;
       p[v] = (p[v] || 0) + 1;
       if (res.maj && ids.length > 1) {
-        if (v === res.maj) { p.maj = (p.maj || 0) + 1; p.score += P.maj; res.pts[p.id] = P.maj; }
+        if (v === res.maj) { p.maj = (p.maj || 0) + 1; if (g.pts !== false) { p.score += P.maj; res.pts[p.id] = P.maj; } }
         else p.min = (p.min || 0) + 1;
       }
     }
@@ -180,9 +229,10 @@
   // la partie doit-elle avancer d'elle-même à cette heure ?
   function due(s, now) {
     const g = s && s.game;
+    if (g && g.phase === 'pick') return now >= g.pickEnd;
     return !!g && g.phase === 'vote' && !!g.voteEnd && now >= g.voteEnd;
   }
-  function tick(s, now) { if (!due(s, now)) return false; reveal(s, now); return true; }
+  function tick(s, now) { if (!due(s, now)) return false; if (s.game.phase === 'pick') pickRandom(s, now); else reveal(s, now); return true; }
 
   /* ---------- Bilan de fin de partie ---------- */
   // part de gauche d'un joueur (null s'il n'a jamais voté)
@@ -258,9 +308,9 @@
     return [].concat(by('g').map(p => ({ c: col.g, t: anon ? '' : ini(p), on: true })), none.map(p => ({ c: col.off, t: anon ? '' : ini(p) })), by('d').map(p => ({ c: col.d, t: anon ? '' : ini(p), on: true })));
   }
 
-  const famName = f => f === 'perso' ? ['Thème de l’hôte', '✍️'] : FAM()[f] || ['', ''];
+  const famName = f => f === 'perso' ? ['Thème de l’hôte', '✍️'] : f === 'joueur' ? ['Thème d’un joueur', '🎤'] : FAM()[f] || ['', ''];
 
-  const GD = { DEF, TS, NS, P, MINP, MAXP, VERDICTS, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, start, skipTheme, customTheme, vote, unvote, reveal, next, finish, toLobby, due, tick, pool, norm, verdictOf, lean, leanLabel, seats, svgHemi, hemiItems, awards, highlights, famName, FAM };
+  const GD = { DEF, TS, NS, PICKS, PICK_MS, choose, pickRandom, P, MINP, MAXP, VERDICTS, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, start, skipTheme, customTheme, vote, unvote, reveal, next, finish, toLobby, due, tick, pool, norm, verdictOf, lean, leanLabel, seats, svgHemi, hemiItems, awards, highlights, famName, FAM };
   if (typeof module !== 'undefined') module.exports = GD;
   root.GD = GD;
 })(typeof window !== 'undefined' ? window : globalThis);
