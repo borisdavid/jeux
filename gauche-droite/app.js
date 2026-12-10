@@ -95,6 +95,7 @@
   function effects(a, b) {
     const ga = a && a.game, gb = b && b.game;
     if (!gb) return;
+    if (gb.phase === 'pick' && gb.picker === myId && (!ga || ga.phase !== 'pick' || ga.i !== gb.i)) vib([80, 60, 80]);
     if (gb.phase === 'vote' && (!ga || ga.i !== gb.i || ga.n !== gb.n || ga.phase !== 'vote')) vib(80);
     else if (ga && gb.phase === 'vote' && ga.theme.x !== gb.theme.x) toast('Nouveau thème !');
     if (ga && ga.phase !== gb.phase && gb.phase === 'reveal') vib([60, 40, 60]);
@@ -103,6 +104,7 @@
   // pendant le vote, un vote d'un autre joueur ne redessine que le compteur
   function soft(old) {
     const ga = old && old.game, g = S && S.game;
+    if (ga && g && ga.phase === 'pick' && g.phase === 'pick' && ga.i === g.i && ga.n === g.n && document.getElementById('pk') && !ui.sheet) return true;
     if (!ga || !g || g.phase !== 'vote' || ga.phase !== 'vote' || ga.theme.x !== g.theme.x || ga.i !== g.i || ga.n !== g.n || ui.sheet) return false;
     if (ga.votes[myId] !== g.votes[myId]) return false;
     const el = document.querySelector('[data-prog]'); if (el) el.innerHTML = progress(g);
@@ -146,7 +148,7 @@
   function topbar() {
     const me = S && C.player(S, myId);
     return `<div class="top"><button class="code" data-a="share" aria-label="Partager la partie"><span class="dot ${connected ? 'on' : ''}"></span>${esc(code)}</button><span class="grow"></span>
-      ${S && S.game && me ? `<span class="pts">${me.score} pt${me.score > 1 ? 's' : ''}</span>` : ''}
+      ${S && S.game && S.game.pts !== false && me ? `<span class="pts">${me.score} pt${me.score > 1 ? 's' : ''}</span>` : ''}
       <button class="ico" data-a="rules" aria-label="Règles">?</button><button class="ico" data-a="menu" aria-label="Menu">⋯</button></div>`;
   }
 
@@ -190,6 +192,8 @@
       <label>Thèmes</label><div class="chips">${Object.keys(F).map(k => chip('fam', k, st.fam, F[k][1] + ' ' + esc(F[k][0]))).join('')}</div>
       <label>Temps pour voter</label><div class="chips">${C.TS.map(n => chip('t', n, st.t, n ? n + ' s' : 'Sans limite')).join('')}</div>
       <label>Nombre de manches</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n)).join('')}</div>
+      <label>Un joueur choisit le thème</label><div class="chips">${chip('pick', 0, st.pick, 'Jamais')}${chip('pick', 4, st.pick, 'Parfois (1 manche sur 4)')}${chip('pick', 2, st.pick, 'Souvent (1 sur 2)')}</div>
+      <label>Les points</label><div class="chips">${chip('pts', 'true', st.pts, 'Avec points')}${chip('pts', 'false', st.pts, 'Sans points, juste pour débattre')}</div>
       <label>Les votes</label><div class="chips">${chip('anon', 'false', st.anon, 'À visage découvert')}${chip('anon', 'true', st.anon, 'À bulletin secret')}</div>
       <p class="mut small" style="margin:8px 0 0">${st.anon ? 'On ne voit que la proportion : personne ne sait qui a voté quoi.' : 'Au résultat, on voit qui a voté gauche et qui a voté droite.'}</p></div>`;
   }
@@ -209,13 +213,27 @@
 
   const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
   const header = g => { const f = C.famName(g.theme.f); return `<div class="row" style="justify-content:space-between"><div class="kicker">Manche ${g.i + 1}/${g.total}</div><span class="tag">${f[1]} ${esc(f[0])}</span></div>`; };
-  const themeCard = g => `<div class="theme pop"><div class="q">${esc(g.theme.x)}</div><div class="sub">c’est de gauche ou de droite ?</div></div>`;
+  const by = g => g.theme.by ? `<div class="by">proposé par ${nm(g.theme.by)}</div>` : '';
+  const themeCard = g => `<div class="theme pop"><div class="q">${esc(g.theme.x)}</div><div class="sub">c’est de gauche ou de droite ?</div>${by(g)}</div>`;
   const progress = g => { const n = S.players.length, k = Object.keys(g.votes).length; return `${k}/${n} ont voté<div class="who">${S.players.map(p => `<span title="${esc(p.name)}" style="opacity:${g.votes[p.id] ? 1 : .3}">${av(p.id, p.name)}</span>`).join('')}</div>`; };
 
   function gameView() {
     const g = S.game;
     if (g.phase === 'end') return endView();
+    if (g.phase === 'pick') return `<div class="kicker">Manche ${g.i + 1}/${g.total}</div>` + pickView(g);
     return header(g) + (g.phase === 'vote' ? voteView(g) : revealView(g));
+  }
+
+  function pickView(g) {
+    const t = timer(g.pickEnd, C.PICK_MS);
+    if (g.picker === myId) return `<div class="theme pop"><div class="q" style="font-size:28px">À toi de choisir le thème&nbsp;!</div><div class="sub">Un plat, un objet, une habitude… qui va bien diviser la table.</div></div>
+      ${t}
+      <label for="pk">Ton thème</label><input id="pk" maxlength="80" placeholder="ex. Le ketchup sur les pâtes">
+      <div style="margin-top:12px"><button class="btn-main" data-a="choose">Soumettre au vote</button></div>
+      ${g.sugg && g.sugg.length ? `<label>Ou pioche une idée</label><div class="chips">${g.sugg.map(x => `<button class="chip" data-a="choosesug" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+      <p class="mut small" style="text-align:center;margin-top:14px">Sans réponse au bout du temps, un thème est tiré au sort.</p>`;
+    return `<div class="theme pop"><div class="q" style="font-size:28px">🎤 ${nm(g.picker)} choisit le thème…</div><div class="sub">Préparez vos arguments.</div></div>${t}
+      ${isHost() ? `<div style="margin-top:16px"><button class="btn-soft" data-a="pickrandomask">Tirer un thème au sort à sa place</button></div>` : ''}`;
   }
 
   function voteView(g) {
@@ -242,11 +260,11 @@
   function revealView(g) {
     const R = g.res, my = g.votes[myId];
     let mine = '';
-    if (my && R.maj) mine = my === R.maj ? `<div class="me ok">Dans la majorité : +${C.P.maj} point</div>` : `<div class="me ko">Minoritaire ! Défends-toi.</div>`;
-    else if (my && R.pct != null && R.g === R.d) mine = `<div class="me">Égalité parfaite, personne ne marque.</div>`;
+    if (my && R.maj) mine = my === R.maj ? `<div class="me ok">Dans la majorité${g.pts !== false ? ' : +' + C.P.maj + ' point' : ' !'}</div>` : `<div class="me ko">Minoritaire ! Défends-toi.</div>`;
+    else if (my && R.pct != null && R.g === R.d) mine = `<div class="me">Égalité parfaite${g.pts !== false ? ', personne ne marque' : ' : le pays est coupé en deux'}.</div>`;
     else if (!my) mine = `<div class="me">Tu n’as pas voté.</div>`;
     const col = side => S.players.filter(p => g.votes[p.id] === side).map(p => `<li>${av(p.id, p.name)}<span>${esc(p.name)}${p.id === myId ? ' <span class="mut small">(toi)</span>' : ''}</span></li>`).join('') || '<li class="mut small">Personne</li>';
-    return `<div class="theme small">${esc(g.theme.x)}</div>
+    return `<div class="theme small">${esc(g.theme.x)}${by(g)}</div>
       <div class="verdict pop"><div class="vt">${esc(R.title)}</div><div class="vl">${esc(R.line)}</div></div>
       ${C.svgHemi(C.hemiItems(S, SEAT))}
       ${gauge(R)}${mine}
@@ -262,8 +280,8 @@
       <p class="mut" style="margin:0 0 14px">${me.g || 0} vote${(me.g || 0) > 1 ? 's' : ''} à gauche, ${me.d || 0} à droite, ${me.maj || 0} fois avec la majorité.</p>
       ${aw.length ? `<div class="awards">${aw.map(a => `<div class="aw ${a.k}"><div class="at">${esc(a.t)}</div><b>${names(a.who)}</b><span class="small">${esc(a.v)}</span></div>`).join('')}</div>` : ''}
       ${hl ? `<div class="panel small"><div><b>Le plus clivant :</b> ${esc(hl.split.x)} (${hl.split.g} G / ${hl.split.d} D)</div><div style="margin-top:6px"><b>Le plus consensuel :</b> ${esc(hl.cons.x)} (${hl.cons.g} G / ${hl.cons.d} D)</div></div>` : ''}
-      <h2>Le plus dans le moule</h2><p class="mut small" style="margin:-4px 0 6px">Un point à chaque vote avec la majorité.</p>
-      ${scoreList({ rank: true, lean: true })}
+      ${g.pts !== false ? `<h2>Le plus dans le moule</h2><p class="mut small" style="margin:-4px 0 6px">Un point à chaque vote avec la majorité.</p>
+      ${scoreList({ rank: true, lean: true })}` : `<h2>Le bord de chacun</h2>${scoreList({ lean: true, score: false })}`}
       ${isHost() ? `<div class="stack" style="margin-top:16px"><button class="btn-main" data-a="start">Rejouer</button><button class="btn-line" data-a="lobby">Changer les réglages</button></div>` : `<p class="mut small" style="text-align:center;margin-top:18px">${nm(S.hostId)} peut relancer une partie.</p>`}`;
   }
 
@@ -273,8 +291,9 @@
       <p>De ${C.MINP} à ${C.MAXP} joueurs. Un joueur crée la partie, les autres la rejoignent avec le code ou le QR code. Une télé (menu ⋯ › Écran TV) peut afficher les thèmes et l’hémicycle.</p>
       <p><b>1. Le thème.</b> À chaque manche, un thème du quotidien : « La raclette », « Le télétravail », « Les chaussettes dans les sandales »…</p>
       <p><b>2. Le vote.</b> Chacun vote sur son téléphone : c’est <b style="color:var(--g)">de gauche</b> ou <b style="color:var(--d)">de droite</b> ? Pas de réponse au centre, il faut choisir. On peut changer d’avis tant que le vote est ouvert.</p>
+      <p><b>Thème d’un joueur.</b> De temps en temps (réglage du salon), un joueur est désigné pour choisir le thème : il l’écrit ou pioche parmi trois idées. Chacun y passe à tour de rôle.</p>
       <p><b>3. Le dépouillement.</b> Quand tout le monde a voté (ou au bout du temps), on découvre la proportion, le verdict… et, si les votes sont à visage découvert, qui a voté quoi. Place au débat !</p>
-      <p><b>Les points.</b> <b>+${C.P.maj}</b> si tu as voté comme la majorité (rien en cas d’égalité). À la fin, le bilan dit qui est le plus à gauche, le plus à droite, le plus centriste et l’électron libre de la bande.</p>
+      <p><b>Les points.</b> <b>+${C.P.maj}</b> si tu as voté comme la majorité (rien en cas d’égalité). On peut aussi jouer sans points, juste pour le plaisir de débattre (réglage du salon). À la fin, le bilan dit qui est le plus à gauche, le plus à droite, le plus centriste et l’électron libre de la bande.</p>
       <p class="mut small">C’est pour rire : les thèmes sont des sujets du quotidien, aucune bonne réponse.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     const g = S && S.game;
@@ -307,7 +326,7 @@
   /* ---------- Actions ---------- */
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const m = { nm: 'create', jc: 'join', jn: 'joinname', rn: 'rename', ct: 'custom' }[e.target.id];
+    const m = { nm: 'create', jc: 'join', jn: 'joinname', rn: 'rename', ct: 'custom', pk: 'choose' }[e.target.id];
     if (m) { e.preventDefault(); act(m, e.target); }
   });
   $app.addEventListener('click', e => {
@@ -334,9 +353,12 @@
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => C.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Ses points sont perdus.', () => commit((s, n) => C.removePlayer(s, id, n)), 'Retirer'); break; }
-      case 'fam': case 't': case 'n': case 'anon': { const v = el.dataset.v; commit(s => C.setSettings(s, { [a]: v })); break; }
+      case 'fam': case 't': case 'n': case 'anon': case 'pts': case 'pick': { const v = el.dataset.v; commit(s => C.setSettings(s, { [a]: v })); break; }
       case 'start': commit((s, n) => C.start(s, n)); break;
       case 'vote': { const v = el.dataset.v; vib(25); if (S.game.votes[myId] === v) return; commit((s, n) => C.vote(s, myId, v, n)); break; }
+      case 'choose': { const x = val('pk').trim(); if (x.length < 2) return toast('Écris un thème.'); vib(25); commit((s, n) => C.choose(s, myId, x, n)); break; }
+      case 'choosesug': { const x = el.dataset.v; vib(25); commit((s, n) => C.choose(s, myId, x, n)); break; }
+      case 'pickrandomask': confirmThen('Tirer au sort ?', 'Un thème est tiré au hasard à la place de ' + C.nameOf(S, S.game.picker) + '.', () => commit((s, n) => { if (!s.game || s.game.phase !== 'pick') return false; C.pickRandom(s, n); }), 'Tirer au sort'); break;
       case 'skip': ui.sheet = null; commit((s, n) => C.skipTheme(s, n)); break;
       case 'customask': ui.sheet = { k: 'custom' }; render(); break;
       case 'custom': { const x = val('ct').trim(); if (x.length < 2) return toast('Écris un thème.'); ui.sheet = null; commit((s, n) => C.customTheme(s, x, n)); break; }
