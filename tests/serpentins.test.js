@@ -89,7 +89,7 @@ t('bonus : turbo, fantôme, pagaille, bords ouverts', () => {
   s.apply(B, 'gros'); assert.ok(s.width(A) > s.width(B));
   s.apply(A, 'murs'); A.x = 5; A.y = 400; A.a = Math.PI; A.fx.fantome = 0;
   for (let k = 0; k < 10; k++) s.step([0, 0]);
-  assert.ok(A.alive && A.x > 1100, 'ressorti à droite');
+  assert.ok(A.alive && A.x > SP.W - 100, 'ressorti à droite');
 });
 t('salle : couleurs, objectif, fin de partie avec 2 points d’avance', () => {
   const s = SP.newRoom('ABCD', 'a', 'Ana', 0);

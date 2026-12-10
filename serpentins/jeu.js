@@ -2,15 +2,15 @@
    la reconstruction des traces chez ceux qui regardent, et la salle (joueurs, manches, points).
    Utilisable dans le navigateur (window.SP) et sous Node (tests). */
 (function (root) {
-  const W = 1200, H = 800;          // arène, en unités
+  const W = 720, H = 1080;          // arène verticale, en unités
   const HZ = 60;                    // pas de simulation par seconde
   const CELL = 2, GW = W / CELL, GH = H / CELL;
   const MINP = 1, MAXP = 8;
-  const WIDTH = 5;                  // épaisseur normale d'une trace
+  const WIDTH = 6.5;                // épaisseur normale d'une trace
   const EMIT = 3;                   // un point de trace tous les 3 pas
   // couleurs des joueurs, attribuées à l'arrivée
   const COLS = [['#ff4f8b', 'framboise'], ['#ffd23f', 'citron'], ['#33e1cf', 'menthe'], ['#9b7bff', 'violette'], ['#7be05a', 'pomme'], ['#ff8a3d', 'mandarine'], ['#4aa8ff', 'myrtille'], ['#f5efe4', 'vanille']];
-  const SPEEDS = { 1: [80, 'Tranquille'], 2: [100, 'Normal'], 3: [125, 'Rapide'] };
+  const SPEEDS = { 1: [70, 'Tranquille'], 2: [88, 'Normal'], 3: [110, 'Rapide'] };
   const GOALS = { 3: 'Courte', 5: 'Normale', 8: 'Longue' };
   // bonus : qui en profite, durée (s)
   const BONUS = {
@@ -22,7 +22,7 @@
     murs: { who: 'all', s: 7, ico: '🌀', name: 'Bords ouverts', txt: 'on passe d’un bord à l’autre' }
   };
   const BKEYS = Object.keys(BONUS);
-  const BR = 16; // rayon d'un bonus
+  const BR = 26; // rayon d'un bonus
 
   function rng(seed) {
     let a = seed >>> 0 || 1;
@@ -44,7 +44,7 @@
     for (let i = 0; i < o.n; i++) {
       let x, y, tries = 0;
       do { x = this.rand(0.17, 0.83) * W; y = this.rand(0.17, 0.83) * H; tries++; }
-      while (tries < 200 && this.pl.some(p => Math.hypot(p.x - x, p.y - y) < 150));
+      while (tries < 200 && this.pl.some(p => Math.hypot(p.x - x, p.y - y) < 130));
       // on part plutôt vers le centre
       const a = Math.atan2(H / 2 - y, W / 2 - x) + this.rand(-1.1, 1.1);
       this.pl.push({ i, x, y, a, alive: true, gap: 0, nextGap: Math.round(this.rand(1.2, 3) * HZ), fx: { turbo: 0, fantome: 0, pagaille: 0, gros: 0 }, pen: false, w: WIDTH, buf: [], hist: [], life: 0, die: null });
@@ -106,7 +106,7 @@
       // trous dans la trace, de temps en temps
       if (p.gap > 0) p.gap--;
       else if (--p.nextGap <= 0) {
-        p.gap = Math.max(8, Math.round(32 / (this.speed(p) / HZ)));
+        p.gap = Math.max(8, Math.round(34 / (this.speed(p) / HZ)));
         p.nextGap = Math.round(this.rand(1.4, 3.6) * HZ);
         if (p.pen) { this.emit(p, p.w); p.pen = false; }
       }
@@ -124,7 +124,7 @@
       if (--this.nextBonus <= 0) {
         this.nextBonus = Math.round(this.rand(3, 7) * HZ);
         if (this.bon.length < 3) {
-          const x = this.rand(60, W - 60), y = this.rand(60, H - 60);
+          const x = this.rand(70, W - 70), y = this.rand(70, H - 70);
           if (!this.pl.some(p => p.alive && Math.hypot(p.x - x, p.y - y) < 90)) this.bon.push({ id: ++this.bid, k: BKEYS[Math.floor(this.r() * BKEYS.length)], x: Math.round(x), y: Math.round(y) });
         }
       }
