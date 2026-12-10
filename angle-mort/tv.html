@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angle Mort · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0b0e16;--bg2:#151a26;--card:#222939;--ink:#f1ece0;--mut:#9aa3b8;--line:rgba(241,236,224,.12);--gold:#ffd34d;--red:#ff5d5d;--kiwi:#7ee06a;--beam:#ffe6a6;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(60% 40% at 0% -8%,rgba(255,230,166,.12) 0,transparent 70%),var(--bg) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 30vmin;gap:2.4vmin;height:100vh;padding:2.4vmin 3vmin}
+.main{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0}
+.head{display:flex;align-items:baseline;gap:2vmin;margin-bottom:1.2vmin}
+.brand{font:400 4.4vmin/1 "Saira Stencil One",sans-serif;color:var(--beam);text-shadow:0 0 2vmin rgba(255,230,166,.3)}
+.kicker{font-size:2.1vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.clock{margin-left:auto;font:400 4.4vmin/1 "Saira Stencil One",sans-serif;color:var(--beam)}
+#slot{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+#slot canvas{display:block;border-radius:1vmin;box-shadow:0 2vmin 6vmin rgba(0,0,0,.5)}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:70%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.codebox.mini{display:flex;align-items:center;gap:1.4vmin;text-align:left;padding:1vmin 1.4vmin}
+.codebox.mini img{width:9vmin}
+.code{font-weight:700;font-size:4.2vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.score{list-style:none;margin:0;padding:0;overflow:hidden}
+.score li{display:flex;align-items:center;gap:1.2vmin;padding:.9vmin .4vmin;border-bottom:1px solid var(--line);font-size:2.5vmin;transition:opacity .3s}
+.score li.out{opacity:.45}
+.score .hp{width:5vmin;height:.8vmin;border-radius:.4vmin;background:rgba(255,255,255,.1);overflow:hidden;flex:none}
+.score .hp i{display:block;height:100%;background:var(--kiwi)}
+.sw{display:inline-block;vertical-align:middle;width:2.6vmin;height:2.6vmin;border-radius:50%;flex:none;box-shadow:0 0 1.2vmin var(--c);background:var(--c)}
+.pts{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;font-size:3vmin;min-width:3vmin;text-align:right}
+.dth{color:var(--mut);font-variant-numeric:tabular-nums;font-size:2vmin;min-width:4vmin;text-align:right}
+.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal{font-size:2vmin;color:var(--mut)}
+.over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.banner{background:rgba(11,14,22,.88);border:1px solid var(--line);border-radius:2.4vmin;padding:3vmin 5vmin;max-width:80%;backdrop-filter:blur(4px)}
+.big{font:400 6.4vmin/1.05 "Saira Stencil One",sans-serif}
+.cd{font:400 22vmin/1 "Saira Stencil One",sans-serif;color:var(--gold);text-shadow:0 1.2vmin 0 #3a2a00;opacity:.6}
+.feed{position:absolute;right:2vmin;top:7vmin;display:flex;flex-direction:column;align-items:flex-end;gap:.8vmin;pointer-events:none}
+.feed div{background:rgba(11,14,22,.85);border-radius:1.4vmin;padding:.7vmin 1.6vmin;font-size:2.3vmin;font-weight:600;display:flex;align-items:center;gap:.8vmin;animation:in .3s ease-out}
+.feed .sw{width:1.8vmin;height:1.8vmin}
+@keyframes in{from{transform:translateX(2vmin);opacity:0}}
+.podium{list-style:none;margin:2vmin auto 0;padding:0;min-width:56vmin;text-align:left}
+.podium li{display:flex;align-items:center;gap:2vmin;padding:1.2vmin 2vmin;border-radius:1.6vmin;background:var(--bg2);margin-bottom:1vmin;font-size:3vmin}
+.podium li:first-child{background:linear-gradient(90deg,rgba(255,211,77,.25),var(--bg2));font-size:3.6vmin}
+.chipsP{display:flex;flex-wrap:wrap;gap:1.4vmin;justify-content:center;margin-top:3vmin}
+.chipsP span{display:flex;align-items:center;gap:1.2vmin;background:var(--bg2);border-radius:5vmin;padding:1vmin 2.4vmin;font-size:3vmin}
+#msg{position:fixed;bottom:1vmin;left:0;right:0;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="screen"><div class="main"><div class="head"><div class="brand">Angle Mort</div><div class="kicker" id="kick"></div><div class="clock" id="clock"></div></div><div id="slot"></div><div class="over" id="over"></div><div class="feed" id="feed"></div></div><div class="side" id="side"></div></div>
+<div id="msg"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="jeu.js"></script>
+<script src="draw.js"></script>
+<script src="arbitre.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.AM, D = window.AMDraw;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now();
+  const P = Sync.parseHash(location.hash);
+  const $side = document.getElementById('side'), $over = document.getElementById('over'), $slot = document.getElementById('slot'), $kick = document.getElementById('kick'), $feed = document.getElementById('feed'), $clock = document.getElementById('clock');
+  let dev = null; try { dev = localStorage.getItem('am.tvdev'); } catch (e) {}
+  if (!dev) { dev = 'tv-' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('am.tvdev', dev); } catch (e) {} }
+  let S = null, room = null, qr = null, lastSim = performance.now(), evSeen = {};
+  const cv = document.createElement('canvas'); $slot.appendChild(cv);
+  const view = new D.View(cv, 'tv');
+  const sw = id => `<span class="sw" style="--c:${S ? C.colOf(S, id) : '#888'}"></span>`;
+  const swCol = col => `<span class="sw" style="--c:${C.COLS[col] ? C.COLS[col][0] : '#888'}"></span>`;
+  if (!P) { $over.innerHTML = `<div class="banner"><div class="big" style="font-size:4vmin">Ouvre cette page depuis le menu d’une salle (Écran TV).</div></div>`; }
+  else {
+    const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + P.key;
+    try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+    room = Sync.open(P.key, {
+      onState: s => { const old = S; S = s; if (S && S.round && (!old || !old.round || old.round.id !== S.round.id)) lastSim = performance.now(); render(); },
+      onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; }
+    });
+    room.sub('sim', onSim);
+    // signe de vie : tant que la TV est là, c'est elle qui fait tourner la partie
+    const beat = () => room.pub('tv', { dev, ts: now() });
+    setTimeout(beat, 800); setInterval(beat, 2000);
+    new AMArbiter({ room, dev, getS: () => S, commit, onMsg: onSim });
+    setInterval(() => { if (S) AMChores({ S, dev, lastSim, commit }); }, 500);
+    render();
+  }
+  function commit(fn) {
+    return room.commit(cur => { const next = JSON.parse(JSON.stringify(cur)); if (fn(next, now()) === false) throw { silent: true }; next.v = cur.v + 1; next.ts = Date.now(); return next; }).then(r => !!r.ok);
+  }
+  function onSim(m) {
+    if (!m) return;
+    if (S && S.round && m.r === S.round.id) lastSim = performance.now();
+    view.feed(m);
+    if (!S || !S.round || m.r !== S.round.id) return;
+    const seen = evSeen[m.r] || 0, who = i => esc(C.nameOf(S, m.ids[i]));
+    (m.ev || []).forEach(e => {
+      if (e.n <= seen) return;
+      evSeen[m.r] = Math.max(evSeen[m.r] || 0, e.n);
+      if (!seen && m.k > 6) return;
+      let t = '';
+      if (e.k === 'kill') t = e.a >= 0 && e.a !== e.v ? `${sw(m.ids[e.a])}${who(e.a)} <span>${C.WEAPONS[e.w].ico}</span> ${sw(m.ids[e.v])}${who(e.v)}` : `💀 ${sw(m.ids[e.v])}${who(e.v)} <span class="mut">s’est fait sauter</span>`;
+      else if (e.k === 'pick' && e.t !== C.SOIN) t = `${sw(m.ids[e.i])}${who(e.i)} <span class="mut">ramasse</span> ${C.WEAPONS[e.t].ico} ${esc(C.WEAPONS[e.t].name)}`;
+      if (!t) return;
+      const d = document.createElement('div'); d.innerHTML = t; $feed.appendChild(d);
+      while ($feed.children.length > 5) $feed.firstChild.remove();
+      setTimeout(() => d.remove(), 5000);
+    });
+    side(m);
+  }
+  // le panneau de droite : code, puis les frags en direct
+  let sideKey = '';
+  function side(m) {
+    if (!S) return;
+    const r = S.round; m = m || (view.msg && r && view.msg.r === r.id ? view.msg : null);
+    const running = r && !r.over && m;
+    let rows;
+    if (running) rows = m.ids.map((id, i) => ({ id, f: m.p[i][10], d: m.p[i][11], hp: m.p[i][3], out: !!(m.p[i][6] & C.F.dead), gone: !!(m.p[i][6] & C.F.gone) })).filter(x => !x.gone || x.f || x.d).sort((a, b) => b.f - a.f || a.d - b.d);
+    else if (r && r.over && r.frags) rows = (r.rank || []).map(id => ({ id, f: r.frags[id] || 0, d: r.deaths[id] || 0 }));
+    const big = !r;
+    const html = `<div class="codebox ${big ? '' : 'mini'}">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div><div class="code">${esc(S.code)}</div><div class="mut">Scanne pour jouer</div></div></div>
+      ${rows ? `<div class="kicker">Frags</div><ul class="score">${rows.map(x => `<li class="${x.out ? 'out' : ''}">${sw(x.id)}<span class="nm">${esc(C.nameOf(S, x.id))}</span>${x.hp != null ? `<span class="hp"><i style="width:${x.hp}%"></i></span>` : ''}<span class="dth">${x.d}💀</span><span class="pts">${x.f}</span></li>`).join('')}</ul>
+      ${r.frags ? '' : ''}<div class="goal">${r.time} min${r.frags ? ' ou ' + r.frags + ' frags' : ''} · ${esc(C.MAPS[r.map].name)}</div>`
+      : `<div class="kicker">Victoires</div><ul class="score">${S.players.slice().sort((a, b) => (b.wins || 0) - (a.wins || 0)).map(p => `<li>${swCol(p.col)}<span class="nm">${esc(p.name)}</span><span class="pts">${p.wins || 0}</span></li>`).join('')}</ul>`}`;
+    if (html !== sideKey) { sideKey = html; $side.innerHTML = html; }
+  }
+  let overKey = '';
+  function render() {
+    if (!S) { $over.innerHTML = `<div class="banner">Connexion à la salle ${esc(P.code)}…</div>`; return; }
+    side();
+    const r = S.round;
+    $kick.textContent = r ? 'Partie ' + r.n + ' · ' + C.MAPS[r.map].name : 'Salle ' + S.code;
+    let html = '';
+    if (!r) {
+      const st = { ...C.DEF, ...S.settings }, nb = Math.min(st.bots, C.MAXP - S.players.length);
+      html = `<div class="banner"><div class="big">Tout le monde dans l’arène !</div><p class="mut" style="font-size:2.8vmin">Scannez le QR code pour rejoindre la salle <b style="color:var(--ink)">${esc(S.code)}</b>, puis ${esc(C.nameOf(S, S.hostId))} lance la partie.</p>
+        <div class="chipsP">${S.players.map(p => `<span>${swCol(p.col)}${esc(p.name)}</span>`).join('')}${nb ? `<span>🤖 ${nb} robot${nb > 1 ? 's' : ''}</span>` : ''}</div>
+        <p class="mut" style="font-size:2.2vmin;margin-top:3vmin">Chacun ne voit que ce qui est devant lui sur son téléphone. Ici, on voit tout.</p></div>`;
+    } else if (r.over) {
+      const w = r.rank && r.rank[0];
+      html = `<div class="banner"><div style="font-size:7vmin">🏆</div><div class="big">${r.cancelled ? 'Partie annulée' : w ? sw(w) + ' ' + esc(C.nameOf(S, w)) + ' gagne !' : 'Partie terminée'}</div>
+        ${r.cancelled ? '' : `<ol class="podium">${(r.rank || []).map((id, i) => `<li><b style="width:4vmin">${i + 1}</b>${sw(id)}<span class="nm">${esc(C.nameOf(S, id))}</span><span class="pts">${r.frags[id] || 0}</span><span class="dth">${r.deaths[id] || 0}💀</span></li>`).join('')}</ol>`}
+        <p class="mut">${esc(C.nameOf(S, S.hostId))} peut relancer une partie.</p></div>`;
+    }
+    if (html !== overKey) { overKey = html; $over.innerHTML = html; }
+  }
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const W = $slot.clientWidth, H = $slot.clientHeight, w = Math.min(W, H * 1.6);
+    view.size(w, w / 1.6);
+    const r = S && S.round, m = view.msg && r && view.msg.r === r.id ? view.msg : null;
+    if (m && !r.over) view.frame(t, { cols: m.ids.map(id => C.colOf(S, id)), names: m.ids.map(id => C.nameOf(S, id)), me: -1 });
+    else view.frame(t, {});
+    if (m && !r.over) { const v = Math.floor(m.left / 60) + ':' + String(m.left % 60).padStart(2, '0'); if ($clock.textContent !== v) $clock.textContent = v; }
+    else if ($clock.textContent) $clock.textContent = '';
+    // compte à rebours
+    const cdEl = document.getElementById('cd'), left = r && !r.over ? r.at - now() : 0;
+    if (left > 0) { if (!cdEl) $over.innerHTML = '<div class="cd" id="cd"></div>', overKey = ''; const el = document.getElementById('cd'); const v = String(Math.ceil(left / 1000)); if (el.textContent !== v) el.textContent = v; }
+    else if (cdEl) { $over.innerHTML = ''; overKey = ''; render(); }
+  }
+  requestAnimationFrame(frame);
+  window.__tv = { get state() { return S; }, view, dev };
+}
+</script>
+</body>
+</html>
