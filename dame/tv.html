@@ -81,7 +81,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
   const color = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
   const now = () => Sync.now();
   const LAST_MS = 1600;
-  let S = null, qr = '';
+  let S = null, qr = '', room = null;
   const nm = id => esc(C.nameOf(S, id));
   const av = id => `<span class="av" style="background:${color(id)}">${esc(C.nameOf(S, id).slice(0, 1).toUpperCase())}</span>`;
   const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
@@ -100,7 +100,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
   const jingle = (fs, type) => fs.forEach((f, i) => beep(f, .2, type || 'triangle', i * .12));
 
   if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la table sur un téléphone.';
-  else Sync.open(code, { onState: s => { const old = S; S = s; sounds(old, s); render(); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
+  else room = Sync.open(code, { onState: s => { const old = S; S = s; sounds(old, s); render(); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
 
   function sounds(a, b) {
     const ga = a && a.game, gb = b && b.game;
@@ -175,7 +175,14 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 
   // fin de l'affichage du pli ramassé
   let key = '';
-  setInterval(() => { if (!S || !S.game) return; const k = showLast(S.game) ? 'L' : ''; if (k !== key) { key = k; render(); } }, 150);
+  let botAt = 0;
+  setInterval(() => {
+    if (!S || !S.game) return;
+    const k = showLast(S.game) ? 'L' : ''; if (k !== key) { key = k; render(); }
+    // relais des robots si aucun téléphone ne les fait jouer
+    const t = now();
+    if (room && C.due(S, t - 4000) && t - botAt > 3000) { botAt = t; room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (!C.tick(n, now())) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; }); }
+  }, 150);
 }
 </script>
 </body>

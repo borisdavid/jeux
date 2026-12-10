@@ -18,13 +18,17 @@
   const LIMITS = [50, 75, 100];
   const DEF = { limit: 100, moon: 1 };
   const PASS_N = 3;
+  const BOT_NAMES = ['Gaston', 'Lulu', 'Hector', 'Mimi', 'Firmin', 'Zaza'];
+  const BOT_MS = 900;          // un robot réfléchit un peu avant de jouer
+  const LAST_MS = 1600;        // le pli ramassé reste affiché ce temps-là
   // cartes retirées pour que le paquet se partage également (le 2 de trèfle reste toujours)
   const REMOVED = { 3: ['K2'], 4: [], 5: ['K2', 'P2'], 6: ['K2', 'P2', 'K3', 'P3'] };
 
   const uerr = m => { const e = new Error(m); e.user = true; return e; };
   const clean = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 18) || 'Joueur';
   const player = (s, id) => s.players.find(p => p.id === id);
-  const nameOf = (s, id) => { const p = player(s, id); return p ? p.name : '?'; };
+  const nameOf = (s, id) => { const p = player(s, id); return p ? p.name + (p.bot ? ' 🤖' : '') : '?'; };
+  const isBot = (s, id) => { const p = player(s, id); return !!(p && p.bot); };
   const cfg = s => Object.assign({}, DEF, s.settings);
 
   /* ---------- Cartes ---------- */
@@ -67,6 +71,15 @@
     if (s.game && s.game.phase !== 'end') throw uerr('Une partie est en cours : attends la fin pour rejoindre.');
     if (s.players.length >= MAXP) throw uerr('La table est complète (' + MAXP + ' joueurs).');
     s.players.push({ id, name: n, score: 0 });
+    return s;
+  }
+  function addBot(s) {
+    if (s.game && s.game.phase !== 'end') throw uerr('On ajoute les robots entre deux parties.');
+    if (s.players.length >= MAXP) throw uerr('La table est complète (' + MAXP + ' joueurs).');
+    const taken = s.players.map(p => p.name.toLowerCase());
+    const name = BOT_NAMES.find(n => !taken.includes(n.toLowerCase())) || 'Robot ' + (s.players.length + 1);
+    let k = 1; while (player(s, 'bot' + k)) k++;
+    s.players.push({ id: 'bot' + k, name, score: 0, bot: true });
     return s;
   }
   function removePlayer(s, id) {
@@ -116,14 +129,18 @@
     g.passed = {}; g.recv = {};
     g.trick = []; g.last = null; g.tn = 0; g.broken = false;
     g.taken = {}; g.tricks = {}; g.order.forEach(id => { g.taken[id] = []; g.tricks[id] = 0; });
-    g.res = null;
-    if (g.dir === 'none') beginPlay(g); else { g.phase = 'pass'; g.turn = null; }
+    g.res = null; g.at = now || 0;
+    if (g.dir === 'none') beginPlay(g);
+    else {
+      g.phase = 'pass'; g.turn = null;
+      g.order.filter(id => isBot(s, id)).forEach(id => pass(s, id, botPass(g.hands[id]), now));
+    }
   }
   function beginPlay(g) {
     g.phase = 'play';
     g.turn = g.order.find(id => g.hands[id].includes(C2));
   }
-  function pass(s, id, cards) {
+  function pass(s, id, cards, now) {
     const g = s.game;
     if (!g || g.phase !== 'pass') throw uerr('Ce n’est pas le moment de passer des cartes.');
     if (!g.hands[id]) throw uerr('Tu ne joues pas cette donne.');
@@ -135,7 +152,7 @@
     if (g.order.every(x => g.passed[x])) {
       for (const x of g.order) g.hands[x] = g.hands[x].filter(c => !g.passed[x].includes(c));
       for (const x of g.order) { const t = passTarget(g, x); g.hands[t] = sortHand(g.hands[t].concat(g.passed[x])); g.recv[t] = g.passed[x]; }
-      beginPlay(g);
+      beginPlay(g); g.at = now || 0;
     }
     return s;
   }
@@ -173,7 +190,7 @@
     if (!g.hands[id].includes(c)) throw uerr('Tu n’as pas cette carte.');
     if (!legal(g, id).includes(c)) throw uerr(whyNot(g, id, c));
     g.hands[id] = g.hands[id].filter(x => x !== c);
-    g.trick.push({ id, c });
+    g.trick.push({ id, c }); g.at = now || 0;
     if (suit(c) === 'H') g.broken = true;
     if (g.trick.length < g.order.length) { g.turn = nextSeat(g, id); return s; }
     const w = trickWinner(g.trick);
@@ -220,10 +237,71 @@
   function toLobby(s) { s.game = null; return s; }
   // gagnant(s) : plus petit score
   const winners = s => { const lo = Math.min(...s.players.map(p => p.score)); return s.players.filter(p => p.score === lo); };
+  /* ---------- Robots ---------- */
+  // la dame de pique est-elle déjà tombée (plis ramassés ou pli en cours) ?
+  const queenOut = g => g.order.some(id => (g.taken[id] || []).includes(QS)) || g.trick.some(x => x.c === QS);
+  // passage : on se débarrasse de la dame et des gros piques mal protégés, des gros cœurs, et on vide une couleur courte
+  function botPass(hand) {
+    const n = s => hand.filter(c => suit(c) === s).length;
+    const lowSp = hand.filter(c => suit(c) === 'P' && rank(c) < 12).length;
+    const val = c => {
+      const r = rank(c), su = suit(c);
+      if (su === 'P' && r >= 12) return lowSp >= 4 ? r - 8 : 40 + r;
+      if (su === 'H') return r + 3;
+      return r + (n(su) <= 3 ? 6 : 0);
+    };
+    return hand.slice().sort((a, b) => val(b) - val(a) || rank(b) - rank(a)).slice(0, PASS_N);
+  }
+  // une carte jouable, choisie pour ramasser le moins de points possible
+  function botMove(g, id) {
+    const L = legal(g, id), hand = g.hands[id], qOut = queenOut(g);
+    const hi = a => a.slice().sort((x, y) => rank(y) - rank(x))[0];
+    const lo = a => a.slice().sort((x, y) => rank(x) - rank(y))[0];
+    if (L.length === 1) return L[0];
+    if (!g.trick.length) { // entame : petite carte, sans offrir la dame à soi-même
+      let c = L.filter(x => !(suit(x) === 'P' && rank(x) >= 12 && !qOut) && suit(x) !== 'H');
+      if (!c.length) c = L.filter(x => x !== QS);
+      if (!c.length) c = L;
+      // préfère la couleur où l'on a le moins de cartes (pour la vider)
+      const cnt = s => hand.filter(x => suit(x) === s).length;
+      return c.slice().sort((a, b) => rank(a) - rank(b) || cnt(suit(a)) - cnt(suit(b)))[0];
+    }
+    const ls = suit(g.trick[0].c);
+    const win = g.trick.filter(x => suit(x.c) === ls).reduce((m, x) => Math.max(m, rank(x.c)), 0);
+    const pts = g.trick.reduce((a, x) => a + penalty(x.c), 0);
+    const last = g.trick.length === g.order.length - 1;
+    if (suit(L[0]) === ls) { // on fournit
+      if (ls === 'P' && L.includes(QS) && win > 12) return QS;       // un roi ou un as est déjà là : la dame part chez lui
+      const under = L.filter(x => rank(x) < win && x !== QS);
+      if (under.length) return hi(under);                              // passer juste en dessous
+      const safe = L.filter(x => x !== QS);
+      if (last && !pts) return hi(safe.length ? safe : L);              // on ramasse un pli vide : autant lâcher une grosse carte
+      if (ls === 'P' && !qOut) { const s2 = safe.filter(x => rank(x) < 12); if (s2.length) return hi(s2); }
+      return safe.length ? (last ? hi(safe) : lo(safe)) : L[0];
+    }
+    // défausse : la dame d'abord, puis les gros piques, puis les gros cœurs, puis la plus forte carte
+    if (L.includes(QS)) return QS;
+    if (!qOut) { const big = L.filter(x => suit(x) === 'P' && rank(x) > 12); if (big.length) return hi(big); }
+    const hs = L.filter(x => suit(x) === 'H'); if (hs.length) return hi(hs);
+    return hi(L);
+  }
+  // un robot doit-il jouer ? (sa réflexion, plus l'affichage du pli précédent)
+  function due(s, now) {
+    const g = s.game;
+    if (!g || g.phase !== 'play' || !isBot(s, g.turn)) return false;
+    return now >= (g.at || 0) + BOT_MS + (g.trick.length ? 0 : g.last ? LAST_MS : 0);
+  }
+  function tick(s, now) {
+    if (!due(s, now)) return false;
+    const g = s.game;
+    play(s, g.turn, botMove(g, g.turn), now);
+    return true;
+  }
   const handPoints = (g, id) => (g.taken[id] || []).reduce((a, c) => a + penalty(c), 0);
 
   const Dame = { MINP, MAXP, DEF, LIMITS, PASS_N, SUITS, SYM, SNAME, QS, C2, REMOVED, DIRNAME,
     suit, rank, label, longName, penalty, sortHand, deck, shuffle, passDir, passTarget, nextSeat,
+    BOT_MS, LAST_MS, isBot, addBot, botPass, botMove, queenOut, due, tick,
     newRoom, join, rename: join, removePlayer, move, setSettings, ranking, player, nameOf, cfg,
     start, deal, pass, unpass, legal, trickWinner, play, whyNot, endHand, next, toLobby, winners, handPoints };
   if (typeof module !== 'undefined') module.exports = Dame;
