@@ -11,6 +11,7 @@
   const rid = n => Array.from({ length: n }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
   let myId = qs.get('id') || store.get('id', null);
   if (!myId) { myId = rid(12); store.set('id', myId); }
+  if (window.Chat) Chat.me(myId);
 
   let S = null, room = null, code = null, connected = false, pendingCreate = null;
   const ui = { tab: 'q', sheet: null, form: null, arm: null };
