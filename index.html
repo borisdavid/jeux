@@ -30,6 +30,10 @@ a.game span{color:#cfc3d6;font-size:15px}
 .pipeau{background:linear-gradient(150deg,#6a2a22,#2a1418)}
 .karaoke{background:linear-gradient(150deg,#4b1f7a,#1d1740)}
 .bac{background:linear-gradient(150deg,#2a3c7a,#141b33)}
+.dame{background:linear-gradient(150deg,#3a2c64,#141726)}
+h2.cat{font:italic 700 24px/1.1 Fraunces,Georgia,serif;margin:30px 0 12px;color:#f2c063;display:flex;align-items:center;gap:10px}
+h2.cat:first-of-type{margin-top:0}
+h2.cat small{font:600 13px/1 "DM Sans",sans-serif;color:#b7a8bf;letter-spacing:.04em}
 a:focus-visible{outline:3px solid #f2c063;outline-offset:3px}
 </style>
 </head>
@@ -37,7 +41,10 @@ a:focus-visible{outline:3px solid #f2c063;outline-offset:3px}
 <div class="wrap">
   <h1>Jeux de soirée</h1>
   <p class="sub">Un téléphone chacun, un code pour rejoindre, et c’est parti.</p>
-  <a class="game poker" href="table-poker/"><img src="table-poker/icon.svg" alt=""><div><b>Tapis</b><span>Jetons de poker virtuels : mises, pots et blindes gérés sur les téléphones, cartes réelles.</span></div></a>
+  <h2 class="cat">Jeux de cartes <small>♠ ♥ ♦ ♣</small></h2>
+  <a class="game poker" href="table-poker/"><img src="table-poker/icon.svg" alt=""><div><b>Tapis</b><span>Poker : jetons virtuels, mises, pots et blindes gérés sur les téléphones, cartes réelles ou virtuelles.</span></div></a>
+  <a class="game dame" href="dame/"><img src="dame/icon.svg" alt=""><div><b>Dame de Pique</b><span>Le jeu de plis où l’on évite les cœurs et la dame : chacun ses cartes sur son téléphone, les points comptés tout seuls.</span></div></a>
+  <h2 class="cat">Jeux d’ambiance</h2>
   <a class="game mots" href="mots/"><img src="mots/icon.svg" alt=""><div><b>Faux-Semblant</b><span>Un mot chacun, des Sosies, un Fantôme sans mot : trouvez qui fait semblant.</span></div></a>
   <a class="game quiz" href="quiz/"><img src="quiz/icon.svg" alt=""><div><b>Ça Buzze !</b><span>Quiz sur grand écran : on répond ou on buzze sur son téléphone, classement en direct.</span></div></a>
   <a class="game meninges" href="meninges/"><img src="meninges/icon.svg" alt=""><div><b>Méninges</b><span>Lettres et calcul : le mot le plus long avec le tirage, le compte le plus proche avec six plaques.</span></div></a>
