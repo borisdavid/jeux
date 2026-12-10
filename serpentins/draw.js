@@ -23,7 +23,7 @@
     this.repaint();
   };
   // largeur de trait à l'écran : jamais moins de 1,6 pixel, pour qu'on voie les traces sur un petit téléphone
-  A.lw = function (w) { return Math.max(1.6 * this.dpr, w * this.sc); };
+  A.lw = function (w) { return Math.max(2 * this.dpr, w * this.sc); };
   A.repaint = function () {
     const c = this.octx; c.clearRect(0, 0, this.off.width, this.off.height);
     this.last = [];
@@ -56,11 +56,13 @@
   A.snap = function (s) { if (this.tr.snap(s)) this.repaint(); };
   A.reset = function () { this.tr.reset(null, 0); this.msg = null; this.repaint(); };
   // position des têtes, prolongée depuis le dernier message
-  A.heads = function (now) {
+  // local : { i, d } = ma propre tête, que je prolonge un peu plus loin avec ma direction actuelle (anticipation du réseau)
+  A.heads = function (now, local) {
     const m = this.msg; if (!m) return [];
-    const dt = m.ph === 'go' ? Math.min(0.14, Math.max(0, (now - this.recv) / 1000)) : 0;
+    const age = Math.max(0, (now - this.recv) / 1000);
     return m.h.map(([x2, y2, a100, f, d], i) => {
-      let x = x2 / 2, y = y2 / 2, a = a100 / 100;
+      let x = x2 / 2, y = y2 / 2, a = a100 / 100, dt = m.ph === 'go' ? Math.min(0.2, age) : 0;
+      if (dt && local && local.i === i) { dt = Math.min(0.35, age + (local.lead || 0)); d = local.d * (f & SP.F.pagaille ? -1 : 1); }
       if (dt && !(f & SP.F.dead)) {
         const sp = m.sp * (f & SP.F.turbo ? 1.55 : 1), da = d * SP.turnRate(sp) * dt;
         const nx = x + Math.cos(a + da / 2) * sp * dt, ny = y + Math.sin(a + da / 2) * sp * dt;
@@ -77,7 +79,7 @@
     c.fillStyle = '#0d0f22'; c.fillRect(0, 0, W, H);
     if (W > 300) {
       c.fillStyle = 'rgba(255,255,255,.05)';
-      const st = 50 * sc;
+      const st = 45 * sc;
       for (let x = st; x < W; x += st) for (let y = st; y < H; y += st) c.fillRect(x - d, y - d, 2 * d, 2 * d);
     }
     c.drawImage(this.off, 0, 0);
@@ -93,16 +95,16 @@
         c.fillText(B.ico, x * sc, y * sc + r * 0.06);
       });
       // les têtes
-      const hs = this.heads(now);
+      const hs = this.heads(now, o.local);
       hs.forEach(h => {
         const col = this.cols[h.i] || '#fff', x = h.x * sc, y = h.y * sc, gros = h.f & SP.F.gros;
         // le bout de trace entre le dernier point reçu et la tête
         const arr = this.tr.p[h.i];
         if (h.pen && !h.dead && arr && arr.length >= 3 && m.ph === 'go') {
           const lx = arr[arr.length - 3] * sc / 2, ly = arr[arr.length - 2] * sc / 2;
-          if (Math.hypot(lx - x, ly - y) < 40 * sc) { c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = this.lw(gros ? SP.WIDTH * 2.6 : SP.WIDTH); c.beginPath(); c.moveTo(lx, ly); c.lineTo(x, y); c.stroke(); }
+          if (Math.hypot(lx - x, ly - y) < 60 * sc) { c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = this.lw(gros ? SP.WIDTH * 2.6 : SP.WIDTH); c.beginPath(); c.moveTo(lx, ly); c.lineTo(x, y); c.stroke(); }
         }
-        const r = Math.max(2.6 * d, (gros ? 8 : 4.5) * sc);
+        const r = Math.max(3.5 * d, (gros ? 12 : 7.5) * sc);
         if (h.dead) {
           c.strokeStyle = col; c.lineWidth = Math.max(1, 2 * sc); c.globalAlpha = 0.8;
           const k = r * 1.4; c.beginPath(); c.moveTo(x - k, y - k); c.lineTo(x + k, y + k); c.moveTo(x + k, y - k); c.lineTo(x - k, y + k); c.stroke(); c.globalAlpha = 1;

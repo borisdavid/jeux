@@ -153,8 +153,8 @@ html,body{margin:0;height:100%;background:radial-gradient(60% 40% at 10% -8%,rgb
   }
   function frame(t) {
     requestAnimationFrame(frame);
-    const W = $slot.clientWidth, H = $slot.clientHeight, w = Math.min(W, H * 1.5);
-    arena.size(w, w / 1.5);
+    const W = $slot.clientWidth, H = $slot.clientHeight, w = Math.min(W, H * C.W / C.H);
+    arena.size(w, w * C.H / C.W);
     const r = S && S.round;
     if (r) arena.setCols(r.ids.map(id => C.colOf(S, id)));
     arena.frame(t, { r: r && r.id, names: r ? r.ids.map(id => C.nameOf(S, id)) : null });

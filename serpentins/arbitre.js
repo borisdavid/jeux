@@ -1,9 +1,9 @@
 /* Serpentins ! — l'arbitre : l'appareil désigné pour la manche (la TV si elle est ouverte, sinon le téléphone de l'hôte)
    fait tourner la simulation à 60 pas/s, lit les gauche/droite des joueurs (canaux i-ID) et publie l'arène
-   ~15 fois par seconde sur le canal « sim ». À la fin, il inscrit le résultat dans la salle. */
+   20 fois par seconde sur le canal « sim ». À la fin, il inscrit le résultat dans la salle. */
 (function (root) {
   const SP = root.SP;
-  const STEP = 1000 / SP.HZ, PUB = 4; // un message tous les 4 pas
+  const STEP = 1000 / SP.HZ, PUB = 3; // un message tous les 3 pas (20 par seconde)
 
   // o : { room, dev, getS, commit(fn), local: () => ({ id, d }) | null, onMsg(msg) }
   function Arbiter(o) {
@@ -28,7 +28,7 @@
   };
   A.publish = function (ph) {
     const c = this.cur, s = c.sim, t = s.take();
-    c.seq++; c.ring.push([c.seq, t.clr ? 1 : 0, t.p]); if (c.ring.length > 10) c.ring.shift();
+    c.seq++; c.ring.push([c.seq, t.clr ? 1 : 0, t.p]); if (c.ring.length > 8) c.ring.shift();
     const msg = { r: c.id, k: c.seq, ph, t: s.t, sp: s.base, h: s.heads(this.inputs()), c: c.ring, b: s.bon.map(b => [b.id, b.k, b.x, b.y]), wl: s.walls, pts: s.pts, ev: s.ev, at: c.r.at };
     this.o.room.pub('sim', msg);
     this.o.onMsg && this.o.onMsg(msg);

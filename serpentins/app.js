@@ -192,12 +192,13 @@
     if (!slot) return;
     if (cv.parentNode !== slot) slot.appendChild(cv);
     const W = slot.clientWidth, H = slot.clientHeight;
-    const w = Math.min(W, H * 1.5), h = w / 1.5;
+    const w = Math.min(W, H * C.W / C.H), h = w * C.H / C.W;
     arena.size(w, h);
     const r = curRound();
     arena.setCols(cols());
     arena.me = r ? (solo ? 0 : r.ids.indexOf(myId)) : -1;
-    arena.frame(t, { r: r && r.id, ring: true });
+    const mine = r && arena.me >= 0 && (solo || playing()) ? { i: arena.me, d: dir, lead: solo ? 0 : 0.1 } : null;
+    arena.frame(t, { r: r && r.id, ring: true, local: mine });
     hud(r);
   }
   requestAnimationFrame(loop);
@@ -338,9 +339,9 @@
       <div class="ptop">${isSolo ? '<b class="disp" style="font-size:20px">Entraînement</b>' : `<button class="code" data-a="share" aria-label="Partager"><span class="dot ${connected ? 'on' : ''}"></span>${esc(code)}</button>`}
         <span class="grow"></span><span class="me">${sw(col)} ${isSolo ? 'toi' : esc(p.name)}${isSolo ? '' : ` · <b class="pts">${p.pts || 0}</b> pts`}</span>
         <button class="ico" data-a="${isSolo ? 'quitsolo' : 'menu'}" aria-label="${isSolo ? 'Arrêter' : 'Menu'}">${isSolo ? '✕' : '⋯'}</button></div>
-      <div class="slot" id="slot"></div>
       <div class="hud" id="hud"></div>
-      <div id="pads" class="pads"><div class="zone" data-d="-1"><span>↶</span><small>gauche</small></div><div class="zone" data-d="1"><span>↷</span><small>droite</small></div><div id="pop" class="popmsg"></div></div>
+      <div id="pads" class="field"><div class="slot" id="slot"></div><div class="zone l" data-d="-1"><span>↶</span></div><div class="zone r" data-d="1"><span>↷</span></div><div id="pop" class="popmsg"></div></div>
+      <p class="hint">Doigt sur la moitié gauche ou droite de l’écran pour tourner</p>
     </div>`;
   }
 
