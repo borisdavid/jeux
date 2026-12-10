@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pioche ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#151830;--bg2:#1f2342;--card:#2c3159;--ink:#f5f3ff;--mut:#b2b0d4;--line:rgba(245,243,255,.12);--F:#e8467c;--C:#f4c22f;--M:#22c29a;--B:#6d63e8;--X:#20223a;--gold:#f4c22f;--ok:#5fe0b5;--red:#ff5d7d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#2d2a6a 0,var(--bg) 62%) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 34vmin;gap:4vmin;height:100vh;padding:4vmin 5vmin}
+.main{display:flex;flex-direction:column;min-height:0}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.brand{display:flex;align-items:center;gap:1.4vmin;font:700 4vmin/1 Fredoka,sans-serif}
+.brand img{width:6vmin;height:6vmin;border-radius:1.4vmin}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:62%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:4.4vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.kicker{font-size:2.2vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:1.2vmin}
+.q{font:700 5vmin/1.1 Fredoka,sans-serif;margin:1vmin 0 3vmin}
+.av{width:4.4vmin;height:4.4vmin;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#151830;flex:none;font-size:2.2vmin}
+.score{list-style:none;margin:0;padding:0}
+.score li{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.4vmin}
+.pts{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:flex;flex-wrap:wrap;gap:1.4vmin}
+.p{display:flex;align-items:center;gap:1.2vmin;background:var(--bg2);border:1px solid var(--line);border-radius:5vmin;padding:.8vmin 2vmin .8vmin .8vmin;font-size:2.8vmin}
+/* joueurs */
+.seats{display:flex;flex-wrap:wrap;align-items:center;gap:1.4vmin .6vmin}
+.st{position:relative;display:flex;align-items:center;gap:1vmin;background:var(--bg2);border:1px solid var(--line);border-radius:5vmin;padding:.6vmin 1.8vmin .6vmin .6vmin;font-size:2.6vmin;font-weight:700}
+.st .cnt{font:600 3vmin/1 Fredoka,sans-serif;background:rgba(255,255,255,.1);border-radius:1.2vmin;padding:.5vmin 1vmin}
+.st.turn{background:var(--gold);color:#2a1d00;border-color:var(--gold);box-shadow:0 0 0 .7vmin rgba(244,194,47,.3)}
+.st .last{position:absolute;top:-1.6vmin;right:-.6vmin;font-size:1.6vmin;background:var(--ok);color:#06261b;padding:.2vmin 1vmin;border-radius:1vmin}
+.st .last.warn{background:var(--red);color:#fff}
+.dir{color:var(--mut);font-size:3.6vmin;font-weight:700}
+.board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:7vmin;margin:3vmin 0 2vmin;border-radius:4vmin;background:radial-gradient(80% 90% at 50% 40%,#2e3470,#1b1e3d 75%);border:1px solid var(--line);position:relative}
+.pilebox{display:flex;flex-direction:column;align-items:center;gap:1.4vmin}
+.curcol{font-weight:700;font-size:2.6vmin;padding:.6vmin 2vmin;border-radius:2vmin;color:#fff;text-transform:capitalize}
+.curcol.kF{background:var(--F)}.curcol.kC{background:var(--C);color:#2a1d00}.curcol.kM{background:var(--M);color:#03281e}.curcol.kB{background:var(--B)}
+.pend{position:absolute;right:3vmin;top:3vmin;background:var(--red);color:#fff;border-radius:2vmin;padding:1.2vmin 2vmin;font:700 5vmin/1 Fredoka,sans-serif;text-align:center}
+.pend span{display:block;font:600 1.8vmin/1.2 "DM Sans",sans-serif}
+.actline{text-align:center;font-size:3vmin;min-height:4vmin;color:#dcd9ff}
+.c{position:relative;width:20vmin;aspect-ratio:5/7.4;border-radius:1.8vmin;color:#fff;overflow:hidden;box-shadow:0 .6vmin 0 rgba(0,0,0,.35),0 1.2vmin 3vmin rgba(0,0,0,.35),inset 0 0 0 .6vmin rgba(255,255,255,.9);font-family:Fredoka,sans-serif;font-weight:700}
+.c.kF{background:var(--F)}.c.kC{background:var(--C)}.c.kM{background:var(--M)}.c.kB{background:var(--B)}.c.kX{background:var(--X)}
+.c::before{content:"";position:absolute;inset:16% 12%;border-radius:22%;transform:rotate(45deg) scale(.86);background:rgba(255,255,255,.95)}
+.c.kX::before{background:conic-gradient(var(--F) 0 25%,var(--C) 0 50%,var(--M) 0 75%,var(--B) 0)}
+.c .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:8vmin;line-height:1}
+.c .mid.two{font-size:6vmin}
+.c.kF .mid{color:var(--F)}.c.kC .mid{color:#c9900a}.c.kM .mid{color:#0f9877}.c.kB .mid{color:var(--B)}
+.c.kX .mid{color:#fff;text-shadow:0 0 .3vmin #000,0 .2vmin .6vmin #000}
+.c .cr{position:absolute;left:9%;top:5%;font-size:2.6vmin}.c .cr.b{left:auto;top:auto;right:9%;bottom:5%}
+.c.kC .cr{color:#4a3500}
+.c.back{background:#2a2e5a;box-shadow:.6vmin .6vmin 0 #0c0e20,1.2vmin 1.2vmin 0 #2a2e5a,inset 0 0 0 .6vmin rgba(255,255,255,.85)}
+.c.back::before{background:repeating-linear-gradient(45deg,var(--F) 0 1.4vmin,var(--C) 1.4vmin 2.8vmin,var(--M) 2.8vmin 4.2vmin,var(--B) 4.2vmin 5.6vmin)}
+.c.back .mid{color:#fff;text-shadow:0 .3vmin .6vmin rgba(0,0,0,.6);font-size:6vmin}
+.res{width:100%;border-collapse:collapse;font-size:2.8vmin;font-variant-numeric:tabular-nums}
+.res td{padding:1.2vmin;border-bottom:1px solid var(--line)}
+.res .h{color:var(--ok);font-weight:700;text-align:right}
+.res .t{font:700 3.6vmin/1 Fredoka,sans-serif;color:var(--gold);text-align:right}
+.mini{font-size:2vmin;color:var(--mut)}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vmin;margin:auto 0}
+.pod>div{width:24vmin;text-align:center;border-radius:2vmin 2vmin .6vmin .6vmin;padding:2vmin}
+.pod b{display:block;font:700 4vmin/1.1 Fredoka,sans-serif;margin:1vmin 0}
+.pod .p1{background:linear-gradient(#ffe07a,#e0a91a);color:#2a1d00;height:44vmin}.pod .p2{height:34vmin;background:#dcdaf5;color:#151830}.pod .p3{height:27vmin;background:#e8467c;color:#fff}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+#snd{position:fixed;right:2vmin;bottom:2vmin;background:rgba(255,255,255,.08);color:var(--mut);border:0;border-radius:3vmin;padding:1vmin 2vmin;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.85) rotate(-6deg);opacity:.2}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><div><div class="brand" style="justify-content:center"><img src="icon.svg" alt="">Pioche !</div><p class="mut" id="msg">Connexion…</p></div></div>
+<button id="snd">🔇 Activer le son</button>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.Pioche, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const COLORS = ['#f4c534', '#7fd3ff', '#ff8aa8', '#7fe0c0', '#b7aefc', '#ffb36b', '#e8e08a', '#8fe3ee', '#ffc8e0', '#c6f08a'];
+  const color = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const SHAPE = { F: '●', C: '▲', M: '■', B: '◆' };
+  const now = () => Sync.now();
+  let S = null, qr = '', room = null;
+  const nm = id => esc(C.nameOf(S, id));
+  const av = id => `<span class="av" style="background:${color(id)}">${esc(C.nameOf(S, id).slice(0, 1).toUpperCase())}</span>`;
+  const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  /* --- son (activé par un clic, exigence des navigateurs) --- */
+  let ac = null;
+  const snd = document.getElementById('snd');
+  snd.onclick = () => { if (ac) { ac.close(); ac = null; snd.textContent = '🔇 Activer le son'; } else { ac = new (window.AudioContext || window.webkitAudioContext)(); snd.textContent = '🔊 Son activé'; beep(660, .12); } };
+  function beep(f, d, type, when) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  }
+  const jingle = (fs, type) => fs.forEach((f, i) => beep(f, .2, type || 'triangle', i * .12));
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la table sur un téléphone.';
+  else room = Sync.open(code, { onState: s => { const old = S; S = s; sounds(old, s); render(); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
+
+  function sounds(a, b) {
+    const ga = a && a.game, gb = b && b.game;
+    if (!gb || !ga) return;
+    const x = gb.act;
+    if (x && (!ga.act || ga.act.at !== x.at || ga.act.t !== x.t)) {
+      if (x.t === 'play') x.victim && x.n ? jingle([392, 330, 262], 'square') : beep(520 + 40 * (gb.moves % 6), .07, 'triangle');
+      else if (x.t === 'draw') beep(300, .08, 'sine');
+      else if (x.t === 'call') jingle([660, 880]);
+      else if (x.t === 'counter') jingle([440, 330, 220], 'sawtooth');
+    }
+    if (ga.phase !== gb.phase && (gb.phase === 'score' || gb.phase === 'end')) gb.phase === 'end' ? jingle([523, 659, 784, 1047, 784, 1047]) : jingle([523, 659, 784]);
+  }
+
+  function side() {
+    const g = S.game, ps = C.ranking(S).filter(p => !g || g.order.includes(p.id));
+    return `<div class="side"><div class="brand"><img src="icon.svg" alt="">Pioche !</div>
+      <div class="codebox">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div class="code">${esc(S.code)}</div><div class="mut">Scanne pour t’asseoir</div></div>
+      ${g && g.goal ? `<div class="kicker">Scores · objectif ${g.goal}</div><ul class="score">${ps.map((p, i) => `<li><span class="mut">${i + 1}</span>${av(p.id)}<span class="grow">${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join('')}</ul>` : ''}</div>`;
+  }
+
+  function lobby() {
+    const st = C.cfg(S), n = S.players.length;
+    return `<div class="kicker">La table</div><div class="q">Scannez le QR code pour vous asseoir !</div>
+      <div class="grid">${S.players.map((p, i) => `<div class="p pop">${av(p.id)}${i + 1}. ${esc(p.name)}</div>`).join('')}</div>
+      <div style="margin-top:auto;font-size:2.6vmin" class="mut">${C.MINP} à ${C.MAXP} joueurs · ${st.deal} cartes chacun · ${st.goal ? 'premier à ' + st.goal + ' points' : 'une seule manche'}${st.stack ? ' · cumul des +2 et +4' : ''}${n < C.MINP ? ' · il faut encore un joueur ou un robot' : ''}</div>`;
+  }
+
+  const card = c => { const k = C.col(c), lb = C.label(c); return `<div class="c k${k}"><span class="cr">${lb}</span><span class="mid ${lb.length > 1 ? 'two' : ''}">${lb}</span><span class="cr b">${lb}</span></div>`; };
+
+  // la télé ne montre jamais les mains, seulement le nombre de cartes
+  function table(g) {
+    const arrow = `<span class="dir">${g.dir > 0 ? '›' : '‹'}</span>`;
+    const seats = `<div class="seats">${g.order.map(id => {
+      const n = (g.hands[id] || []).length, safe = n === 1 && !(g.one && g.one.id === id && !g.one.called);
+      return `<div class="st ${g.turn === id ? 'turn' : ''}">${av(id)}${nm(id)}<span class="cnt">${n}</span>${n === 1 ? `<span class="last ${safe ? '' : 'warn'}">${safe ? 'Dernière !' : '1 carte'}</span>` : ''}</div>`;
+    }).join(arrow)}</div>`;
+    const t = C.top(g);
+    return seats + `<div class="board"><div class="pilebox"><div class="c back"><span class="mid">P!</span></div><span class="mut">${plural(g.deck.length, 'carte')}</span></div>
+      <div class="pilebox"><div class="pop" style="display:contents">${card(t)}</div><span class="curcol k${g.color}">${SHAPE[g.color]} ${C.CNAME[g.color]}</span></div>
+      ${g.pending ? `<div class="pend">+${g.pending}<span>à piocher</span></div>` : ''}</div>
+      <div class="actline">${esc(C.actText(S, null))}${g.turn ? ' · À <b>' + nm(g.turn) + '</b> de jouer' : ''}</div>`;
+  }
+
+  function results(g) {
+    const r = g.res;
+    return `<table class="res">${C.ranking(S).filter(p => g.order.includes(p.id)).map(p => `<tr><td style="width:6vmin">${av(p.id)}</td><td>${esc(p.name)}<div class="mini">${p.id === r.w ? 'plus de cartes !' : plural((g.hands[p.id] || []).length, 'carte') + ' · ' + r.left[p.id] + ' pts en main'}</div></td><td class="h">${p.id === r.w ? '+' + r.tot : ''}</td><td class="t">${g.goal ? p.score : ''}</td></tr>`).join('')}</table>`;
+  }
+
+  function game() {
+    const g = S.game;
+    if (g.phase === 'end') {
+      if (!g.goal) return `<div class="kicker">Partie terminée</div><div class="q pop">${nm(g.res.w)} n’a plus de cartes et gagne !</div>` + results(g);
+      const ps = C.ranking(S).filter(p => g.order.includes(p.id)), w = C.winners(S);
+      return `<div class="kicker">Partie terminée · ${plural(g.hist.length, 'manche')}</div><div class="q pop">${w.map(p => esc(p.name)).join(' et ')} ${w.length > 1 ? 'remportent' : 'remporte'} la partie !</div>
+        <div class="pod">${[1, 0, 2].map(i => ps[i] ? `<div class="p${i + 1} pop"><div style="font-size:6vmin">${['🥇', '🥈', '🥉'][i]}</div><b>${esc(ps[i].name)}</b>${ps[i].score} pts</div>` : '').join('')}</div>`;
+    }
+    if (g.phase === 'score') return `<div class="kicker">Fin de la manche ${g.n + 1}</div><div class="q pop">${nm(g.res.w)} n’a plus de cartes : +${g.res.tot} points !</div>` + results(g);
+    return `<div class="kicker">Manche ${g.n + 1}${g.goal ? ' · premier à ' + g.goal + ' points' : ''}</div>` + table(g);
+  }
+
+  function render() {
+    if (!S) { document.getElementById('msg').textContent = 'Table introuvable.'; return; }
+    $.className = 'screen';
+    $.innerHTML = `<div class="main">${S.game ? game() : lobby()}</div>${side()}`;
+  }
+
+  // relais des robots si aucun téléphone ne les fait jouer
+  let botAt = 0;
+  setInterval(() => {
+    if (!S || !S.game) return;
+    const t = now();
+    if (room && C.due(S, t - 4000) && t - botAt > 3000) { botAt = t; room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (!C.tick(n, now())) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; }); }
+  }, 200);
+}
+</script>
+</body>
+</html>
