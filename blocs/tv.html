@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dégringole ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#151225;--bg2:#1f1a33;--card:#2b2545;--ink:#fff4e0;--mut:#a99fc2;--line:rgba(255,244,224,.12);--gold:#ffd166;--red:#ff6b7a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(70% 45% at 50% -8%,rgba(185,132,255,.25) 0,transparent 70%),var(--bg) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 30vmin;gap:3vmin;height:100vh;padding:3vmin 4vmin}
+.main{display:flex;flex-direction:column;min-height:0}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.brand{font:400 4vmin/1 "Lilita One",sans-serif;display:flex;gap:.4vmin}
+.brand span{display:grid;place-items:center;width:4.6vmin;height:4.6vmin;border-radius:24%;background:var(--c);color:#1b1530;transform:rotate(var(--r));font-size:3.4vmin;box-shadow:inset 0 -.5vmin 0 rgba(0,0,0,.25)}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:72%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:4.4vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.kicker{font-size:2.2vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:1.4vmin 0}
+.av{width:4.2vmin;height:4.2vmin;border-radius:30%;display:grid;place-items:center;font-weight:700;color:#1b1530;flex:none;font-size:2.2vmin}
+.score{list-style:none;margin:0;padding:0;overflow:hidden}
+.score li{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.3vmin}
+.pts{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boards{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:2vmin;align-content:center;justify-content:center}
+.bd{display:flex;flex-direction:column;align-items:center;gap:.8vmin}
+.bd .nm{display:flex;align-items:center;gap:1vmin;font-weight:700;font-size:2.4vmin;max-width:100%}
+.bd .st{font-size:1.9vmin;color:var(--mut);font-variant-numeric:tabular-nums}
+.bd.win .nm{color:var(--gold)}
+.big{font:400 9vmin/1 "Lilita One",sans-serif}
+.center{flex:1;display:grid;place-items:center;text-align:center}
+.podium{list-style:none;margin:2vmin auto;padding:0;width:min(80%,90vmin)}
+.podium li{display:flex;align-items:center;gap:2vmin;padding:1.4vmin 2vmin;border-radius:2vmin;background:var(--bg2);margin-bottom:1.2vmin;font-size:3vmin}
+.podium li:first-child{background:linear-gradient(90deg,rgba(255,209,102,.25),var(--bg2));font-size:3.8vmin}
+.podium .rk{font:400 4vmin/1 "Lilita One",sans-serif;width:5vmin;color:var(--mut)}
+.podium li:first-child .rk{color:var(--gold)}
+.cd{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:400 30vmin/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 1.4vmin 0 #2a1d05}
+#msg{position:fixed;bottom:2vmin;left:0;right:0;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app" class="screen"></div>
+<div id="cd" class="cd"></div>
+<div id="msg"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="jeu.js"></script>
+<script src="draw.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.DG, D = window.DGDraw;
+  const $ = document.getElementById('app');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const COLORS = ['#45d6c4', '#ffd166', '#b984ff', '#7bd389', '#ff6b7a', '#5aa9ff', '#ff9f43', '#ff8fc7', '#ece4d0'];
+  const color = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const av = (id, name) => `<span class="av" style="background:${color(id)}">${esc((name || '?').slice(0, 1).toUpperCase())}</span>`;
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const now = () => Sync.now();
+  const P = Sync.parseHash(location.hash);
+  const brand = `<div class="brand">${[...'DÉGRINGOLE'].map((l, i) => `<span style="--c:${D.COL[(i % 9) + 1]};--r:${[-6, 4, -3, 7, -5, 3, -7, 5, -2, 6][i]}deg">${l}</span>`).join('')}</div>`;
+  let S = null, lives = {}, room = null, qr = null, key = '';
+  if (!P) { $.innerHTML = `<div class="center" style="grid-column:1/-1"><div>${brand}<p class="big" style="font-size:4vmin;margin-top:4vmin">Ouvre cette page depuis le menu d’une salle (Écran TV).</p></div></div>`; }
+  else {
+    const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + P.key;
+    try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+    room = Sync.open(P.key, {
+      onState: s => { S = s; if (S) room.watch(S.players.map(p => p.id)); render(); },
+      onLive: (id, L) => { if (L) lives[id] = L; else delete lives[id]; },
+      onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; }
+    });
+    render();
+  }
+  function render() {
+    if (!S) { $.innerHTML = `<div class="center" style="grid-column:1/-1">Connexion à la salle ${esc(P.code)}…</div>`; key = ''; return; }
+    const r = S.round, playing = r && !r.over;
+    const k = playing ? 'play' + r.n + ':' + r.ids.join(',') : JSON.stringify([S.players, r && r.n, r && r.over]);
+    if (k === key) return; key = k;
+    const side = `<div class="side">${brand}<div class="codebox">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div class="code">${esc(S.code)}</div><div class="mut">Scanne pour jouer</div></div>
+      <div class="kicker">Manches gagnées</div><ul class="score">${C.ranking(S).map(p => `<li>${av(p.id, p.name)}<span class="grow">${esc(p.name)}</span><span class="pts">${p.wins || 0}</span></li>`).join('')}</ul></div>`;
+    let main;
+    if (playing) main = `<div class="kicker">Manche ${r.n} · ${r.ids.length} joueur${r.ids.length > 1 ? 's' : ''}</div><div class="boards" id="boards">${r.ids.map(id => `<div class="bd" data-id="${id}"><div class="nm">${av(id, C.nameOf(S, id))}<span class="grow">${esc(C.nameOf(S, id))}</span></div><canvas></canvas><div class="st"></div></div>`).join('')}</div>`;
+    else if (r && r.over) main = `<div class="kicker">Manche ${r.n} terminée</div><div class="center"><div style="width:100%"><div class="big">${r.ids.length > 1 && r.rank[0] ? esc(C.nameOf(S, r.rank[0])) + ' gagne !' : 'Partie terminée'}</div>
+      <ol class="podium">${r.rank.map((id, i) => { const st = (r.stats || {})[id] || {}; return `<li><span class="rk">${i + 1}</span>${av(id, C.nameOf(S, id))}<span class="grow">${esc(C.nameOf(S, id))}</span><span class="mut">${fmt(st.sc || 0)} pts · ${st.l || 0} lignes · ${st.s || 0} envoyées</span></li>`; }).join('')}</ol>
+      <p class="mut">La prochaine manche se lance depuis le téléphone de ${esc(C.nameOf(S, S.hostId))}.</p></div></div>`;
+    else main = `<div class="center"><div><div class="big" style="margin-bottom:3vmin">Les blocs vont dégringoler…</div><p style="font-size:3vmin" class="mut">Scannez le QR code pour rejoindre la salle ${esc(S.code)}.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:1.4vmin;justify-content:center;margin-top:3vmin">${S.players.map(p => `<span style="display:flex;align-items:center;gap:1vmin;background:var(--bg2);border-radius:5vmin;padding:.8vmin 2vmin .8vmin .8vmin;font-size:2.8vmin">${av(p.id, p.name)}${esc(p.name)}</span>`).join('')}</div></div></div>`;
+    $.innerHTML = `<div class="main">${main}</div>${side}`;
+  }
+  // dessin des plateaux, en continu
+  function frame() {
+    requestAnimationFrame(frame);
+    const cdEl = document.getElementById('cd');
+    const r = S && S.round;
+    if (!r || r.over) { cdEl.textContent = ''; return; }
+    const left = r.at - now(); cdEl.textContent = left > 0 ? Math.ceil(left / 1000) : '';
+    const box = document.getElementById('boards'); if (!box) return;
+    const n = r.ids.length, W = box.clientWidth, H = box.clientHeight;
+    // la plus grande taille de case qui fait tenir tous les plateaux
+    let best = 4;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols), gap = innerHeight * 0.02;
+      const s = Math.floor(Math.min((W - gap * (cols - 1)) / cols / (C.W + 0.5), ((H - gap * (rows - 1)) / rows - innerHeight * 0.07) / (C.H + 0.5)));
+      best = Math.max(best, s);
+    }
+    box.querySelectorAll('.bd').forEach(el => {
+      const id = el.dataset.id, L = lives[id], ok = L && L.n === r.n;
+      const dead = ok ? !!L.dead || now() - L.ts > C.STALE : false;
+      const cv = el.querySelector('canvas'), c = D.fit(cv, C.W * best + 8, C.H * best + 4);
+      D.board(c, 6, 2, best, C.decode(ok ? L.b : ''), { dim: dead });
+      if (ok && L.inc) { const h = Math.min(C.H * best, L.inc * best); c.fillStyle = '#ff6b7a'; c.fillRect(0, C.H * best + 2 - h, 3, h); }
+      if (dead) { c.fillStyle = '#fff4e0'; c.font = `400 ${best * 2.2}px "Lilita One",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('K.O.', 6 + C.W * best / 2, 2 + C.H * best / 2); }
+      const st = el.querySelector('.st'), txt = ok ? `${fmt(L.sc || 0)} pts · ${L.l || 0} lignes · ${L.s || 0} envoyées` : 'en attente…';
+      if (st.textContent !== txt) st.textContent = txt;
+      el.style.opacity = dead ? .75 : 1;
+    });
+  }
+  requestAnimationFrame(frame);
+  // la TV peut aussi clore la manche si les téléphones ne le font pas
+  let tried = 0;
+  setInterval(() => {
+    if (!S || !S.round || S.round.over || !room) return;
+    const t = now();
+    if (C.due(S, lives, t - 3000) && t - tried > 3000) {
+      tried = t;
+      room.commit(cur => { const next = JSON.parse(JSON.stringify(cur)); if (!C.finish(next, lives, now())) throw { silent: true }; next.v = cur.v + 1; next.ts = Date.now(); return next; });
+    }
+  }, 700);
+  window.__tv = { get state() { return S; }, get lives() { return lives; } };
+}
+</script>
+</body>
+</html>
