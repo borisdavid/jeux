@@ -9,6 +9,7 @@
   };
   let myId = qs.get('id') || store.get('id', null);
   if (!myId) { myId = Array.from({ length: 12 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join(''); store.set('id', myId); }
+  if (window.Chat) Chat.me(myId);
 
   let S = null, room = null, code = null, connected = false, pendingCreate = null, pendingName = null;
   const ui = { sheet: null, rk: '', draft: [], sent: '', saveT: 0, flushed: false };
