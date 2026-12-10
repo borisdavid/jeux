@@ -85,4 +85,10 @@ t('cible : un adversaire en vie', () => {
   const T = s.round.at + 1000; const lives = { a: { n: 1, ts: T }, b: { n: 1, ts: T, dead: T }, c: { n: 1, ts: T } };
   for (let i = 0; i < 10; i++) assert.strictEqual(DG.target(s, lives, 'a', T), 'c');
 });
+t('option : seulement les pièces de quatre cubes', () => {
+  const g = new DG.Game({ seed: 11, four: true });
+  for (let i = 0; i < 60; i++) { g.queue.slice(0, 7).forEach(p => assert.ok(p <= 7)); g.drop(); if (g.over) break; }
+  const s = DG.newRoom('ABCD', 'a', 'A', 0); DG.setSettings(s, { four: 'true' }); DG.startRound(s, 0); assert.strictEqual(s.round.four, true);
+  const g9 = new DG.Game({ seed: 11 }); assert.ok([g9.cur.t, ...g9.queue.slice(0, 8)].some(p => p > 7));
+});
 console.log(n + ' tests ok');

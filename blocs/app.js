@@ -112,7 +112,7 @@
     if (!r || r.over || !r.ids.includes(myId)) { if (G && (!r || r.n !== G.n)) G = null; return; }
     if (G && G.n === r.n) return;
     const L = lives[myId];
-    G = { n: r.n, game: new C.Game({ seed: r.seed, gseed: (r.seed ^ hash(myId)) >>> 0, level: r.lvl, rush: r.ids.length > 1 }), got: {}, out: {}, dead: 0, last: null, pub: 0, sig: '' };
+    G = { n: r.n, game: new C.Game({ seed: r.seed, gseed: (r.seed ^ hash(myId)) >>> 0, level: r.lvl, four: !!r.four, rush: r.ids.length > 1 }), got: {}, out: {}, dead: 0, last: null, pub: 0, sig: '' };
     // revenu sur la page en pleine manche : on ne peut pas reprendre, on compte K.O.
     if ((L && L.n === r.n) || now() > r.at + 3000) { G.dead = (L && L.dead) || now(); G.game.over = true; G.late = true; publish(true); }
     Object.keys(lives).forEach(id => { const o = lives[id]; if (o && o.n === r.n && o.out && o.out[myId]) G.got[id] = o.out[myId]; });
@@ -361,7 +361,9 @@
       <div class="panel"><label for="nm">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille">
         <div style="margin-top:14px"><button class="btn-main" data-a="create">Créer une salle</button></div></div>
       <div class="panel"><label for="jc">Code de la salle</label><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:700"><button data-a="join" style="flex:none">Rejoindre</button></div></div>
-      <div class="row"><button class="btn-soft" data-a="solo">S’entraîner seul</button><button class="btn-line" data-a="rules">Les règles</button></div>
+      <div class="panel"><label style="margin-top:0">Pièces pour l’entraînement</label><div class="chips">${[['false', 'Les 9 pièces'], ['true', 'Seulement à 4 cubes']].map(([v, l]) => `<button class="chip ${String(!!store.get('four', false)) === v ? 'on' : ''}" data-a="four" data-v="${v}">${l}</button>`).join('')}</div>
+        <div style="margin-top:12px"><button class="btn-soft" data-a="solo">S’entraîner seul</button></div></div>
+      <div class="row"><button class="btn-line" data-a="rules">Les règles</button></div>
       <p class="mut small" style="text-align:center;margin-top:22px">${C.MINP} à ${C.MAXP} joueurs · un téléphone chacun · écran TV facultatif${best ? `<br>Ton record en solo : <b class="pts">${fmt(best)}</b>` : ''}</p></div>`;
   }
 
@@ -385,7 +387,9 @@
         ${played ? `<span class="pts" title="manches gagnées">${p.wins || 0} 🏆</span>` : ''}
         ${isHost() && p.id !== myId ? `<button class="btn-small ico" data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}" style="background:none;color:var(--mut)">×</button>` : ''}</li>`).join('')}</ul>
       <div class="panel"><div class="kicker">Vitesse de départ</div><div class="chips">${C.LVLS.map(([v, l]) => chip('lvl', v, st.lvl, l)).join('')}</div>
-        <p class="mut small" style="margin:8px 0 0">Ça accélère toutes les 8 lignes, et toutes les 35 secondes à plusieurs.</p></div>
+        <p class="mut small" style="margin:8px 0 0">Ça accélère toutes les 8 lignes, et toutes les 35 secondes à plusieurs.</p>
+        <div class="kicker" style="margin-top:16px">Pièces</div><div class="chips">${chip('four', 'false', !!st.four, 'Les 9 pièces')}${chip('four', 'true', !!st.four, 'Seulement à 4 cubes')}</div>
+        <p class="mut small" style="margin:8px 0 0">${st.four ? 'Les 7 pièces de quatre cubes, sans le bâtonnet ni le coin.' : 'Les 7 pièces de quatre cubes, plus le bâtonnet et le coin (trois cubes).'}</p></div>
       ${isHost() ? `<button class="btn-main" data-a="start">${played ? 'Manche suivante' : n > 1 ? 'Lancer la manche' : 'Jouer (seul pour l’instant)'}</button>`
         : `<p class="mut" style="text-align:center">${nm(S.hostId)} lance la manche.</p>`}
       ${played ? '<div class="row" style="margin-top:10px"><button class="btn-soft" data-a="share">Inviter</button><button class="btn-soft" data-a="tv">Écran TV</button></div>' : ''}`;
@@ -430,7 +434,7 @@
     if (s.k === 'rules') return `<h2>Comment on joue</h2><div class="rules">
       <p>Des blocs tombent sur ton plateau. Pose-les pour remplir des <b>lignes complètes</b> : elles disparaissent. Si ta pile dépasse le haut, tu es <b>K.O.</b></p>
       <p><b>Les gestes.</b> Glisse le doigt à gauche ou à droite pour déplacer la pièce, <b>touche</b> l’écran pour la tourner, glisse vers le bas pour la faire descendre, <b>lance</b> vers le bas pour la lâcher d’un coup, et vers le haut pour la mettre en <b>réserve</b>. Les boutons du bas font pareil.</p>
-      <p><b>Les pièces.</b> Neuf formes : sept de quatre cubes et deux petites de trois (le bâtonnet et le coin), bien pratiques pour boucher les trous.</p>
+      <p><b>Les pièces.</b> Neuf formes : sept de quatre cubes et deux petites de trois (le bâtonnet et le coin), bien pratiques pour boucher les trous. On peut jouer seulement avec celles de quatre cubes (réglage « Pièces »).</p>
       <p><b>À plusieurs.</b> Tout le monde reçoit les mêmes pièces. Effacer 2 lignes d’un coup en envoie 1 à un adversaire, 3 lignes en envoient 2, 4 lignes en envoient 4. Les séries (des lignes à plusieurs poses de suite) en ajoutent, et un plateau vidé en entier envoie 4 lignes de plus.</p>
       <p><b>Les lignes reçues</b> s’annoncent en rouge à gauche du plateau et montent par le bas, avec un trou, à ta prochaine pose sans ligne. Efface des lignes avant : ça les annule.</p>
       <p><b>Le dernier debout</b> gagne la manche. Ça accélère avec le temps, pour que ça finisse !</p></div>
@@ -462,7 +466,7 @@
     try { await navigator.clipboard.writeText(url); toast('Lien copié !'); } catch (e) { toast(url); }
   }
   function confirmThen(title, text, fn, ok) { ui.sheet = { k: 'confirm', title, text, ok }; ui.confirmFn = fn; render(); }
-  function startSolo() { solo = { id: Date.now(), game: new C.Game({ seed: (Math.random() * 2 ** 31) >>> 0, level: 1 }), koAt: 0 }; ui.sheet = null; render(); keepAwake(); }
+  function startSolo() { solo = { id: Date.now(), game: new C.Game({ seed: (Math.random() * 2 ** 31) >>> 0, level: 1, four: !!store.get('four', false) }), koAt: 0 }; ui.sheet = null; render(); keepAwake(); }
 
   /* ---------- Actions ---------- */
   // boutons du bas : réagissent dès l'appui
@@ -508,6 +512,7 @@
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => C.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Ses victoires sont perdues.', () => commit(s => C.removePlayer(s, id)), 'Retirer'); break; }
+      case 'four': { const v = el.dataset.v; if (!code) { const n = val('nm').trim(); if (n) store.set('name', n); store.set('four', v === 'true'); render(); break; } commit(s => C.setSettings(s, { four: v })); break; }
       case 'lvl': { const v = el.dataset.v; commit(s => C.setSettings(s, { lvl: v })); break; }
       case 'start': commit((s, n) => C.startRound(s, n)); break;
       case 'stopask': confirmThen('Arrêter la manche ?', 'Personne ne gagne cette manche.', () => commit(s => { if (!s.round || s.round.over) return false; C.toLobby(s); }), 'Arrêter'); break;
