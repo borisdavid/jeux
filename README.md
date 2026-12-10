@@ -11,7 +11,7 @@ Neuf applis web gratuites, sans installation : chacun ouvre le lien sur son tél
 | **Dans la Confidence** · mot secret à deviner et Complice à démasquer | https://borisdavid.github.io/jeux/confidence/ | `confidence/tv.html#CODE` (bouton « Écran TV ») | [docs/confidence.md](docs/confidence.md) |
 | **C’est du Pipeau !** · réponses chiffrées et menteur caché | https://borisdavid.github.io/jeux/pipeau/ | `pipeau/tv.html#CODE` (bouton « Écran TV ») | [docs/pipeau.md](docs/pipeau.md) |
 | **Au Micro !** · organiser une soirée karaoké (playlist partagée, vidéos YouTube) | https://borisdavid.github.io/jeux/karaoke/ | `karaoke/tv.html#CODE` (menu ⋯ › « Ouvrir l’écran TV ») | [docs/karaoke.md](docs/karaoke.md) |
-| **Dame de Pique** · jeu de plis (cœurs et dame de pique), cartes virtuelles | https://borisdavid.github.io/jeux/dame/ | `dame/tv.html#CODE` (bouton « Écran TV ») | [docs/dame.md](docs/dame.md) |
+| **Dame de Pique** · jeu de plis (cœurs et dame de pique), cartes virtuelles, robots pour compléter la table | https://borisdavid.github.io/jeux/dame/ | `dame/tv.html#CODE` (bouton « Écran TV ») | [docs/dame.md](docs/dame.md) |
 | **Tac au Bac !** · petit bac éclair (lettre, catégories, Stop !) | https://borisdavid.github.io/jeux/bac/ | `bac/tv.html#CODE` (bouton « Écran TV ») | [docs/bac.md](docs/bac.md) |
 
 Page d’accueil avec tous les jeux, rangés en « Jeux de cartes » (Tapis, Dame de Pique) et « Jeux d’ambiance » : https://borisdavid.github.io/jeux/ (les anciens liens de table `jeux/#CODE` redirigent vers `table-poker/`).

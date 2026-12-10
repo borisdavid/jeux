@@ -16,6 +16,16 @@ De 3 à 6 joueurs (idéal à 4), un téléphone chacun, sans vraies cartes : cha
 - **Fin :** quand un joueur atteint 50, 75 ou 100 points (réglage, 100 par défaut) à la fin d’une donne. Le plus petit score gagne (égalité possible).
 - **À 3, 5 ou 6 joueurs :** on retire 2♦ (à 3), 2♦ 2♠ (à 5), 2♦ 2♠ 3♦ 3♠ (à 6) pour que tout le monde ait autant de cartes ; le passage alterne gauche, droite, sans passage.
 
+## Robots
+
+Il manque du monde ? L’hôte touche « 🤖 Ajouter un robot » à la table (Gaston, Lulu, Hector, Mimi, Firmin, Zaza ; × pour en retirer un). On peut jouer seul contre 2 à 5 robots, ou compléter une table de 2 ou 3 amis.
+
+- Les robots passent leurs cartes tout de suite (la dame et les gros piques mal protégés, les gros cœurs, de quoi vider une couleur courte).
+- Ils jouent à leur tour, après une petite pause (0,9 s, plus le temps d’afficher le pli ramassé) : petite entame, ils passent juste sous la carte maîtresse, refilent la dame à qui a mis le roi ou l’as de pique, et se défaussent d’abord de la dame, des gros piques puis des gros cœurs. Ils ne tentent pas le grand chelem.
+- Ce sont les téléphones qui les font jouer : celui de l’hôte, sinon un autre joueur après 2,5 s, sinon l’écran TV. Il faut donc au moins un téléphone (ou la télé) ouvert sur la table.
+- Ils ne trichent pas : ils ne regardent que leur main, le pli en cours et les cartes déjà ramassées.
+- En test, sur 200 donnes contre trois joueurs qui jouent au hasard, un robot prend en moyenne 1 point par donne, contre 8 à 9 pour les autres.
+
 ## Sur le téléphone
 
 - La table est vue depuis sa place (soi en bas), dans l’ordre du jeu : le joueur suivant est à gauche. L’hôte range les places avec les flèches ↑ pour suivre la vraie table.
