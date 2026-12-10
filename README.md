@@ -19,8 +19,9 @@ Quinze applis web gratuites, sans installation : chacun ouvre le lien sur son t�
 | **Gauche ou Droite ?** · un thème, chacun vote « de gauche » ou « de droite », on découvre la proportion | https://borisdavid.github.io/jeux/gauche-droite/ | `gauche-droite/tv.html#CODE` (bouton « Écran TV ») | [docs/gauche-droite.md](docs/gauche-droite.md) |
 | **Dégringole !** · blocs qui tombent en multijoueur, les lignes effacées partent chez les autres | https://borisdavid.github.io/jeux/blocs/ | `blocs/tv.html#CODE` (bouton « Écran TV ») | [docs/degringole.md](docs/degringole.md) |
 | **Serpentins !** · chacun dirige un serpentin qui laisse sa trace (gauche / droite), le dernier en piste gagne, bonus facultatifs | https://borisdavid.github.io/jeux/serpentins/ | `serpentins/tv.html#CODE` (bouton « Écran TV », conseillé) | [docs/serpentins.md](docs/serpentins.md) |
+| **Angle Mort** · match à mort vu du dessus, on ne voit que dans son cône de vision (les murs cachent), 4 cartes, 5 armes, robots | https://borisdavid.github.io/jeux/angle-mort/ | `angle-mort/tv.html#CODE` (bouton « Écran TV », facultatif) | [docs/angle-mort.md](docs/angle-mort.md) |
 
-Page d’accueil avec tous les jeux, rangés en « Jeux de cartes » (Tapis, Dame de Pique, Président, Ploum, Pioche !), « Jeux d’ambiance » et « Jeux d’arcade » (Dégringole !, Serpentins !) : https://borisdavid.github.io/jeux/ (les anciens liens de table `jeux/#CODE` redirigent vers `table-poker/`).
+Page d’accueil avec tous les jeux, rangés en « Jeux de cartes » (Tapis, Dame de Pique, Président, Ploum, Pioche !), « Jeux d’ambiance » et « Jeux d’arcade » (Dégringole !, Serpentins !, Angle Mort) : https://borisdavid.github.io/jeux/ (les anciens liens de table `jeux/#CODE` redirigent vers `table-poker/`).
 
 Dans toutes les apps, une fois dans une partie, le bouton rond 💬 ouvre la **discussion** de la partie (messages texte + réactions rapides en smileys, visibles sur tous les téléphones et sur l’écran TV) : voir [docs/chat.md](docs/chat.md).
 
@@ -28,7 +29,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
 
 ## Technique
 
-- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, Firebase, MQTT, QR code).
+- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, Firebase, MQTT, QR code).
 - Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
 - Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
   - Tapis : `rooms/CODE` (ou `CODE~empreinte` pour une table avec mot de passe)
@@ -46,5 +47,6 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - Gauche ou Droite ? : `rooms/gd-CODE`
   - Dégringole ! : `rooms/blocs-CODE` (salle) et `rooms/blocs-CODE-j-ID` (plateau en direct de chaque joueur)
   - Serpentins ! : `rooms/serp-CODE` (salle) et `rooms/serp-CODE-c-NOM` (canaux en direct : `sim`, `i-ID`, `tv`, `need`, `snap`)
+  - Angle Mort : `rooms/am-CODE` (salle) et `rooms/am-CODE-c-NOM` (canaux en direct : `sim`, `i-ID`, `tv`)
   - Discussion (toutes les apps, `chat.js` à la racine) : la clé de la partie suivie de `-chat`, par ex. `rooms/quiz-CODE-chat`, `rooms/CODE-chat` pour Tapis
-- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/bac.test.js` (Tac au Bac !) `node tests/dame.test.js` (Dame de Pique) `node tests/president.test.js` (Président) `node tests/ploum.test.js` (Ploum) `node tests/pioche.test.js` (Pioche !) `node tests/gauche-droite.test.js` (Gauche ou Droite ?) `node tests/blocs.test.js` (Dégringole !) et `node tests/serpentins.test.js` (Serpentins !).
+- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/bac.test.js` (Tac au Bac !) `node tests/dame.test.js` (Dame de Pique) `node tests/president.test.js` (Président) `node tests/ploum.test.js` (Ploum) `node tests/pioche.test.js` (Pioche !) `node tests/gauche-droite.test.js` (Gauche ou Droite ?) `node tests/blocs.test.js` (Dégringole !) `node tests/serpentins.test.js` (Serpentins !) et `node tests/angle-mort.test.js` (Angle Mort).
