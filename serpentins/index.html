@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Serpentins ! · à plusieurs, chacun sa trace</title>
+<meta name="description" content="Jeu d'arcade à plusieurs : chacun dirige un serpentin qui laisse sa trace, on tourne à gauche ou à droite sur son téléphone, le dernier en piste gagne. L'arène s'affiche sur la TV.">
+<meta name="theme-color" content="#0d0f22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE: une fin de soirée de fête foraine : « Touché ! », « Dernier en piste ! », « Coup d'éponge »
+   IDEA: des serpentins de papier lancés sur une nappe sombre ; chaque joueur est une couleur de bonbon fluo, la trace est un ruban
+   COLOUR and TYPE: encre de nuit, six couleurs de serpentins (framboise, citron, menthe, violette, pomme, mandarine…), crème pour le texte ; Bungee (enseigne de fête foraine) pour les titres, DM Sans pour le reste */
+:root{--bg:#0d0f22;--bg2:#171a35;--card:#242848;--ink:#fbf3e4;--mut:#a3a6c9;--line:rgba(251,243,228,.12);--gold:#ffd23f;--red:#ff4f8b;--mint:#33e1cf;--me:#ffd23f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 30px);background:radial-gradient(70% 38% at 15% -6%,rgba(255,79,139,.2) 0,transparent 70%),radial-gradient(60% 36% at 95% 0,rgba(51,225,207,.16) 0,transparent 70%),var(--bg);background-attachment:fixed}
+body.playing{overflow:hidden;padding:0;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:700;background:var(--card)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45}
+.btn-main{background:var(--gold);color:#2a2003;width:100%;font-size:18px;box-shadow:0 5px 0 #b38f12}
+.btn-main:active{transform:translateY(3px);box-shadow:0 2px 0 #b38f12}
+.btn-soft{background:var(--card);width:100%}
+.btn-line{background:none;border:1px solid var(--line);width:100%}
+.btn-small{min-height:42px;padding:0 10px;font-size:14px;border-radius:10px}
+input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#080a18;padding:0 14px;font-size:17px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.disp,h1{font-family:Bungee,system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:30px;line-height:1.1;margin:0}
+h2{font-size:22px;margin:24px 0 10px;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mut{color:var(--mut)}.small{font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+.code{font:700 20px/1 "DM Sans",sans-serif;letter-spacing:.14em;background:none;padding:0 4px;min-height:44px;display:flex;align-items:center;gap:8px;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}.dot.on{background:#7be05a}
+.grow{flex:1}
+.ico{width:46px;min-height:46px;padding:0;display:grid;place-items:center;font-size:20px;flex:none}
+.hero{padding:calc(env(safe-area-inset-top) + 34px) 0 6px;text-align:center}
+.hero p{margin:14px 0 0;color:var(--mut)}
+.logo .wiggle{width:min(86vw,360px);height:auto;display:block;margin:0 auto -6px}
+.logo .word{font:400 min(12vw,52px)/1 Bungee,sans-serif;background:linear-gradient(90deg,#ff4f8b,#ffd23f 50%,#33e1cf);-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-3deg)}
+.logo .word span{margin-left:.1em}
+@media (prefers-reduced-motion:no-preference){.wiggle path{stroke-dashoffset:480;animation:draw 1.4s cubic-bezier(.4,.1,.3,1) forwards}@keyframes draw{to{stroke-dashoffset:0}}.wiggle circle{animation:pop .4s 1.2s backwards}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.sw{width:26px;height:12px;border-radius:6px;background:#888;flex:none;display:inline-block;box-shadow:0 0 10px currentColor}
+.swb{background:none;padding:6px;min-height:40px;border-radius:10px;border:1px dashed var(--line)}
+.pts{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.gain{font-weight:700;color:var(--mint);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--mut);white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;border-radius:21px;padding:0 15px;background:var(--card);font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg)}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:6px 0 10px}
+.qr{display:block;margin:8px auto;width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.result{text-align:center;margin:10px 0 8px}
+.podium .rk{font:400 22px/1 Bungee,sans-serif;width:26px;text-align:center;color:var(--mut)}
+.podium li:first-child .rk{color:var(--gold)}
+.crown{font-size:44px}
+.next{text-align:center;color:var(--gold);font-weight:700;margin:8px 0 0;min-height:1.4em}
+.slot{width:100%;aspect-ratio:3/2;display:grid;place-items:center}
+.slot canvas{display:block;border-radius:10px}
+.small-slot{max-width:420px;margin:0 auto}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.colb{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:var(--card);text-transform:capitalize}
+.colb span{width:30px;height:14px;border-radius:7px;background:var(--c);box-shadow:0 0 12px var(--c)}
+.colb small{margin-left:auto;font-weight:500;color:var(--mut);text-transform:none;font-size:12px}
+.colb.on{outline:2px solid var(--c)}
+/* l'écran de jeu */
+.play{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 4px) 8px calc(env(safe-area-inset-bottom) + 8px);user-select:none;-webkit-user-select:none;gap:6px}
+.ptop{display:flex;align-items:center;gap:8px;min-height:46px}
+.me{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;overflow:hidden}
+.play .slot{aspect-ratio:auto;flex:0 1 auto;height:min(calc((100vw - 16px) / 1.5),42dvh)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px;padding:0 4px;font-size:15px}
+.hud .cd{font:400 30px/1 Bungee,sans-serif;color:var(--gold)}
+.pads{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;touch-action:none;position:relative;min-height:140px}
+.zone{border-radius:22px;background:var(--bg2);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .08s,border-color .08s}
+.zone span{font-size:58px;line-height:1;color:var(--me)}
+.zone small{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);font-weight:700}
+.zone.on{background:color-mix(in srgb,var(--me) 22%,var(--bg2));border-color:var(--me)}
+.popmsg{position:absolute;left:50%;top:22%;transform:translate(-50%,0) scale(.9);font:400 24px/1.1 Bungee,sans-serif;color:var(--gold);text-shadow:0 3px 0 #2a2003,0 0 18px rgba(0,0,0,.6);opacity:0;pointer-events:none;text-align:center;width:90%;transition:opacity .2s,transform .2s}
+.popmsg small{display:block;font:700 15px/1.3 "DM Sans",sans-serif;color:var(--ink);margin-top:6px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.popmsg.show{opacity:1;transform:translate(-50%,-10px) scale(1)}
+.popmsg.warn{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}
+.sheet h2{margin-top:4px}
+.stack>*+*{margin-top:10px}
+.rules p{margin:8px 0}.rules ul{padding-left:4px;list-style:none}.rules li{margin:4px 0}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.9);opacity:.3}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="jeu.js"></script>
+<script src="draw.js"></script>
+<script src="arbitre.js"></script>
+<script src="../qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
