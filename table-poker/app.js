@@ -10,6 +10,7 @@
   };
   let myId = store.get('id', null);
   if (!myId) { myId = Array.from({ length: 12 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join(''); store.set('id', myId); }
+  if (window.Chat) Chat.me(myId);
 
   let S = null;            // état de la table
   let code = null, connected = false, pendingCreate = null, pendingName = null;
@@ -738,7 +739,7 @@
       const id = ui.sheet.id, v = document.getElementById('pst').value; ui.sheet = null; commit(s => E.setStack(s, id, v));
     } else if (f.id === 'fk') {
       const target = ui.sheet.id, pin = document.getElementById('pin').value;
-      commit(s => E.reclaim(s, myId, target, pin)).then(ok => { if (ok) { myId = target; store.set('id', myId); window.__tapis.myId = myId; ui.sheet = null; toast('Place récupérée !'); render(); } });
+      commit(s => E.reclaim(s, myId, target, pin)).then(ok => { if (ok) { myId = target; store.set('id', myId); window.__tapis.myId = myId; if (window.Chat) Chat.me(myId); ui.sheet = null; toast('Place récupérée !'); render(); } });
     } else if (f.id === 'fr') {
       const n = document.getElementById('rn').value.trim(); if (!n) return; store.set('name', n); ui.sheet = null; commit(s => E.addPlayer(s, myId, n));
     }
