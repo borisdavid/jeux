@@ -158,7 +158,7 @@
     document.querySelectorAll('[data-until]').forEach(el => {
       const until = +el.dataset.until, span = +el.dataset.span, left = Math.max(0, until - t);
       if (el.tagName === 'I') { el.style.width = Math.min(100, 100 * left / span) + '%'; el.parentNode.classList.toggle('low', left < 15000); }
-      else el.textContent = el.dataset.fmt === 'mm' ? mmss(left) : Math.max(1, Math.ceil(left / 1000));
+      else { el.textContent = el.dataset.fmt === 'mm' ? mmss(left) : Math.max(1, Math.ceil(left / 1000)); if (el.classList.contains('tclock')) el.classList.toggle('low', left < 15000); }
     });
   }
 
@@ -177,11 +177,13 @@
     updStop();
   }
 
+  const live = () => { const g = S && S.game, t = now(); return !!g && g.phase === 'write' && t >= g.start && t < g.end; };
   function topbar() {
     const me = S && C.player(S, myId);
     return `<div class="top"><button class="code" data-a="share" aria-label="Partager la partie"><span class="dot ${connected ? 'on' : ''}"></span>${esc(code)}</button><span class="grow"></span>
-      ${S && S.game && me ? `<span class="pts">${me.score} pts</span>` : ''}
-      <button class="ico" data-a="rules" aria-label="Règles">?</button><button class="ico" data-a="menu" aria-label="Menu">⋯</button></div>`;
+      ${S && S.game && me ? (live() ? `<span class="mini">${esc(S.game.letter)}</span><span class="tclock" data-until="${S.game.end}" data-fmt="mm">${mmss(S.game.end - now())}</span>` : `<span class="pts">${me.score} pts</span>`) : ''}
+      <button class="ico" data-a="rules" aria-label="Règles">?</button><button class="ico" data-a="menu" aria-label="Menu">⋯</button>
+      ${live() ? `<div class="tbar"><i data-until="${S.game.end}" data-span="${S.game.t * 1000}" style="width:${Math.max(0, Math.min(100, 100 * (S.game.end - now()) / (S.game.t * 1000)))}%"></i></div>` : ''}</div>`;
   }
 
   function home() {
@@ -260,7 +262,7 @@
     h += stopBanner(g);
     h += `<div class="sheetp" data-form>${g.list.map((c, i) => `<label class="field"><span class="cat">${esc(c)}<span class="bad" data-hint="${i}">${hint(g, ui.draft[i])}</span></span>
       <input data-ci="${i}" value="${esc(ui.draft[i])}" maxlength="${C.MAXLEN}" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="${i + 1 < g.list.length ? 'next' : 'done'}" placeholder="${esc(g.letter)}…" ${before || over ? 'disabled' : ''}></label>`).join('')}</div>`;
-    h += `<div style="margin-top:18px"><button class="btn-stop" data-a="stop" ${over || before ? 'disabled' : ''}>Stop !</button></div>`;
+    h += `<div class="stopdock"><button class="btn-stop" data-a="stop" ${over || before ? 'disabled' : ''}>Stop !</button></div>`;
     h += `<div class="mut small" style="text-align:center;margin-top:10px" data-prog>${progress(g)}</div>`;
     return h;
   }
