@@ -167,6 +167,26 @@ assert.throws(() => C.start(mk(1), 0, rnd), /au moins 2/);
   assert.ok(t.game.list.filter(c => K.classique.includes(c)).length >= 5);
 }
 
+// doublons indiqués à la main, bonus « seul·e » désactivable
+{
+  const s = mk(4); C.setSettings(s, { alone: false });
+  assert.strictEqual(s.settings.alone, false);
+  C.start(s, 0, rnd);
+  const g = s.game; g.letter = 'P'; g.list = ['Pokémon', 'Pays'];
+  C.write(s, 'p0', ['Pikachu', 'Pérou'], g.start); C.write(s, 'p1', ['Pikatchu', ''], g.start);
+  C.write(s, 'p2', ['Psykokwak', ''], g.start); C.write(s, 'p3', ['Pikachou', ''], g.start);
+  C.toCheck(s, g.start);
+  assert.throws(() => C.link(s, 'p0', 1, 'p0', 'p1', true), /même catégorie/);
+  C.link(s, 'p2', 0, 'p0', 'p1', true); C.link(s, 'p0', 0, 'p3', 'p1', true); // p0 ~ p1 ~ p3 (en chaîne)
+  C.link(s, 'p2', 0, 'p2', 'p3', true); C.link(s, 'p2', 0, 'p3', 'p2', false); // lié puis délié
+  assert.ok(C.linked(g, 0, 'p1', 'p0') && !C.linked(g, 0, 'p2', 'p3'));
+  assert.deepStrictEqual(C.groups(s, 0, C.valid(s, 0)).p0.sort(), ['p1', 'p3']);
+  C.reveal(s, 0);
+  assert.deepStrictEqual(g.res.pts, { p0: 15, p1: 5, p2: 10, p3: 5 }); // Pérou seul : 10 sans le bonus
+  assert.strictEqual(g.res.cells['1|p0'].st, 'unique');
+  const t = mk(2); C.start(t, 0, rnd); assert.strictEqual(t.game.alone, true); // bonus actif par défaut
+}
+
 // relance de la manche, départs
 {
   const s = mk(3);

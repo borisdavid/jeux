@@ -11,7 +11,7 @@
   const COUNT_MS = 3500;   // compte à rebours avant d'écrire
   const STOP_MS = 10000;   // temps laissé aux autres après « Stop ! »
   const GRACE = 2500;      // délai pour que les dernières réponses arrivent après la fin du chrono
-  const DEF = { t: 90, k: 6, n: 5, cats: 'mix', hard: false };
+  const DEF = { t: 90, k: 6, n: 5, cats: 'mix', hard: false, alone: true };
   const TIMES = [60, 90, 120, 180];
   const KS = [4, 5, 6, 8, 10];
   const NS = [3, 5, 8, 10];
@@ -66,6 +66,7 @@
     if (s.players.length < MINP) { s.game = null; return s; }
     if (g.phase === 'write' || g.phase === 'check') {
       delete g.ans[id]; delete g.ok[id];
+      for (const ci in g.links || {}) g.links[ci] = g.links[ci].filter(l => !l.split('|').includes(id));
       for (const k in g.rej) {
         if (k.endsWith('|' + id)) delete g.rej[k];
         else { g.rej[k] = g.rej[k].filter(v => v !== id); if (!g.rej[k].length) delete g.rej[k]; }
@@ -83,6 +84,7 @@
       if (k === 'n' && NS.includes(+v)) st.n = +v;
       if (k === 'cats' && CATS[v]) st.cats = v;
       if (k === 'hard') st.hard = v === true || v === 'true' || v === '1';
+      if (k === 'alone') st.alone = v === true || v === 'true' || v === '1';
     }
     return s;
   }
@@ -138,7 +140,7 @@
     const st = cfg(s);
     s.players.forEach(p => { p.score = 0; p.found = 0; p.stops = 0; });
     s.parties = (s.parties || 0) + 1;
-    s.game = { n: s.parties, i: -1, total: st.n, t: st.t, k: st.k, cats: null, mode: st.cats, hard: st.hard, letters: [] };
+    s.game = { n: s.parties, i: -1, total: st.n, t: st.t, k: st.k, cats: null, mode: st.cats, hard: st.hard, alone: st.alone !== false, letters: [] };
     newRound(s, now, rnd);
     return s;
   }
@@ -150,7 +152,7 @@
     g.letter = pickLetter(g, rnd);
     g.list = pickCats(s, g.mode, g.k, rnd);
     g.start = now + COUNT_MS; g.end = g.start + g.t * 1000;
-    g.ans = {}; g.rej = {}; g.ok = {}; g.res = null; g.stopBy = null;
+    g.ans = {}; g.rej = {}; g.links = {}; g.ok = {}; g.res = null; g.stopBy = null;
   }
   // l'hôte relance la manche : autre lettre, autres catégories
   function reroll(s, now, rnd) {
@@ -215,6 +217,32 @@
     if (g.phase === 'check' && s.players.every(p => g.ok[p.id])) reveal(s, now);
     return s;
   }
+  // doublon indiqué à la main (faute d'orthographe…) : chacun peut lier ou délier deux réponses d'une catégorie
+  function link(s, voter, ci, a, b, on) {
+    const g = s.game;
+    if (!g || g.phase !== 'check') throw uerr('La correction est terminée.');
+    if (!player(s, voter)) throw uerr('Tu ne joues pas.');
+    if (a === b || !(g.ans[a] && g.ans[a][ci]) || !(g.ans[b] && g.ans[b][ci])) throw uerr('Choisis deux réponses de la même catégorie.');
+    const k = [a, b].sort().join('|'), cur = (g.links = g.links || {})[ci] || [];
+    const next = on ? (cur.includes(k) ? cur : cur.concat(k)) : cur.filter(x => x !== k);
+    if (next.length) g.links[ci] = next; else delete g.links[ci];
+    delete g.ok[voter];
+    return s;
+  }
+  const linked = (g, ci, a, b) => ((g.links || {})[ci] || []).includes([a, b].sort().join('|'));
+  // groupes de réponses identiques dans une catégorie (même clé ou liées à la main), parmi ids
+  function groups(s, ci, ids) {
+    const g = s.game, up = {};
+    const find = x => up[x] === x ? x : (up[x] = find(up[x]));
+    ids.forEach(id => { up[id] = id; });
+    for (const a of ids) for (const b of ids) if (a < b && (key(g.ans[a][ci]) === key(g.ans[b][ci]) || linked(g, ci, a, b))) up[find(a)] = find(b);
+    const out = {};
+    ids.forEach(id => { out[id] = ids.filter(x => x !== id && find(x) === find(id)); });
+    return out;
+  }
+  // réponses valables (bonne lettre, pas refusées) d'une catégorie
+  const valid = (s, ci) => s.players.map(p => p.id).filter(id => { const w = s.game.ans[id] && s.game.ans[id][ci]; return w && fits(s.game.letter, w) && !refused(s, ci, id); });
+
   // une réponse est refusée si plus de la moitié des autres joueurs la refusent
   const refused = (s, ci, id) => { const n = (s.game.rej[ci + '|' + id] || []).length; return n > 0 && n * 2 > s.players.length - 1; };
 
@@ -232,10 +260,11 @@
         else if (refused(s, ci, p.id)) c.st = 'rej';
         else { c.st = 'ok'; c.k = key(w); good.push(p.id); }
       }
+      const grp = groups(s, ci, good), bonus = g.alone !== false && good.length === 1;
       for (const id of good) {
-        const c = cells[ci + '|' + id], same = good.filter(x => cells[ci + '|' + x].k === c.k).length;
-        c.pts = good.length === 1 ? P.alone : same > 1 ? P.shared : P.unique;
-        c.st = good.length === 1 ? 'alone' : same > 1 ? 'shared' : 'unique';
+        const c = cells[ci + '|' + id], same = grp[id].length + 1;
+        c.pts = bonus ? P.alone : same > 1 ? P.shared : P.unique;
+        c.st = bonus ? 'alone' : same > 1 ? 'shared' : 'unique';
         pts[id] += c.pts;
       }
     });
@@ -273,7 +302,7 @@
     return true;
   }
 
-  const Bac = { DEF, TIMES, KS, NS, CATS, P, MINP, MAXP, COUNT_MS, STOP_MS, GRACE, EASY, HARD, MAXLEN, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, pool, group, pickCats, start, reroll, write, filled, stop, toCheck, reject, done, refused, grade, reveal, next, toLobby, due, tick, key, fits, plain, tidy };
+  const Bac = { DEF, TIMES, KS, NS, CATS, P, MINP, MAXP, COUNT_MS, STOP_MS, GRACE, EASY, HARD, MAXLEN, newRoom, join, rename: join, removePlayer, setSettings, ranking, player, nameOf, pool, group, pickCats, start, reroll, write, filled, stop, toCheck, reject, link, linked, groups, valid, done, refused, grade, reveal, next, toLobby, due, tick, key, fits, plain, tidy };
   if (typeof module !== 'undefined') module.exports = Bac;
   root.Bac = Bac;
 })(typeof window !== 'undefined' ? window : globalThis);

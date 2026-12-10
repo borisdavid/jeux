@@ -222,6 +222,7 @@
       <label>Catégories par manche</label><div class="chips">${C.KS.map(n => chip('k', n, st.k, n)).join('')}</div>
       <label>Temps par manche</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n < 120 ? n + ' s' : n / 60 + ' min')).join('')}</div>
       <label>Nombre de manches</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n)).join('')}</div>
+      <label>Bonus si tu es seul·e à trouver dans une catégorie</label><div class="chips">${chip('alone', true, st.alone !== false, '15 points')}${chip('alone', false, st.alone !== false, 'Non, 10 comme une réponse unique')}</div>
       <label>Lettres</label><div class="chips">${chip('hard', false, st.hard, 'Sans K Q W X Y Z')}${chip('hard', true, st.hard, 'Toutes')}</div></div>`;
   }
 
@@ -277,24 +278,27 @@
   }
 
   // une case de correction
-  function cell(g, ci, id, mode) {
-    const w = g.ans[id] && g.ans[id][ci], who = `<small>${nm(id)}${id === myId ? ' (toi)' : ''}</small>`;
+  function cell(g, ci, id, mode, grp) {
+    const w = g.ans[id] && g.ans[id][ci]; let who = `<small>${nm(id)}${id === myId ? ' (toi)' : ''}</small>`;
     if (mode === 'reveal') {
       const c = g.res.cells[ci + '|' + id], why = { empty: '', letter: 'mauvaise lettre', rej: 'refusé', alone: 'seul·e à trouver', shared: 'même réponse', unique: '' }[c.st];
       return `<div class="ans ${c.st === 'empty' ? 'none' : ['letter', 'rej'].includes(c.st) ? 'x' : ''}">${av(id, C.nameOf(S, id), 's')}<div class="w">${c.w ? esc(c.w) : '—'}${who.replace('</small>', why ? ' · ' + why + '</small>' : '</small>')}</div><span class="score p${c.pts}">${c.pts ? '+' + c.pts : '0'}</span></div>`;
     }
     if (!w) return `<div class="ans none">${av(id, C.nameOf(S, id), 's')}<div class="w">—${who}</div></div>`;
     if (!C.fits(g.letter, w)) return `<div class="ans x">${av(id, C.nameOf(S, id), 's')}<div class="w">${esc(w)}${who.replace('</small>', ' · mauvaise lettre</small>')}</div></div>`;
-    const by = g.rej[ci + '|' + id] || [], x = C.refused(S, ci, id), n = by.length;
-    const btn = id === myId ? `<span class="mine">${n ? n + ' refus' : 'ta réponse'}</span>`
-      : `<button class="nope ${by.includes(myId) ? 'on' : ''}" data-a="nope" data-c="${ci}" data-id="${id}" aria-pressed="${by.includes(myId)}">${by.includes(myId) ? '✗ Refusé' : 'Refuser'}${n ? ' · ' + n : ''}</button>`;
+    const by = g.rej[ci + '|' + id] || [], x = C.refused(S, ci, id), n = by.length, tw = (grp && grp.map[id]) || [];
+    const dup = !x && grp && grp.ids.length > 1 ? `<button class="nope dupb ${tw.length ? 'on2' : ''}" data-a="dupask" data-c="${ci}" data-id="${id}" aria-label="Indiquer un doublon">≈</button>` : '';
+    if (tw.length) who = who.replace('</small>', ' · = ' + tw.map(nm).join(', ') + '</small>');
+    const btn = dup + (id === myId ? `<span class="mine">${n ? n + ' refus' : 'ta réponse'}</span>`
+      : `<button class="nope ${by.includes(myId) ? 'on' : ''}" data-a="nope" data-c="${ci}" data-id="${id}" aria-pressed="${by.includes(myId)}">${by.includes(myId) ? '✗ Refusé' : 'Refuser'}${n ? ' · ' + n : ''}</button>`);
     return `<div class="ans ${x ? 'x' : ''}">${av(id, C.nameOf(S, id), 's')}<div class="w">${esc(w)}${who}</div>${btn}</div>`;
   }
 
+  const grpOf = ci => { const ids = C.valid(S, ci); return { ids, map: C.groups(S, ci, ids) }; };
   function checkView(g) {
     const n = S.players.length, k = Object.keys(g.ok).length, mine = !!g.ok[myId];
-    let h = `<div class="head"><div class="letter">${esc(g.letter)}</div><div class="grow"><div class="disp" style="font-size:28px;line-height:1">Correction</div><div class="mut small">Refuse les réponses douteuses des autres. Une réponse est refusée si la majorité des autres joueurs la refusent.</div></div></div>`;
-    h += g.list.map((c, ci) => `<div class="ccat"><h3>${esc(c)}</h3>${S.players.map(p => cell(g, ci, p.id)).join('')}</div>`).join('');
+    let h = `<div class="head"><div class="letter">${esc(g.letter)}</div><div class="grow"><div class="disp" style="font-size:28px;line-height:1">Correction</div><div class="mut small">Refuse les réponses douteuses (refusée si la majorité des autres la refusent). Touche <b>≈</b> pour lier deux réponses identiques à une faute près.</div></div></div>`;
+    h += g.list.map((c, ci) => `<div class="ccat"><h3>${esc(c)}</h3>${(grp => S.players.map(p => cell(g, ci, p.id, null, grp)).join(''))(grpOf(ci))}</div>`).join('');
     h += `<div class="stack" style="margin-top:16px"><button class="${mine ? 'btn-line' : 'btn-main'}" data-a="done">${mine ? 'Finalement, je relis encore' : 'J’ai fini de corriger'} (${k}/${n})</button>
       ${isHost() ? '<button class="btn-line" data-a="countask">Compter les points maintenant</button>' : ''}</div>
       <div class="who" style="margin-top:12px">${S.players.map(p => `<span title="${esc(p.name)}" style="opacity:${g.ok[p.id] ? 1 : .3}">${av(p.id, p.name, 's')}</span>`).join('')}</div>`;
@@ -306,7 +310,7 @@
     const top = Math.max(...Object.values(R.pts)), best = S.players.filter(p => R.pts[p.id] === top && top > 0);
     let h = `<div class="banner fade"><div class="mut small">Lettre ${esc(g.letter)} · ${best.length ? 'meilleure copie' : 'personne ne marque'}</div><div class="bigname">${best.map(p => esc(p.name)).join(' et ') || '…'}</div>${top ? `<div class="mut">${top} points</div>` : ''}
       <p style="margin:8px 0 0">${mine ? `<b style="color:var(--ok)">+${mine} pour toi</b>` : '<span class="mut">0 point pour toi</span>'}</p></div>`;
-    h += `<div class="legend"><span><b style="color:#e0b81f">15</b> seul·e à trouver</span><span><b style="color:var(--ok)">10</b> réponse unique</span><span><b style="color:#7fa2ff">5</b> même réponse</span></div>`;
+    h += `<div class="legend">${g.alone !== false ? '<span><b style="color:#e0b81f">15</b> seul·e à trouver</span>' : ''}<span><b style="color:var(--ok)">10</b> réponse unique</span><span><b style="color:#7fa2ff">5</b> même réponse</span></div>`;
     h += g.list.map((c, ci) => `<div class="ccat"><h3>${esc(c)}</h3>${S.players.map(p => cell(g, ci, p.id, 'reveal')).join('')}</div>`).join('');
     h += isHost() ? `<button class="btn-main" data-a="next" style="margin-top:14px">${g.i + 1 >= g.total ? 'Voir le classement final' : 'Manche suivante'}</button>`
       : `<p class="mut small" style="text-align:center;margin-top:14px">${nm(S.hostId)} lance la manche suivante.</p>`;
@@ -332,7 +336,7 @@
       <p><b>2. Écrire.</b> Trouve un mot qui commence par la lettre pour chaque catégorie (« le », « la », « un »… devant sont acceptés). Ta copie s’enregistre toute seule.</p>
       <p><b>3. Stop !</b> Le premier qui a tout rempli peut crier « Stop ! » : il ne reste que ${C.STOP_MS / 1000} secondes aux autres. Sinon, la manche s’arrête à la fin du chrono.</p>
       <p><b>4. La correction.</b> Toutes les copies s’affichent. Chacun peut refuser les réponses douteuses des autres ; une réponse est refusée si plus de la moitié des autres joueurs la refusent. Les mots qui ne commencent pas par la bonne lettre sont refusés d’office.</p>
-      <p><b>Les points.</b> Réponse acceptée et unique : <b>${C.P.unique}</b>. Même réponse qu’un autre joueur : <b>${C.P.shared}</b> chacun. Seul·e à avoir une réponse acceptée dans la catégorie : <b>${C.P.alone}</b>. Les accents, majuscules, articles et pluriels ne comptent pas pour comparer.</p></div>
+      <p><b>Les points.</b> Réponse acceptée et unique : <b>${C.P.unique}</b>. Même réponse qu’un autre joueur : <b>${C.P.shared}</b> chacun. Bonus (réglable dans le salon) : seul·e à avoir une réponse acceptée dans la catégorie, <b>${C.P.alone}</b>. Les accents, majuscules, articles et pluriels ne comptent pas pour comparer ; pour une faute d’orthographe, le bouton <b>≈</b> permet d’indiquer à la main que deux réponses sont les mêmes.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     const g = S && S.game;
     if (s.k === 'menu') return `<h2>Partie ${esc(code)}</h2><div class="stack">
@@ -346,6 +350,15 @@
       ${S && C.player(S, myId) ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
       <button class="btn-line" data-a="leave">Revenir à l’accueil</button></div>`;
     if (s.k === 'confirm') return `<h2>${esc(s.title)}</h2><p class="mut">${esc(s.text || '')}</p><div class="stack"><button class="btn-main" data-a="yes">${esc(s.ok || 'Confirmer')}</button><button class="btn-line" data-a="close">Annuler</button></div>`;
+    if (s.k === 'dup') {
+      const ci = s.ci, id = s.id, gm = S.game;
+      if (!gm || gm.phase !== 'check' || !(gm.ans[id] && gm.ans[id][ci])) return '<p class="mut">La correction est terminée.</p><button class="btn-line" data-a="close">Fermer</button>';
+      const others = C.valid(S, ci).filter(x => x !== id), k0 = C.key(gm.ans[id][ci]);
+      return `<h2>Même réponse ?</h2><p class="mut" style="margin-top:0">${esc(gm.list[ci])} · « ${esc(gm.ans[id][ci])} » de ${nm(id)}. Touche les réponses qui veulent dire la même chose (faute d’orthographe, autre écriture…) : elles ne vaudront que ${C.P.shared} points chacune.</p>
+        <div class="stack">${others.length ? others.map(o => { const auto = C.key(gm.ans[o][ci]) === k0, on = auto || C.linked(gm, ci, id, o);
+          return `<button class="dupl ${on ? 'on' : ''}" data-a="link" data-c="${ci}" data-id="${id}" data-o="${o}" ${auto ? 'disabled' : ''}>${av(o, C.nameOf(S, o), 's')}<span class="grow"><b class="hand">${esc(gm.ans[o][ci])}</b><br><span class="small">${nm(o)}${auto ? ' · identique' : ''}</span></span><span>${on ? '= pareil' : 'différent'}</span></button>`; }).join('') : '<p class="mut">Aucune autre réponse valable dans cette catégorie.</p>'}
+        <button class="btn-main" data-a="close">OK</button></div>`;
+    }
     if (s.k === 'rename') return `<h2>Ton prénom</h2><input id="rn" maxlength="18" value="${esc(C.nameOf(S, myId))}"><div class="stack" style="margin-top:12px"><button class="btn-main" data-a="rename">Valider</button><button class="btn-line" data-a="close">Annuler</button></div>`;
     return '';
   }
@@ -402,7 +415,7 @@
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => C.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Ses points sont perdus.', () => commit((s, n) => C.removePlayer(s, id, n)), 'Retirer'); break; }
-      case 't': case 'k': case 'n': case 'cats': case 'hard': { const v = el.dataset.v; commit(s => C.setSettings(s, { [a]: v })); break; }
+      case 't': case 'k': case 'n': case 'cats': case 'hard': case 'alone': { const v = el.dataset.v; commit(s => C.setSettings(s, { [a]: v })); break; }
       case 'start': commit((s, n) => C.start(s, n)); break;
       // écriture
       case 'stop': {
@@ -413,6 +426,8 @@
       case 'rerollask': confirmThen('Relancer la manche ?', 'Nouvelle lettre, nouvelles catégories : ce qui a été écrit est effacé.', () => commit((s, n) => C.reroll(s, n)), 'Relancer'); break;
       case 'endask': confirmThen('Arrêter le chrono ?', 'Stylos levés pour tout le monde dans 3 secondes.', () => commit((s, n) => { const g = s.game; if (!g || g.phase !== 'write') return false; g.end = Math.min(g.end, n + 3000); }), 'Arrêter'); break;
       // correction
+      case 'dupask': ui.sheet = { k: 'dup', ci: +el.dataset.c, id: el.dataset.id }; render(); break;
+      case 'link': { const ci = +el.dataset.c, a2 = el.dataset.id, o = el.dataset.o; vib(15); commit(s => C.link(s, myId, ci, a2, o, !C.linked(s.game, ci, a2, o))); break; }
       case 'nope': { const ci = +el.dataset.c, id = el.dataset.id, on = !(S.game.rej[ci + '|' + id] || []).includes(myId); vib(15); commit(s => C.reject(s, myId, ci, id, on)); break; }
       case 'done': commit((s, n) => C.done(s, myId, !s.game.ok[myId], n)); break;
       case 'countask': confirmThen('Compter les points ?', 'On arrête la correction avec les refus déjà donnés.', () => commit((s, n) => { if (!s.game || s.game.phase !== 'check') return false; C.reveal(s, n); }), 'Compter'); break;

@@ -146,6 +146,7 @@ tfoot td{font:800 var(--fs-h)/1 "Bricolage Grotesque",sans-serif;color:var(--pap
   function table(g, reveal) {
     const ps = S.players, cols = ps.length;
     const fs = Math.max(1.6, Math.min(5, 30 / Math.max(cols, 3), 40 / (g.list.length + 2)));
+    const grps = reveal ? [] : g.list.map((_, ci) => C.groups(S, ci, C.valid(S, ci)));
     const cell = (ci, id) => {
       const w = g.ans[id] && g.ans[id][ci];
       if (reveal) {
@@ -154,8 +155,8 @@ tfoot td{font:800 var(--fs-h)/1 "Bricolage Grotesque",sans-serif;color:var(--pap
         return `<td class="${['letter', 'rej'].includes(c.st) ? 'x' : ''} s${c.pts}">${esc(c.w)}<sup>${c.pts}</sup></td>`;
       }
       if (!w) return `<td class="e">—</td>`;
-      const bad = !C.fits(g.letter, w), n = (g.rej[ci + '|' + id] || []).length;
-      return `<td class="${bad || C.refused(S, ci, id) ? 'x' : ''}">${esc(w)}${n ? `<span class="nr">✗${n}</span>` : ''}</td>`;
+      const bad = !C.fits(g.letter, w), n = (g.rej[ci + '|' + id] || []).length, tw = (grps[ci][id] || []).length;
+      return `<td class="${bad || C.refused(S, ci, id) ? 'x' : ''}">${esc(w)}${tw ? `<span class="nr" style="color:#2846a6">=</span>` : ''}${n ? `<span class="nr">✗${n}</span>` : ''}</td>`;
     };
     return `<div class="tab" style="--fs:${fs}vmin;--fs-h:${Math.max(1.4, fs * .55)}vmin"><table><colgroup><col style="width:${cols > 8 ? 16 : 20}%">${ps.map(() => '<col>').join('')}</colgroup>
       <thead><tr><th></th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead>
@@ -170,7 +171,7 @@ tfoot td{font:800 var(--fs-h)/1 "Bricolage Grotesque",sans-serif;color:var(--pap
 
   function reveal(g) {
     const top = Math.max(...Object.values(g.res.pts)), best = S.players.filter(p => g.res.pts[p.id] === top && top > 0);
-    return `<div style="display:flex;gap:3vmin;align-items:center;margin-bottom:2.4vmin"><div class="letter sm">${esc(g.letter)}</div><div><div class="kicker" style="margin:0">Manche ${g.i + 1}/${g.total} · résultats</div><div class="disp" style="font-size:4.6vmin">${best.length ? 'Meilleure copie : ' + best.map(p => esc(p.name)).join(' et ') + ' (' + top + ' pts)' : 'Personne ne marque !'}</div><div class="mut" style="font-size:2.2vmin">15 : seul·e à trouver · 10 : réponse unique · 5 : même réponse qu’un autre</div></div></div>${table(g, true)}`;
+    return `<div style="display:flex;gap:3vmin;align-items:center;margin-bottom:2.4vmin"><div class="letter sm">${esc(g.letter)}</div><div><div class="kicker" style="margin:0">Manche ${g.i + 1}/${g.total} · résultats</div><div class="disp" style="font-size:4.6vmin">${best.length ? 'Meilleure copie : ' + best.map(p => esc(p.name)).join(' et ') + ' (' + top + ' pts)' : 'Personne ne marque !'}</div><div class="mut" style="font-size:2.2vmin">${g.alone !== false ? '15 : seul·e à trouver · ' : ''}10 : réponse unique · 5 : même réponse qu’un autre</div></div></div>${table(g, true)}`;
   }
 
   function end() {
