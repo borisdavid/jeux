@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caboches ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;600;800;900&display=swap">
+<style>
+:root{--bg:#1a1230;--bg2:#251a42;--card:#33255a;--ink:#fff6ec;--mut:#b6a6cf;--line:rgba(255,246,236,.12);--gold:#ffc83d;--red:#ff6a5d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(70% 40% at 40% -8%,rgba(255,143,58,.18) 0,transparent 70%),var(--bg) fixed;color:var(--ink);font:2vmin/1.35 "Nunito",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 30vmin;gap:2.4vmin;height:100vh;padding:2.4vmin 3vmin}
+.main{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0}
+.head{display:flex;align-items:center;gap:2vmin;margin-bottom:1.2vmin}
+.brand{font:400 4.4vmin/1 "Luckiest Guy",sans-serif;color:var(--gold);text-shadow:0 .5vmin 0 #a8352b}
+.kicker{font-size:2.1vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:900}
+.score{margin-left:auto;display:flex;align-items:center;gap:1.6vmin;font-weight:900;font-size:3vmin}
+.score .nm{max-width:22vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score .bd{display:flex;align-items:center;gap:1.6vmin;background:rgba(10,6,22,.8);border:1px solid var(--line);border-radius:1.6vmin;padding:.6vmin 2vmin}
+.score .bd b{font:400 5vmin/1 "Luckiest Guy",sans-serif;min-width:4vmin;text-align:center}
+.score .clk{font:800 3vmin/1 "Nunito",sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:9vmin;text-align:center}.score .clk.warn{color:var(--red)}
+#slot{flex:1;min-height:0;position:relative}
+#slot canvas{display:block}
+.side{display:flex;flex-direction:column;gap:1.6vmin;min-height:0}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.6vmin;text-align:center}
+.codebox img{width:70%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}
+.codebox.mini{display:flex;align-items:center;gap:1.4vmin;text-align:left;padding:1vmin 1.4vmin}
+.codebox.mini img{width:9vmin}
+.code{font-weight:900;font-size:4.2vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.list{list-style:none;margin:0;padding:0;overflow:hidden}
+.list li{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin .4vmin;border-bottom:1px solid var(--line);font-size:2.5vmin}
+.list li.on{color:var(--gold)}
+.sw{display:inline-block;vertical-align:middle;width:2.4vmin;height:2.4vmin;border-radius:50%;flex:none;box-shadow:0 0 1.2vmin var(--c);background:var(--c)}
+.pts{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums;font-size:2.9vmin;min-width:3vmin;text-align:right}
+.n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{color:var(--mut);font-size:1.9vmin;white-space:nowrap}
+.over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.banner{background:rgba(26,18,48,.9);border:1px solid var(--line);border-radius:2.4vmin;padding:3vmin 5vmin;max-width:80%;backdrop-filter:blur(4px)}
+.big{font:400 6vmin/1.1 "Luckiest Guy",sans-serif}
+.cd{font:400 22vmin/1 "Luckiest Guy",sans-serif;color:var(--gold);text-shadow:0 1.2vmin 0 #7a1f1a;opacity:.8}
+.goal{font:400 16vmin/1 "Luckiest Guy",sans-serif;color:var(--gold);text-shadow:0 1.2vmin 0 #a8352b;animation:boom .5s ease-out}
+.goal small{display:block;font:800 3.4vmin/1.2 "Nunito",sans-serif;color:var(--ink);text-shadow:0 .4vmin 1vmin rgba(0,0,0,.8)}
+@keyframes boom{from{transform:scale(.4);opacity:0}}
+.vs{display:flex;align-items:center;justify-content:center;gap:3vmin;font-size:4vmin;font-weight:900;margin-top:2vmin}
+.vs i{font:400 4vmin/1 "Luckiest Guy",sans-serif;color:var(--gold);font-style:normal}
+.chipsP{display:flex;flex-wrap:wrap;gap:1.4vmin;justify-content:center;margin-top:3vmin}
+.chipsP span{display:flex;align-items:center;gap:1.2vmin;background:var(--bg2);border-radius:5vmin;padding:1vmin 2.4vmin;font-size:3vmin}
+#msg{position:fixed;bottom:1vmin;left:0;right:0;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="screen"><div class="main"><div class="head"><div class="brand">Caboches !</div><div class="kicker" id="kick"></div><div class="score" id="score"></div></div><div id="slot"></div><div class="over" id="over"></div></div><div class="side" id="side"></div></div>
+<div id="msg"></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="jeu.js"></script>
+<script src="draw.js"></script>
+<script src="arbitre.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.CB, D = window.CBDraw;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now();
+  const P = Sync.parseHash(location.hash);
+  const $side = document.getElementById('side'), $over = document.getElementById('over'), $slot = document.getElementById('slot'), $kick = document.getElementById('kick'), $score = document.getElementById('score');
+  let dev = null; try { dev = localStorage.getItem('cb.tvdev'); } catch (e) {}
+  if (!dev) { dev = 'tv-' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('cb.tvdev', dev); } catch (e) {} }
+  let S = null, room = null, qr = null, lastSim = performance.now(), evSeen = {}, goalUntil = 0, goalHtml = '';
+  const cv = document.createElement('canvas'); $slot.appendChild(cv);
+  const view = new D.View(cv, 'tv');
+  const sw = id => `<span class="sw" style="--c:${S ? C.colOf(S, id) : '#888'}"></span>`;
+  const swCol = col => `<span class="sw" style="--c:${C.COLS[col] ? C.COLS[col][0] : '#888'}"></span>`;
+  if (!P) { $over.innerHTML = `<div class="banner"><div class="big" style="font-size:4vmin">Ouvre cette page depuis le menu d’une salle (Écran TV).</div></div>`; }
+  else {
+    const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + P.key;
+    try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+    room = Sync.open(P.key, {
+      onState: s => { const old = S; S = s; if (S && S.round && (!old || !old.round || old.round.id !== S.round.id)) lastSim = performance.now(); render(); },
+      onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; }
+    });
+    room.sub('sim', onSim);
+    // signe de vie : tant que la TV est là, c'est elle qui fait tourner les matchs
+    const beat = () => room.pub('tv', { dev, ts: now() });
+    setTimeout(beat, 800); setInterval(beat, 2000);
+    new CBArbiter({ room, dev, getS: () => S, commit, onMsg: onSim });
+    setInterval(() => { if (S) CBChores({ S, dev, isHost: false, isTv: true, tvDev: dev, lastSim, commit }); render(); }, 500);
+    render();
+  }
+  function commit(fn) {
+    return room.commit(cur => { const next = JSON.parse(JSON.stringify(cur)); if (fn(next, now()) === false) throw { silent: true }; next.v = cur.v + 1; next.ts = Date.now(); return next; }).then(r => !!r.ok);
+  }
+  function onSim(m) {
+    if (!m) return;
+    if (S && S.round && m.r === S.round.id) lastSim = performance.now();
+    view.feed(m);
+    if (!S || !S.round || m.r !== S.round.id) return;
+    const seen = evSeen[m.r] || 0, who = i => esc(C.nameOf(S, m.ids[i]));
+    (m.ev || []).forEach(e => {
+      if (e.n <= seen) return;
+      evSeen[m.r] = Math.max(evSeen[m.r] || 0, e.n);
+      if (!seen && m.k > 6) return;
+      if (e.k === 'goal') { goalUntil = performance.now() + 2000; goalHtml = `<div class="goal">BUT !<small>${sw(m.ids[e.s])} ${who(e.s)} · ${e.sc.join(' – ')}</small></div>`; $over.innerHTML = goalHtml; overKey = goalHtml; }
+      else if (e.k === 'gold') { goalUntil = performance.now() + 2200; goalHtml = `<div class="goal" style="font-size:11vmin">But en or !<small>le prochain but gagne</small></div>`; $over.innerHTML = goalHtml; overKey = goalHtml; }
+    });
+  }
+  // le panneau de droite : code, victoires, file d'attente
+  let sideKey = '';
+  function side() {
+    if (!S) return;
+    const r = S.round, big = !r, q = S.queue || [];
+    const rows = C.ranking(S).map(p => `<li>${swCol(p.col)}<span class="n">${esc(p.name)}</span><span class="st">${p.gf || 0} but${(p.gf || 0) > 1 ? 's' : ''}</span><span class="pts">${p.pts || 0}</span></li>`).join('');
+    const wait = q.slice(2).map((id, k) => `<li>${sw(id)}<span class="n">${esc(C.nameOf(S, id))}</span><span class="st">${k ? '' : 'contre le gagnant'}</span></li>`).join('');
+    const html = `<div class="codebox ${big ? '' : 'mini'}">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div><div class="code">${esc(S.code)}</div><div class="mut">Scanne pour jouer</div></div></div>
+      <div class="kicker">Victoires</div><ul class="list">${rows}</ul>
+      ${wait ? `<div class="kicker">File d’attente</div><ul class="list">${wait}</ul>` : ''}`;
+    if (html !== sideKey) { sideKey = html; $side.innerHTML = html; }
+  }
+  let overKey = '';
+  function render() {
+    if (!S) { if (P) $over.innerHTML = `<div class="banner">Connexion à la salle ${esc(P.code)}…</div>`; return; }
+    side();
+    const r = S.round;
+    $kick.textContent = r ? 'Match ' + r.n : 'Salle ' + S.code;
+    let html = '';
+    const pair = C.nextPair(JSON.parse(JSON.stringify(S)));
+    const vs = pair.length === 2 ? `<div class="vs">${sw(pair[0])}${esc(C.nameOf(S, pair[0]))} <i>contre</i> ${esc(C.nameOf(S, pair[1]))}${sw(pair[1])}</div>` : '';
+    if (!r) {
+      html = `<div class="banner"><div class="big">Tout le monde sur le terrain !</div><p class="mut" style="font-size:2.8vmin">Scannez le QR code pour rejoindre la salle <b style="color:var(--ink)">${esc(S.code)}</b>, puis ${esc(C.nameOf(S, S.hostId))} donne le coup d’envoi.</p>
+        <div class="chipsP">${S.players.concat(S.bots || []).map(p => `<span>${swCol(p.col)}${esc(p.name)}</span>`).join('')}</div>
+        ${vs ? `<p class="mut" style="font-size:2.4vmin;margin:3vmin 0 0">Premier match</p>${vs}` : ''}
+        <p class="mut" style="font-size:2.2vmin;margin-top:3vmin">Foot en 1 contre 1 : chacun dirige sa grosse tête sur son téléphone. Le gagnant reste sur le terrain.</p></div>`;
+    } else if (r.over) {
+      const s = S.next ? Math.max(0, Math.ceil((S.next - now()) / 1000)) : 0, sc = r.sc || [0, 0];
+      html = `<div class="banner"><div style="font-size:7vmin">${r.win ? '🏆' : '🤝'}</div><div class="big">${r.cancelled ? 'Match annulé' : r.win ? sw(r.win) + ' ' + esc(C.nameOf(S, r.win)) + ' gagne !' : 'Match nul'}</div>
+        ${r.cancelled ? '' : `<p class="big" style="font-size:5vmin;color:var(--gold);margin:1.4vmin 0 0">${sc[0]} – ${sc[1]}</p>`}
+        ${vs ? `<p class="mut" style="font-size:2.4vmin;margin:3vmin 0 0">Match suivant${s ? ' dans ' + s + ' s' : ''}</p>${vs}` : `<p class="mut" style="font-size:2.6vmin">${s ? 'Match suivant dans ' + s + ' s' : 'C’est reparti…'}</p>`}</div>`;
+    }
+    if (performance.now() < goalUntil) return;
+    if (html !== overKey && !document.getElementById('cd')) { overKey = html; $over.innerHTML = html; }
+  }
+  let scoreKey = '';
+  function frame(t) {
+    requestAnimationFrame(frame);
+    view.size($slot.clientWidth, $slot.clientHeight);
+    const r = S && S.round, m = view.msg && r && view.msg.r === r.id ? view.msg : null;
+    if (m) view.frame(t, { cols: m.ids.map(id => C.colOf(S, id)), names: m.ids.map(id => C.nameOf(S, id)), me: -1 });
+    else view.frame(t, {});
+    // le tableau d'affichage
+    let sk = '';
+    if (r && !r.over) {
+      const sc = m ? m.sc : [0, 0], clock = !m ? '' : m.gold ? 'But en or' : Math.floor(m.left / 60) + ':' + String(m.left % 60).padStart(2, '0');
+      sk = `${sw(r.ids[0])}<span class="nm">${esc(C.nameOf(S, r.ids[0]))}</span><span class="bd"><b>${sc[0]}</b><span class="clk ${m && !m.gold && m.left <= 10 ? 'warn' : ''}">${clock}</span><b>${sc[1]}</b></span><span class="nm">${esc(C.nameOf(S, r.ids[1]))}</span>${sw(r.ids[1])}`;
+    }
+    if (sk !== scoreKey) { scoreKey = sk; $score.innerHTML = sk; }
+    if (goalUntil && performance.now() > goalUntil) { goalUntil = 0; $over.innerHTML = ''; overKey = ''; render(); }
+    // compte à rebours
+    const cdEl = document.getElementById('cd'), left = r && !r.over ? r.at - now() : 0;
+    if (left > 0) { if (!cdEl) { $over.innerHTML = '<div class="cd" id="cd"></div>'; overKey = ''; } const el = document.getElementById('cd'); const v = String(Math.ceil(left / 1000)); if (el.textContent !== v) el.textContent = v; }
+    else if (cdEl) { $over.innerHTML = ''; overKey = ''; render(); }
+  }
+  requestAnimationFrame(frame);
+  window.__tv = { get state() { return S; }, view, dev };
+}
+</script>
+</body>
+</html>
