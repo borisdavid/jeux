@@ -31,7 +31,7 @@
     this.r = r ? r.id : null; this.at = r ? r.at : 0; this.arb = null;
     const n = r ? r.ids.length : 0;
     this.st = r ? SP.starts(r.seed, n) : []; this.sp = r ? r.sp : 88;
-    this.P = Array.from({ length: n }, () => ({ tr: new SP.Trails(), q: [], done: 0, last: null, smp: [], lag: 150 }));
+    this.P = Array.from({ length: n }, () => ({ tr: new SP.Trails(), q: [], done: 0, last: null, smp: [], tr8: [] }));
     this.repaint();
   };
   A.reset = function () { this.setRound(null); };
@@ -58,8 +58,9 @@
   A.feed = function (i, m) {
     const P = this.P[i]; if (!P || !m || m.r !== this.r) return false;
     if (P.smp.length && m.k <= P.smp[P.smp.length - 1].k) return P.tr.need;
-    const res = P.tr.feed(m), t = now();
-    if (i !== this.me) P.lag = P.smp.length ? P.lag * 0.9 + Math.max(0, t - m.ts) * 0.1 : Math.max(0, t - m.ts);
+    const res = P.tr.feed(m), pn = performance.now();
+    // délai de transport vu d'ici (horloge locale − heure d'envoi) : on garde les 4 dernières secondes
+    P.tr8.push([pn, pn - m.ts]); while (P.tr8.length > 2 && pn - P.tr8[0][0] > 4000) P.tr8.shift();
     P.smp.push({ k: m.k, ts: m.ts, h: m.h[0], ph: m.ph }); if (P.smp.length > 16) P.smp.shift();
     const len = (P.tr.p[0] || []).length;
     if (res === 'all') { P.q = []; P.done = len; this.repaint(); }
@@ -69,16 +70,25 @@
   A.snap = function (i, s) { const P = this.P[i]; if (P && P.tr.snap(s)) { P.q = []; P.done = (P.tr.p[0] || []).length; this.repaint(); } };
   // coup d'éponge : chacun repart d'une trace vide (les traces arrivent ensuite marquées « éponge »)
   A.sponge = function () {};
-  A.delay = function (i) { return i === this.me ? 0 : Math.max(90, Math.min(450, this.P[i].lag + 70)); };
+  // l'instant (horloge de l'envoyeur) auquel on rejoue le joueur i : le plus rapide des transports récents, plus une marge
+  // pour la gigue. Ne dépend pas des horloges des appareils (seulement des écarts mesurés).
+  A.T = function (i) {
+    const P = this.P[i]; if (!P) return 0;
+    if (i === this.me || !P.tr8.length) return now();
+    let lo = Infinity, hi = -Infinity; P.tr8.forEach(([, d]) => { if (d < lo) lo = d; if (d > hi) hi = d; });
+    const buf = Math.min(220, 45 + (hi - lo) * 0.6);
+    return performance.now() - lo - buf;
+  };
   // position affichée du joueur i à l'instant t (heure serveur)
   A.head = function (i, t, local) {
     if (i === this.me && local) {
-      const h = local.head(t);
-      return { x: local.x, y: local.y, a: local.a, f: h[3] };
+      // entre deux pas de simulation : on avance d'une fraction de pas pour un mouvement bien fluide
+      const h = local.head(t), fr = local.alive && local.pen !== undefined && this.frac ? this.frac() : 0, sp = local.speed(t) / SP.HZ * fr;
+      return { x: local.x + Math.cos(local.a) * sp, y: local.y + Math.sin(local.a) * sp, a: local.a, f: h[3] };
     }
     const P = this.P[i], s = P.smp;
     if (!s.length) { const st = this.st[i]; return st ? { x: st.x, y: st.y, a: st.a, f: 0 } : null; }
-    const T = t - this.delay(i);
+    const T = this.T(i);
     let k = s.length - 1;
     while (k > 0 && s[k].ts > T) k--;
     const a = s[k], b = s[k + 1];
@@ -103,7 +113,8 @@
     const c = this.ctx, W = this.cv.width, H = this.cv.height, sc = this.sc, d = this.dpr, t = now();
     // les bouts de trace des autres, au rythme de leur tête
     this.P.forEach((P, i) => {
-      while (P.q.length && P.q[0].ts <= t - this.delay(i)) this.paint(i, P.q.shift().to);
+      const T = this.T(i);
+      while (P.q.length && P.q[0].ts <= T) this.paint(i, P.q.shift().to);
     });
     c.clearRect(0, 0, W, H);
     c.fillStyle = '#0d0f22'; c.fillRect(0, 0, W, H);

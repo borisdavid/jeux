@@ -180,7 +180,10 @@
     const r = curRound();
     arena.setCols(cols());
     arena.me = r ? (solo ? 0 : r.ids.indexOf(myId)) : -1;
-    arena.frame(t, { r: r && r.id, ring: true, local: (solo ? solo.live : live).local() });
+    const LV = solo ? solo.live : live;
+    LV.run(); // on fait avancer mon serpentin juste avant de dessiner : mouvement régulier
+    arena.frac = () => LV.frac();
+    arena.frame(t, { r: r && r.id, ring: true, local: LV.local() });
     hud(r);
   }
   requestAnimationFrame(loop);
