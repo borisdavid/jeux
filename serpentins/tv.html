@@ -68,7 +68,7 @@ html,body{margin:0;height:100%;background:radial-gradient(60% 40% at 10% -8%,rgb
   const $side = document.getElementById('side'), $over = document.getElementById('over'), $slot = document.getElementById('slot'), $kick = document.getElementById('kick'), $feed = document.getElementById('feed');
   let dev = null; try { dev = localStorage.getItem('sp.tvdev'); } catch (e) {}
   if (!dev) { dev = 'tv-' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('sp.tvdev', dev); } catch (e) {} }
-  let S = null, room = null, qr = null, lastSim = performance.now(), evSeen = {};
+  let S = null, room = null, qr = null, live = null;
   const cv = document.createElement('canvas'); $slot.appendChild(cv);
   const arena = new D.Arena(cv);
   const sw = col => `<span class="sw" style="--c:${C.COLS[col] ? C.COLS[col][0] : '#888'}"></span>`;
@@ -78,51 +78,41 @@ html,body{margin:0;height:100%;background:radial-gradient(60% 40% at 10% -8%,rgb
     const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + P.key;
     try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
     room = Sync.open(P.key, {
-      onState: s => { const old = S; S = s; if (S && S.round && (!old || !old.round || old.round.id !== S.round.id)) lastSim = performance.now(); render(); },
+      onState: s => { S = s; render(); },
       onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; }
     });
-    room.sub('sim', onSim); room.sub('snap', s => arena.snap(s));
     // signe de vie : tant que la TV est là, c'est elle qui fait tourner l'arène
     const beat = () => room.pub('tv', { dev, ts: now() });
     setTimeout(beat, 800); setInterval(beat, 2000);
-    new SPArbiter({ room, dev, getS: () => S, commit, onMsg: onSim });
-    setInterval(() => { if (S) SPChores({ S, dev, isHost: false, isTv: true, tvDev: dev, lastSim, commit }); }, 500);
+    live = new SPLive({ room, getS: () => S, me: null, dev, commit, dir: () => 0, arena, onEvent });
+    setInterval(() => { if (S) { SPChores({ S, dev, isHost: false, isTv: true, tvDev: dev, lastArb: live.lastArb(), commit }); side(); } }, 400);
     render();
   }
   function commit(fn) {
     return room.commit(cur => { const next = JSON.parse(JSON.stringify(cur)); if (fn(next, now()) === false) throw { silent: true }; next.v = cur.v + 1; next.ts = Date.now(); return next; }).then(r => !!r.ok);
   }
-  let needAt = 0;
-  function onSim(m) {
-    if (!m) return;
-    if (S && S.round && m.r === S.round.id) lastSim = performance.now();
-    if (arena.feed(m) && performance.now() - needAt > 1500) { needAt = performance.now(); room.pub('need', { r: m.r, id: dev, ts: now() }); }
-    if (!S || !S.round || m.r !== S.round.id) return;
-    const r = S.round, seen = evSeen[m.r] || 0, nm = i => esc(C.nameOf(S, r.ids[i]));
-    (m.ev || []).forEach(e => {
-      if (e.n <= seen) return;
-      evSeen[m.r] = Math.max(evSeen[m.r] || 0, e.n);
-      if (!seen && m.k > 6) return;
-      let t = '';
-      if (e.k === 'ko') t = `${swId(r.ids[e.i])} ${nm(e.i)} ${e.by === 'mur' ? 'percute le bord' : e.by === 'soi' ? 's’emmêle dans sa trace' : e.by === e.i ? '' : 'percute la trace de ' + nm(e.by)}`;
-      else if (e.k === 'bonus') { const B = C.BONUS[e.b]; if (B) t = `${B.ico} ${nm(e.i)} : ${esc(B.name)} <span class="mut">(${esc(B.txt)})</span>`; }
-      if (!t) return;
-      const d = document.createElement('div'); d.innerHTML = t; $feed.appendChild(d);
-      while ($feed.children.length > 4) $feed.firstChild.remove();
-      setTimeout(() => d.remove(), 4500);
-    });
+  function onEvent(e, r) {
+    if (!S || !S.round || r.id !== S.round.id) return;
+    const nm = i => esc(C.nameOf(S, r.ids[i]));
+    let t = '';
+    if (e.k === 'ko') t = `${swId(r.ids[e.i])} ${nm(e.i)} ${e.by === 'mur' ? 'percute le bord' : e.by === 'soi' ? 's’emmêle dans sa trace' : e.by === 'parti' ? 'a quitté la manche' : typeof e.by === 'number' ? 'percute la trace de ' + nm(e.by) : 'est éliminé·e'}`;
+    else if (e.k === 'bonus') { const B = C.BONUS[e.b]; if (B) t = `${B.ico} ${nm(e.i)} : ${esc(B.name)} <span class="mut">(${esc(B.txt)})</span>`; }
+    if (!t) return;
+    const d = document.createElement('div'); d.innerHTML = t; $feed.appendChild(d);
+    while ($feed.children.length > 4) $feed.firstChild.remove();
+    setTimeout(() => d.remove(), 4500);
     side();
   }
   // le panneau de droite : code, puis le classement (points de la partie + points de la manche en cours)
   let sideKey = '';
   function side() {
     if (!S) return;
-    const r = S.round, m = arena.msg && r && arena.msg.r === r.id ? arena.msg : null, running = r && !r.over;
+    const r = S.round, running = r && !r.over, st = running && live ? live.status() : null;
     const list = C.ranking(S).map(p => {
-      const i = r ? r.ids.indexOf(p.id) : -1, live = running && m && i >= 0 ? m.pts[i] || 0 : 0;
-      const out = running && m && i >= 0 && (m.h[i][3] & C.F.dead);
+      const i = r ? r.ids.indexOf(p.id) : -1, lv = st && i >= 0 ? st.pts[i] || 0 : 0;
+      const out = st && i >= 0 && st.die[i] != null;
       const gain = r && r.over && r.gain && r.gain[p.id] != null ? r.gain[p.id] : null;
-      return { p, live, out, gain, tot: (p.pts || 0) + live };
+      return { p, live: lv, out, gain, tot: (p.pts || 0) + lv };
     }).sort((a, b) => b.tot - a.tot);
     const big = !r && !S.champ;
     const html = `<div class="codebox ${big ? '' : 'mini'}">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div><div class="code">${esc(S.code)}</div><div class="mut">Scanne pour jouer</div></div></div>
