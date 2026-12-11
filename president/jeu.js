@@ -4,6 +4,8 @@
    Jeu de défausse (« Président », « Trou du cul ») : le but est de se débarrasser de toutes ses cartes le premier.
    On pose une carte seule, une paire, un brelan ou un carré ; le suivant doit poser autant de cartes, plus fortes, ou passer.
    Ordre des cartes : 3 4 5 6 7 8 9 10 V D R A 2 (le 2 est la plus forte et ferme le pli).
+   Option « suites » : au moins 3 cartes qui se suivent dans la même couleur (sans le 2) ; on n'y répond que par une suite
+   de même longueur, plus haute (n'importe quelle couleur).
    Ordre d'arrivée d'une donne = rôles de la suivante : Président, Vice-président, Neutres, Vice-trou du cul, Trou du cul.
    À la donne suivante, le Trou du cul donne ses 2 meilleures cartes au Président, qui lui rend 2 cartes de son choix
    (1 carte entre les vices, à partir de 4 joueurs), puis le Trou du cul commence.
@@ -19,7 +21,8 @@
   const RLONG = { 11: 'valet', 12: 'dame', 13: 'roi', 14: 'as' };
   const OPENER = 'H12';                 // à la première donne, la dame de cœur commence
   const DONNES = [5, 10, 15, 0];        // 0 : sans fin
-  const DEF = { donnes: 10, ourien: 1, carre: 1, rev: 0, out: 0 };
+  const DEF = { donnes: 10, ourien: 1, carre: 1, rev: 0, out: 0, suites: 0 };
+  const MIN_SUITE = 3;         // option : suites d'au moins 3 cartes qui se suivent, dans la même couleur, sans le 2
   const BOT_NAMES = ['Gaston', 'Lulu', 'Hector', 'Mimi', 'Firmin', 'Zaza', 'Marcel', 'Josette'];
   const BOT_MS = 1000;         // un robot réfléchit un peu avant de jouer
   const LAST_MS = 1700;        // le pli fermé reste affiché ce temps-là
@@ -47,7 +50,16 @@
     return a;
   }
   const COMBO = ['', 'carte', 'paire', 'brelan', 'carré'];
+  const isSet = cards => cards.length >= 1 && cards.length <= 4 && cards.every(c => rank(c) === rank(cards[0]));
+  function isSuite(cards) {
+    if (cards.length < MIN_SUITE || !cards.every(c => suit(c) === suit(cards[0]) && rank(c) !== 2)) return false;
+    const rs = cards.map(rank).sort((a, b) => a - b);
+    return rs.every((r, i) => !i || r === rs[i - 1] + 1);
+  }
+  // hauteur d'une suite : sa carte la plus forte (dans l'ordre du moment)
+  const suiteTop = (cards, rev) => Math.max(...cards.map(c => str(rank(c), rev)));
   function comboName(cards) {
+    if (cards.length > 1 && !isSet(cards)) return 'la suite ' + sortHand(cards).map(label).join(' ');
     const n = cards.length, r = rankLabel(rank(cards[0]));
     if (n === 1) return longName(cards[0]);
     return { 2: 'paire de ', 3: 'brelan de ', 4: 'carré de ' }[n] + (RLONG[rank(cards[0])] ? RLONG[rank(cards[0])] + 's' : r);
@@ -107,7 +119,7 @@
   function setSettings(s, patch) {
     const st = s.settings = cfg(s);
     if ('donnes' in patch && DONNES.includes(+patch.donnes)) st.donnes = +patch.donnes;
-    for (const k of ['ourien', 'carre', 'rev', 'out']) if (k in patch) st[k] = +patch[k] ? 1 : 0;
+    for (const k of ['ourien', 'carre', 'rev', 'out', 'suites']) if (k in patch) st[k] = +patch[k] ? 1 : 0;
     return s;
   }
   const ranking = s => s.players.slice().sort((a, b) => b.score - a.score);
@@ -194,13 +206,18 @@
     if (!g || g.phase !== 'play') return 'Ce n’est pas le moment de jouer.';
     if (g.turn !== id) return 'Ce n’est pas ton tour.';
     if (!cards || !cards.length) return 'Choisis une ou plusieurs cartes.';
-    if (new Set(cards).size !== cards.length || cards.length > 4) return 'Combinaison impossible.';
+    if (new Set(cards).size !== cards.length) return 'Combinaison impossible.';
     if (!cards.every(c => g.hands[id].includes(c))) return 'Tu n’as pas ces cartes.';
-    const r = rank(cards[0]);
-    if (!cards.every(c => rank(c) === r)) return 'On ne pose ensemble que des cartes de même valeur.';
+    const r = rank(cards[0]), set = isSet(cards), suite = !set && !!g.suites && isSuite(cards);
+    if (!set && !suite) return g.suites ? 'Pose des cartes de même valeur, ou une suite d’au moins ' + MIN_SUITE + ' cartes qui se suivent dans la même couleur (sans le 2).' : 'On ne pose ensemble que des cartes de même valeur.';
     const t = top(g);
     if (!t) return null;
     const n = t.c.length, tr = rank(t.c[0]);
+    if (!isSet(t.c)) {
+      if (!suite || cards.length !== n) return 'Il faut une suite de ' + n + ' cartes de la même couleur, plus haute, ou passer.';
+      return suiteTop(cards, g.revd) > suiteTop(t.c, g.revd) ? null : 'Il faut une suite plus haute que ' + comboName(t.c) + '.';
+    }
+    if (suite) return 'On ne pose une suite que pour ouvrir le pli ou sur une autre suite.';
     if (cards.length !== n) return 'Il faut poser ' + (n === 1 ? 'une seule carte' : 'un' + (n === 2 ? 'e paire' : n === 3 ? ' brelan' : ' carré')) + '.';
     if (g.forced != null) return r === g.forced ? null : rankLabel(g.forced) + ' ou rien : pose ' + (n === 1 ? 'un ' : 'des ') + rankLabel(g.forced) + ' ou passe.';
     const a = str(r, g.revd), b = str(tr, g.revd);
@@ -237,11 +254,13 @@
     g.hands[id] = g.hands[id].filter(c => !cards.includes(c));
     g.pile.push({ id, c: cards }); g.lastBy = id; g.at = now || 0;
     if (!g.out) g.passes = [];
-    g.forced = g.ourien && prev && rank(prev.c[0]) === r ? r : null;
+    const set = isSet(cards);
+    g.forced = set && g.ourien && prev && isSet(prev.c) && rank(prev.c[0]) === r ? r : null;
     if (!g.hands[id].length) g.fin.push(id);
     let close = null;
-    if (g.rev && cards.length === 4) { g.revd = !g.revd; g.revAt = now || 0; }
-    if (str(r, g.revd) === TOP) close = 'top';
+    if (set && g.rev && cards.length === 4) { g.revd = !g.revd; g.revAt = now || 0; }
+    if (!set) close = null;                 // une suite ne ferme pas le pli d'elle-même
+    else if (str(r, g.revd) === TOP) close = 'top';
     else if (g.carre && g.pile.reduce((a, x) => a + x.c.filter(c => rank(c) === r).length, 0) >= 4) close = 'carre';
     if (actives(g).length <= 1) { closeTrick(g, close || 'fin', now); return endHand(s), s; }
     if (close) { closeTrick(g, close, now); return s; }
@@ -288,6 +307,23 @@
     for (const c of hand) (m[rank(c)] = m[rank(c)] || []).push(c);
     return Object.keys(m).map(r => ({ r: +r, s: str(+r, rev), c: m[r] })).sort((a, b) => a.s - b.s);
   };
+  // suites de la main : de longueur n (toutes les fenêtres), ou n = 0 pour les suites les plus longues possibles
+  function suitesIn(hand, n) {
+    const out = [];
+    for (const su of SUITS) {
+      const cs = hand.filter(c => suit(c) === su && rank(c) !== 2).sort((a, b) => rank(a) - rank(b));
+      let run = [];
+      const flush = () => {
+        if (run.length >= MIN_SUITE) {
+          if (!n) out.push(run.slice());
+          else for (let i = 0; i + n <= run.length; i++) out.push(run.slice(i, i + n));
+        }
+      };
+      for (const c of cs) { if (run.length && rank(c) !== rank(run[run.length - 1]) + 1) { flush(); run = []; } run.push(c); }
+      flush();
+    }
+    return out;
+  }
   // cartes rendues : les plus faibles, en évitant de casser une paire
   function botGive(hand, n) {
     const gs = groups(hand);
@@ -297,6 +333,18 @@
   // le coup d'un robot : des cartes, ou null pour passer
   function botMove(g, id) {
     const hand = g.hands[id], gs = groups(hand, g.revd), t = top(g);
+    if (t && !isSet(t.c)) {                 // sur une suite : la plus basse qui passe, sans casser de paire si possible
+      const ts = suiteTop(t.c, g.revd), single = c => gs.find(x => x.r === rank(c)).c.length === 1;
+      const ok = suitesIn(hand, t.c.length).filter(w => suiteTop(w, g.revd) > ts);
+      ok.sort((a, b) => a.filter(c => !single(c)).length - b.filter(c => !single(c)).length || suiteTop(a, g.revd) - suiteTop(b, g.revd));
+      return ok[0] || null;
+    }
+    if (!t && g.suites && gs.length > 2) {  // ouvrir avec une longue suite de cartes isolées et basses
+      const single = c => gs.find(x => x.r === rank(c)).c.length === 1;
+      const runs = suitesIn(hand, 0).filter(w => w.every(single) && suiteTop(w, g.revd) <= 12);
+      runs.sort((a, b) => b.length - a.length || suiteTop(a, g.revd) - suiteTop(b, g.revd));
+      if (runs[0]) return runs[0];
+    }
     if (!t) {
       // fin de main : la plus forte d'abord pour garder la main, puis la dernière combinaison
       if (gs.length === 1) return gs[0].c.slice();
@@ -333,7 +381,7 @@
     return true;
   }
 
-  const President = { MINP, MAXP, DEF, DONNES, SUITS, SYM, SNAME, OPENER, ROLES, COMBO, TOP,
+  const President = { MINP, MAXP, DEF, MIN_SUITE, isSet, isSuite, suiteTop, suitesIn, DONNES, SUITS, SYM, SNAME, OPENER, ROLES, COMBO, TOP,
     suit, rank, label, rankLabel, longName, comboName, plural, str, sortHand, deck, shuffle, roleOf, roleNow, groups,
     BOT_MS, LAST_MS, isBot, addBot, botGive, botMove, due, tick,
     newRoom, join, rename: join, removePlayer, move, setSettings, ranking, player, nameOf, cfg,

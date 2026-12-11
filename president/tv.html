@@ -65,6 +65,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 .pile .c{width:10vmin;flex:none;margin-left:-4vmin}.pile .c:first-child{margin-left:0}
 .pile.d1{top:40%;z-index:2;opacity:.5;transform:translate(-62%,-50%) rotate(-8deg) scale(.85)}
 .pile.d2{top:36%;z-index:1;opacity:.3;transform:translate(-36%,-50%) rotate(7deg) scale(.75)}
+.c .r small{display:block;font-size:2.4vmin;margin-top:.3vmin}
 .pile.win{filter:drop-shadow(0 0 1.4vmin var(--gold))}
 .pile .by{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.8vmin;font-size:2vmin;font-weight:700;white-space:nowrap;background:rgba(6,16,12,.8);padding:.2vmin 1.4vmin;border-radius:2vmin}
 .center-msg.low{top:78%}
@@ -137,13 +138,13 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 
   function lobby() {
     const st = C.cfg(S), n = S.players.length;
-    const opts = [st.donnes ? st.donnes + ' donnes' : 'sans fin', st.ourien ? '« ou rien »' : '', st.carre ? 'carré ferme le pli' : '', st.rev ? 'révolution' : '', st.out ? 'qui passe est hors du pli' : ''].filter(Boolean);
+    const opts = [st.donnes ? st.donnes + ' donnes' : 'sans fin', st.ourien ? '« ou rien »' : '', st.carre ? 'carré ferme le pli' : '', st.rev ? 'révolution' : '', st.out ? 'qui passe est hors du pli' : '', st.suites ? 'suites' : ''].filter(Boolean);
     return `<div class="kicker">La table</div><div class="q">Scannez le QR code pour vous asseoir !</div>
       <div class="grid">${S.players.map((p, i) => `<div class="p pop">${av(p.id)}${i + 1}. ${esc(p.name)}</div>`).join('')}</div>
       <div style="margin-top:auto;font-size:2.6vmin" class="mut">${n < C.MINP ? 'Encore ' + (C.MINP - n) + ' joueur' + (C.MINP - n > 1 ? 's' : '') + ' minimum · ' : ''}${C.MINP} à ${C.MAXP} joueurs · ${opts.join(' · ')}</div>`;
   }
 
-  const card = c => `<div class="c ${c[0] === 'H' || c[0] === 'K' ? 'red' : ''}"><span class="r">${C.label(c).slice(0, -1)}</span><span class="s">${C.SYM[c[0]]}</span></div>`;
+  const card = c => `<div class="c ${c[0] === 'H' || c[0] === 'K' ? 'red' : ''}"><span class="r">${C.label(c).slice(0, -1)}<small>${C.SYM[c[0]]}</small></span><span class="s">${C.SYM[c[0]]}</span></div>`;
 
   function info(g, id) {
     const left = g.hands[id].length, f = g.fin.indexOf(id);

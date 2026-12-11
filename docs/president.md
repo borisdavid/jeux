@@ -24,6 +24,7 @@ Le Président (aussi appelé Trou du cul) de 3 à 8 joueurs, un téléphone chac
 | « Ou rien » | oui | on peut poser la même valeur que la carte précédente ; le suivant doit alors poser cette valeur ou passer (« 7… 7 ou rien ! ») |
 | Carré ferme le pli | oui | quand les 4 cartes d’une valeur sont tombées dans le pli (d’un coup ou une par une), le pli se ferme et le dernier à avoir posé rouvre |
 | Révolution | non | poser un carré inverse l’ordre jusqu’à la fin de la donne (le 3 devient la plus forte et ferme le pli) ; un autre carré le remet à l’endroit |
+| Suites | non | pour ouvrir un pli, on peut poser au moins 3 cartes qui se suivent dans la même couleur (ex. 5♥ 6♥ 7♥ ; le 2 n’entre pas dans les suites). Les suivants répondent par une suite de même longueur, plus haute (n’importe quelle couleur), ou passent. Une suite ne ferme pas le pli d’elle-même ; le bouton « Trier par couleur » aide à les repérer |
 | Après avoir passé | on peut rejouer | « on peut rejouer au tour suivant » ou « on est hors du pli » jusqu’au pli suivant |
 
 ## Robots
@@ -31,6 +32,7 @@ Le Président (aussi appelé Trou du cul) de 3 à 8 joueurs, un téléphone chac
 L’hôte touche « 🤖 Ajouter un robot » à la table (Gaston, Lulu, Hector, Mimi, Firmin, Zaza, Marcel, Josette ; × pour en retirer un). On peut jouer seul contre des robots ou compléter une table.
 
 - Ils posent leur plus petite combinaison quand ils ouvrent, suivent avec la plus petite combinaison qui passe sans casser une paire (sauf pour une grosse carte), gardent leurs 2 pour la fin ou pour couper une grosse carte, et en fin de main jouent leur 2 avant leur dernière combinaison.
+- Avec les suites, ils ouvrent volontiers avec une longue suite de cartes isolées et basses, et répondent à une suite par la plus basse qui passe, en évitant de casser une paire.
 - Président ou Vice, ils rendent leurs plus petites cartes isolées.
 - Ce sont les téléphones qui les font jouer (celui de l’hôte, sinon un autre joueur après 2,5 s, sinon l’écran TV). Ils ne regardent que leur main et le pli.
 - En test, contre trois joueurs qui jouent au hasard, un robot marque en moyenne 2,75 points sur 3 par donne (il finit presque toujours Président).
