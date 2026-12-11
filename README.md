@@ -1,6 +1,6 @@
 # Jeux de soirée sur téléphone
 
-Quinze applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
+Dix-huit applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
 
 | Appli | Lien | Écran TV | Doc |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Quinze applis web gratuites, sans installation : chacun ouvre le lien sur son t�
 | **Ploum** · jeu de plis à annonces sans atout (une carte de moins à chaque manche, manche à l’aveugle), robots pour compléter la table | https://borisdavid.github.io/jeux/ploum/ | `ploum/tv.html#CODE` (bouton « Écran TV ») | [docs/ploum.md](docs/ploum.md) |
 | **Pioche !** · jeu de défausse par couleur ou valeur (+2, +4, Saute, Demi-tour, Caméléon, « Dernière ! »), 2 à 10 joueurs, robots | https://borisdavid.github.io/jeux/pioche/ | `pioche/tv.html#CODE` (bouton « Écran TV ») | [docs/pioche.md](docs/pioche.md) |
 | **Tac au Bac !** · petit bac éclair (lettre, catégories, Stop !) | https://borisdavid.github.io/jeux/bac/ | `bac/tv.html#CODE` (bouton « Écran TV ») | [docs/bac.md](docs/bac.md) |
+| **Gribouille !** · dessine et devine (un joueur dessine sur son téléphone, les autres devinent en direct) | https://borisdavid.github.io/jeux/gribouille/ | `gribouille/tv.html#CODE` (bouton « Écran TV », conseillé) | [docs/gribouille.md](docs/gribouille.md) |
 | **Gauche ou Droite ?** · un thème, chacun vote « de gauche » ou « de droite », on découvre la proportion | https://borisdavid.github.io/jeux/gauche-droite/ | `gauche-droite/tv.html#CODE` (bouton « Écran TV ») | [docs/gauche-droite.md](docs/gauche-droite.md) |
 | **Dégringole !** · blocs qui tombent en multijoueur, les lignes effacées partent chez les autres | https://borisdavid.github.io/jeux/blocs/ | `blocs/tv.html#CODE` (bouton « Écran TV ») | [docs/degringole.md](docs/degringole.md) |
 | **Serpentins !** · chacun dirige un serpentin qui laisse sa trace (gauche / droite), le dernier en piste gagne, bonus facultatifs | https://borisdavid.github.io/jeux/serpentins/ | `serpentins/tv.html#CODE` (bouton « Écran TV », conseillé) | [docs/serpentins.md](docs/serpentins.md) |
@@ -32,7 +33,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
 
 ## Technique
 
-- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort), `petarade/` (Pétarade !) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, Firebase, MQTT, QR code).
+- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `gribouille/` (Gribouille !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort), `petarade/` (Pétarade !) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, Firebase, MQTT, QR code).
 - Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
 - Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
   - Tapis : `rooms/CODE` (ou `CODE~empreinte` pour une table avec mot de passe)
@@ -43,6 +44,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - C’est du Pipeau ! : `rooms/pipeau-CODE`
   - Au Micro ! : `rooms/karaoke-CODE` (code à 5 caractères, la soirée reste tant que l’organisateur ne la supprime pas)
   - Tac au Bac ! : `rooms/bac-CODE`
+  - Gribouille ! : `rooms/grib-CODE` (partie) et `rooms/grib-CODE-c-NOM` (dessin en direct : `done` traits finis, `live` trait en cours)
   - Dame de Pique : `rooms/dame-CODE`
   - Président : `rooms/pres-CODE`
   - Ploum : `rooms/ploum-CODE`
@@ -53,4 +55,4 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - Angle Mort : `rooms/am-CODE` (salle) et `rooms/am-CODE-c-NOM` (canaux en direct : `sim`, `i-ID`, `tv`)
   - Pétarade ! : `rooms/pet-CODE` (salle) et `rooms/pet-CODE-c-NOM` (canaux en direct : `sim`, `i-ID`, `tv`)
   - Discussion (toutes les apps, `chat.js` à la racine) : la clé de la partie suivie de `-chat`, par ex. `rooms/quiz-CODE-chat`, `rooms/CODE-chat` pour Tapis
-- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/bac.test.js` (Tac au Bac !) `node tests/dame.test.js` (Dame de Pique) `node tests/president.test.js` (Président) `node tests/ploum.test.js` (Ploum) `node tests/pioche.test.js` (Pioche !) `node tests/gauche-droite.test.js` (Gauche ou Droite ?) `node tests/blocs.test.js` (Dégringole !) `node tests/serpentins.test.js` (Serpentins !) `node tests/angle-mort.test.js` (Angle Mort) et `node tests/petarade.test.js` (Pétarade !).
+- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/bac.test.js` (Tac au Bac !) `node tests/gribouille.test.js` (Gribouille !) `node tests/dame.test.js` (Dame de Pique) `node tests/president.test.js` (Président) `node tests/ploum.test.js` (Ploum) `node tests/pioche.test.js` (Pioche !) `node tests/gauche-droite.test.js` (Gauche ou Droite ?) `node tests/blocs.test.js` (Dégringole !) `node tests/serpentins.test.js` (Serpentins !) `node tests/angle-mort.test.js` (Angle Mort) et `node tests/petarade.test.js` (Pétarade !).
