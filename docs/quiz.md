@@ -47,6 +47,10 @@ Les réponses restent cachées. Le premier qui appuie sur le gros bouton rouge a
 - Juste : **+1 000**, on passe à la correction.
 - Faux ou trop lent : **−300**, il ne peut plus buzzer sur cette question et le chrono repart pour les autres (au moins 5 s).
 
+## Sur ordinateur
+
+- Tout se joue à la souris ; au clavier, Espace ou Entrée pour buzzer, 1 à 4 (ou A à D) pour choisir une réponse.
+
 ## Questions
 
 1 000 questions en 12 catégories (Géographie, Histoire, Sciences, Animaux & nature, Cinéma & séries, Musique, Sport, Langue française, Cuisine, Art & littérature, Culture générale, Tech & jeux vidéo) : 480 faciles, 252 moyennes, 268 difficiles, plus 52 estimations. Une question déjà posée dans une salle ne revient pas avant que la réserve soit épuisée. L’ordre des réponses est mélangé à chaque fois.

@@ -17,7 +17,7 @@ Jeu de tir original en 2D vu du dessus, chacun pour soi, de 1 à 8 participants 
 
 - Pouce gauche (moitié gauche de l’écran) : manette de déplacement, posée là où le doigt touche.
 - Pouce droit : manette de visée. Pousser jusqu’au cercle en pointillés (62 % du rayon) = tir continu. Petite touche rapide à droite = un tir droit devant. Sans visée, on regarde dans le sens de la marche.
-- Clavier/souris (ordinateur) : ZQSD/WASD ou flèches, la souris vise, clic ou espace pour tirer.
+- Clavier/souris (ordinateur) : ZQSD/WASD ou flèches, la souris vise (curseur en viseur), clic ou espace pour tirer. Sur ordinateur, les manettes tactiles ne sont plus dessinées et une aide des touches reste en bas de l’écran.
 - Coups reçus : arc rouge du côté d’où vient le tir, bord de l’écran rougi, vibration. Coup porté : petit viseur blanc.
 
 ### Armes (ramassées sur la carte, réapparition 14 s après)

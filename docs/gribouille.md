@@ -35,5 +35,5 @@ Une manche = chacun dessine une fois. Un joueur qui arrive en cours de partie pe
 
 - `gribouille/index.html` + `gribouille/app.js` (téléphone et ordinateur), `gribouille/tv.html` (écran TV), `gribouille/jeu.js` (règles, réponses, points), `gribouille/mots.js` (les mots, un par ligne, en 4 listes), `gribouille/draw.js` (dessin), `gribouille/sync.js` (synchro), `tests/gribouille.test.js`.
 - La partie (joueurs, tours, propositions, points) est un état JSON sous `rooms/grib-CODE`, modifié par transactions. Le dessin passe à part, écrit par le seul dessinateur : `rooms/grib-CODE-c-done` (traits terminés, réécrit à la fin de chaque trait) et `rooms/grib-CODE-c-live` (trait en cours, ~10 fois par seconde). Les points sont des entiers sur une feuille de 1000 × 750 codés en écarts, la même sur tous les écrans. Annuler / tout effacer change la « révision » et fait redessiner chez tout le monde.
-- Un dessinateur qui recharge sa page reprend son dessin là où il en était.
+- Un dessinateur qui recharge sa page reprend son dessin là où il en était. Sur ordinateur, Ctrl+Z (Cmd+Z) annule le dernier trait ; `clavier.js` est inclus comme dans les autres apps.
 - La discussion commune (`chat.js`, bouton 💬) est branchée comme dans les autres apps.

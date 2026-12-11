@@ -28,7 +28,7 @@ Jeu original de pétards dans une arène en grille, de 2 à 8 participants (robo
 
 - Pouce gauche (moitié gauche de l’écran) : manette 4 directions, posée là où le pouce touche (elle suit le pouce s’il s’éloigne). On se recentre tout seul dans les allées et on se glisse dans un passage quand on arrive presque en face.
 - Toute la moitié droite = gros bouton 🧨 (le chiffre dessous : pétards disponibles).
-- Clavier : flèches ou ZQSD, espace pour un pétard.
+- Clavier (ordinateur) : flèches ou ZQSD, Espace (ou Entrée) pour un pétard. Sur ordinateur, la manette et le bouton tactiles ne sont plus dessinés et une aide des touches reste en bas de l’écran.
 - Téléphone en hauteur : arène en haut, commandes en bas. À l’horizontale : arène au milieu, commandes sur les côtés.
 
 ### Robots

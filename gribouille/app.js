@@ -288,7 +288,7 @@
     return `<div class="tools"><div class="pal">${D.COLORS.map(c => `<button data-a="col" data-c="${c}" class="${pad.color === c && t !== 'eraser' ? 'on' : ''}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join('')}</div>
       <div class="trow">${D.SIZES.map(s => `<button class="sz ${pad.size === s ? 'on' : ''}" data-a="size" data-s="${s}" aria-label="Épaisseur ${s}"><i style="width:${Math.max(4, s * .55)}px;height:${Math.max(4, s * .55)}px"></i></button>`).join('')}
         <button class="${t === 'pen' ? 'on' : ''}" data-a="tool" data-t="pen" aria-label="Crayon">✏️</button><button class="${t === 'fill' ? 'on' : ''}" data-a="tool" data-t="fill" aria-label="Pot de peinture">🪣</button><button class="${t === 'eraser' ? 'on' : ''}" data-a="tool" data-t="eraser" aria-label="Gomme">🧽</button>
-        <button data-a="undo" aria-label="Annuler">↶</button><button data-a="clear" aria-label="Tout effacer">🗑️</button></div></div>`;
+        <button data-a="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)">↶</button><button data-a="clear" aria-label="Tout effacer">🗑️</button></div></div>`;
   }
 
   // mises à jour légères : chrono, mot masqué, joueurs, propositions
@@ -379,6 +379,8 @@
     inp.value = '';
     commit((s, n) => C.guess(s, myId, x, n));
   });
+  // ordinateur : Ctrl+Z (ou Cmd+Z) annule le dernier trait
+  addEventListener('keydown', e => { if (pad.on && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !(e.target && e.target.tagName === 'INPUT')) { e.preventDefault(); pad.undo(); } });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', rn: 'rename' }[e.target.id];

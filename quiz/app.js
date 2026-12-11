@@ -240,7 +240,7 @@
       }
       const out = g.out.includes(myId);
       return `${timer(g.end, g.dur * 1000)}${g.out.length ? `<p class="small mut" style="text-align:center">Déjà raté : ${g.out.map(nm).join(', ')}</p>` : ''}
-        ${out ? `<div class="banner ko"><div class="big">Raté !</div><p style="margin:6px 0 0">Les autres peuvent encore buzzer.</p></div>` : `<button class="buzz" data-a="buzz">BUZZ</button>`}`;
+        ${out ? `<div class="banner ko"><div class="big">Raté !</div><p style="margin:6px 0 0">Les autres peuvent encore buzzer.</p></div>` : `<button class="buzz" data-a="buzz">BUZZ</button><p class="kbd mut small" style="text-align:center">ou appuie sur <kbd>Espace</kbd></p>`}`;
     }
     if (q.t === 'est') {
       if (mine) return `${timer(g.end, g.dur * 1000)}<div class="banner"><div class="mut small">Ta réponse</div><div class="big">${fmt(mine.c)} ${esc(q.u)}</div></div><p class="mut small" style="text-align:center">${nAns}/${n} ont répondu</p>`;
@@ -347,6 +347,15 @@
     if (e.key !== 'Enter') return;
     const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', es: 'est', lb: 'lb', rn: 'rename' }[e.target.id];
     if (m) { e.preventDefault(); act(m, e.target); }
+  });
+  // au clavier (ordinateur) : Espace ou Entrée pour buzzer, 1-4 ou A-D pour répondre
+  document.addEventListener('keydown', e => {
+    if (e.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || document.querySelector('.sheet-bg')) return;
+    let el = null;
+    if (e.key === ' ' || e.key === 'Enter') el = $app.querySelector('[data-a="buzz"]');
+    else { const k = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase()); if (k >= 0 && e.key.length === 1) el = $app.querySelectorAll('button[data-a="ans"]')[k]; }
+    if (!el || el.disabled) return;
+    e.preventDefault(); act(el.dataset.a, el);
   });
   // pointerdown pour le buzzer et les réponses : chaque milliseconde compte
   $app.addEventListener('pointerdown', e => {
