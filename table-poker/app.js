@@ -209,7 +209,7 @@
     key = k; code = k.split('~')[0]; S = null; pendingName = asName || null; pendingCreate = create || null; connected = false;
     store.set('room', { key: k });
     if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
-    document.body.classList.remove('home');
+    document.body.classList.remove('home', 'inv');
     room = Sync.open(k, { onState, onConn: on => { connected = on; render(); }, onError: e => { toast(/permission/i.test(String(e && (e.code || e.message))) ? 'Accès refusé par la base de données : vérifie les règles Firebase.' : 'Problème de connexion au serveur.'); leave(); } });
     render(); keepAwake();
   }
@@ -239,7 +239,7 @@
   }
 
   function renderHome() {
-    document.body.classList.add('home');
+    document.body.classList.add('home'); document.body.classList.remove('inv');
     const nm = store.get('name', '');
     const ph = Sync.parseHash(location.hash);
     const recent = store.get('recent', []);
@@ -250,18 +250,19 @@
         <h1>Tapis</h1>
         <p>Les cartes sur la table, les jetons dans le téléphone. Chacun rejoint la partie et joue ses mises depuis son écran.</p>
       </div>
-      ${recent.length ? `<div class="panel"><h2>Parties récentes</h2><div class="list mt">${recent.map(r => `<button data-a="recent" data-k="${esc(r.key)}">${r.prot ? '🔒 ' : ''}<b>${esc(r.code)}</b> · ${esc((r.players || []).join(', '))}<br><span class="note" style="font-weight:400">${ago(r.at)}${r.me ? ' · tu jouais ' + esc(r.me) : ''}</span></button>`).join('')}</div></div>` : ''}
+      ${recent.length && !ph ? `<div class="panel"><h2>Parties récentes</h2><div class="list mt">${recent.map(r => `<button data-a="recent" data-k="${esc(r.key)}">${r.prot ? '🔒 ' : ''}<b>${esc(r.code)}</b> · ${esc((r.players || []).join(', '))}<br><span class="note" style="font-weight:400">${ago(r.at)}${r.me ? ' · tu jouais ' + esc(r.me) : ''}</span></button>`).join('')}</div></div>` : ''}
       <div id="homeForms">
-      <form class="panel" id="fJoin">
-        <h2>Rejoindre une partie</h2>
-        <label for="jc">Code de la table</label>
-        <input id="jc" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex. K7QF" value="${esc(ph ? ph.code : '')}">
-        ${ph && ph.key.includes('~') ? '<p class="note" style="text-align:left">🔒 Table protégée : le mot de passe est inclus dans ton lien.</p>'
-          : '<label for="jp">Mot de passe <span style="opacity:.7">(si la table en a un)</span></label><input id="jp" autocomplete="off" autocapitalize="none">'}
+      <form class="panel${ph ? ' invite' : ''}" id="fJoin">
+        ${ph ? `<div class="kick">Tu es invité·e à rejoindre la table</div><div class="bigcode">${esc(ph.code)}</div>` : '<h2>Rejoindre une partie</h2>'}
+        ${ph ? `<input id="jc" type="hidden" value="${esc(ph.code)}">` : `<label for="jc">Code de la table</label>
+        <input id="jc" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex. K7QF" value="">`}
         <label for="jn">Ton prénom</label>
         <input id="jn" maxlength="16" autocomplete="nickname" value="${esc(nm)}">
-        <button class="primary mt big">Rejoindre</button>
+        ${ph && ph.key.includes('~') ? '<p class="note" style="text-align:left">🔒 Table protégée : le mot de passe est inclus dans ton lien.</p>'
+          : '<label for="jp">Mot de passe <span style="opacity:.7">(si la table en a un)</span></label><input id="jp" autocomplete="off" autocapitalize="none">'}
+        <button class="primary mt big">${ph ? 'Rejoindre la table' : 'Rejoindre'}</button>
       </form>
+      ${ph ? '<button type="button" class="linkish" id="showNew">Pas invité·e ? Créer une nouvelle partie</button>' : ''}
       <form class="panel" id="fNew">
         <h2>Nouvelle partie</h2>
         <label for="nn">Ton prénom</label>
@@ -284,6 +285,10 @@
     </div>`;
     const join = document.getElementById('fJoin'), nw = document.getElementById('fNew');
     if (!ph) join.parentNode.insertBefore(nw, join);
+    else {
+      document.body.classList.add('inv'); nw.hidden = true;
+      document.getElementById('showNew').addEventListener('click', e => { nw.hidden = false; e.target.remove(); nw.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    }
     join.addEventListener('submit', async e => {
       e.preventDefault();
       const c = document.getElementById('jc').value.toUpperCase().replace(/[^A-Z0-9]/g, '');

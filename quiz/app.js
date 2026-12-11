@@ -147,10 +147,17 @@
   function home() {
     const name = store.get('name', '');
     const h = (location.hash || '').replace('#', '').toUpperCase();
-    return `<div class="wrap"><div class="hero"><img src="icon.svg" alt=""><h1>Ça Buzze !</h1><p>Le quiz de soirée : les questions sur la télé,<br>les réponses au bout des doigts.</p></div>
-      <div class="panel"><label for="nm">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille">
-        <div style="margin-top:14px"><button class="btn-main" data-a="create">Créer une partie</button></div></div>
-      <div class="panel"><label for="jc">Code de la partie</label><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:700"><button data-a="join" style="flex:none">Rejoindre</button></div></div>
+    const inv = /^[A-Z0-9]{4,6}$/.test(h) ? h : '';
+    return `<div class="wrap${inv ? ' inv' : ''}"><div class="hero"><img src="icon.svg" alt=""><h1>Ça Buzze !</h1><p>Le quiz de soirée : les questions sur la télé,<br>les réponses au bout des doigts.</p></div>
+      ${inv ? `
+      <div class="panel invite"><div class="kick">Tu es invité·e à rejoindre la partie</div><div class="bigcode">${esc(inv)}</div>
+        <label for="nm">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille" data-enter="join"><input id="jc" type="hidden" value="${esc(inv)}">
+        <div style="margin-top:14px"><button class="btn-main" data-a="join">Rejoindre la partie</button></div></div>
+      <button class="linkish" data-a="create">Pas invité·e ? Créer une nouvelle partie</button>` : `
+      <div class="panel"><label for="nm" style="margin-top:0">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille"></div>
+      <div class="panel"><div class="opt-t">Rejoindre des amis</div><p class="opt-d">Entre le code de leur partie (ou ouvre le lien qu’ils t’ont envoyé).</p><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:700"><button class="btn-main" data-a="join" style="flex:none;width:auto">Rejoindre</button></div></div>
+      <div class="or">ou</div>
+      <div class="panel"><div class="opt-t">Nouvelle partie</div><p class="opt-d">Tu la crées, puis tu invites les autres avec le lien ou le QR code.</p><button class="btn-main" data-a="create">Créer une partie</button></div>`}
       <button class="btn-line" data-a="rules">Comment on joue ?</button>
       <p class="mut small" style="text-align:center;margin-top:22px">${B.ids().length} questions · ${B.CATS.length} catégories · 1 à 30 joueurs · un écran TV conseillé</p></div>`;
   }
@@ -338,7 +345,7 @@
   $app.addEventListener('input', e => { if (e.target.id === 'es') ui.est = e.target.value; if (e.target.id === 'lb') ui.lb = e.target.value; });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const m = { nm: 'create', jc: 'join', jn: 'joinname', es: 'est', lb: 'lb', rn: 'rename' }[e.target.id];
+    const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', es: 'est', lb: 'lb', rn: 'rename' }[e.target.id];
     if (m) { e.preventDefault(); act(m, e.target); }
   });
   // pointerdown pour le buzzer et les réponses : chaque milliseconde compte

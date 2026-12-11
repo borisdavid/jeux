@@ -119,6 +119,14 @@ select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line
 @keyframes arm{to{box-shadow:0 0 0 3px rgba(255,255,255,.08)}}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:no-preference){.pl.turn{animation:glow 1.6s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 0 6px rgba(226,182,92,.08)}}}
+.inv .hero p{display:none}
+.inv .hero{padding-top:calc(env(safe-area-inset-top) + 14px)}
+.invite{text-align:center;border-width:2px;padding-top:14px}
+.invite .kick{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:700}
+.invite .bigcode{font-size:44px;font-weight:800;letter-spacing:.2em;line-height:1.1;margin:4px 0 2px;padding-left:.2em}
+.invite label,.invite .note{text-align:left}
+form[hidden]{display:none}
+.linkish{background:none;border:0;color:var(--mut);text-decoration:underline;font-weight:600;font-size:14px;width:100%;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body class="home">
