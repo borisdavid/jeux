@@ -13,7 +13,7 @@
 
   const LAST_MS = C.LAST_MS;
   let S = null, room = null, code = null, connected = false, pendingCreate = null, pendingName = null;
-  let ui = { sheet: null, sel: [], hk: '' };
+  let ui = { sheet: null, sel: [], hk: '', bySuit: store.get('bySuit', false) };
   const $app = document.getElementById('app');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const COLORS = ['#f2b84b', '#7fd3ff', '#ff8a7a', '#9be39b', '#c9a6ff', '#ffb3c7', '#e8e08a', '#8fe3ee', '#ffc58a', '#b8c4ff'];
@@ -198,6 +198,7 @@
         <label>« Ou rien » : poser la même valeur oblige le suivant à suivre</label>${yn('ourien', st.ourien, 'Oui (7… 7 ou rien !)', 'Non, toujours plus fort')}
         <label>4 cartes de même valeur dans le pli le ferment</label>${yn('carre', st.carre, 'Oui', 'Non')}
         <label>Révolution : un carré inverse l’ordre des cartes</label>${yn('rev', st.rev, 'Oui', 'Non')}
+        <label>Suites : au moins ${C.MIN_SUITE} cartes qui se suivent dans la même couleur (sans le 2)</label>${yn('suites', st.suites, 'Oui', 'Non')}
         <label>Après avoir passé</label><div class="chips">${chip('out', 0, st.out, 'On peut rejouer au tour suivant')}${chip('out', 1, st.out, 'On est hors du pli')}</div></div>
       <button class="btn-main" data-a="start" ${n >= C.MINP ? '' : 'disabled'}>${n >= C.MINP ? (ended ? 'Nouvelle partie' : 'Distribuer les cartes') : 'Il faut au moins ' + C.MINP + ' joueurs'}</button>`;
   }
@@ -254,20 +255,21 @@
   }
 
   // valeurs de ma main jouables maintenant (avec le bon nombre de cartes)
-  function playableRanks(g) {
-    const t = C.top(g), out = new Set();
-    for (const gr of C.groups(g.hands[myId] || [], g.revd)) {
-      const n = t ? t.c.length : 1;
-      if (gr.c.length >= n && C.canPlay(g, myId, gr.c.slice(0, n))) out.add(gr.r);
-    }
+  // cartes de ma main qui peuvent faire partie d'un coup permis maintenant
+  function playableCards(g) {
+    const t = C.top(g), hand = g.hands[myId] || [], out = new Set();
+    if (!t) return new Set(hand);
+    if (!C.isSet(t.c)) { C.suitesIn(hand, t.c.length).filter(w => C.canPlay(g, myId, w)).forEach(w => w.forEach(c => out.add(c))); return out; }
+    for (const gr of C.groups(hand, g.revd)) if (gr.c.length >= t.c.length && C.canPlay(g, myId, gr.c.slice(0, t.c.length))) gr.c.forEach(c => out.add(c));
     return out;
   }
+  const bySuit = h => h.slice().sort((a, b) => C.SUITS.indexOf(a[0]) - C.SUITS.indexOf(b[0]) || C.str(C.rank(a)) - C.str(C.rank(b)));
 
   function gameView() {
     const g = S.game;
     if (g.phase === 'end') return endView();
     if (g.phase === 'score') return scoreView();
-    const hand = C.sortHand(g.hands[myId] || [], g.revd), showL = showLast(g), myRole = C.roleNow(g, myId);
+    const hand = g.suites && ui.bySuit ? bySuit(g.hands[myId] || []) : C.sortHand(g.hands[myId] || [], g.revd), showL = showLast(g), myRole = C.roleNow(g, myId);
     let status = '', btn = '';
     let off = null;
     if (g.phase === 'swap') {
@@ -286,10 +288,10 @@
       if (fin >= 0) status = `<span class="status-big">Fini ${ordinal(fin)} !</span><span class="mut">${fin === 0 ? 'Tu seras Président à la prochaine donne.' : 'On attend la fin de la donne.'}</span>`;
       else if (mine) {
         const t = C.top(g);
-        status = `<span class="status-big">À toi !</span><span class="mut small">${t ? (g.forced != null ? esc(C.rankLabel(g.forced)) + ' ou rien' : 'Plus fort que ' + esc(C.comboName(t.c))) + ' ou passe' : 'Pose ce que tu veux : 1 à 4 cartes de même valeur'}</span>`;
+        status = `<span class="status-big">À toi !</span><span class="mut small">${t ? (g.forced != null ? esc(C.rankLabel(g.forced)) + ' ou rien' : 'Plus fort que ' + esc(C.comboName(t.c))) + ' ou passe' : 'Pose ce que tu veux : 1 à 4 cartes de même valeur' + (g.suites ? ', ou une suite' : '')}</span>`;
         const okSel = ui.sel.length && C.canPlay(g, myId, ui.sel);
         btn = `<div class="row">${t ? '<button class="btn-pass" data-a="pass">Passer</button>' : ''}<button class="btn-main" data-a="play" ${okSel ? '' : 'disabled'}>${okSel ? 'Poser ' + esc(C.comboName(ui.sel)) : ui.sel.length ? esc(C.why(g, myId, ui.sel)) : 'Choisis tes cartes'}</button></div>`;
-        const pr = playableRanks(g); off = c => !pr.has(C.rank(c));
+        const pc = playableCards(g); off = c => !pc.has(c);
       } else if (!showL) status = `<span class="mut">C’est à ${nm(g.turn)} de jouer…</span>`;
     }
     const recv = (g.phase === 'swap' ? g.got[myId] : g.phase === 'play' && g.tn === 0 && (g.recv[myId] || g.got[myId])) || [];
@@ -299,7 +301,7 @@
     }).join('')}</div>`;
     return `<div class="kicker">Donne ${g.n + 1}${g.phase === 'play' ? ' · pli ' + (g.tn + 1) : ' · échange'}${g.revd ? ' · <span class="revtag">révolution</span>' : ''}</div>
       ${myRole ? `<div class="myrole">${roleTag(myRole)}</div>` : ''}${tableView(g, midText(g))}
-      <div class="status">${status}</div>${handHtml}<div class="act">${btn}</div>`;
+      <div class="status">${status}</div>${g.suites ? `<div class="sortbar"><button class="btn-small" data-a="sort">${ui.bySuit ? 'Trier par valeur' : 'Trier par couleur'}</button></div>` : ''}${handHtml}<div class="act">${btn}</div>`;
   }
 
   function resultList(R) {
@@ -354,6 +356,7 @@
       <p><b>L’échange :</b> à la donne suivante, le Trou du cul donne d’office ses 2 meilleures cartes au Président, qui lui rend les 2 cartes de son choix (1 carte entre les vices, dès 4 joueurs). Puis le Trou du cul ouvre. À la toute première donne, c’est la dame de cœur qui ouvre.</p>
       <p><b>Les points :</b> à chaque donne, le Président marque autant de points qu’il y a d’autres joueurs, puis un de moins à chaque place, 0 pour le Trou du cul. Le plus gros total gagne à la fin de la partie (5, 10 ou 15 donnes, ou sans fin).</p>
       <p><b>Révolution (option) :</b> poser un carré inverse l’ordre des cartes jusqu’à la fin de la donne (le 3 devient la plus forte et ferme le pli). Un autre carré le remet à l’endroit.</p>
+      <p><b>Suites (option) :</b> pour ouvrir un pli, on peut poser au moins ${C.MIN_SUITE} cartes qui se suivent dans la même couleur (ex. 5♥ 6♥ 7♥, sans le 2). Les suivants doivent poser une suite de même longueur, plus haute (n’importe quelle couleur), ou passer. Le bouton « Trier par couleur » aide à les repérer.</p>
       <p>Sur le téléphone : touche une carte pour la choisir (le bon nombre de cartes est choisi d’office quand on suit), puis « Poser ». Les valeurs qu’on ne peut pas jouer sont grisées.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     const g = S && S.game;
@@ -412,6 +415,19 @@
     if (g.fin.includes(myId)) return;
     if (g.turn !== myId) return toast('Patiente, c’est à ' + C.nameOf(S, g.turn) + ' de jouer.');
     const r = C.rank(c), t = C.top(g), same = (g.hands[myId] || []).filter(x => C.rank(x) === r);
+    // suites : on compose la suite carte par carte
+    const suiteOk = sel => sel.every(x => x[0] === sel[0][0] && C.rank(x) !== 2) && new Set(sel.map(C.rank)).size === sel.length;
+    if (t && !C.isSet(t.c)) {
+      if (ui.sel.includes(c)) { if (C.canPlay(g, myId, ui.sel)) return playSel(); ui.sel = ui.sel.filter(x => x !== c); return render(); }
+      const nx = ui.sel.concat(c);
+      ui.sel = suiteOk(nx) && nx.length <= t.c.length ? nx : [c];
+      return render();
+    }
+    if (!t && g.suites && ui.sel.length && !ui.sel.includes(c)) {
+      const nx = ui.sel.concat(c);
+      ui.sel = C.isSet(nx) || suiteOk(nx) ? nx : [c];
+      return render();
+    }
     if (ui.sel.includes(c)) {
       // carte déjà choisie : si la combinaison est complète, on la pose ; sinon on la retire
       if (t && C.canPlay(g, myId, ui.sel)) return playSel();
@@ -451,10 +467,11 @@
       case 'bot': commit(s => C.addBot(s)); break;
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); if (C.isBot(S, id)) return commit(s => C.removePlayer(s, id)); confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Sa place se libère.', () => commit(s => C.removePlayer(s, id)), 'Retirer'); break; }
       case 'up': { const id = el.dataset.id; commit(s => C.move(s, id, -1)); break; }
-      case 'donnes': case 'ourien': case 'carre': case 'rev': case 'out': { const v = el.dataset.v; commit(s => C.setSettings(s, { [a]: v })); break; }
+      case 'donnes': case 'ourien': case 'carre': case 'rev': case 'out': case 'suites': { const v = el.dataset.v; commit(s => C.setSettings(s, { [a]: v })); break; }
       case 'start': commit((s, n) => C.start(s, n)); break;
       case 'card': tapCard(el.dataset.c); break;
       case 'play': if (ui.sel.length) playSel(); break;
+      case 'sort': ui.bySuit = !ui.bySuit; store.set('bySuit', ui.bySuit); render(); break;
       case 'pass': ui.sel = []; vib(10); commit((s, n) => { C.pass(s, myId, n); }); break;
       case 'give': { const cards = ui.sel.slice(); vib(20); commit((s, n) => { C.give(s, myId, cards, n); }).then(ok => { if (ok) ui.sel = []; render(); }); break; }
       case 'ungive': commit(s => { if (!s.game || s.game.phase !== 'swap') return false; C.ungive(s, myId); }); break;

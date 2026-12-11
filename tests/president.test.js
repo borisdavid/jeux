@@ -25,7 +25,7 @@ assert.deepStrictEqual([0, 1, 2, 3, 4].map(i => P.roleOf(i, 5)), ['pres', 'vp', 
 assert.throws(() => P.start(mk(2), 0, rnd), /au moins 3/);
 assert.throws(() => P.join(mk(8), 'x', 'Zoé'), /complète/);
 { const s = mk(2); P.addBot(s); P.addBot(s); assert.deepStrictEqual(s.players.map(p => p.name), ['Alice', 'Joueur1', 'Gaston', 'Lulu']); }
-{ const s = mk(3); P.setSettings(s, { donnes: 5, ourien: 0, rev: 1, out: 1, carre: 0 }); assert.deepStrictEqual(s.settings, { donnes: 5, ourien: 0, carre: 0, rev: 1, out: 1 }); P.setSettings(s, { donnes: 7 }); assert.strictEqual(s.settings.donnes, 5); }
+{ const s = mk(3); P.setSettings(s, { donnes: 5, ourien: 0, rev: 1, out: 1, carre: 0, suites: 1 }); assert.deepStrictEqual(s.settings, { donnes: 5, ourien: 0, carre: 0, rev: 1, out: 1, suites: 1 }); P.setSettings(s, { donnes: 7 }); assert.strictEqual(s.settings.donnes, 5); }
 
 // distribution : tout le paquet, la dame de cœur commence
 for (let n = 3; n <= 8; n++) {
@@ -92,6 +92,28 @@ for (let n = 3; n <= 8; n++) {
   assert.ok(g.revd); P.pass(s, 'p1', 2); P.pass(s, 'p2', 3);
   assert.strictEqual(g.turn, 'p0'); P.play(s, 'p0', ['C3'], 4); // le 3 est maintenant la plus forte : pli fermé, p0 a fini
 }
+// suites (option) : 3 cartes ou plus qui se suivent, même couleur, sans le 2 ; on y répond par une suite de même longueur plus haute
+assert.ok(P.isSuite(['H5', 'H6', 'H7'])); assert.ok(!P.isSuite(['H5', 'H6'])); assert.ok(!P.isSuite(['H5', 'C6', 'H7'])); assert.ok(!P.isSuite(['H5', 'H7', 'H8'])); assert.ok(!P.isSuite(['H13', 'H14', 'H2']));
+assert.strictEqual(P.comboName(['H7', 'H5', 'H6']), 'la suite 5♥ 6♥ 7♥');
+{
+  const hands = [['H5', 'H6', 'H7', 'C3'], ['P8', 'P9', 'P10', 'K4', 'K5', 'K6'], ['C9', 'C10', 'C11', 'C12', 'H3']];
+  const off = rig(3, hands);
+  assert.throws(() => P.play(off, 'p0', ['H5', 'H6', 'H7']), /même valeur/); // option désactivée
+  const s = rig(3, hands, { suites: 1 }); const g = s.game;
+  assert.throws(() => P.play(s, 'p0', ['H5', 'H6']), /suite d’au moins 3/);
+  P.play(s, 'p0', ['H6', 'H5', 'H7'], 1);
+  assert.throws(() => P.play(s, 'p1', ['K4', 'K5', 'K6']), /plus haute/);
+  assert.throws(() => P.play(s, 'p1', ['K4']), /suite de 3 cartes/);
+  assert.strictEqual(g.forced, null);
+  P.play(s, 'p1', ['P8', 'P9', 'P10'], 2); // autre couleur, plus haute : permis
+  assert.throws(() => P.play(s, 'p2', ['C9', 'C10', 'C11', 'C12']), /suite de 3 cartes/);
+  P.play(s, 'p2', ['C10', 'C11', 'C12'], 3);
+  P.pass(s, 'p0', 4); P.pass(s, 'p1', 5);
+  assert.strictEqual(g.turn, 'p2'); assert.strictEqual(g.pile.length, 0);
+  P.play(s, 'p2', ['H3'], 6);
+  assert.deepStrictEqual(P.suitesIn(['H5', 'H6', 'H7', 'H8', 'C2', 'C3', 'C4'], 3), [['H5', 'H6', 'H7'], ['H6', 'H7', 'H8']]);
+  assert.deepStrictEqual(P.suitesIn(['H5', 'H6', 'H7', 'H8', 'C2', 'C3', 'C4'], 0), [['H5', 'H6', 'H7', 'H8']]);
+}
 // fin de donne, rôles, points et échange à la donne suivante
 {
   const s = rig(4, [['C3'], ['C4', 'H4'], ['C5', 'H5', 'P5'], ['C6', 'H6', 'P6', 'K6']]); const g = s.game;
@@ -148,7 +170,7 @@ function full(n, bots, opts, rounds) {
   }
   return s;
 }
-for (const opts of [{ donnes: 5 }, { donnes: 5, ourien: 0, carre: 0 }, { donnes: 5, rev: 1, out: 1 }, { donnes: 5, rev: 1, carre: 0 }])
+for (const opts of [{ donnes: 5 }, { donnes: 5, ourien: 0, carre: 0 }, { donnes: 5, rev: 1, out: 1 }, { donnes: 5, rev: 1, carre: 0 }, { donnes: 5, suites: 1 }, { donnes: 5, suites: 1, rev: 1, out: 1 }])
   for (let n = 3; n <= 8; n++) {
     const s = full(n, n, opts);
     assert.strictEqual(s.game.hist.length, 5);
