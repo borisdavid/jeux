@@ -1,5 +1,5 @@
-/* Serpentins ! — règles pures : la simulation de l'arène (tournée par un seul appareil, « l'arbitre »),
-   la reconstruction des traces chez ceux qui regardent, et la salle (joueurs, manches, points).
+/* Serpentins ! — règles pures : le serpentin de chaque joueur (simulé sur SON téléphone), l'arbitre (bonus, fin de manche),
+   la reconstruction des traces reçues, et la salle (joueurs, manches, points).
    Utilisable dans le navigateur (window.SP) et sous Node (tests). */
 (function (root) {
   const W = 720, H = 1080;          // arène verticale, en unités
@@ -30,164 +30,204 @@
   }
   const turnRate = sp => 3.0 * Math.sqrt(sp / 100); // rad/s
 
-  /* ---------- La simulation (chez l'arbitre seulement) ---------- */
-  function Sim(o) {
-    this.r = rng(o.seed || 1);
-    this.base = o.sp || 100;
-    this.bonusOn = !!o.bonus;
-    this.n = o.n;
-    this.t = 0; this.over = false; this.ev = []; this.evn = 0; this.clr = false;
-    this.grid = new Uint8Array(GW * GH); this.stamp = new Int32Array(GW * GH);
-    this.bon = []; this.bid = 0; this.nextBonus = this.rand(3, 6) * HZ; this.walls = 0;
-    this.pts = new Array(o.n).fill(0); this.order = []; // ordre des éliminations
-    this.pl = [];
-    for (let i = 0; i < o.n; i++) {
+  /* ---------- Le moteur : chaque téléphone fait avancer SON serpentin (aucune attente réseau pour ses virages) ---------- */
+  // positions de départ, identiques chez tout le monde (même graine)
+  function starts(seed, n) {
+    const r = rng(seed), out = [];
+    const rand = (a, b) => a + (b - a) * r();
+    for (let i = 0; i < n; i++) {
       let x, y, tries = 0;
-      do { x = this.rand(0.17, 0.83) * W; y = this.rand(0.17, 0.83) * H; tries++; }
-      while (tries < 200 && this.pl.some(p => Math.hypot(p.x - x, p.y - y) < 130));
-      // on part plutôt vers le centre
-      const a = Math.atan2(H / 2 - y, W / 2 - x) + this.rand(-1.1, 1.1);
-      this.pl.push({ i, x, y, a, alive: true, gap: 0, nextGap: Math.round(this.rand(1.2, 3) * HZ), fx: { turbo: 0, fantome: 0, pagaille: 0, gros: 0 }, pen: false, w: WIDTH, buf: [], hist: [], life: 0, die: null });
+      do { x = rand(0.17, 0.83) * W; y = rand(0.15, 0.85) * H; tries++; }
+      while (tries < 200 && out.some(p => Math.hypot(p.x - x, p.y - y) < 130));
+      out.push({ x, y, a: Math.atan2(H / 2 - y, W / 2 - x) + rand(-1.1, 1.1) });
     }
+    return out;
   }
-  const S = Sim.prototype;
-  S.rand = function (a, b) { return a + (b - a) * this.r(); };
-  S.speed = function (p) { return this.base * (p.fx.turbo ? 1.55 : 1); };
-  S.width = function (p) { return p.fx.gros ? WIDTH * 2.6 : WIDTH; };
-  S.emit = function (p, w) { p.buf.push(Math.round(p.x * 2), Math.round(p.y * 2), w); };
-  S.event = function (e) { e.n = ++this.evn; this.ev.push(e); if (this.ev.length > 12) this.ev.shift(); };
-  // trace : le trait doit-il être posé en ce moment ?
-  S.drawing = function (p) { return p.alive && !p.gap && !p.fx.fantome; };
-  S.start = function () { this.pl.forEach(p => { p.pen = true; this.emit(p, 0); }); };
-  // inputs[i] : -1 gauche, 0 tout droit, 1 droite
-  S.step = function (inputs) {
-    if (this.over) return;
-    this.t++;
-    if (this.walls > 0) this.walls--;
-    const alive = this.pl.filter(p => p.alive);
-    // 1. on avance
-    alive.forEach(p => {
-      for (const k in p.fx) if (p.fx[k] > 0) p.fx[k]--;
-      let d = inputs[p.i] || 0; if (p.fx.pagaille) d = -d;
-      const sp = this.speed(p);
-      p.a += d * turnRate(sp) / HZ;
-      const ox = p.x, oy = p.y;
-      p.x += Math.cos(p.a) * sp / HZ; p.y += Math.sin(p.a) * sp / HZ;
-      p.life++;
-      if (this.walls > 0 && (p.x < 0 || p.x >= W || p.y < 0 || p.y >= H)) {
-        // bords ouverts : on ressort de l'autre côté (le trait s'arrête au bord)
-        if (p.pen) { const nx = p.x, ny = p.y; p.x = ox; p.y = oy; this.emit(p, p.w); p.x = nx; p.y = ny; }
-        p.x = (p.x + W) % W; p.y = (p.y + H) % H;
-        if (p.pen) this.emit(p, 0);
-        p.warp = true;
-      } else p.warp = false;
-    });
-    // 2. collisions (tout le monde a bougé : deux têtes qui se percutent tombent ensemble)
-    const dead = [];
-    alive.forEach(p => {
-      const hw = this.width(p) / 2, sp = this.speed(p);
-      if (this.walls <= 0 && (p.x < hw || p.y < hw || p.x > W - hw || p.y > H - hw)) { dead.push([p, 'mur']); return; }
-      if (p.fx.fantome) return;
+  const F = { dead: 1, pen: 2, turbo: 4, fantome: 8, pagaille: 16, gros: 32 };
+
+  // o : { seed, i, n, sp } ; la grille contient ma trace et celles des autres au fur et à mesure qu'elles arrivent
+  function Racer(o) {
+    const st = starts(o.seed, o.n)[o.i];
+    this.r = rng(((o.seed ^ Math.imul(o.i + 1, 0x9E3779B1)) >>> 0) || 1);
+    this.i = o.i; this.n = o.n; this.base = o.sp || 100; this.t = 0;
+    this.grid = new Uint8Array(GW * GH); this.stamp = new Int32Array(GW * GH);
+    this.x = st.x; this.y = st.y; this.a = st.a;
+    this.alive = true; this.gap = 0; this.nextGap = Math.round(this.rand(1.2, 3) * HZ);
+    this.fx = { turbo: 0, fantome: 0, pagaille: 0, gros: 0 }; // jusqu'à quelle heure (ms, horloge serveur)
+    this.pen = false; this.w = WIDTH; this.buf = []; this.hist = []; this.clr = false;
+    this.die = 0; this.by = null; this.cl = []; this.d = 0;
+    this.tr = []; this.last = []; // traces des autres, telles que reçues
+  }
+  const R = Racer.prototype;
+  R.rand = function (a, b) { return a + (b - a) * this.r(); };
+  R.on = function (k, now) { return this.fx[k] > now; };
+  R.speed = function (now) { return this.base * (this.on('turbo', now) ? 1.55 : 1); };
+  R.width = function (now) { return this.on('gros', now) ? WIDTH * 2.6 : WIDTH; };
+  R.emit = function (w) { this.buf.push(Math.round(this.x * 2), Math.round(this.y * 2), w); };
+  R.start = function () { this.pen = true; this.emit(0); };
+  // un pas de 1/60 s ; env : { now, walls, bon: [{id,k,x,y}] } ; renvoie un bonus touché (à réclamer) ou null
+  R.step = function (d, env) {
+    if (!this.alive) return null;
+    const now = env.now;
+    this.t++; this.d = d;
+    if (this.on('pagaille', now)) d = -d;
+    const sp = this.speed(now), w = this.width(now), hw = w / 2;
+    this.a += d * turnRate(sp) / HZ;
+    const ox = this.x, oy = this.y;
+    this.x += Math.cos(this.a) * sp / HZ; this.y += Math.sin(this.a) * sp / HZ;
+    let warp = false;
+    if (env.walls && (this.x < 0 || this.x >= W || this.y < 0 || this.y >= H)) {
+      if (this.pen) { const nx = this.x, ny = this.y; this.x = ox; this.y = oy; this.emit(this.w); this.x = nx; this.y = ny; }
+      this.x = (this.x + W) % W; this.y = (this.y + H) % H;
+      if (this.pen) this.emit(0);
+      warp = true;
+    }
+    // collisions
+    let by = null;
+    if (!env.walls && (this.x < hw || this.y < hw || this.x > W - hw || this.y > H - hw)) by = 'mur';
+    else if (!this.on('fantome', now)) {
       const grace = Math.ceil((hw * 2 + 5) / (sp / HZ)) + 2;
-      const ca = Math.cos(p.a), sa = Math.sin(p.a), ahead = hw + 1.3;
+      const ca = Math.cos(this.a), sa = Math.sin(this.a), ahead = hw + 1.3;
       for (const side of [0, -0.7, 0.7]) {
-        const x = p.x + ca * ahead - sa * hw * side, y = p.y + sa * ahead + ca * hw * side;
+        const x = this.x + ca * ahead - sa * hw * side, y = this.y + sa * ahead + ca * hw * side;
         const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
         if (cx < 0 || cy < 0 || cx >= GW || cy >= GH) continue;
         const c = cy * GW + cx, o = this.grid[c];
         if (!o) continue;
-        if (o === p.i + 1 && this.t - this.stamp[c] < grace) continue;
-        dead.push([p, o === p.i + 1 ? 'soi' : o - 1]); return;
+        if (o === this.i + 1 && this.t - this.stamp[c] < grace) continue;
+        by = o === this.i + 1 ? 'soi' : o - 1; break;
       }
-    });
-    // 3. les traces
-    alive.forEach(p => {
-      if (dead.some(d => d[0] === p)) return;
-      // trous dans la trace, de temps en temps
-      if (p.gap > 0) p.gap--;
-      else if (--p.nextGap <= 0) {
-        p.gap = Math.max(8, Math.round(34 / (this.speed(p) / HZ)));
-        p.nextGap = Math.round(this.rand(1.4, 3.6) * HZ);
-        if (p.pen) { this.emit(p, p.w); p.pen = false; }
-      }
-      const should = this.drawing(p);
-      if (!should && p.pen) { this.emit(p, p.w); p.pen = false; }
-      if (should && !p.pen) { p.pen = true; p.w = this.width(p); this.emit(p, 0); }
-      if (!should) return;
-      const w = this.width(p);
-      if (w !== p.w) { this.emit(p, p.w); p.w = w; }
-      else if (p.life % EMIT === 0 && !p.warp) this.emit(p, p.w);
-      this.mark(p.x, p.y, w / 2, p.i + 1);
-    });
-    // 4. les bonus
-    if (this.bonusOn) {
-      if (--this.nextBonus <= 0) {
-        this.nextBonus = Math.round(this.rand(3, 7) * HZ);
-        if (this.bon.length < 3) {
-          const x = this.rand(70, W - 70), y = this.rand(70, H - 70);
-          if (!this.pl.some(p => p.alive && Math.hypot(p.x - x, p.y - y) < 90)) this.bon.push({ id: ++this.bid, k: BKEYS[Math.floor(this.r() * BKEYS.length)], x: Math.round(x), y: Math.round(y) });
-        }
-      }
-      alive.forEach(p => {
-        if (dead.some(d => d[0] === p)) return;
-        const b = this.bon.find(b => Math.hypot(b.x - p.x, b.y - p.y) < BR + this.width(p) / 2 + 2);
-        if (b) { this.bon = this.bon.filter(x => x !== b); this.apply(p, b.k); }
-      });
     }
-    // 5. les éliminations : +1 point pour chaque survivant
-    if (dead.length) {
-      const still = this.pl.filter(p => p.alive && !dead.some(d => d[0] === p));
-      dead.forEach(([p, by]) => {
-        p.alive = false; p.die = this.t;
-        if (p.pen) { this.emit(p, p.w); p.pen = false; }
-        this.order.push(p.i);
-        this.event({ k: 'ko', i: p.i, by });
-      });
-      still.forEach(p => { this.pts[p.i] += dead.length; });
-      const left = this.pl.filter(p => p.alive).length;
-      if (this.n >= 2 ? left <= 1 : left === 0) { this.over = true; this.event({ k: 'end', i: left ? this.pl.find(p => p.alive).i : -1 }); }
+    if (by !== null) {
+      this.alive = false; this.die = now; this.by = by;
+      if (this.pen) { this.emit(this.w); this.pen = false; }
+      return null;
     }
+    // trous dans la trace
+    if (this.gap > 0) this.gap--;
+    else if (--this.nextGap <= 0) {
+      this.gap = Math.max(8, Math.round(34 / (sp / HZ)));
+      this.nextGap = Math.round(this.rand(1.4, 3.6) * HZ);
+    }
+    const should = !this.gap && !this.on('fantome', now);
+    if (!should && this.pen) { this.emit(this.w); this.pen = false; }
+    if (should && !this.pen) { this.pen = true; this.w = w; this.emit(0); }
+    if (should) {
+      if (w !== this.w) { this.emit(this.w); this.w = w; }
+      else if (this.t % EMIT === 0 && !warp) this.emit(this.w);
+      this.mark(this.x, this.y, w / 2, this.i + 1, this.t);
+    }
+    // bonus touché ?
+    for (const b of env.bon || []) {
+      if (this.cl.includes(b.id) || Math.hypot(b.x - this.x, b.y - this.y) >= BR + hw + 2) continue;
+      this.cl.push(b.id);
+      const B = BONUS[b.k];
+      if (B && B.who === 'self') this.fx[b.k] = now + B.s * 1000; // effet immédiat, sans attendre l'arbitre
+      return b;
+    }
+    return null;
   };
-  S.apply = function (p, k) {
-    const B = BONUS[k], ticks = Math.round(B.s * HZ);
-    if (k === 'gomme') {
-      this.grid.fill(0); this.clr = true;
-      this.pl.forEach(q => { q.buf = []; q.hist = []; if (q.pen) this.emit(q, 0); });
-    } else if (k === 'murs') this.walls = ticks;
-    else if (B.who === 'self') p.fx[k] = ticks;
-    else this.pl.forEach(q => { if (q !== p && q.alive) q.fx[k] = ticks; });
-    this.event({ k: 'bonus', i: p.i, b: k });
-  };
-  S.mark = function (x, y, r, v) {
+  R.mark = function (x, y, r, v, t) {
     const x0 = Math.max(0, Math.floor((x - r) / CELL)), x1 = Math.min(GW - 1, Math.floor((x + r) / CELL));
     const y0 = Math.max(0, Math.floor((y - r) / CELL)), y1 = Math.min(GH - 1, Math.floor((y + r) / CELL));
     const rr = (r + 0.6) * (r + 0.6);
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
       const dx = (cx + 0.5) * CELL - x, dy = (cy + 0.5) * CELL - y;
-      if (dx * dx + dy * dy <= rr) { const c = cy * GW + cx; this.grid[c] = v; this.stamp[c] = this.t; }
+      if (dx * dx + dy * dy <= rr) { const c = cy * GW + cx; this.grid[c] = v; this.stamp[c] = t; }
     }
   };
-  // les points de trace produits depuis le dernier appel ; clr : l'éponge est passée avant
-  S.take = function () {
-    const out = { clr: this.clr, p: this.pl.map(p => { const b = p.buf; p.buf = []; for (let j = 0; j < b.length; j++) p.hist.push(b[j]); return b; }) };
-    this.clr = false;
+  // la trace d'un autre joueur j, à partir de l'indice « from » de ses points
+  R.paint = function (j, from) {
+    const arr = (this.tr[j] && this.tr[j].p[0]) || [];
+    let l = from === 0 ? null : this.last[j];
+    for (let k = from; k + 2 < arr.length; k += 3) {
+      const x = arr[k] / 2, y = arr[k + 1] / 2, w = arr[k + 2];
+      if (w && l) {
+        const dist = Math.hypot(x - l[0], y - l[1]), steps = Math.max(1, Math.ceil(dist / 1.5));
+        for (let s = 1; s <= steps; s++) this.mark(l[0] + (x - l[0]) * s / steps, l[1] + (y - l[1]) * s / steps, w / 2, j + 1, 0);
+      }
+      l = [x, y];
+    }
+    this.last[j] = l;
+  };
+  R.wipe = function (v) { for (let c = 0; c < this.grid.length; c++) if (this.grid[c] === v) this.grid[c] = 0; };
+  // message reçu du joueur j ; renvoie true s'il faut demander sa copie complète
+  R.ingest = function (j, msg) {
+    if (j === this.i || !msg) return false;
+    const T = this.tr[j] = this.tr[j] || new Trails();
+    const res = T.feed(msg);
+    if (res === 'all') { this.wipe(j + 1); this.paint(j, 0); }
+    else if (res && res.length) this.paint(j, res[0][1]);
+    return T.need;
+  };
+  R.snap = function (j, s) { const T = this.tr[j]; if (j !== this.i && T && T.snap(s)) { this.wipe(j + 1); this.paint(j, 0); } };
+  // coup d'éponge : on efface tout ce qu'on connaît ; chacun repart avec une trace neuve
+  R.sponge = function () {
+    this.grid.fill(0); this.last = [];
+    this.buf = []; this.hist = []; this.clr = true;
+    if (this.pen) this.emit(0);
+  };
+  R.take = function () {
+    const b = this.buf; this.buf = [];
+    for (let j = 0; j < b.length; j++) this.hist.push(b[j]);
+    const out = { clr: this.clr, p: [b] }; this.clr = false;
     return out;
   };
-  // têtes : [x*2, y*2, angle*100, état, direction]
-  const F = { dead: 1, pen: 2, turbo: 4, fantome: 8, pagaille: 16, gros: 32 };
-  S.heads = function (inputs) {
-    return this.pl.map(p => [Math.round(p.x * 2), Math.round(p.y * 2), Math.round(p.a * 100),
-      (p.alive ? 0 : F.dead) | (p.pen ? F.pen : 0) | (p.fx.turbo ? F.turbo : 0) | (p.fx.fantome ? F.fantome : 0) | (p.fx.pagaille ? F.pagaille : 0) | (p.fx.gros ? F.gros : 0),
-      p.alive ? ((inputs && inputs[p.i]) || 0) * (p.fx.pagaille ? -1 : 1) : 0]);
-  };
-  // classement de la manche : survivant(s), puis du dernier éliminé au premier
-  S.rank = function () {
-    const alive = this.pl.filter(p => p.alive).map(p => p.i);
-    return alive.concat(this.order.slice().reverse());
+  R.head = function (now) {
+    return [Math.round(this.x * 2), Math.round(this.y * 2), Math.round(this.a * 100),
+      (this.alive ? 0 : F.dead) | (this.pen ? F.pen : 0) | (this.on('turbo', now) ? F.turbo : 0) | (this.on('fantome', now) ? F.fantome : 0) | (this.on('pagaille', now) ? F.pagaille : 0) | (this.on('gros', now) ? F.gros : 0),
+      this.alive ? this.d * (this.on('pagaille', now) ? -1 : 1) : 0];
   };
 
+  /* ---------- L'arbitre : bonus, effets sur les autres, fin de manche ---------- */
+  function Ref(o) { // { seed, n, bonus, at }
+    this.r = rng((o.seed ^ 0x5bd1e995) >>> 0 || 3); this.n = o.n; this.bonusOn = !!o.bonus; this.at = o.at;
+    this.bon = []; this.bid = 0; this.nextAt = o.at + this.rand(3, 6) * 1000; this.ev = []; this.evn = 0; this.wl = 0; this.g = 0;
+  }
+  Ref.prototype.rand = function (a, b) { return a + (b - a) * this.r(); };
+  // msgs[i] : dernier message du joueur i (ou null)
+  Ref.prototype.update = function (now, msgs) {
+    msgs.forEach((m, i) => {
+      if (!m || !m.cl) return;
+      m.cl.forEach(id => {
+        const b = this.bon.find(x => x.id === id); if (!b) return;
+        this.bon = this.bon.filter(x => x !== b);
+        const B = BONUS[b.k];
+        if (b.k === 'gomme') this.g++;
+        if (b.k === 'murs') this.wl = now + B.s * 1000;
+        this.ev.push({ n: ++this.evn, k: 'bonus', i, b: b.k, until: now + B.s * 1000 }); if (this.ev.length > 12) this.ev.shift();
+      });
+    });
+    if (this.bonusOn && now >= this.nextAt) {
+      this.nextAt = now + this.rand(3, 7) * 1000;
+      if (this.bon.length < 3) {
+        const x = Math.round(this.rand(70, W - 70)), y = Math.round(this.rand(70, H - 70));
+        const near = msgs.some(m => m && m.h && m.h[0] && Math.hypot(m.h[0][0] / 2 - x, m.h[0][1] / 2 - y) < 110);
+        if (!near) this.bon.push({ id: ++this.bid, k: BKEYS[Math.floor(this.r() * BKEYS.length)], x, y });
+      }
+    }
+    return { b: this.bon.map(b => [b.id, b.k, b.x, b.y]), wl: this.wl, g: this.g, ev: this.ev };
+  };
+
+  // où en est la manche ? (vu par n'importe qui, d'après les messages des joueurs)
+  // un téléphone muet depuis 5 s compte comme éliminé
+  const STALE = 5000;
+  function status(r, msgs, now) {
+    const n = r.ids.length, die = [];
+    for (let i = 0; i < n; i++) {
+      const m = msgs[i];
+      if (m && m.r === r.id) die[i] = m.dead ? m.dead : now - m.ts > STALE && now > r.at + 1000 ? m.ts : null;
+      else die[i] = now > r.at + STALE ? r.at : null;
+    }
+    const pts = die.map(d => die.filter(x => x != null && (d == null || x < d)).length);
+    const left = die.filter(d => d == null).length;
+    const over = now > r.at && (n >= 2 ? left <= 1 : left === 0);
+    const rank = die.map((d, i) => i).sort((a, b) => (die[b] == null ? Infinity : die[b]) - (die[a] == null ? Infinity : die[a]));
+    return { die, pts, left, over, rank };
+  }
+
   /* ---------- Chez ceux qui regardent : les traces reçues par morceaux ---------- */
-  // Le message de l'arbitre contient les derniers morceaux [numéro, éponge, [points par joueur]].
+  // Le message d'un joueur contient ses derniers morceaux de trace [numéro, éponge, [points]].
   // On applique ceux qui suivent le dernier reçu ; s'il en manque, on demande la copie complète (need = true).
   function Trails(n) { this.reset(null, n); }
   Trails.prototype.reset = function (r, n) { this.r = r; this.k = 0; this.n = n || 0; this.p = Array.from({ length: this.n }, () => []); this.need = false; this.ver = 0; this.fresh = []; };
@@ -285,7 +325,7 @@
   function toLobby(s) { s.round = null; s.next = 0; }
   function ranking(s) { return s.players.slice().sort((a, b) => (b.pts || 0) - (a.pts || 0) || (b.cups || 0) - (a.cups || 0)); }
 
-  const SP = { W, H, HZ, CELL, MINP, MAXP, WIDTH, COLS, SPEEDS, GOALS, BONUS, BKEYS, BR, F, rng, turnRate, Sim, Trails,
+  const SP = { W, H, HZ, CELL, MINP, MAXP, WIDTH, COLS, SPEEDS, GOALS, BONUS, BKEYS, BR, F, rng, turnRate, starts, Racer, Ref, status, STALE, Trails,
     DEF, newRoom, player, nameOf, colOf, join, rename, setColor, removePlayer, setSettings, target, startRound, finishRound, cancelRound, newMatch, toLobby, ranking };
   if (typeof module !== 'undefined' && module.exports) module.exports = SP; else root.SP = SP;
 })(this);

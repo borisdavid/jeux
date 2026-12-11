@@ -17,9 +17,8 @@
   let S = null, room = null, code = null, connected = false, pendingCreate = null, pendingName = null;
   let ui = { sheet: null };
   let tv = null;            // dernier signe de vie de l'écran TV { dev, ts }
-  let lastSim = performance.now(), simRound = null, evSeen = {}, needAt = 0;
-  let solo = null;          // entraînement seul : { S, arb, room }
-  let dir = 0, sentDir = null, sentAt = 0;
+  let solo = null;          // entraînement seul : { S, live }
+  let dir = 0;
   const $app = document.getElementById('app');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nm = id => esc(S ? C.nameOf(S, id) : '?');
@@ -61,33 +60,23 @@
     }
     pendingName = null;
     const r = S.round;
-    if (r && (!old || !old.round || old.round.id !== r.id)) { lastSim = performance.now(); dir = 0; sentDir = null; }
     if (r && r.over && old && old.round && old.round.id === r.id && !old.round.over && r.rank && r.rank[0] === myId && r.ids.length > 1) vib([60, 40, 60, 40, 120]);
     render();
   }
-  function onSim(m) {
-    if (!m) return;
-    if (S && S.round && m.r === S.round.id) lastSim = performance.now();
-    const need = arena.feed(m);
-    if (need && room && performance.now() - needAt > 1500) { needAt = performance.now(); room.pub('need', { r: m.r, id: myId, ts: now() }); }
-    events(m);
-  }
   // les événements de la manche : élimination, bonus, fin
-  function events(m) {
-    if (!S || !S.round || m.r !== S.round.id) return;
-    const r = S.round, me = r.ids.indexOf(myId), seen = evSeen[m.r] || 0;
-    (m.ev || []).forEach(e => {
-      if (e.n <= seen) return;
-      evSeen[m.r] = Math.max(evSeen[m.r] || 0, e.n);
-      if (!seen && m.k > 6) return; // arrivé en cours de route : on ne rejoue pas les anciens
+  function onEvent(e, r) {
+    if (!S || !S.round || r.id !== S.round.id) return;
+    const me = r.ids.indexOf(myId);
+    {
       if (e.k === 'ko' && e.i === me) { vib(300); pop('Touché !', 'warn', e.by === 'mur' ? 'dans le bord' : e.by === 'soi' ? 'dans ta propre trace' : 'dans la trace de ' + C.nameOf(S, r.ids[e.by])); }
       else if (e.k === 'bonus') {
         const B = C.BONUS[e.b]; if (!B) return;
         if (e.i === me) { vib(30); pop(B.ico + ' ' + B.name, '', B.txt); }
         else if (B.who === 'others' && me >= 0) { vib([20, 30, 20]); pop(B.ico + ' ' + B.name, 'warn', 'de ' + C.nameOf(S, r.ids[e.i])); }
         else if (B.who === 'all') pop(B.ico + ' ' + B.name, '', B.txt);
-      } else if (e.k === 'end' && me >= 0 && r.ids.length > 1) { if (e.i === me) pop('Dernier en piste !', '', 'la manche est pour toi'); }
-    });
+      }
+      if (e.k === 'ko' && me >= 0 && r.ids.length > 1 && live.local() && live.local().alive) { const st = live.status(); if (st && st.left === 1) pop('Dernier en piste !', '', 'la manche est pour toi'); }
+    }
   }
 
   // fn(copie, heure serveur) modifie la copie ; renvoyer false annule sans message
@@ -117,7 +106,7 @@
       onState, onConn: on => { connected = on; const d = document.querySelector('.dot'); if (d) d.classList.toggle('on', on); },
       onError: e => { toast(/permission/i.test(String(e && (e.code || e.message))) ? 'Accès refusé par la base de données.' : 'Problème de connexion au serveur.'); leave(); }
     });
-    offs = [room.sub('sim', onSim), room.sub('snap', s => arena.snap(s)), room.sub('tv', v => { const was = !!tvDev(); tv = v; if (was !== !!tvDev() && !playing()) render(); })];
+    offs = [room.sub('tv', v => { const was = !!tvDev(); tv = v; if (was !== !!tvDev() && !playing()) render(); })];
     render(); keepAwake();
   }
   function leave() {
@@ -131,27 +120,20 @@
   async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (code || solo)) { keepAwake(); if (room) room.reconnect(); } });
 
-  // l'arbitre : actif seulement si la manche m'est confiée (pas de TV)
-  const arb = new SPArbiter({
+  // le direct : mon serpentin (calculé ici, sans attendre le réseau), ceux des autres, et l'arbitre si la manche m'est confiée
+  const live = new SPLive({
     room: { pub: (ch, o) => room && room.pub(ch, o), sub: (ch, fn) => room ? room.sub(ch, fn) : () => {} },
-    dev: myId, getS: () => S, commit: fn => commit(fn),
-    local: () => ({ id: myId, d: dir }), onMsg: m => onSim(m)
+    getS: () => S, me: myId, dev: myId, commit: fn => commit(fn), dir: () => dir, arena, onEvent
   });
   const tvDev = () => tv && tv.dev && now() - (tv.ts || 0) < 6000 ? tv.dev : null;
   setInterval(() => {
     if (!S || !room) return;
-    SPChores({ S, dev: myId, isHost: isHost(), isTv: false, tvDev: tvDev(), lastSim, commit });
-    sendDir(false);
+    SPChores({ S, dev: myId, isHost: isHost(), isTv: false, tvDev: tvDev(), lastArb: live.lastArb(), commit });
     tick();
   }, 450);
 
   /* ---------- Mes commandes ---------- */
   function playing() { const r = S && S.round; return r && !r.over && r.ids.includes(myId) ? r : null; }
-  function sendDir(force) {
-    const r = playing(); if (!r || !room) return;
-    const t = performance.now();
-    if (force || dir !== sentDir || t - sentAt > 1500) { sentDir = dir; sentAt = t; room.pub('i-' + myId, { r: r.id, d: dir, ts: now() }); }
-  }
   const held = new Map(); // doigt -> côté
   const keys = { l: false, r: false };
   function setDir() {
@@ -159,7 +141,7 @@
     held.forEach(v => { if (v < 0) l = true; else rr = true; });
     const d = l && !rr ? -1 : rr && !l ? 1 : 0;
     document.querySelectorAll('.zone').forEach(z => z.classList.toggle('on', (z.dataset.d === '-1' && l) || (z.dataset.d === '1' && rr)));
-    if (d !== dir) { dir = d; if (solo) return; sendDir(true); }
+    dir = d;
   }
   function bindPads(el) {
     const side = e => { const b = el.getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? -1 : 1; };
@@ -198,8 +180,7 @@
     const r = curRound();
     arena.setCols(cols());
     arena.me = r ? (solo ? 0 : r.ids.indexOf(myId)) : -1;
-    const mine = r && arena.me >= 0 && (solo || playing()) ? { i: arena.me, d: dir, lead: solo ? 0 : 0.1 } : null;
-    arena.frame(t, { r: r && r.id, ring: true, local: mine });
+    arena.frame(t, { r: r && r.id, ring: true, local: (solo ? solo.live : live).local() });
     hud(r);
   }
   requestAnimationFrame(loop);
@@ -207,15 +188,15 @@
   let hudKey = '';
   function hud(r) {
     const el = document.getElementById('hud'); if (!el || !r) return;
-    const m = arena.msg && arena.msg.r === r.id ? arena.msg : null, me = solo ? 0 : r.ids.indexOf(myId);
+    const L = solo ? solo.live : live, R = L.local(), st = L.status(), me = solo ? 0 : r.ids.indexOf(myId);
     let txt;
     const left = r.at - now();
     if (left > 0) txt = `<b class="cd">${Math.ceil(left / 1000)}</b><span class="mut">Prêt·e ? Repère ta couleur et sa flèche.</span>`;
-    else if (!m) txt = '<span class="mut">Connexion à l’arène…</span>';
+    else if (!R || !st) txt = '<span class="mut">Connexion à l’arène…</span>';
     else {
-      const h = m.h[me], dead = h && (h[3] & C.F.dead), alive = m.h.filter(x => !(x[3] & C.F.dead)).length;
-      if (solo) txt = `<span>${dead ? 'Touché ! ' : ''}Tenu <b class="pts">${Math.floor(m.t / C.HZ)} s</b></span><span class="mut">record ${store.get('best', 0)} s</span>`;
-      else txt = `<span>${dead ? '<b style="color:var(--red)">Éliminé·e</b> · ' : ''}+${m.pts[me] || 0} cette manche</span><span class="mut">${plural(alive, 'serpentin')} en piste</span>`;
+      const dead = !R.alive;
+      if (solo) txt = `<span>${dead ? 'Touché ! ' : ''}Tenu <b class="pts">${Math.floor(R.t / C.HZ)} s</b></span><span class="mut">record ${store.get('best', 0)} s</span>`;
+      else txt = `<span>${dead ? '<b style="color:var(--red)">Éliminé·e</b> · ' : ''}+${st.pts[me] || 0} cette manche</span><span class="mut">${plural(st.left, 'serpentin')} en piste</span>`;
     }
     if (txt !== hudKey) { hudKey = txt; el.innerHTML = txt; }
   }
@@ -228,14 +209,21 @@
     const at = now() + 2500;
     const s = { round: { n: 1, id: 'solo-' + Date.now(), seed: (Math.random() * 2 ** 31) >>> 0, at, auth: 'solo', ids: ['me'], sp: C.SPEEDS[st.sp][0], bonus: st.bonus, over: false } };
     solo = { S: s };
-    solo.arb = new SPArbiter({
-      room: { pub() {}, sub() { return () => {}; } }, dev: 'solo', getS: () => solo && solo.S,
-      commit: fn => { const r = s.round; r.over = true; const m = arena.msg, sec = m ? Math.floor(m.t / C.HZ) : 0; if (sec > store.get('best', 0)) { store.set('best', sec); solo.rec = true; } solo.sec = sec; setTimeout(() => { if (solo && solo.S === s) { ui.sheet = { k: 'soloend' }; render(); } }, 300); return Promise.resolve(true); },
-      local: () => ({ id: 'me', d: dir }), onMsg: m => { arena.feed(m); }
+    const bus = {};
+    const fake = { pub: (ch, o) => (bus[ch] || []).slice().forEach(f => setTimeout(() => f(o), 0)), sub: (ch, fn) => { (bus[ch] = bus[ch] || []).push(fn); return () => { bus[ch] = (bus[ch] || []).filter(f => f !== fn); }; } };
+    solo.live = new SPLive({
+      room: fake, getS: () => solo && solo.S, me: 'me', dev: 'solo', dir: () => dir, arena,
+      commit: fn => {
+        const R = solo.live.local(), sec = R ? Math.floor(R.t / C.HZ) : 0;
+        s.round.over = true;
+        if (sec > store.get('best', 0)) { store.set('best', sec); solo.rec = true; } solo.sec = sec;
+        setTimeout(() => { if (solo && solo.S === s) { ui.sheet = { k: 'soloend' }; render(); } }, 300);
+        return Promise.resolve(true);
+      }
     });
-    ui.sheet = null; arena.reset(); render(); keepAwake();
+    ui.sheet = null; render(); keepAwake();
   }
-  function stopSolo() { if (solo) { solo.arb.destroy(); solo = null; arena.reset(); } }
+  function stopSolo() { if (solo) { solo.live.destroy(); solo = null; arena.reset(); } }
 
   /* ---------- Écrans ---------- */
   let viewKey = '';
@@ -447,5 +435,5 @@
     else render();
   } else if (last) enterRoom(last, null);
   else render();
-  window.__sp = { get state() { return S; }, get arena() { return arena; }, get dir() { return dir; }, get solo() { return solo; }, myId, ui };
+  window.__sp = { get state() { return S; }, get arena() { return arena; }, get dir() { return dir; }, live, get solo() { return solo; }, myId, ui };
 }
