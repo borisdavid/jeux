@@ -21,7 +21,7 @@
     this.stop();
     const o = this.o, room = o.room, n = r.ids.length, me = o.me ? r.ids.indexOf(o.me) : -1, now = this.now();
     const c = this.cur = { id: r.id, r, n, me, msgs: new Array(n).fill(null), arb: null, lastArb: performance.now(), evSeen: 0, g: 0, needAt: {},
-      racer: null, late: false, seq: 0, ring: [], acc: 0, last: 0, started: false, pubAt: 0, ref: null, refAt: 0, endAt: 0, done: false };
+      q: [], racer: null, late: false, seq: 0, ring: [], acc: 0, last: 0, started: false, pubAt: 0, ref: null, refAt: 0, endAt: 0, done: false };
     o.arena && o.arena.setRound(r);
     if (me >= 0) {
       c.racer = new SP.Racer({ seed: r.seed, i: me, n, sp: r.sp });
@@ -41,7 +41,9 @@
     if (this.cur !== c || !m || m.r !== c.id) return;
     const old = c.msgs[i]; c.msgs[i] = m;
     let need = this.o.arena ? this.o.arena.feed(i, m) : false;
-    if (c.racer && c.racer.ingest(i, m)) need = true;
+    // ma grille de collision reçoit les traces des autres au même rythme que l'écran les montre :
+    // on ne meurt jamais sur un bout de trace pas encore affiché
+    if (c.racer) (c.q[i] = c.q[i] || []).push(m);
     if (need) this.ask(c, i);
     if (m.dead && !(old && old.dead)) this.event(c, { k: 'ko', i, by: m.by });
   };
@@ -83,6 +85,10 @@
     if (!r || r.over) { if (this.cur) this.stop(); return; }
     if (!this.cur || this.cur.id !== r.id) this.begin(r);
     const c = this.cur, R = c.racer, now = this.now(), p = performance.now();
+    if (R) c.q.forEach((q, i) => {
+      const T = this.o.arena ? this.o.arena.T(i) : Infinity;
+      while (q && q.length && (q[0].ts <= T || q.length > 30)) { if (R.ingest(i, q.shift())) this.ask(c, i); }
+    });
     // mon serpentin
     if (R && !c.late) {
       if (!c.started) {
@@ -119,6 +125,7 @@
   L.status = function () { const c = this.cur; return c ? SP.status(c.r, c.msgs, this.now()) : null; };
   L.lastArb = function () { return this.cur ? this.cur.lastArb : performance.now(); };
   // mon serpentin, pour le dessiner exactement où il est (sans attendre le réseau)
+  L.frac = function () { const c = this.cur; return c && c.started ? Math.min(1, Math.max(0, c.acc + performance.now() - c.last) / STEP) : 0; };
   L.local = function () { const c = this.cur; return c && c.racer && !c.late ? c.racer : null; };
 
   root.SPLive = Live;
