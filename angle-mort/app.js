@@ -295,7 +295,7 @@
       const st = sticks.move, sa = sticks.aim;
       joy.push(st ? { x: st.x, y: st.y, kx: st.kx, ky: st.ky, r: JR, on: true } : { x: JR + 26, y: view.h - JR - 26, kx: 0, ky: 0, r: JR, on: false, label: 'bouger' });
       joy.push(sa ? { x: sa.x, y: sa.y, kx: sa.kx, ky: sa.ky, r: JR, on: true, fire: FIRE_AT, hot: Math.hypot(sa.kx, sa.ky) >= FIRE_AT } : { x: view.w - JR - 26, y: view.h - JR - 26, kx: 0, ky: 0, r: JR, on: false, fire: FIRE_AT, label: 'viser · tirer' });
-      if (mouse) joy.length = 0;
+      if (mouse || (window.Clavier && Clavier.on() && !st && !sa)) joy.length = 0;
     }
     if (m) {
       view.frame(t, { cols: m.ids.map(id => C.colOf(St, id)), names: m.ids.map(id => C.nameOf(St, id)), me, local: me >= 0 && local ? local : null, joy });
@@ -310,7 +310,7 @@
     const St = cur();
     let left = '', mid = '', right = '', over = '';
     const cd = r.at - now();
-    if (cd > 0) over = `<b class="cd">${Math.ceil(cd / 1000)}</b><span>Carte : ${esc(C.MAPS[r.map].name)}</span><span class="mut small">Pouce gauche : bouger · pouce droit : viser, pousse au bout pour tirer</span>`;
+    if (cd > 0) over = `<b class="cd">${Math.ceil(cd / 1000)}</b><span>Carte : ${esc(C.MAPS[r.map].name)}</span><span class="mut small"><span class="tch">Pouce gauche : bouger · pouce droit : viser, pousse au bout pour tirer</span><span class="kbd"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches : bouger · souris : viser · clic ou <kbd>Espace</kbd> : tirer</span></span>`;
     if (!m) { mid = '<span class="mut">Connexion…</span>'; }
     else if (me >= 0) {
       const h = m.p[me], W = C.WEAPONS[h[4]], hp = h[3];
@@ -455,6 +455,7 @@
         <div class="kfeed" id="kfeed"></div>
         <div id="over" class="over"></div>
         <div id="pop" class="popmsg"></div>
+        <div class="kbhelp kbd"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches : bouger · souris : viser · clic ou <kbd>Espace</kbd> : tirer</div>
         <div class="turn">↻ Tourne ton téléphone à l’horizontale pour mieux voir</div>
       </div>
     </div>`;

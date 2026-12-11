@@ -337,7 +337,7 @@
         <button class="ico" data-a="${isSolo ? 'quitsolo' : 'menu'}" aria-label="${isSolo ? 'Arrêter' : 'Menu'}">${isSolo ? '✕' : '⋯'}</button></div>
       <div class="hud" id="hud"></div>
       <div id="pads" class="field"><div class="slot" id="slot"></div><div class="zone l" data-d="-1"><span>↶</span></div><div class="zone r" data-d="1"><span>↷</span></div><div id="pop" class="popmsg"></div></div>
-      <p class="hint">Doigt sur la moitié gauche ou droite de l’écran pour tourner</p>
+      <p class="hint"><span class="tch">Doigt sur la moitié gauche ou droite de l’écran pour tourner</span><span class="kbd"><kbd>←</kbd> <kbd>→</kbd> (ou <kbd>Q</kbd> <kbd>D</kbd>) pour tourner · ou clic à gauche / à droite</span></p>
     </div>`;
   }
 
