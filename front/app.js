@@ -1,0 +1,592 @@
+/* Sur le Front ! — interface téléphone (et ordinateur).
+   Deux façons de jouer :
+   - « Un seul téléphone » : la partie vit sur ce téléphone (localStorage), on se le passe et on le tient sur son front ;
+   - « Chacun son téléphone » : partie synchronisée par sync.js (Firebase, sinon MQTT), le devineur ne voit pas les mots,
+     ses coéquipiers les voient et valident, l'équipe adverse peut signaler une faute. */
+{
+  const C = window.Front;
+  const qs = new URLSearchParams(location.search);
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const SOLO = 'SOLO';
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('front.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('front.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const rid = n => Array.from({ length: n }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
+  let myId = qs.get('id') || store.get('id', null);
+  if (!myId) { myId = rid(12); store.set('id', myId); }
+  if (window.Chat) Chat.me(myId);
+
+  let S = null, room = null, code = null, connected = false, pendingCreate = null, pendingName = null;
+  const ui = { sheet: null, tilt: store.get('tilt', false), sound: store.get('sound', true) };
+  const $app = document.getElementById('app');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => (code === SOLO ? Date.now() : Sync.now());
+  const solo = () => code === SOLO;
+  const isHost = () => S && (solo() || S.hostId === myId);
+  const SILENT = { silent: true };
+  const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  const secs = ms => Math.max(0, Math.ceil(ms / 1000));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const tName = t => esc(S && S.teams[t] ? S.teams[t].name : C.TEAMS[t]);
+  const EMB = ['☀️', '🌙'];
+  const nm = id => esc(S ? C.nameOf(S, id) : '?');
+
+  function toast(msg) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  }
+  const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  /* ---------- Sons (petits bips synthétisés) ---------- */
+  let actx = null;
+  function beep(f, d, type, when, vol) {
+    if (!ui.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + (when || 0), o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || .18, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + d + .02);
+    } catch (e) {}
+  }
+  const SND = {
+    ok: () => { beep(880, .12, 'triangle'); beep(1320, .18, 'triangle', .1); },
+    pass: () => beep(220, .25, 'sawtooth', 0, .1),
+    foul: () => { beep(180, .2, 'square', 0, .12); beep(140, .3, 'square', .18, .12); },
+    tick: () => beep(1000, .06, 'square', 0, .07),
+    count: () => beep(660, .12, 'sine'),
+    go: () => beep(990, .3, 'sine'),
+    end: () => { beep(523, .2, 'triangle'); beep(392, .2, 'triangle', .18); beep(262, .45, 'triangle', .36); }
+  };
+  function flash(k) { const f = document.getElementById('flash'); f.className = 'flash'; void f.offsetWidth; f.className = 'flash ' + k; }
+
+  /* ---------- Le rôle de ce téléphone pendant une manche ---------- */
+  // solo : ce téléphone fait tout ; multi : guess (devine), give (fait deviner), ref (équipe adverse : surveille)
+  function role() {
+    const g = S && S.game;
+    if (solo()) return 'solo';
+    if (!g || g.team == null) return 'none';
+    if (g.guesser === myId) return 'guess';
+    return C.teamOf(S, myId) === g.team ? 'give' : 'ref';
+  }
+
+  /* ---------- Synchronisation ---------- */
+  function onState(s) {
+    if (!s || !s.code) {
+      if (S) { toast('La partie a été fermée.'); leave(); return; }
+      if (pendingCreate) { const c = pendingCreate; pendingCreate = null; room.set(c); return; }
+      toast('Partie introuvable : vérifie le code.'); leave(); return;
+    }
+    if (pendingCreate) {
+      if (s.hostId !== myId) { const c = pendingCreate; pendingCreate = null; createRoom(C.nameOf(c, myId)); return; }
+      pendingCreate = null;
+    }
+    const old = S; S = s;
+    effects(old, S);
+    if (pendingName && !solo() && !C.player(S, myId)) {
+      const n = pendingName; pendingName = null;
+      commit(st => C.join(st, myId, n)).then(ok => { if (!ok) render(); });
+      return;
+    }
+    pendingName = null;
+    if (!soft()) render();
+  }
+
+  // fn(copie, heure) modifie la copie ; renvoyer false annule sans message.
+  function commit(fn) {
+    if (!S || !room) return Promise.resolve(false);
+    return room.commit(cur => {
+      const next = clone(cur);
+      if (fn(next, now()) === false) throw SILENT;
+      next.v = cur.v + 1; next.ts = Date.now();
+      return next;
+    }).then(r => {
+      if (!r.ok) { if (r.error && !r.error.silent) toast(r.error.user ? r.error.message : 'Erreur : ' + (r.error.message || r.error)); return false; }
+      return true;
+    });
+  }
+
+  // un seul téléphone : la « salle » est locale, gardée dans le téléphone
+  function localRoom(cur) {
+    const api = {
+      commit: build => {
+        try { const next = build(cur); cur = next; store.set('solo', cur); setTimeout(() => onState(cur), 0); return Promise.resolve({ ok: true }); }
+        catch (e) { return Promise.resolve({ ok: false, error: e }); }
+      },
+      close: () => {}, reconnect: () => {}
+    };
+    setTimeout(() => onState(cur), 0);
+    return api;
+  }
+  function openSolo(fresh) {
+    if (room) room.close();
+    code = SOLO; S = null; pendingName = null; pendingCreate = null; connected = true; ui.sheet = null;
+    let cur = fresh ? null : store.get('solo', null);
+    if (!cur || !cur.code) {
+      const old = store.get('solo', null);
+      cur = C.newRoom(SOLO, myId, '', Date.now(), true);
+      // on garde les équipes de la dernière fois
+      if (old && old.players) { cur.players = old.players; cur.teams = old.teams || cur.teams; cur.settings = old.settings || cur.settings; }
+      store.set('solo', cur);
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+    room = localRoom(cur);
+    render(); keepAwake();
+  }
+
+  function createRoom(name) { const c = rid(4); enterRoom(c, null, C.newRoom(c, myId, name, Date.now())); }
+  function enterRoom(c, asName, create) {
+    if (room) room.close();
+    code = c; S = null; pendingName = asName || null; pendingCreate = create || null; connected = false;
+    store.set('room', c);
+    if (location.hash !== '#' + c) history.replaceState(null, '', location.pathname + location.search + '#' + c);
+    room = Sync.open(c, {
+      onState, onConn: on => { connected = on; const d = document.querySelector('.top .dot'); if (d) d.classList.toggle('on', on); else render(); },
+      onError: e => { toast(/permission/i.test(String(e && (e.code || e.message))) ? 'Accès refusé par la base de données.' : 'Problème de connexion au serveur.'); leave(); }
+    });
+    render(); keepAwake();
+  }
+  function leave() {
+    if (room) { room.close(); room = null; }
+    const wasSolo = solo();
+    S = null; code = null; connected = false; ui.sheet = null; pendingCreate = null;
+    if (!wasSolo) store.set('room', null);
+    exitFull();
+    history.replaceState(null, '', location.pathname + location.search);
+    render();
+  }
+  let wake = null;
+  async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && code) { keepAwake(); if (room) room.reconnect(); } });
+
+  function effects(a, b) {
+    const ga = a && a.game, gb = b && b.game;
+    if (!gb) return;
+    const r = role();
+    if (gb.phase === 'play' && ga && ga.phase === 'play' && gb.last && (!ga.last || ga.last.t !== gb.last.t || ga.last.i !== gb.last.i)) {
+      const k = gb.last.r;
+      flash(k === 'ok' ? 'ok' : k === 'foul' ? 'foul' : 'pass');
+      (SND[k] || SND.pass)();
+      vib(k === 'ok' ? [30, 30, 60] : k === 'foul' ? [120, 50, 120] : 40);
+    }
+    if (ga && ga.phase === 'play' && gb.phase === 'review') { SND.end(); vib([200, 80, 200]); exitFull(); }
+    if (gb.phase === 'ready' && (!ga || ga.phase !== 'ready' || ga.team !== gb.team) && r === 'guess') vib([60, 40, 60]);
+  }
+
+  /* ---------- Rendu : complet quand l'étape change, sinon mises à jour légères ---------- */
+  let stageKey = '';
+  function stage() {
+    const g = S && S.game;
+    if (!code) return 'home';
+    if (!S) return 'wait';
+    if (!solo() && !C.player(S, myId)) return 'join';
+    if (!g) return 'lobby';
+    const t = now();
+    return [g.n, g.phase, g.cur, g.step, g.team, g.guesser, role(), g.phase === 'play' && t < g.start, g.phase === 'review' ? g.words.map(w => w.r).join() : ''].join('|');
+  }
+  function soft() {
+    if (ui.sheet || stage() !== stageKey) return false;
+    const g = S && S.game;
+    if (!g) return false;   // salon : rendu complet (sauf si on tape dans un champ)
+    upd(); return true;
+  }
+  function render() {
+    // on ne casse pas un champ en cours de saisie dans le salon
+    const ae = document.activeElement;
+    if (S && !S.game && ae && ae.tagName === 'INPUT' && ae.dataset.keep && document.body.contains(ae) && stageKey === stage()) { lobbyLight(); return; }
+    stageKey = stage();
+    const g = S && S.game;
+    if (!code) $app.innerHTML = home();
+    else if (!S) $app.innerHTML = `${topbar()}<div class="wrap"><p class="mut" style="text-align:center;margin-top:60px">${solo() ? 'Chargement…' : 'Connexion à la partie ' + esc(code) + '…'}</p></div>`;
+    else if (!solo() && !C.player(S, myId)) $app.innerHTML = topbar() + `<div class="wrap">${joinForm()}</div>`;
+    else if (!g) $app.innerHTML = topbar() + `<div class="wrap">${lobby()}</div>`;
+    else $app.innerHTML = gameView();
+    if (ui.sheet) $app.insertAdjacentHTML('beforeend', `<div class="sheet-bg" data-a="close"><div class="sheet">${sheet()}</div></div>`);
+    const q = document.getElementById('qrimg'); if (q) drawQR(q);
+    upd();
+  }
+  function lobbyLight() {
+    // seulement les listes d'équipes et le bouton, pour ne pas fermer le clavier
+    const t = document.getElementById('teams'); if (t) { const ae = document.activeElement, id = ae && ae.id, val = ae && ae.value; t.outerHTML = teamsBlock(); const n = id && document.getElementById(id); if (n) { n.value = val; n.focus({ preventScroll: true }); } }
+    const b = document.getElementById('startb'); if (b) b.outerHTML = startBtn();
+  }
+
+  function topbar(extra) {
+    const left = solo() ? `<button class="code" data-a="menu" style="letter-spacing:0;font-size:17px">📱 Un seul téléphone</button>`
+      : `<button class="code" data-a="share" aria-label="Partager la partie"><span class="dot ${connected ? 'on' : ''}"></span>${esc(code)}</button>`;
+    return `<div class="top">${left}<span class="grow"></span>${extra || ''}
+      <button class="ico" data-a="rules" aria-label="Règles">?</button><button class="ico" data-a="menu" aria-label="Menu">⋯</button></div>`;
+  }
+
+  function home() {
+    const name = store.get('name', '');
+    const h = (location.hash || '').replace('#', '').toUpperCase();
+    const inv = /^[A-Z0-9]{4,6}$/.test(h) && h !== SOLO ? h : '';
+    const saved = store.get('solo', null);
+    const resume = saved && saved.game && saved.game.phase !== 'end';
+    return `<div class="wrap${inv ? ' inv' : ''}"><div class="hero"><img src="icon.svg" alt=""><h1>Sur le <em>Front</em> !</h1><p>Le mot est sur ton front, ton équipe te le fait deviner :<br>en mimant, en fredonnant, en bruitages… Une minute, un max de mots !</p></div>
+      ${inv ? `
+      <div class="panel invite"><div class="kick">Tu es invité·e à rejoindre la partie</div><div class="bigcode">${esc(inv)}</div>
+        <label for="nm">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille" data-enter="join"><input id="jc" type="hidden" value="${esc(inv)}">
+        <div style="margin-top:14px"><button class="btn-main" data-a="join">Rejoindre la partie</button></div></div>
+      <button class="linkish" data-a="noinv">Pas invité·e ? Créer une nouvelle partie</button>` : `
+      <div class="panel"><div class="opt-t">📱 Un seul téléphone</div><p class="opt-d">On se le passe : celui qui devine le tient sur son front, écran tourné vers son équipe.</p>
+        <button class="btn-main" data-a="solo">Jouer sur ce téléphone</button>
+        ${resume ? '<button class="btn-line" data-a="resume" style="margin-top:10px">Reprendre la partie en cours</button>' : ''}</div>
+      <div class="or">ou chacun son téléphone</div>
+      <div class="panel"><label for="nm" style="margin-top:0">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille"></div>
+      <div class="panel"><div class="opt-t">Rejoindre des amis</div><p class="opt-d">Entre le code de leur partie (ou ouvre le lien qu’ils t’ont envoyé).</p><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h === SOLO ? '' : h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:700"><button class="btn-main" data-a="join" style="flex:none;width:auto">Rejoindre</button></div></div>
+      <div class="panel"><div class="opt-t">Nouvelle partie multi-téléphones</div><p class="opt-d">Tu la crées, puis tu invites les autres avec le lien ou le QR code. Le devineur ne voit pas les mots, son équipe les voit sur ses téléphones.</p><button class="btn-main" data-a="create">Créer une partie</button></div>`}
+      <button class="btn-line" data-a="rules">Comment on joue ?</button>
+      <p class="mut small" style="text-align:center;margin-top:22px">2 équipes · ${Object.keys(C.THEMES).length} épreuves · ${C.allWords().length} mots · ${C.GAGES.length} contraintes</p></div>`;
+  }
+
+  function joinForm() {
+    return `<div class="panel" style="margin-top:30px"><h2 style="margin-top:0">Rejoindre la partie</h2>
+      <label for="jn">Ton prénom</label><input id="jn" maxlength="18" value="${esc(store.get('name', ''))}" placeholder="ex. Camille">
+      <div style="margin-top:14px"><button class="btn-main" data-a="joinname">Entrer</button></div>
+      <p class="mut small">${plural(S.players.length, 'joueur')} déjà là : ${S.players.map(p => esc(p.name)).join(', ')}</p></div>`;
+  }
+
+  /* ---------- Salon : équipes et réglages ---------- */
+  function teamsBlock() {
+    const col = t => {
+      const ms = C.members(S, t), edit = isHost();
+      const head = edit ? `<div class="tn"><span class="emb">${EMB[t]}</span><input id="tn${t}" data-keep="1" maxlength="18" value="${tName(t)}" aria-label="Nom de l’équipe" data-a2="tname" data-t="${t}"></div>`
+        : `<div class="tn"><span class="emb">${EMB[t]}</span>${tName(t)}</div>`;
+      const li = ms.map(p => `<li class="${p.id === myId ? 'me' : ''}"><span class="grow">${esc(p.name)}${!solo() && p.id === S.hostId ? ' <span class="tag">hôte</span>' : ''}</span>
+        ${!solo() && (edit || p.id === myId) ? `<button data-a="move" data-id="${p.id}" aria-label="Changer ${esc(p.name)} d’équipe" title="Changer d’équipe">⇄</button>` : ''}
+        ${solo() ? `<button data-a="move" data-id="${p.id}" aria-label="Changer ${esc(p.name)} d’équipe">⇄</button><button data-a="del" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>` : (edit && p.id !== myId ? `<button data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>` : '')}</li>`).join('')
+        || `<li class="mut small" style="font-weight:500">${solo() ? 'Prénoms facultatifs : ils servent à savoir qui devine.' : 'Personne pour l’instant'}</li>`;
+      const add = solo() ? `<div class="add"><input id="add${t}" data-keep="1" maxlength="18" placeholder="Prénom" data-enter="add" data-t="${t}"><button data-a="add" data-t="${t}" aria-label="Ajouter">+</button></div>` : '';
+      return `<div class="team t${t}">${head}<ul>${li}</ul>${add}</div>`;
+    };
+    return `<div class="teams" id="teams">${col(0)}${col(1)}</div>`;
+  }
+  function startBtn() {
+    const ok = C.canStart(S);
+    return `<button id="startb" class="btn-main" data-a="start" ${ok && isHost() ? '' : 'disabled'}>${!ok ? 'Il faut 2 joueurs par équipe' : isHost() ? (S.parties ? 'Nouvelle partie' : 'Lancer la partie') : 'L’hôte lance la partie'}</button>`;
+  }
+  function settingsBlock() {
+    const st = Object.assign({}, C.DEF, S.settings), h = isHost();
+    const chip = (a, v, cur, label) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-a="set" data-k="${a}" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
+    return `<div class="panel"><div class="kicker">Réglages</div>
+      <label style="margin-top:0">Temps par équipe et par épreuve</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
+      <label>Nombre d’épreuves (tirées au hasard parmi ${C.KEYS.length})</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n)).join('')}</div>
+      <label>Contraintes (une par équipe et par épreuve)</label><div class="chips">${chip('gages', true, st.gages, 'Oui')}${chip('gages', false, st.gages, 'Non')}</div></div>`;
+  }
+  function lobby() {
+    const intro = solo()
+      ? `<div class="kicker">Un seul téléphone</div><h2 style="margin:0 0 4px">Formez deux équipes</h2><p class="mut small" style="margin:0">Donnez un nom aux équipes et, si vous voulez, les prénoms : le téléphone dira à qui le tour de deviner.</p>`
+      : `<div class="panel" style="text-align:center"><div class="kicker">Le plateau</div>
+        <p class="disp" style="font-size:28px;margin:4px 0">Code <span style="letter-spacing:.1em">${esc(S.code)}</span></p>
+        <p class="mut small" style="margin:0">Les autres scannent le QR code ou tapent le code sur la même page.</p>
+        <img id="qrimg" class="qr" alt="QR code pour rejoindre">
+        <button class="btn-soft" data-a="share">Partager le lien</button></div>
+        <h2>Les équipes (${S.players.length})</h2>`;
+    return `${intro}${teamsBlock()}
+      ${!solo() && isHost() ? '<button class="btn-line" data-a="mix" style="margin-bottom:6px">Mélanger les équipes</button>' : ''}
+      ${!solo() && !isHost() ? '<p class="mut small" style="margin:0 0 6px">Touche ⇄ à côté de ton prénom pour changer d’équipe.</p>' : ''}
+      ${settingsBlock()}
+      ${startBtn()}
+      <p class="mut small" style="text-align:center">Chaque épreuve se joue par les deux équipes, une minute chacune : le plus de mots trouvés l’emporte.</p>`;
+  }
+
+  /* ---------- Le jeu ---------- */
+  function scoreBar() {
+    const g = S.game, on = g.phase === 'pick' ? g.chooser : g.team;
+    return `<div class="score">${[0, 1].map(t => `<div class="sc t${t} ${on === t ? 'on' : ''}"><span>${EMB[t]} ${tName(t)}</span><b>${g.pts[t]}</b></div>`).join('')}</div>`;
+  }
+  function tile(k, can) {
+    const g = S.game, th = C.THEMES[k], r = g.res[k];
+    const done = r && r[0] != null && r[1] != null;
+    const w = done && r[0] !== r[1] ? ' w' + (r[0] > r[1] ? 0 : 1) : '';
+    const inner = `<span class="e">${th.ico}</span><span class="n">${esc(th.nom)}</span>${done ? `<span class="res"><i class="t0" style="color:var(--t0)">${r[0]}</i>–<i style="color:var(--t1)">${r[1]}</i></span>` : `<span class="r">${esc(th.regle)}</span>`}`;
+    if (done || !can) return `<div class="tile ${done ? 'done' : ''}${w}${g.cur === k && !done ? ' cur' : ''}">${inner}</div>`;
+    return `<button class="tile" data-a="pick" data-k="${k}">${inner}</button>`;
+  }
+  function gameView() {
+    const g = S.game;
+    if (g.phase === 'end') return topbar() + `<div class="wrap">${endView()}</div>`;
+    if (g.phase === 'play' && solo()) return frontView();
+    let body = '';
+    if (g.phase === 'pick') {
+      const can = solo() || C.teamOf(S, myId) === g.chooser;
+      body = `<div class="kicker t${g.chooser}" style="color:var(--tc)">${EMB[g.chooser]} ${tName(g.chooser)} ${solo() || !can ? 'choisissent' : '(ton équipe) choisissez'} l’épreuve</div>
+        <p class="mut small" style="margin:0">${Object.keys(g.res).length ? 'L’équipe qui a le moins de points choisit, et joue en premier.' : 'Tirée au sort pour commencer. L’équipe qui choisit joue en premier.'}</p>
+        <div class="board">${g.board.map(k => tile(k, can)).join('')}</div>
+        ${can ? '<button class="btn-soft" data-a="rnd">🎲 Au hasard</button>' : `<p class="mut" style="text-align:center">On attend le choix de ${tName(g.chooser)}…</p>`}`;
+    } else if (g.phase === 'ready') body = readyView();
+    else if (g.phase === 'play') body = playView();
+    else if (g.phase === 'review') body = reviewView();
+    return topbar() + scoreBar() + `<div class="wrap">${body}</div>`;
+  }
+  function themeCard(withGage) {
+    const g = S.game, th = C.THEMES[g.cur];
+    return `<div class="card t${g.team}"><div class="e">${th.ico}</div><div class="n">${esc(th.nom)}</div><span class="rule">${esc(th.regle)}</span><p>${esc(th.d)}</p>
+      ${withGage && g.gage ? `<div class="gage"><b>Contrainte pour ${tName(g.team)}</b><span>${esc(g.gage)}</span></div>` : ''}</div>`;
+  }
+  function readyView() {
+    const g = S.game, r = role(), gname = g.guesser ? nm(g.guesser) : null;
+    const step = `<div class="kicker">Épreuve ${Object.keys(g.res).length}/${g.board.length} · ${g.step === 0 ? 'première équipe' : 'deuxième équipe'}</div>`;
+    if (r === 'solo') {
+      return `${step}<div class="t${g.team}"><div class="who">${EMB[g.team]} ${tName(g.team)}</div>
+        <p style="margin:4px 0 12px;font-weight:600">${gname ? `<b style="font-size:20px">${gname}</b>, prends le téléphone : c’est toi qui devines !` : 'Un joueur de l’équipe prend le téléphone : c’est lui qui devine.'}</p></div>
+        ${themeCard(true)}
+        <p class="mut small" style="margin:12px 0 4px">Tiens le téléphone sur ton front, l’écran tourné vers ton équipe.</p>
+        <div class="howto"><div class="l">${ui.tilt ? 'Écran vers le plafond' : '<span class="tch">Tape côté main gauche</span><span class="kbd"><kbd>←</kbd></span>'}<br>= je passe</div><div class="r">${ui.tilt ? 'Écran vers le sol' : '<span class="tch">Tape côté main droite</span><span class="kbd"><kbd>→</kbd></span>'}<br>= trouvé !</div></div>
+        ${ui.tilt ? '' : '<p class="mut small tch" style="margin:0 0 10px">Les coéquipiers peuvent aussi toucher l’écran : à gauche (vu de face) « trouvé », à droite « passer ».</p>'}
+        <button class="tgl ${ui.tilt ? 'on' : ''}" data-a="tilt"><i></i><span>Valider en inclinant le téléphone<br><span class="mut small">vers le sol = trouvé, vers le plafond = passer</span></span></button>
+        <div class="stack" style="margin-top:12px"><button class="btn-main" data-a="go">C’est parti !</button>
+        ${C.members(S, g.team).length > 1 ? '<button class="btn-line" data-a="nextg">Quelqu’un d’autre devine</button>' : ''}</div>`;
+    }
+    const mine = C.teamOf(S, myId) === g.team;
+    let me = '';
+    if (r === 'guess') me = `<div class="who">C’est toi qui devines !</div><p style="margin:4px 0 12px">Tu ne verras pas les mots : ton équipe les voit sur ses téléphones et te les fait deviner. Garde ton écran pour le chrono.</p>`;
+    else if (r === 'give') me = `<div class="who">${gname || '?'} devine</div><p style="margin:4px 0 12px">Les mots vont s’afficher sur ton téléphone : fais-les deviner à ${gname || 'ton coéquipier'} et touche « Trouvé ! » quand c’est bon.</p>`;
+    else me = `<div class="who">${tName(g.team)} joue</div><p style="margin:4px 0 12px">${gname || '?'} devine. Tu vois les mots : surveille et touche « Faute ! » si la règle ou la contrainte n’est pas respectée (le mot est annulé).</p>`;
+    return `${step}<div class="t${g.team}">${me}</div>${themeCard(true)}
+      <div class="stack" style="margin-top:14px">${mine ? `<button class="btn-main" data-a="go">${r === 'guess' ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>` : `<p class="mut" style="text-align:center">On attend que ${tName(g.team)} lance le chrono…</p>`}
+      ${mine && C.members(S, g.team).length > 2 ? '<button class="btn-line" data-a="nextg">Quelqu’un d’autre devine</button>' : ''}</div>`;
+  }
+  // multi : le mot (ou le chrono pour le devineur) et les boutons
+  function playView() {
+    const g = S.game, r = role(), t = now();
+    const hd = `<div class="hd t${g.team}"><div class="clock" id="clk"></div><div class="grow">${EMB[g.team]} ${tName(g.team)}<br><span class="mut small">${esc(C.THEMES[g.cur].nom)} · ${esc(C.THEMES[g.cur].regle)}</span></div><div class="count" id="cnt"></div></div>`;
+    if (t < g.start) return `<div class="play t${g.team}">${hd}<div class="big pop" id="cd"></div><p class="mut" style="text-align:center">${r === 'guess' ? 'Prépare-toi à deviner !' : 'Attention…'}</p></div>`;
+    if (r === 'guess') return `<div class="play t${g.team}">${hd}<div class="word"><div><b>Devine !</b><small>Tes coéquipiers voient le mot.</small></div></div>
+      <button class="b-no" data-a="mark" data-r="pass" style="min-height:64px;font:800 20px/1 'Baloo 2',sans-serif;border-radius:18px">Je passe <span class="kbd"><kbd>←</kbd></span></button></div>`;
+    const word = `<div class="word" id="wd"></div>`;
+    if (r === 'give') return `<div class="play t${g.team}">${hd}${word}<div class="acts"><button class="b-no" data-a="mark" data-r="pass">Passer <span class="kbd"><kbd>←</kbd></span></button><button class="b-ok" data-a="mark" data-r="ok">Trouvé ! <span class="kbd"><kbd>→</kbd></span></button></div></div>`;
+    return `<div class="play t${g.team}">${hd}${word}<button class="b-foul" data-a="mark" data-r="foul">Faute ! <span class="kbd"><kbd>F</kbd></span></button>
+      <p class="mut small" style="text-align:center;margin:0">Règle : ${esc(C.THEMES[g.cur].d)}${g.gage ? '<br>Contrainte : ' + esc(g.gage) : ''}</p></div>`;
+  }
+  // un seul téléphone : le mot en énorme, zones à toucher
+  function frontView() {
+    const g = S.game, t = now();
+    if (t < g.start) return `<div class="front t${g.team}"><div class="fw"><div><div class="cd pop" id="cd"></div><small>Le téléphone sur le front !</small></div></div></div>`;
+    return `<div class="front t${g.team}"><div class="fh"><span>${EMB[g.team]} <span id="cnt"></span></span><div class="clock" id="clk"></div></div>
+      <button class="stopb" data-a="stopask">■ Stop</button>
+      <div class="fw"><div id="wd"></div></div>
+      ${ui.tilt ? '<div class="lbl"><span class="r">sol = trouvé</span><span class="l">plafond = passer</span></div>'
+        : '<div class="lbl"><span class="r">✓ trouvé</span><span class="l">passer ✗</span></div>'}
+      <div class="zones"><button data-a="mark" data-r="ok" aria-label="Trouvé"></button><button data-a="mark" data-r="pass" aria-label="Passer"></button></div></div>`;
+  }
+  function reviewView() {
+    const g = S.game, n = C.found(g), can = solo() || !!C.player(S, myId);
+    const why = { pass: 'passé', foul: 'faute' };
+    return `<div class="kicker t${g.team}" style="color:var(--tc)">${EMB[g.team]} ${tName(g.team)} · ${esc(C.THEMES[g.cur].nom)}</div>
+      <h2 style="margin:0">Temps écoulé ! <span style="color:var(--ok)">${plural(n, 'mot')}</span></h2>
+      <p class="mut small" style="margin:4px 0 10px">${can ? 'Touchez un mot pour corriger (trouvé ↔ raté), puis validez.' : ''}</p>
+      <ul class="rec">${g.words.map((w, i) => `<li class="${w.r}"><button data-a="tog" data-i="${i}"><span class="m">${w.r === 'ok' ? '✓' : '✗'}</span><span>${esc(w.w)}</span>${why[w.r] && w.r === 'foul' ? '<em>faute</em>' : ''}</button></li>`).join('') || '<li class="mut" style="padding:12px 0">Aucun mot cette fois…</li>'}</ul>
+      <div style="margin-top:16px"><button class="btn-main" data-a="validate">Valider ${plural(n, 'point')} <span class="kbd"><kbd>Entrée</kbd></span></button></div>
+      <p class="mut small" style="text-align:center">${g.step === 0 ? `Ensuite : ${tName(1 - g.team)} sur la même épreuve.` : 'Ensuite : le plateau, pour choisir l’épreuve suivante.'}</p>`;
+  }
+  function endView() {
+    const g = S.game, w = C.winner(g), ws = C.wins(g);
+    const rows = g.board.map(k => { const r = g.res[k] || [0, 0]; return `<tr><td>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</td><td class="v t0 ${r[0] > r[1] ? 'w' : ''}">${r[0] == null ? '–' : r[0]}</td><td class="v t1 ${r[1] > r[0] ? 'w' : ''}">${r[1] == null ? '–' : r[1]}</td></tr>`; }).join('');
+    const mine = solo() ? -2 : C.teamOf(S, myId);
+    return `<div class="kicker">Partie terminée</div>
+      ${w < 0 ? '<div class="win" style="color:var(--yel)">Égalité parfaite !</div>' : `<div class="t${w}"><div class="win fade">${EMB[w]} ${tName(w)} ${mine === w ? '(ton équipe) ' : ''}gagne${S.teams[w].name.match(/^les\s/i) ? 'nt' : ''} !</div></div>`}
+      <p class="mut" style="margin:0">${g.pts[0]} mots contre ${g.pts[1]} · épreuves gagnées : ${ws[0]} – ${ws[1]}</p>
+      <div class="panel"><table class="res-t"><tr><td></td><td class="v t0" style="font-size:20px">${EMB[0]}</td><td class="v t1" style="font-size:20px">${EMB[1]}</td></tr>${rows}
+      <tr><td><b>Total</b></td><td class="v t0 ${g.pts[0] > g.pts[1] ? 'w' : ''}">${g.pts[0]}</td><td class="v t1 ${g.pts[1] > g.pts[0] ? 'w' : ''}">${g.pts[1]}</td></tr></table></div>
+      ${isHost() ? '<div class="stack"><button class="btn-main" data-a="start">Rejouer</button><button class="btn-line" data-a="lobby">Changer les équipes ou les réglages</button></div>' : '<p class="mut" style="text-align:center">L’hôte peut relancer une partie.</p>'}`;
+  }
+
+  // mises à jour légères : chrono, compte à rebours, mot
+  let lastSec = -1, wdSig = '';
+  function upd() {
+    const g = S && S.game; if (!g || g.phase !== 'play') { wdSig = ''; return; }
+    const t = now(), el = id => document.getElementById(id);
+    if (t < g.start) { const c = el('cd'); if (c) { const n = secs(g.start - t); if (c.textContent !== String(n)) { c.textContent = n; SND.count(); } } return; }
+    const left = g.end - t, s = secs(left);
+    const k = el('clk'); if (k) { k.textContent = s; k.classList.toggle('low', left < 10000); }
+    if (s !== lastSec) { if (s <= 5 && s > 0 && lastSec > s) SND.tick(); lastSec = s; }
+    const c = el('cnt'); if (c) c.textContent = '✓ ' + C.found(g);
+    const w = el('wd');
+    if (w) {
+      const i = C.current(g), word = i >= 0 ? g.words[i].w : '';
+      const h = solo() ? `<b class="pop">${esc(word)}</b><small>${esc(C.THEMES[g.cur].regle)}${g.gage ? ' · ' + esc(g.gage) : ''}</small>` : `<div><b class="pop">${esc(word)}</b><small>${esc(C.THEMES[g.cur].nom)}</small></div>`;
+      if (h !== wdSig) { wdSig = h; w.innerHTML = h; }
+    }
+  }
+
+  function sheet() {
+    const s = ui.sheet;
+    if (s.k === 'rules') return `<h2>Comment on joue</h2><div class="rules">
+      <p>Deux équipes s’affrontent sur un plateau d’épreuves. À chaque épreuve, chaque équipe a ${C.DEF.t} secondes (réglable) : un joueur devine, ses coéquipiers lui font deviner un maximum de mots.</p>
+      <p><b>Le plateau.</b> L’équipe qui a le moins de points choisit l’épreuve suivante et joue en premier ; l’autre équipe joue ensuite la même épreuve. Chaque épreuve a sa façon de faire deviner : décrire, mimer, fredonner, bruitages, un seul mot par indice, trois mots maximum, dessiner dans les airs, imiter.</p>
+      <p><b>La contrainte.</b> Chaque équipe tire en plus une contrainte pour l’épreuve (debout sur un pied, en chuchotant, comme un commentateur sportif…).</p>
+      <p><b>Un seul téléphone.</b> Celui qui devine tient le téléphone sur son front, écran vers son équipe : il tape l’écran côté main droite quand il a trouvé, côté main gauche pour passer (ou il incline le téléphone vers le sol / le plafond si l’option est activée).</p>
+      <p><b>Chacun son téléphone.</b> Le devineur ne voit pas les mots. Ses coéquipiers les voient et touchent « Trouvé ! » ou « Passer ». L’équipe adverse voit aussi les mots et peut crier « Faute ! » si la règle n’est pas respectée : le mot est annulé.</p>
+      <p><b>Les points.</b> Un mot trouvé = un point. À la fin du chrono, on peut corriger la liste avant de valider. L’équipe qui a le plus de points à la fin du plateau gagne.</p>
+      <p class="kbd">Au clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> trouvé, <kbd>←</kbd> passer, <kbd>F</kbd> faute, <kbd>Entrée</kbd> pour lancer ou valider.</p></div>
+      <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
+    const g = S && S.game;
+    if (s.k === 'menu') return `<h2>${solo() ? 'Un seul téléphone' : 'Partie ' + esc(code)}</h2><div class="stack">
+      ${!solo() ? '<button class="btn-soft" data-a="share">Partager le lien de la partie</button>' : ''}
+      ${!solo() && S && C.player(S, myId) ? '<button class="btn-soft" data-a="renameask">Changer de prénom</button>' : ''}
+      <button class="btn-soft" data-a="sound">${ui.sound ? '🔇 Couper le son' : '🔊 Remettre le son'}</button>
+      ${g && g.phase === 'play' ? '<button class="btn-soft" data-a="stopask">Arrêter le chrono</button>' : ''}
+      ${g && g.phase !== 'end' && isHost() ? '<button class="btn-soft" data-a="lobbyask">Arrêter la partie (retour aux équipes)</button>' : ''}
+      ${!solo() && S && C.player(S, myId) ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
+      <button class="btn-line" data-a="leave">Revenir à l’accueil</button></div>`;
+    if (s.k === 'confirm') return `<h2>${esc(s.title)}</h2><p class="mut">${esc(s.text || '')}</p><div class="stack"><button class="btn-main" data-a="yes">${esc(s.ok || 'Confirmer')}</button><button class="btn-line" data-a="close">Annuler</button></div>`;
+    if (s.k === 'rename') return `<h2>Ton prénom</h2><input id="rn" maxlength="18" value="${esc(C.nameOf(S, myId))}"><div class="stack" style="margin-top:12px"><button class="btn-main" data-a="rename">Valider</button><button class="btn-line" data-a="close">Annuler</button></div>`;
+    return '';
+  }
+
+  /* ---------- QR et partage ---------- */
+  function joinUrl() { return location.origin + location.pathname + '#' + code; }
+  function drawQR(img) { try { const q = qrcode(0, 'M'); q.addData(joinUrl()); q.make(); img.src = q.createDataURL(6, 2); } catch (e) { img.classList.add('hidden'); } }
+  async function share() {
+    const url = joinUrl();
+    try { if (navigator.share) { await navigator.share({ title: 'Sur le Front !', text: 'Rejoins la partie ' + code, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Lien copié !'); } catch (e) { toast(url); }
+  }
+  function confirmThen(title, text, fn, ok) { ui.sheet = { k: 'confirm', title, text, ok }; ui.confirmFn = fn; render(); }
+
+  /* ---------- Plein écran (un seul téléphone) et inclinaison ---------- */
+  function goFull() {
+    try {
+      const d = document.documentElement;
+      const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen ? d.webkitRequestFullscreen() : null;
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+  function exitFull() { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {} }
+  let armed = true, tiltOn = false;
+  async function askTilt() {
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { toast('Inclinaison refusée : touche l’écran à la place.'); return false; } } } catch (e) { return false; }
+    if (!tiltOn) { tiltOn = true; addEventListener('deviceorientation', onTilt); }
+    return true;
+  }
+  // z : composante « écran vers le haut » de la gravité ; > 0 vers le plafond, < 0 vers le sol, ~0 tenu droit
+  function onTilt(e) {
+    if (!ui.tilt || !solo() || e.beta == null) return;
+    const g = S && S.game; if (!g || g.phase !== 'play' || now() < g.start) { armed = true; return; }
+    const r = Math.PI / 180, z = Math.cos(e.beta * r) * Math.cos(e.gamma * r);
+    if (Math.abs(z) < .35) { armed = true; return; }
+    if (!armed) return;
+    if (z < -.6) { armed = false; doMark('ok'); }
+    else if (z > .6) { armed = false; doMark('pass'); }
+  }
+
+  /* ---------- Actions ---------- */
+  function doMark(r) {
+    const g = S && S.game; if (!g || g.phase !== 'play' || now() < g.start) return;
+    const ro = role();
+    if (r === 'foul' && ro !== 'ref') return;
+    if (r === 'ok' && !(ro === 'solo' || ro === 'give')) return;
+    if (r === 'pass' && ro === 'ref') return;
+    const i = C.current(g); if (i < 0) return;
+    commit((s, n) => C.mark(s, i, r, n));
+  }
+  addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    if (ui.sheet) { if (e.key === 'Escape') { ui.sheet = null; render(); } return; }
+    const g = S && S.game; if (!g) return;
+    const k = e.key;
+    if (g.phase === 'play') {
+      if (k === 'ArrowRight' || k === ' ' || k === 'Enter') { e.preventDefault(); doMark(role() === 'ref' ? 'foul' : 'ok'); }
+      else if (k === 'ArrowLeft' || k === 'Backspace') { e.preventDefault(); doMark('pass'); }
+      else if (k === 'f' || k === 'F') doMark('foul');
+    } else if (k === 'Enter') {
+      if (g.phase === 'ready' && (solo() || C.teamOf(S, myId) === g.team)) act('go');
+      else if (g.phase === 'review') act('validate');
+    }
+  });
+  $app.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', rn: 'rename' }[e.target.id];
+    if (m) { e.preventDefault(); act(m, e.target); }
+  });
+  $app.addEventListener('change', e => {
+    const el = e.target; if (el.dataset.a2 === 'tname') { const t = +el.dataset.t, v = el.value; commit(s => C.teamName(s, t, v)); }
+  });
+  $app.addEventListener('click', e => {
+    const el = e.target.closest('[data-a]');
+    if (!el) return;
+    if (el.classList.contains('sheet-bg') && e.target !== el) return;
+    act(el.dataset.a, el);
+  });
+
+  function act(a, el) {
+    const val = id => (document.getElementById(id) || {}).value || '';
+    switch (a) {
+      case 'solo': openSolo(true); break;
+      case 'resume': openSolo(false); break;
+      case 'noinv': history.replaceState(null, '', location.pathname + location.search); render(); break;
+      case 'create': { const n = val('nm').trim(); if (!n) return toast('Entre ton prénom.'); store.set('name', n); createRoom(n); break; }
+      case 'join': { const c = val('jc').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('Le code fait 4 caractères.'); const n = val('nm').trim(); if (n) store.set('name', n); enterRoom(c, n || null); break; }
+      case 'joinname': { const n = val('jn').trim(); if (!n) return toast('Entre ton prénom.'); store.set('name', n); commit(s => C.join(s, myId, n)); break; }
+      case 'share': ui.sheet = null; share(); render(); break;
+      case 'rules': ui.sheet = { k: 'rules' }; render(); break;
+      case 'menu': ui.sheet = { k: 'menu' }; render(); break;
+      case 'close': ui.sheet = null; render(); break;
+      case 'yes': { const f = ui.confirmFn; ui.sheet = null; ui.confirmFn = null; render(); if (f) f(); break; }
+      case 'leave': leave(); break;
+      case 'sound': ui.sound = !ui.sound; store.set('sound', ui.sound); ui.sheet = null; render(); break;
+      case 'quit': confirmThen('Quitter la partie ?', 'Tu seras retiré·e de ton équipe.', () => commit((s, n) => C.removePlayer(s, myId, n)).then(ok => { if (ok) { store.set('room', null); leave(); } }), 'Quitter'); break;
+      case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
+      case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => C.rename(s, myId, n)).then(render); break; }
+      case 'kick': { const id = el.dataset.id; confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Il ou elle pourra revenir avec le code.', () => commit((s, n) => C.removePlayer(s, id, n)), 'Retirer'); break; }
+      // salon
+      case 'add': { const t = +el.dataset.t, inp = document.getElementById('add' + t), n = (inp && inp.value || '').trim(); if (!n) return; inp.value = ''; commit(s => C.join(s, 's' + rid(8), n, t)).then(() => { setTimeout(() => { const i2 = document.getElementById('add' + t); if (i2) i2.focus(); }, 30); }); break; }
+      case 'del': { const id = el.dataset.id; commit((s, n) => C.removePlayer(s, id, n)); break; }
+      case 'move': { const id = el.dataset.id; commit(s => C.setTeam(s, id, 1 - C.teamOf(s, id))); break; }
+      case 'mix': commit(s => C.shuffleTeams(s)); break;
+      case 'set': { const k = el.dataset.k, v = el.dataset.v; commit(s => C.setSettings(s, { [k]: v })); break; }
+      case 'start': commit((s, n) => C.start(s, n)); break;
+      case 'lobby': commit(s => C.toLobby(s)); break;
+      case 'lobbyask': confirmThen('Arrêter la partie ?', 'Retour aux équipes : les scores de cette partie sont perdus.', () => commit(s => C.toLobby(s)), 'Arrêter'); break;
+      // jeu
+      case 'pick': { const k = el.dataset.k; vib(20); commit(s => C.choose(s, solo() ? -1 : C.teamOf(s, myId), k)); break; }
+      case 'rnd': commit(s => C.chooseRandom(s, solo() ? -1 : C.teamOf(s, myId))); break;
+      case 'tilt': ui.tilt = !ui.tilt; store.set('tilt', ui.tilt); if (ui.tilt) askTilt(); render(); break;
+      case 'nextg': commit(s => C.nextGuesser(s)); break;
+      case 'go': {
+        if (solo()) { goFull(); if (ui.tilt) askTilt(); }
+        beep(0, .01); // débloque le son sur iPhone
+        lastSec = -1;
+        const k0 = S.game.cur + S.game.step;
+        commit((s, n) => { if (!s.game || s.game.cur + s.game.step !== k0) return false; return C.go(s, n); });
+        break;
+      }
+      case 'mark': doMark(el.dataset.r); break;
+      case 'stopask': confirmThen('Arrêter le chrono ?', 'On passe directement au récapitulatif des mots.', () => commit((s, n) => C.stop(s, n)), 'Arrêter'); break;
+      case 'tog': { const i = +el.dataset.i; commit(s => C.toggle(s, i)); break; }
+      case 'validate': { const k0 = S.game.cur + S.game.step; commit(s => { if (!s.game || s.game.phase !== 'review' || s.game.cur + s.game.step !== k0) return false; return C.validate(s); }); break; }
+    }
+  }
+
+  /* ---------- Chrono : mise à jour légère + fin de manche ---------- */
+  let tickKey = '', tickAt = 0;
+  setInterval(() => {
+    if (!S || !S.game) return;
+    const g = S.game, t = now();
+    if (stage() !== stageKey && !ui.sheet) render(); else upd();
+    // l'hôte termine la manche à l'heure ; les autres prennent le relais s'il ne répond plus
+    if (C.due(S, isHost() ? t : t - 1500)) {
+      const tk = [g.n, g.cur, g.step].join('|');
+      if (tk !== tickKey || t - tickAt > 2500) { tickKey = tk; tickAt = t; commit((s, n) => C.tick(s, n) ? undefined : false); }
+    }
+  }, 200);
+  // le « top départ » sonne à la fin du compte à rebours
+  let goSaid = '';
+  setInterval(() => { const g = S && S.game; if (g && g.phase === 'play') { const k = g.n + g.cur + g.step; if (now() >= g.start && goSaid !== k) { goSaid = k; SND.go(); vib(80); } } }, 100);
+
+  // démarrage : lien #CODE ou dernière partie
+  const h = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const last = store.get('room', null);
+  if (h.length >= 4 && h.length <= 6 && h !== SOLO) {
+    if (last === h || store.get('name', '')) enterRoom(h, last === h ? null : store.get('name', '') || null);
+    else render();
+  } else if (last) enterRoom(last, null);
+  else render();
+  window.__front = { get state() { return S; }, myId, ui, role };
+}

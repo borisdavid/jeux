@@ -1,6 +1,6 @@
 # Jeux de soirée sur téléphone
 
-Dix-neuf applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
+Vingt applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
 
 | Appli | Lien | Écran TV | Doc |
 |---|---|---|---|
@@ -17,6 +17,7 @@ Dix-neuf applis web gratuites, sans installation : chacun ouvre le lien sur son 
 | **Pioche !** · jeu de défausse par couleur ou valeur (+2, +4, Saute, Demi-tour, Caméléon, « Dernière ! »), 2 à 10 joueurs, robots | https://borisdavid.github.io/jeux/pioche/ | `pioche/tv.html#CODE` (bouton « Écran TV ») | [docs/pioche.md](docs/pioche.md) |
 | **Tac au Bac !** · petit bac éclair (lettre, catégories, Stop !) | https://borisdavid.github.io/jeux/bac/ | `bac/tv.html#CODE` (bouton « Écran TV ») | [docs/bac.md](docs/bac.md) |
 | **Gribouille !** · dessine et devine (un joueur dessine sur son téléphone, les autres devinent en direct) | https://borisdavid.github.io/jeux/gribouille/ | `gribouille/tv.html#CODE` (bouton « Écran TV », conseillé) | [docs/gribouille.md](docs/gribouille.md) |
+| **Sur le Front !** · faire deviner en équipe (le mot sur le front : mime, fredonne, bruitages…), plateau d’épreuves et contraintes, sur un seul téléphone ou un chacun | https://borisdavid.github.io/jeux/front/ | — (pas d’écran TV : le devineur ne doit pas voir les mots) | [docs/front.md](docs/front.md) |
 | **Gauche ou Droite ?** · un thème, chacun vote « de gauche » ou « de droite », on découvre la proportion | https://borisdavid.github.io/jeux/gauche-droite/ | `gauche-droite/tv.html#CODE` (bouton « Écran TV ») | [docs/gauche-droite.md](docs/gauche-droite.md) |
 | **Dégringole !** · blocs qui tombent en multijoueur, les lignes effacées partent chez les autres | https://borisdavid.github.io/jeux/blocs/ | `blocs/tv.html#CODE` (bouton « Écran TV ») | [docs/degringole.md](docs/degringole.md) |
 | **Serpentins !** · chacun dirige un serpentin qui laisse sa trace (gauche / droite), le dernier en piste gagne, bonus facultatifs | https://borisdavid.github.io/jeux/serpentins/ | `serpentins/tv.html#CODE` (bouton « Écran TV », conseillé) | [docs/serpentins.md](docs/serpentins.md) |
@@ -34,7 +35,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
 
 ## Technique
 
-- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `gribouille/` (Gribouille !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort), `petarade/` (Pétarade !), `caboches/` (Caboches !) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, `clavier.js`, Firebase, MQTT, QR code).
+- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `gribouille/` (Gribouille !), `front/` (Sur le Front !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort), `petarade/` (Pétarade !), `caboches/` (Caboches !) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, `clavier.js`, Firebase, MQTT, QR code).
 - Ordinateur : `clavier.js` (à inclure dans toute nouvelle appli) met la classe `kb` sur `<html>` quand on joue au clavier/à la souris et l’enlève dès qu’on touche l’écran. Écrire les aides en double : `<span class="tch">tactile</span><span class="kbd">clavier</span>` ; `Clavier.on()` en JS.
 - Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
 - Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
@@ -47,6 +48,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - Au Micro ! : `rooms/karaoke-CODE` (code à 5 caractères, la soirée reste tant que l’organisateur ne la supprime pas)
   - Tac au Bac ! : `rooms/bac-CODE`
   - Gribouille ! : `rooms/grib-CODE` (partie) et `rooms/grib-CODE-c-NOM` (dessin en direct : `done` traits finis, `live` trait en cours)
+  - Sur le Front ! : `rooms/front-CODE` (en mode « un seul téléphone », rien n’est synchronisé : la partie reste dans le téléphone)
   - Dame de Pique : `rooms/dame-CODE`
   - Président : `rooms/pres-CODE`
   - Ploum : `rooms/ploum-CODE`
