@@ -21,7 +21,7 @@ Jeu original de foot en 1 contre 1 vu de côté, avec des joueurs à grosse têt
 
 - Téléphone à l’horizontale (conseillé) : terrain au milieu, ◀ ▶ en bas à gauche, 🦶 tir et ⤒ saut en bas à droite. En hauteur : terrain en haut, les 4 boutons en bas.
 - L’écran est coupé en 4 bandes verticales (◀ | ▶ | tir | saut) : pas besoin de viser le bouton, et on glisse le pouce de ◀ à ▶.
-- Clavier : ← → (ou Q D) pour courir, ↑ (ou Z) pour sauter, espace (ou ↓) pour frapper.
+- Clavier (ordinateur) : ← → (ou Q D) pour courir, ↑ (ou Z) pour sauter, espace (ou ↓) pour frapper. Sur ordinateur, seuls le bouton de tir (jauge du super tir) et une aide des touches restent affichés.
 
 ## Technique
 

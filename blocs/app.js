@@ -313,12 +313,18 @@
   }
   // clavier (ordinateur) : flèches, espace, Z / X / ↑, C
   document.addEventListener('keydown', e => {
-    const P = active(); if (!P || P.game.over || e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'INPUT') return;
+    // P ou Échap : pause (entraînement seul)
+    if (solo && !solo.game.over && (e.key === 'p' || e.key === 'P' || e.key === 'Escape')) {
+      if (solo.paused && ui.sheet && ui.sheet.k === 'pause') act('resume'); else if (!solo.paused) act('pause');
+      e.preventDefault(); return;
+    }
+    const P = active(); if (!P || P.game.over || (P === solo && solo.paused)) return;
     const g = P.game, k = e.key;
     if (k === 'ArrowLeft') g.move(-1); else if (k === 'ArrowRight') g.move(1);
     else if (k === 'ArrowDown') { if (g.down()) g.score += 1; }
     else if (k === ' ') g.drop(); else if (k === 'ArrowUp' || k === 'x' || k === 'X') g.rotate(1);
-    else if (k === 'z' || k === 'Z') g.rotate(-1); else if (k === 'c' || k === 'C') g.swap();
+    else if (k === 'z' || k === 'Z' || k === 'w' || k === 'W') g.rotate(-1); else if (k === 'c' || k === 'C') g.swap();
     else return;
     e.preventDefault();
   });
@@ -433,7 +439,7 @@
         <button data-k="right" aria-label="Tourner à droite">↻<small>tourner</small></button>
         <button data-k="drop" aria-label="Chute directe" class="drop">⤓<small>chute</small></button>
       </div>
-      <p class="hint">Glisse : déplacer · touche : tourner · lance ↓ : lâcher · ↑ : réserve</p>
+      <p class="hint"><span class="tch">Glisse : déplacer · touche : tourner · lance ↓ : lâcher · ↑ : réserve</span><span class="kbd"><kbd>←</kbd><kbd>→</kbd> déplacer · <kbd>↑</kbd> ou <kbd>X</kbd> tourner · <kbd>W</kbd> ou <kbd>Z</kbd> tourner ↺ · <kbd>↓</kbd> descendre · <kbd>Espace</kbd> chute · <kbd>C</kbd> réserve${isSolo ? ' · <kbd>P</kbd> pause' : ''}</span></p>
     </div>`;
   }
 

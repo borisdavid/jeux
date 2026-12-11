@@ -79,6 +79,7 @@ h2{font-size:22px;margin:24px 0 10px;font-weight:900}
 .field{position:absolute;inset:0;touch-action:none}
 .field .slot{position:absolute;inset:0}
 .field canvas{display:block}
+.kbhelp{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);background:rgba(7,9,15,.62);border-radius:10px;padding:4px 12px;font-size:12px;color:var(--mut);pointer-events:none;white-space:nowrap;z-index:3}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 58px) 0 calc(env(safe-area-inset-left) + 10px);pointer-events:none;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.9);min-height:44px}
 .hud .hl{flex:1;display:flex;gap:6px;flex-wrap:wrap}.hud .hm{flex:1;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
 .stat{display:inline-flex;align-items:center;gap:2px;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 7px;font-size:15px}.stat b{font-weight:900}
@@ -123,6 +124,7 @@ h2{font-size:22px;margin:24px 0 10px;font-weight:900}
 <script src="../config.js"></script>
 <script src="sync.js"></script>
 <script src="../chat.js"></script>
+<script src="../clavier.js"></script>
 <script src="jeu.js"></script>
 <script src="draw.js"></script>
 <script src="arbitre.js"></script>

@@ -303,6 +303,8 @@
         { x: pads[1][0], y: pads[1][1], r: pads.r, ico: '▶', on: held.has('R') },
         { x: pads[2][0], y: pads[2][1], r: pads.r, ico: '🦶', label: h && h[4] >= 100 ? 'SUPER' : 'tir', on: now2 < flash.K, hot: h && h[4] >= 100, gauge: h ? h[4] : null },
         { x: pads[3][0], y: pads[3][1], r: pads.r, ico: '⤒', label: 'saut', on: now2 < flash.J }];
+      // au clavier (ordinateur) : seul le bouton de tir reste dessiné (il montre la jauge du super tir)
+      if (window.Clavier && Clavier.on() && !touches.size) o.pads = [o.pads[2]];
     }
     view.frame(t, o);
     hud(r, m, i);
@@ -315,7 +317,7 @@
     const St = cur();
     let over = '';
     const cd = r.at - now();
-    if (cd > 0) over = `<b class="cd">${Math.ceil(cd / 1000)}</b><span>Match ${r.n}</span><span class="mut small">◀ ▶ pour courir · 🦶 pour frapper · ⤒ pour sauter</span>`;
+    if (cd > 0) over = `<b class="cd">${Math.ceil(cd / 1000)}</b><span>Match ${r.n}</span><span class="mut small"><span class="tch">◀ ▶ pour courir · 🦶 pour frapper · ⤒ pour sauter</span><span class="kbd"><kbd>←</kbd> <kbd>→</kbd> (ou <kbd>Q</kbd> <kbd>D</kbd>) pour courir · <kbd>↑</kbd> ou <kbd>Z</kbd> pour sauter · <kbd>Espace</kbd> ou <kbd>↓</kbd> pour frapper</span></span>`;
     const ids = m ? m.ids : r.ids, sc = m ? m.sc : [0, 0];
     const side = k => `<span class="tm ${k ? 'r' : ''}">${swId(ids[k])}<span class="tn">${esc(C.nameOf(St, ids[k]))}</span></span>`;
     const clock = !m ? '…' : m.gold ? '<span class="gold">But en or</span>' : Math.floor(m.left / 60) + ':' + String(m.left % 60).padStart(2, '0');
@@ -474,6 +476,7 @@
         <div class="ptop"><button class="ico small" data-a="${isSolo ? 'quitsolo' : 'menu'}" aria-label="${isSolo ? 'Arrêter' : 'Menu'}">${isSolo ? '✕' : '⋯'}</button></div>
         <div id="over" class="over"></div>
         <div id="pop" class="popmsg"></div>
+        <div class="kbhelp kbd"><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd> : courir · <kbd>↑</kbd> ou <kbd>Z</kbd> : sauter · <kbd>Espace</kbd> ou <kbd>↓</kbd> : frapper</div>
         <div class="turn">Tourne ton téléphone à l’horizontale, c’est plus confortable</div>
       </div>
     </div>`;

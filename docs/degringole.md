@@ -20,7 +20,7 @@ Jeu original de blocs qui tombent : de 1 à 12 joueurs, un téléphone chacun. L
 ## Commandes
 
 - Glisser à gauche/droite : déplacer · toucher : tourner · glisser vers le bas : descendre · lancer vers le bas : chute directe · lancer vers le haut : réserve.
-- Boutons en bas : Réserve, Tourner ↺, Tourner ↻, Chute. Au clavier : flèches, espace, Z/X, C.
+- Boutons en bas : Réserve, Tourner ↺, Tourner ↻, Chute. Au clavier (ordinateur) : ← → déplacer, ↓ descendre, Espace chute, ↑ ou X tourner, Z ou W tourner dans l’autre sens, C réserve, P ou Échap pause (entraînement). Sur ordinateur, l’aide sous le plateau affiche ces touches au lieu des gestes tactiles.
 - Réserve : une pièce mise de côté, une fois par pièce posée.
 
 ## Technique

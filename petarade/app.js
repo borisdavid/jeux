@@ -293,9 +293,11 @@
         o.area = { x: side, y: top - 6, w: W - side * 2, h: H - top };
         jx = side / 2 + 6; jy = H * 0.62; bx = W - side / 2 - 6; by = H * 0.62;
       }
-      o.joy = stick ? { x: stick.x, y: stick.y, kx: stick.kx, ky: stick.ky, r: JR, on: true, dir: dirNow } : { x: jx, y: jy, kx: 0, ky: 0, r: JR, on: false, dir: dirNow, label: 'se déplacer' };
+      // au clavier (ordinateur) : pas de manette dessinée, sauf si on la prend à la souris
+      const kb = window.Clavier && Clavier.on();
+      o.joy = kb && !stick ? null : stick ? { x: stick.x, y: stick.y, kx: stick.kx, ky: stick.ky, r: JR, on: true, dir: dirNow } : { x: jx, y: jy, kx: 0, ky: 0, r: JR, on: false, dir: dirNow, label: 'se déplacer' };
       const h = m && i >= 0 ? m.p[i] : null, mine = m && i >= 0 ? (m.b || []).filter(b => b[3] === i).length : 0;
-      o.btn = { x: bx, y: by, r: 44, on: performance.now() < btnOn, ok: !!h && !(h[3] & C.F.dead) && mine < h[4], n: h ? h[4] - mine : null, max: h ? h[4] : null };
+      if (!kb || performance.now() < btnOn) o.btn = { x: bx, y: by, r: 44, on: performance.now() < btnOn, ok: !!h && !(h[3] & C.F.dead) && mine < h[4], n: h ? h[4] - mine : null, max: h ? h[4] : null };
     }
     view.frame(t, o);
     hud(r, m, i);
@@ -308,7 +310,7 @@
     const St = cur();
     let left = '', mid = '', over = '';
     const cd = r.at - now();
-    if (cd > 0) over = `<b class="cd">${Math.ceil(cd / 1000)}</b><span>Manche ${r.n}</span><span class="mut small">Pouce gauche : se déplacer · côté droit : poser un pétard</span>`;
+    if (cd > 0) over = `<b class="cd">${Math.ceil(cd / 1000)}</b><span>Manche ${r.n}</span><span class="mut small"><span class="tch">Pouce gauche : se déplacer · côté droit : poser un pétard</span><span class="kbd"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : se déplacer · <kbd>Espace</kbd> : poser un pétard</span></span>`;
     if (!m) mid = '<span class="mut">Connexion…</span>';
     else {
       const alive = m.p.filter(h => !(h[3] & C.F.dead)).length;
@@ -470,6 +472,7 @@
         <div class="kfeed" id="kfeed"></div>
         <div id="over" class="over"></div>
         <div id="pop" class="popmsg"></div>
+        <div class="kbhelp kbd"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches : se déplacer · <kbd>Espace</kbd> : poser un pétard</div>
       </div>
     </div>`;
   }

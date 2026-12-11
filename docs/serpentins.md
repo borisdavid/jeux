@@ -8,7 +8,7 @@ Jeu d’arcade original, de 1 à 8 joueurs, un téléphone chacun. Chaque joueur
 
 ## Règles
 
-- Arène verticale de 720 × 1 080 (demande de Boris le 10/12 : arène verticale, traces, têtes et bonus plus gros). On ne fait que tourner : doigt sur la moitié gauche ou droite de l’écran du téléphone, arène comprise (au clavier : flèches ou Q/D).
+- Arène verticale de 720 × 1 080 (demande de Boris le 10/12 : arène verticale, traces, têtes et bonus plus gros). On ne fait que tourner : doigt sur la moitié gauche ou droite de l’écran du téléphone, arène comprise (au clavier : flèches ou Q/D, ou clic à gauche / à droite ; sur ordinateur, l’aide sous l’arène affiche les touches).
 - Toucher le bord, une trace (même la sienne) ou la tête d’un autre : éliminé. Deux têtes qui se percutent tombent ensemble.
 - La trace s’interrompt toutes les 1,4 à 3,6 s sur une trentaine d’unités : ces trous laissent passer.
 - Points : à chaque élimination, chaque joueur encore en piste gagne 1 point. Le dernier survivant gagne la manche.
