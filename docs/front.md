@@ -9,7 +9,11 @@ Jeu d’ambiance en deux équipes, original, inspiré du principe des jeux « le
 - **Un seul téléphone** (« Jouer sur ce téléphone ») : on forme les deux équipes (noms d’équipe modifiables, prénoms facultatifs pour savoir qui devine). Celui qui devine tient le téléphone sur son front, écran tourné vers son équipe ; le mot s’affiche en énorme, en plein écran. Il tape l’écran côté **main droite** quand il a trouvé, côté **main gauche** pour passer (vu de face : moitié gauche = trouvé, moitié droite = passer, les coéquipiers peuvent aussi toucher). Option « Valider en inclinant » : écran vers le sol = trouvé, vers le plafond = passer (permission demandée sur iPhone). La partie est gardée dans le téléphone (« Reprendre la partie en cours » sur l’accueil) ; rien ne passe par internet.
 - **Chacun son téléphone** : on crée une partie (code + QR + lien d’invitation, accueil « Rejoindre » en avant comme les autres jeux). Le devineur ne voit **pas** les mots, seulement le chrono (et un bouton « Je passe »). Ses coéquipiers voient le mot et touchent « Trouvé ! » / « Passer ». L’équipe adverse voit aussi le mot, la règle et la contrainte, et peut toucher « Faute ! » : le mot est annulé. Il faut au moins 2 joueurs par équipe. Chacun peut changer d’équipe (⇄), l’hôte peut mélanger les équipes, renommer les équipes et retirer un joueur.
 
-## Déroulé
+## Mode « Sans équipes, pour le fun »
+
+Choix dans le salon (« ⚔️ En équipes » / « 🎉 Sans équipes, pour le fun »), en un seul téléphone comme en multi (2 joueurs minimum en multi). Pas de plateau : chacun devine à son tour (ordre de la liste), tous les autres font deviner (en multi, ils voient tous le mot et peuvent toucher « Trouvé ! » / « Passer » ; pas de « Faute ! »). À chaque tour, une épreuve au hasard (jamais deux fois la même de suite, bouton « 🎲 Autre épreuve ») et une contrainte si l’option est activée. On joue autant de tours qu’on veut ; « Terminer la partie » (récap ou menu ⋯, hôte) affiche le total et les mots trouvés par chacun quand il devinait.
+
+## Déroulé (en équipes)
 
 1. **Le plateau** : 9 épreuves (4, 6, 9 ou 12, tirées parmi 12). L’équipe tirée au sort, puis celle qui a le moins de points, choisit l’épreuve (ou « Au hasard ») et joue en premier ; l’autre équipe joue ensuite la même épreuve, avec d’autres mots.
 2. **La présentation** : l’épreuve, sa règle, la contrainte de l’équipe et le nom du devineur (les devineurs tournent dans chaque équipe ; « Quelqu’un d’autre devine » pour changer).

@@ -8,7 +8,7 @@
   const F = root.FRONT || (typeof require !== 'undefined' ? require('./mots.js') : null);
   const T = F.THEMES, KEYS = Object.keys(T);
   const TIMES = [45, 60, 90], NS = [4, 6, 9, 12];
-  const DEF = { t: 60, n: 9, gages: true };
+  const DEF = { t: 60, n: 9, gages: true, libre: false };
   const COUNT = 3000;     // compte à rebours avant le chrono
   const MAXP = 30;
   const TEAMS = ['Les Soleils', 'Les Lunes'];
@@ -50,36 +50,59 @@
     if (s.hostId === id && s.players.length) s.hostId = s.players[0].id;
     if (g && was && g.guesser === id && (g.phase === 'ready' || g.phase === 'play')) {
       // on choisit un autre devineur dans l'équipe
-      g.guesser = guesserFor(s, g.team);
+      if (g.libre) g.guesser = s.players.length ? s.players[g.turn % s.players.length].id : null;
+      else g.guesser = guesserFor(s, g.team);
     }
   }
   function setSettings(s, o) {
     const st = s.settings;
     if (o.t != null && TIMES.includes(+o.t)) st.t = +o.t;
     if (o.n != null && NS.includes(+o.n)) st.n = +o.n;
-    if (o.gages != null) st.gages = o.gages === true || o.gages === 'true' || o.gages === 1 || o.gages === '1';
+    const yes = v => v === true || v === 'true' || v === 1 || v === '1';
+    if (o.gages != null) st.gages = yes(o.gages);
+    if (o.libre != null) st.libre = yes(o.libre);
   }
 
   // en multi, chaque équipe doit avoir au moins 2 joueurs ; en solo, il suffit des deux équipes
+  const libre = s => !!(s.settings && s.settings.libre);
   function canStart(s) {
     if (s.solo) return true;
+    if (libre(s)) return s.players.length >= 2;
     return members(s, 0).length >= 2 && members(s, 1).length >= 2;
   }
   function guesserFor(s, t) {
-    const ms = members(s, t);
+    const ms = libre(s) ? s.players : members(s, t);
     if (!ms.length) return null;
     return ms[(s.game.gi[t] || 0) % ms.length].id;
   }
 
   function start(s, now, rnd) {
-    if (!canStart(s)) throw { user: true, message: 'Il faut au moins 2 joueurs dans chaque équipe.' };
+    if (!canStart(s)) throw { user: true, message: libre(s) ? 'Il faut au moins 2 joueurs.' : 'Il faut au moins 2 joueurs dans chaque équipe.' };
     const st = Object.assign({}, DEF, s.settings);
     const board = shuffle(KEYS, rnd).slice(0, st.n);
     // ordre d'affichage stable : celui de la liste des épreuves
     board.sort((a, b) => KEYS.indexOf(a) - KEYS.indexOf(b));
     s.game = { board, res: {}, pts: [0, 0], gi: [0, 0], chooser: Math.floor((rnd || Math.random)() * 2), phase: 'pick', cur: null, step: 0, order: [0, 1],
       team: null, guesser: null, gage: null, gages: {}, used: {}, words: [], start: 0, end: 0, last: null, n: (s.game ? s.game.n || 0 : 0) + 1 };
+    // sans équipes : pas de plateau, une épreuve au hasard à chaque tour, chacun devine à son tour
+    if (st.libre) { const g = s.game; g.libre = true; g.board = KEYS.slice(); g.ps = {}; g.turn = 0; g.total = 0; freeTurn(s, rnd); }
   }
+  function freeTurn(s, rnd, keep) {
+    const g = s.game, st = Object.assign({}, DEF, s.settings);
+    const prev = g.cur;
+    if (!keep) g.cur = pick(KEYS.filter(k => k !== prev), rnd);
+    g.team = 0; g.step = 0;
+    g.guesser = s.players.length ? s.players[g.turn % s.players.length].id : null;
+    g.gage = st.gages ? drawGage(g.cur, rnd) : null;
+    g.words = []; g.start = g.end = 0;
+    g.phase = 'ready';
+  }
+  // sans équipes : une autre épreuve pour ce tour
+  function reroll(s, rnd) { const g = s.game; if (!g || !g.libre || g.phase !== 'ready') return false; freeTurn(s, rnd); }
+  // sans équipes : on arrête quand on veut
+  function finish(s) { const g = s.game; if (!g || !g.libre || g.phase === 'play' || g.phase === 'end') return false; g.phase = 'end'; s.parties = (s.parties || 0) + 1; }
+  // classement des joueurs (sans équipes) : mots trouvés en devinant
+  const ranking = s => s.players.map(p => ({ id: p.id, name: p.name, score: (s.game && s.game.ps && s.game.ps[p.id]) || 0 })).sort((a, b) => b.score - a.score);
 
   function drawGage(theme, rnd) {
     const ok = F.GAGES.filter(g => g.k === 'c' || T[theme].voix);
@@ -112,7 +135,7 @@
     g.phase = 'ready';
   }
   function soloGuesser(s, t) {
-    const ms = members(s, t);
+    const ms = libre(s) ? s.players : members(s, t);
     return ms.length ? ms[(s.game.gi[t] || 0) % ms.length].id : null;
   }
 
@@ -167,6 +190,13 @@
     const g = s.game;
     if (!g || g.phase !== 'review') return false;
     const n = found(g);
+    if (g.libre) {
+      if (g.guesser) g.ps[g.guesser] = (g.ps[g.guesser] || 0) + n;
+      g.total += n;
+      g.done = (g.done || []).concat([{ th: g.cur, n, who: g.guesser }]);
+      g.turn++; freeTurn(s);
+      return;
+    }
     const r = g.res[g.cur] || [null, null];
     r[g.team] = n; g.res[g.cur] = r;
     g.pts[g.team] += n;
@@ -183,6 +213,7 @@
   // passer son tour avant de jouer (ex. : le devineur est parti)
   function nextGuesser(s) {
     const g = s.game; if (!g || g.phase !== 'ready') return false;
+    if (g.libre) { g.turn++; g.guesser = s.players.length ? s.players[g.turn % s.players.length].id : null; return; }
     g.gi[g.team] = (g.gi[g.team] || 0) + 1;
     g.guesser = s.solo ? soloGuesser(s, g.team) : guesserFor(s, g.team);
   }
@@ -202,7 +233,7 @@
   }
 
   const api = { THEMES: T, KEYS, GAGES: F.GAGES, TIMES, NS, DEF, COUNT, MAXP, TEAMS,
-    newRoom, join, rename, setTeam, teamName, shuffleTeams, removePlayer, setSettings, canStart, start, choose, chooseRandom, left,
+    newRoom, join, libre, reroll, finish, ranking, rename, setTeam, teamName, shuffleTeams, removePlayer, setSettings, canStart, start, choose, chooseRandom, left,
     go, current, mark, toggle, found, due, tick, validate, nextGuesser, stop, toLobby, wins, winner, player, nameOf, teamOf, members,
     allWords: () => KEYS.reduce((a, k) => a.concat(T[k].mots), []) };
   root.Front = api;
