@@ -387,10 +387,17 @@
   function home() {
     const name = store.get('name', '');
     const h = (location.hash || '').replace('#', '').toUpperCase();
-    return `<div class="wrap"><div class="hero"><h1 class="sr">Pétarade !</h1>${logo}<p>Pose des pétards dans le jardin, fais sauter les cagettes,<br>ramasse les surprises… et sois le <b>dernier debout</b>.</p></div>
-      <div class="panel"><label for="nm">Ton prénom</label><input id="nm" maxlength="16" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille">
-        <div style="margin-top:14px"><button class="btn-main" data-a="create">Créer une salle</button></div></div>
-      <div class="panel"><label for="jc">Code de la salle</label><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:800"><button data-a="join" style="flex:none">Rejoindre</button></div></div>
+    const inv = /^[A-Z0-9]{4,6}$/.test(h) ? h : '';
+    return `<div class="wrap${inv ? ' inv' : ''}"><div class="hero"><h1 class="sr">Pétarade !</h1>${logo}<p>Pose des pétards dans le jardin, fais sauter les cagettes,<br>ramasse les surprises… et sois le <b>dernier debout</b>.</p></div>
+      ${inv ? `
+      <div class="panel invite"><div class="kick">Tu es invité·e à rejoindre la salle</div><div class="bigcode">${esc(inv)}</div>
+        <label for="nm">Ton prénom</label><input id="nm" maxlength="16" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille" data-enter="join"><input id="jc" type="hidden" value="${esc(inv)}">
+        <div style="margin-top:14px"><button class="btn-main" data-a="join">Rejoindre la salle</button></div></div>
+      <button class="linkish" data-a="create">Pas invité·e ? Créer une nouvelle salle</button>` : `
+      <div class="panel"><label for="nm" style="margin-top:0">Ton prénom</label><input id="nm" maxlength="16" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille"></div>
+      <div class="panel"><div class="opt-t">Rejoindre des amis</div><p class="opt-d">Entre le code de leur salle (ou ouvre le lien qu’ils t’ont envoyé).</p><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:800"><button class="btn-main" data-a="join" style="flex:none;width:auto">Rejoindre</button></div></div>
+      <div class="or">ou</div>
+      <div class="panel"><div class="opt-t">Nouvelle salle</div><p class="opt-d">Tu la crées, puis tu invites les autres avec le lien ou le QR code.</p><button class="btn-main" data-a="create">Créer une salle</button></div>`}
       <div class="row"><button class="btn-soft" data-a="soloask">Contre des robots</button><button class="btn-line" data-a="rules">Les règles</button></div>
       <p class="mut small" style="text-align:center;margin-top:22px">2 à ${C.MAXP} participants (robots compris) · un téléphone chacun · écran TV facultatif</p></div>`;
   }
@@ -522,7 +529,7 @@
   /* ---------- Actions ---------- */
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const m = { nm: 'create', jc: 'join', jn: 'joinname', rn: 'rename' }[e.target.id];
+    const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', rn: 'rename' }[e.target.id];
     if (m) { e.preventDefault(); e.stopPropagation(); act(m, e.target); }
   });
   $app.addEventListener('click', e => {

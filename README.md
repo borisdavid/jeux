@@ -26,6 +26,8 @@ Page d’accueil avec tous les jeux, rangés en « Jeux de cartes » (Tapis, Dam
 
 Dans toutes les apps, une fois dans une partie, le bouton rond 💬 ouvre la **discussion** de la partie (messages texte + réactions rapides en smileys, visibles sur tous les téléphones et sur l’écran TV) : voir [docs/chat.md](docs/chat.md).
 
+Inviter des joueurs : le bouton « Partager le lien » (ou le QR code) envoie l’adresse de l’appli suivie de `#CODE`. Quand quelqu’un ouvre ce lien, l’accueil n’affiche que « Tu es invité·e », le code en grand, le champ prénom et le bouton « Rejoindre » ; « Créer une nouvelle partie » n’apparaît qu’en petit lien en dessous. Sans lien, l’accueil propose deux choix séparés : « Rejoindre des amis » (avec le code) ou « Nouvelle partie ». Si le prénom est déjà connu sur ce téléphone, le lien fait entrer directement dans la partie.
+
 Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme chaque lien en appli.
 
 ## Technique
