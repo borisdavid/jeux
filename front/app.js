@@ -31,6 +31,7 @@
   const tName = t => esc(S && S.teams[t] ? S.teams[t].name : C.TEAMS[t]);
   const EMB = ['☀️', '🌙'];
   const nm = id => esc(S ? C.nameOf(S, id) : '?');
+  const free = () => !!(S && (S.game ? S.game.libre : C.libre(S)));
 
   function toast(msg) {
     document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -70,6 +71,7 @@
     if (solo()) return 'solo';
     if (!g || g.team == null) return 'none';
     if (g.guesser === myId) return 'guess';
+    if (g.libre) return 'give';
     return C.teamOf(S, myId) === g.team ? 'give' : 'ref';
   }
 
@@ -253,6 +255,13 @@
 
   /* ---------- Salon : équipes et réglages ---------- */
   function teamsBlock() {
+    if (free()) {
+      const li = S.players.map(p => `<li class="${p.id === myId ? 'me' : ''}"><span class="grow">${esc(p.name)}${!solo() && p.id === S.hostId ? ' <span class="tag">hôte</span>' : ''}</span>
+        ${solo() ? `<button data-a="del" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>` : (isHost() && p.id !== myId ? `<button data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>` : '')}</li>`).join('')
+        || `<li class="mut small" style="font-weight:500">${solo() ? 'Prénoms facultatifs : ils servent à savoir qui devine.' : 'Personne pour l’instant'}</li>`;
+      const add = solo() ? `<div class="add"><input id="add0" data-keep="1" maxlength="18" placeholder="Prénom" data-enter="add" data-t="0"><button data-a="add" data-t="0" aria-label="Ajouter">+</button></div>` : '';
+      return `<div class="teams" id="teams" style="grid-template-columns:1fr"><div class="team" style="--tc:var(--yel)"><div class="tn">🎉 Tout le monde</div><ul>${li}</ul>${add}</div></div>`;
+    }
     const col = t => {
       const ms = C.members(S, t), edit = isHost();
       const head = edit ? `<div class="tn"><span class="emb">${EMB[t]}</span><input id="tn${t}" data-keep="1" maxlength="18" value="${tName(t)}" aria-label="Nom de l’équipe" data-a2="tname" data-t="${t}"></div>`
@@ -268,35 +277,42 @@
   }
   function startBtn() {
     const ok = C.canStart(S);
-    return `<button id="startb" class="btn-main" data-a="start" ${ok && isHost() ? '' : 'disabled'}>${!ok ? 'Il faut 2 joueurs par équipe' : isHost() ? (S.parties ? 'Nouvelle partie' : 'Lancer la partie') : 'L’hôte lance la partie'}</button>`;
+    return `<button id="startb" class="btn-main" data-a="start" ${ok && isHost() ? '' : 'disabled'}>${!ok ? (free() ? 'Il faut au moins 2 joueurs' : 'Il faut 2 joueurs par équipe') : isHost() ? (S.parties ? 'Nouvelle partie' : 'Lancer la partie') : 'L’hôte lance la partie'}</button>`;
   }
   function settingsBlock() {
     const st = Object.assign({}, C.DEF, S.settings), h = isHost();
     const chip = (a, v, cur, label) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-a="set" data-k="${a}" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
     return `<div class="panel"><div class="kicker">Réglages</div>
-      <label style="margin-top:0">Temps par équipe et par épreuve</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
-      <label>Nombre d’épreuves (tirées au hasard parmi ${C.KEYS.length})</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n)).join('')}</div>
-      <label>Contraintes (une par équipe et par épreuve)</label><div class="chips">${chip('gages', true, st.gages, 'Oui')}${chip('gages', false, st.gages, 'Non')}</div></div>`;
+      <label style="margin-top:0">Temps ${st.libre ? 'par tour' : 'par équipe et par épreuve'}</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
+      ${st.libre ? '' : `<label>Nombre d’épreuves (tirées au hasard parmi ${C.KEYS.length})</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n)).join('')}</div>`}
+      <label>Contraintes (${st.libre ? 'une à chaque tour' : 'une par équipe et par épreuve'})</label><div class="chips">${chip('gages', true, st.gages, 'Oui')}${chip('gages', false, st.gages, 'Non')}</div></div>`;
+  }
+  function modeBlock() {
+    const st = Object.assign({}, C.DEF, S.settings), h = isHost();
+    const b = (v, label, d) => `<button class="chip ${!!st.libre === v ? 'on' : ''}" data-a="set" data-k="libre" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
+    return `<div class="chips" style="margin:12px 0 4px">${b(false, '⚔️ En équipes')}${b(true, '🎉 Sans équipes, pour le fun')}</div>
+      <p class="mut small" style="margin:0 0 4px">${st.libre ? 'Chacun devine à son tour, tous les autres font deviner. Une épreuve au hasard à chaque tour, on arrête quand on veut.' : 'Deux équipes, un plateau d’épreuves, la meilleure équipe gagne.'}</p>`;
   }
   function lobby() {
     const intro = solo()
-      ? `<div class="kicker">Un seul téléphone</div><h2 style="margin:0 0 4px">Formez deux équipes</h2><p class="mut small" style="margin:0">Donnez un nom aux équipes et, si vous voulez, les prénoms : le téléphone dira à qui le tour de deviner.</p>`
+      ? `<div class="kicker">Un seul téléphone</div><h2 style="margin:0 0 4px">${free() ? 'Qui joue ?' : 'Formez deux équipes'}</h2>${modeBlock()}<p class="mut small" style="margin:0">${free() ? 'Les prénoms sont facultatifs : le téléphone dira à qui le tour de deviner.' : 'Donnez un nom aux équipes et, si vous voulez, les prénoms : le téléphone dira à qui le tour de deviner.'}</p>`
       : `<div class="panel" style="text-align:center"><div class="kicker">Le plateau</div>
         <p class="disp" style="font-size:28px;margin:4px 0">Code <span style="letter-spacing:.1em">${esc(S.code)}</span></p>
         <p class="mut small" style="margin:0">Les autres scannent le QR code ou tapent le code sur la même page.</p>
         <img id="qrimg" class="qr" alt="QR code pour rejoindre">
         <button class="btn-soft" data-a="share">Partager le lien</button></div>
-        <h2>Les équipes (${S.players.length})</h2>`;
+        ${modeBlock()}<h2>${free() ? 'Les joueurs' : 'Les équipes'} (${S.players.length})</h2>`;
     return `${intro}${teamsBlock()}
-      ${!solo() && isHost() ? '<button class="btn-line" data-a="mix" style="margin-bottom:6px">Mélanger les équipes</button>' : ''}
-      ${!solo() && !isHost() ? '<p class="mut small" style="margin:0 0 6px">Touche ⇄ à côté de ton prénom pour changer d’équipe.</p>' : ''}
+      ${!solo() && isHost() && !free() ? '<button class="btn-line" data-a="mix" style="margin-bottom:6px">Mélanger les équipes</button>' : ''}
+      ${!solo() && !isHost() && !free() ? '<p class="mut small" style="margin:0 0 6px">Touche ⇄ à côté de ton prénom pour changer d’équipe.</p>' : ''}
       ${settingsBlock()}
       ${startBtn()}
-      <p class="mut small" style="text-align:center">Chaque épreuve se joue par les deux équipes, une minute chacune : le plus de mots trouvés l’emporte.</p>`;
+      <p class="mut small" style="text-align:center">${free() ? 'Sans gagnant obligé : on compte quand même les mots trouvés par chacun.' : 'Chaque épreuve se joue par les deux équipes, une minute chacune : le plus de mots trouvés l’emporte.'}</p>`;
   }
 
   /* ---------- Le jeu ---------- */
   function scoreBar() {
+    if (S.game.libre) { const g = S.game; return `<div class="score"><div class="sc on" style="--tc:var(--yel)"><span>🎉 Tour ${g.turn + 1}${g.guesser ? ' · ' + nm(g.guesser) + ' devine' : ''}</span><b>${g.total}</b></div></div>`; }
     const g = S.game, on = g.phase === 'pick' ? g.chooser : g.team;
     return `<div class="score">${[0, 1].map(t => `<div class="sc t${t} ${on === t ? 'on' : ''}"><span>${EMB[t]} ${tName(t)}</span><b>${g.pts[t]}</b></div>`).join('')}</div>`;
   }
@@ -326,12 +342,13 @@
   }
   function themeCard(withGage) {
     const g = S.game, th = C.THEMES[g.cur];
-    return `<div class="card t${g.team}"><div class="e">${th.ico}</div><div class="n">${esc(th.nom)}</div><span class="rule">${esc(th.regle)}</span><p>${esc(th.d)}</p>
-      ${withGage && g.gage ? `<div class="gage"><b>Contrainte pour ${tName(g.team)}</b><span>${esc(g.gage)}</span></div>` : ''}</div>`;
+    return `<div class="card ${g.libre ? '' : 't' + g.team}"><div class="e">${th.ico}</div><div class="n">${esc(th.nom)}</div><span class="rule">${esc(th.regle)}</span><p>${esc(th.d)}</p>
+      ${withGage && g.gage ? `<div class="gage"><b>${g.libre ? 'Contrainte' : 'Contrainte pour ' + tName(g.team)}</b><span>${esc(g.gage)}</span></div>` : ''}</div>`;
   }
   function readyView() {
     const g = S.game, r = role(), gname = g.guesser ? nm(g.guesser) : null;
-    const step = `<div class="kicker">Épreuve ${Object.keys(g.res).length}/${g.board.length} · ${g.step === 0 ? 'première équipe' : 'deuxième équipe'}</div>`;
+    const step = g.libre ? `<div class="kicker">Tour ${g.turn + 1} · épreuve au hasard</div>` : `<div class="kicker">Épreuve ${Object.keys(g.res).length}/${g.board.length} · ${g.step === 0 ? 'première équipe' : 'deuxième équipe'}</div>`;
+    if (g.libre) return freeReady(step, r, gname);
     if (r === 'solo') {
       return `${step}<div class="t${g.team}"><div class="who">${EMB[g.team]} ${tName(g.team)}</div>
         <p style="margin:4px 0 12px;font-weight:600">${gname ? `<b style="font-size:20px">${gname}</b>, prends le téléphone : c’est toi qui devines !` : 'Un joueur de l’équipe prend le téléphone : c’est lui qui devine.'}</p></div>
@@ -352,10 +369,23 @@
       <div class="stack" style="margin-top:14px">${mine ? `<button class="btn-main" data-a="go">${r === 'guess' ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>` : `<p class="mut" style="text-align:center">On attend que ${tName(g.team)} lance le chrono…</p>`}
       ${mine && C.members(S, g.team).length > 2 ? '<button class="btn-line" data-a="nextg">Quelqu’un d’autre devine</button>' : ''}</div>`;
   }
+  function freeReady(step, r, gname) {
+    const g = S.game;
+    let me;
+    if (r === 'solo') me = `<p style="margin:4px 0 12px;font-weight:600;font-size:18px">${gname ? `<b style="font-size:24px;color:var(--yel)">${gname}</b>, prends le téléphone : c’est toi qui devines !` : 'Quelqu’un prend le téléphone : c’est lui qui devine, tous les autres font deviner.'}</p>`;
+    else if (r === 'guess') me = `<div class="who" style="color:var(--yel)">C’est toi qui devines !</div><p style="margin:4px 0 12px">Tous les autres voient le mot sur leur téléphone et te le font deviner.</p>`;
+    else me = `<div class="who" style="color:var(--yel)">${gname || '?'} devine</div><p style="margin:4px 0 12px">Le mot va s’afficher sur ton téléphone : fais-le deviner et touche « Trouvé ! » quand c’est bon.</p>`;
+    const howto = r === 'solo' ? `<p class="mut small" style="margin:12px 0 4px">Tiens le téléphone sur ton front, l’écran tourné vers les autres.</p>
+        <div class="howto"><div class="l">${ui.tilt ? 'Écran vers le plafond' : '<span class="tch">Tape côté main gauche</span><span class="kbd"><kbd>←</kbd></span>'}<br>= je passe</div><div class="r">${ui.tilt ? 'Écran vers le sol' : '<span class="tch">Tape côté main droite</span><span class="kbd"><kbd>→</kbd></span>'}<br>= trouvé !</div></div>
+        <button class="tgl ${ui.tilt ? 'on' : ''}" data-a="tilt"><i></i><span>Valider en inclinant le téléphone<br><span class="mut small">vers le sol = trouvé, vers le plafond = passer</span></span></button>` : '';
+    return `${step}${me}<div style="--tc:var(--yel)">${themeCard(true)}</div>${howto}
+      <div class="stack" style="margin-top:12px"><button class="btn-main" data-a="go">${r === 'guess' ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>
+      <div class="row"><button class="btn-soft" data-a="reroll">🎲 Autre épreuve</button>${S.players.length > 1 ? '<button class="btn-soft" data-a="nextg">Quelqu’un d’autre</button>' : ''}</div></div>`;
+  }
   // multi : le mot (ou le chrono pour le devineur) et les boutons
   function playView() {
     const g = S.game, r = role(), t = now();
-    const hd = `<div class="hd t${g.team}"><div class="clock" id="clk"></div><div class="grow">${EMB[g.team]} ${tName(g.team)}<br><span class="mut small">${esc(C.THEMES[g.cur].nom)} · ${esc(C.THEMES[g.cur].regle)}</span></div><div class="count" id="cnt"></div></div>`;
+    const hd = `<div class="hd t${g.team}"><div class="clock" id="clk"></div><div class="grow">${g.libre ? (r === 'guess' ? 'Tu devines' : nm(g.guesser) + ' devine') : EMB[g.team] + ' ' + tName(g.team)}<br><span class="mut small">${esc(C.THEMES[g.cur].nom)} · ${esc(C.THEMES[g.cur].regle)}</span></div><div class="count" id="cnt"></div></div>`;
     if (t < g.start) return `<div class="play t${g.team}">${hd}<div class="big pop" id="cd"></div><p class="mut" style="text-align:center">${r === 'guess' ? 'Prépare-toi à deviner !' : 'Attention…'}</p></div>`;
     if (r === 'guess') return `<div class="play t${g.team}">${hd}<div class="word"><div><b>Devine !</b><small>Tes coéquipiers voient le mot.</small></div></div>
       <button class="b-no" data-a="mark" data-r="pass" style="min-height:64px;font:800 20px/1 'Baloo 2',sans-serif;border-radius:18px">Je passe <span class="kbd"><kbd>←</kbd></span></button></div>`;
@@ -378,14 +408,23 @@
   function reviewView() {
     const g = S.game, n = C.found(g), can = solo() || !!C.player(S, myId);
     const why = { pass: 'passé', foul: 'faute' };
-    return `<div class="kicker t${g.team}" style="color:var(--tc)">${EMB[g.team]} ${tName(g.team)} · ${esc(C.THEMES[g.cur].nom)}</div>
+    const nextP = g.libre && S.players.length ? S.players[(g.turn + 1) % S.players.length] : null;
+    return `<div class="kicker t${g.team}" style="color:var(--tc)">${g.libre ? (g.guesser ? nm(g.guesser) : 'Tour ' + (g.turn + 1)) : EMB[g.team] + ' ' + tName(g.team)} · ${esc(C.THEMES[g.cur].nom)}</div>
       <h2 style="margin:0">Temps écoulé ! <span style="color:var(--ok)">${plural(n, 'mot')}</span></h2>
       <p class="mut small" style="margin:4px 0 10px">${can ? 'Touchez un mot pour corriger (trouvé ↔ raté), puis validez.' : ''}</p>
       <ul class="rec">${g.words.map((w, i) => `<li class="${w.r}"><button data-a="tog" data-i="${i}"><span class="m">${w.r === 'ok' ? '✓' : '✗'}</span><span>${esc(w.w)}</span>${why[w.r] && w.r === 'foul' ? '<em>faute</em>' : ''}</button></li>`).join('') || '<li class="mut" style="padding:12px 0">Aucun mot cette fois…</li>'}</ul>
       <div style="margin-top:16px"><button class="btn-main" data-a="validate">Valider ${plural(n, 'point')} <span class="kbd"><kbd>Entrée</kbd></span></button></div>
-      <p class="mut small" style="text-align:center">${g.step === 0 ? `Ensuite : ${tName(1 - g.team)} sur la même épreuve.` : 'Ensuite : le plateau, pour choisir l’épreuve suivante.'}</p>`;
+      <p class="mut small" style="text-align:center">${g.libre ? `Ensuite : ${nextP ? 'au tour de ' + esc(nextP.name) : 'le tour suivant'}, avec une autre épreuve.${isHost() ? ' <button class="linkish" data-a="finishask" style="width:auto;min-height:0;display:inline">Terminer la partie</button>' : ''}` : g.step === 0 ? `Ensuite : ${tName(1 - g.team)} sur la même épreuve.` : 'Ensuite : le plateau, pour choisir l’épreuve suivante.'}</p>`;
+  }
+  function freeEnd() {
+    const g = S.game, ps = C.ranking(S).filter(p => p.score || S.players.length);
+    return `<div class="kicker">Partie terminée</div><div class="win" style="color:var(--yel)">${plural(g.total, 'mot')} trouvé${g.total > 1 ? 's' : ''} !</div>
+      <p class="mut" style="margin:0">en ${plural(g.turn, 'tour')}</p>
+      ${ps.length ? `<div class="panel"><ul class="list">${ps.map((p, i) => `<li><span class="mut" style="width:22px">${i === 0 && p.score ? '🏆' : i + 1}</span><span class="grow">${esc(p.name)}${p.id === myId ? ' <span class="mut small">(toi)</span>' : ''}</span><b class="disp" style="font-size:20px;color:var(--yel)">${p.score}</b></li>`).join('')}</ul><p class="mut small" style="margin:8px 0 0">Mots trouvés par chacun quand il devinait.</p></div>` : ''}
+      ${isHost() ? '<div class="stack"><button class="btn-main" data-a="start">Rejouer</button><button class="btn-line" data-a="lobby">Changer les joueurs ou les réglages</button></div>' : '<p class="mut" style="text-align:center">L’hôte peut relancer une partie.</p>'}`;
   }
   function endView() {
+    if (S.game.libre) return freeEnd();
     const g = S.game, w = C.winner(g), ws = C.wins(g);
     const rows = g.board.map(k => { const r = g.res[k] || [0, 0]; return `<tr><td>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</td><td class="v t0 ${r[0] > r[1] ? 'w' : ''}">${r[0] == null ? '–' : r[0]}</td><td class="v t1 ${r[1] > r[0] ? 'w' : ''}">${r[1] == null ? '–' : r[1]}</td></tr>`; }).join('');
     const mine = solo() ? -2 : C.teamOf(S, myId);
@@ -423,6 +462,7 @@
       <p><b>La contrainte.</b> Chaque équipe tire en plus une contrainte pour l’épreuve (debout sur un pied, en chuchotant, comme un commentateur sportif…).</p>
       <p><b>Un seul téléphone.</b> Celui qui devine tient le téléphone sur son front, écran vers son équipe : il tape l’écran côté main droite quand il a trouvé, côté main gauche pour passer (ou il incline le téléphone vers le sol / le plafond si l’option est activée).</p>
       <p><b>Chacun son téléphone.</b> Le devineur ne voit pas les mots. Ses coéquipiers les voient et touchent « Trouvé ! » ou « Passer ». L’équipe adverse voit aussi les mots et peut crier « Faute ! » si la règle n’est pas respectée : le mot est annulé.</p>
+      <p><b>Sans équipes, pour le fun.</b> À choisir avant de lancer : chacun devine à son tour, tous les autres font deviner, avec une épreuve et une contrainte au hasard à chaque tour (« Autre épreuve » pour en changer). On s’arrête quand on veut avec « Terminer la partie » : on voit combien de mots chacun a trouvés.</p>
       <p><b>Les points.</b> Un mot trouvé = un point. À la fin du chrono, on peut corriger la liste avant de valider. L’équipe qui a le plus de points à la fin du plateau gagne.</p>
       <p class="kbd">Au clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> trouvé, <kbd>←</kbd> passer, <kbd>F</kbd> faute, <kbd>Entrée</kbd> pour lancer ou valider.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
@@ -432,6 +472,7 @@
       ${!solo() && S && C.player(S, myId) ? '<button class="btn-soft" data-a="renameask">Changer de prénom</button>' : ''}
       <button class="btn-soft" data-a="sound">${ui.sound ? '🔇 Couper le son' : '🔊 Remettre le son'}</button>
       ${g && g.phase === 'play' ? '<button class="btn-soft" data-a="stopask">Arrêter le chrono</button>' : ''}
+      ${g && g.libre && g.phase !== 'end' && g.phase !== 'play' && isHost() ? '<button class="btn-soft" data-a="finishask">Terminer la partie (voir les scores)</button>' : ''}
       ${g && g.phase !== 'end' && isHost() ? '<button class="btn-soft" data-a="lobbyask">Arrêter la partie (retour aux équipes)</button>' : ''}
       ${!solo() && S && C.player(S, myId) ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
       <button class="btn-line" data-a="leave">Revenir à l’accueil</button></div>`;
@@ -496,7 +537,7 @@
       else if (k === 'ArrowLeft' || k === 'Backspace') { e.preventDefault(); doMark('pass'); }
       else if (k === 'f' || k === 'F') doMark('foul');
     } else if (k === 'Enter') {
-      if (g.phase === 'ready' && (solo() || C.teamOf(S, myId) === g.team)) act('go');
+      if (g.phase === 'ready' && (solo() || g.libre || C.teamOf(S, myId) === g.team)) act('go');
       else if (g.phase === 'review') act('validate');
     }
   });
@@ -549,6 +590,8 @@
       case 'rnd': commit(s => C.chooseRandom(s, solo() ? -1 : C.teamOf(s, myId))); break;
       case 'tilt': ui.tilt = !ui.tilt; store.set('tilt', ui.tilt); if (ui.tilt) askTilt(); render(); break;
       case 'nextg': commit(s => C.nextGuesser(s)); break;
+      case 'reroll': commit(s => C.reroll(s)); break;
+      case 'finishask': confirmThen('Terminer la partie ?', 'On affiche les mots trouvés par chacun.', () => commit(s => C.finish(s)), 'Terminer'); break;
       case 'go': {
         if (solo()) { goFull(); if (ui.tilt) askTilt(); }
         beep(0, .01); // débloque le son sur iPhone
