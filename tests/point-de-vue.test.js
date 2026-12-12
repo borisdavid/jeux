@@ -153,3 +153,30 @@ assert.strictEqual(C.parseCoords('https://maps.app.goo.gl/AbCd'), null);
   assert.throws(() => C.start(s, 0), /Personne ne joue/);
 }
 console.log('point-de-vue : ok');
+
+// Panoramax : lecture de la réponse, 360° écartées, photos réparties
+{
+  const f = (id, lng, lat, extra) => Object.assign({ type: 'Feature', id, geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { datetime: '2024-05-01T10:00:00Z', 'view:azimuth': 90 }, assets: { sd: { href: 'https://x/' + id + '/sd.jpg' }, thumb: { href: 'https://x/' + id + '/thumb.jpg' } } }, extra || {});
+  const js = { type: 'FeatureCollection', features: [
+    f('a', 4.830, 45.760), f('b', 4.8301, 45.7601), f('c', 4.835, 45.762),
+    f('pano', 4.832, 45.761, { properties: { 'pers:interior_orientation': { field_of_view: 360 } } }),
+    f('wide', 4.833, 45.761, { properties: { 'pers:interior_orientation': { sensor_array_dimensions: [8000, 4000] } } }),
+    f('noimg', 4.834, 45.761, { assets: {} }), f('far', 4.9, 45.8)
+  ] };
+  const L = C.pmxParse(js);
+  assert.deepStrictEqual(L.map(p => p.id), ['a', 'b', 'c', 'far']);
+  assert.strictEqual(L[0].u, 'https://x/a/sd.jpg'); assert.strictEqual(L[0].lat, 45.76); assert.strictEqual(L[0].az, 90);
+  assert.deepStrictEqual(C.pmxParse(null), []);
+  const pk = C.spread(L, 2, 45.761, 4.832, 600, rnd);
+  assert.strictEqual(pk.length, 2);
+  assert.ok(!pk.some(p => p.id === 'far'));
+  assert.ok(!(pk.some(p => p.id === 'a') && pk.some(p => p.id === 'b')), 'trop proches');
+  assert.strictEqual(C.spread(L, 5, 45.761, 4.832, 600, rnd).length, 2); // a et b sont à 13 m : une seule des deux
+  assert.deepStrictEqual(C.spread(L, 3, 45.761, 4.832, 600, rnd, [{ id: 'c', lat: 45.762, lng: 4.835 }]).map(p => p.id).includes('c'), false);
+  const bb = C.bbox(45.76, 4.83, 1000);
+  assert.ok(bb[0] < 4.83 && bb[2] > 4.83 && bb[1] < 45.76 && bb[3] > 45.76 && Math.abs(bb[3] - 45.76 - 0.00898) < 0.0001);
+  assert.ok(/bbox=.*&limit=400$/.test(C.pmxUrl(45.76, 4.83, 600)));
+  const s = mk(0); C.addPhoto(s, { id: 'z', src: 'pmx', pmx: 'abc', lat: 45.7, lng: 4.8 });
+  assert.strictEqual(C.photo(s, 'z').src, 'pmx'); assert.strictEqual(C.photo(s, 'z').pmx, 'abc');
+}
+console.log('point-de-vue panoramax : ok');

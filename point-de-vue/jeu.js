@@ -67,6 +67,50 @@
     return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
   }
 
+  /* ---------- Photos de rue Panoramax (libres, sans clé) ---------- */
+  const PMX_API = 'https://api.panoramax.xyz/api/search';
+  const RADII = [300, 600, 1000, 2000];
+  // le carré de recherche autour d'un point (minLng, minLat, maxLng, maxLat)
+  function bbox(lat, lng, r) {
+    const dl = r / 111320, dg = r / (111320 * Math.max(.2, Math.cos(lat * Math.PI / 180)));
+    return [lng - dg, lat - dl, lng + dg, lat + dl].map(v => +v.toFixed(6));
+  }
+  const pmxUrl = (lat, lng, r, n) => PMX_API + '?bbox=' + bbox(lat, lng, r).join(',') + '&limit=' + (n || 400);
+  // réponse GeoJSON de /api/search → photos à plat (les 360° sont écartées : déformées, et elles montrent tout autour)
+  function pmxParse(js) {
+    const out = [];
+    ((js && js.features) || []).forEach(f => {
+      const pr = f.properties || {}, a = f.assets || {}, g = f.geometry || {};
+      const io = pr['pers:interior_orientation'] || {};
+      const fov = +io.field_of_view, dim = io.sensor_array_dimensions;
+      if (fov >= 180) return;
+      if (Array.isArray(dim) && dim[1] && dim[0] / dim[1] >= 1.9) return;
+      if (/equirectangular/i.test(String(pr['pers:projection'] || pr.projection || ''))) return;
+      const u = (a.sd && a.sd.href) || (a.hd && a.hd.href);
+      const c = g.coordinates;
+      if (!u || !Array.isArray(c) || !isFinite(c[0]) || !isFinite(c[1])) return;
+      out.push({ id: String(f.id), u, th: (a.thumb && a.thumb.href) || u, lat: +(+c[1]).toFixed(6), lng: +(+c[0]).toFixed(6), az: pr['view:azimuth'] == null ? null : +pr['view:azimuth'], t: pr.datetime || '' });
+    });
+    return out;
+  }
+  // n photos dans le cercle, bien réparties (pas trois photos de la même rue à 5 m d'écart)
+  function spread(list, n, lat, lng, r, rnd, avoid) {
+    rnd = rnd || Math.random; avoid = avoid || [];
+    const ok = list.filter(p => dist(lat, lng, p.lat, p.lng) <= r && !avoid.some(q => q.id === p.id));
+    for (let i = ok.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [ok[i], ok[j]] = [ok[j], ok[i]]; }
+    const pick = [];
+    let gap = Math.max(40, r / Math.sqrt(n + 1));
+    while (pick.length < n && gap >= 10) {
+      for (const p of ok) {
+        if (pick.length >= n) break;
+        if (pick.includes(p)) continue;
+        if (pick.concat(avoid).every(q => q.lat == null || dist(p.lat, p.lng, q.lat, q.lng) >= gap)) pick.push(p);
+      }
+      gap = Math.floor(gap / 2);
+    }
+    return pick;
+  }
+
   /* ---------- Salle ---------- */
   function newRoom(code, hostId, name, now) {
     return {
@@ -178,7 +222,8 @@
   function addPhoto(s, o) {
     if (s.photos.length >= MAXPH) throw uerr('Maximum ' + MAXPH + ' photos.');
     if (!o || !o.id || photo(s, o.id)) throw uerr('Photo invalide.');
-    const p = { id: String(o.id), hint: '', lat: null, lng: null, w: +o.w || 0, h: +o.h || 0, src: o.src === 'cam' ? 'cam' : 'gal' };
+    const p = { id: String(o.id), hint: '', lat: null, lng: null, w: +o.w || 0, h: +o.h || 0, src: ['cam', 'pmx'].includes(o.src) ? o.src : 'gal' };
+    if (o.src === 'pmx' && o.pmx) p.pmx = String(o.pmx).slice(0, 80);
     s.photos.push(p);
     editPhoto(s, p.id, o);
     if (s.game && s.game.phase === 'play' && cfg(s).format !== 'une') { s.game.ids.push(p.id); Object.keys(s.game.order).forEach(t => s.game.order[t].push(p.id)); }
@@ -186,6 +231,7 @@
   }
   function editPhoto(s, pid, o) {
     const p = photo(s, pid); if (!p) throw uerr('Photo introuvable.');
+    if (o.pmx != null && p.src === 'pmx') p.pmx = String(o.pmx).slice(0, 80);
     if (o.hint != null) p.hint = String(o.hint).replace(/\s+/g, ' ').trim().slice(0, 140);
     if ('lat' in o) { p.lat = num(o.lat); p.lng = num(o.lng); p.acc = num(o.acc); if (p.lat == null || p.lng == null) p.lat = p.lng = p.acc = null; }
     return s;
@@ -366,6 +412,7 @@
   function toLobby(s) { s.game = null; return s; }
 
   const api = {
+    PMX_API, RADII, bbox, pmxUrl, pmxParse, spread,
     MAXP, MAXPH, TEAMS, DEF, FORMATS, FORMAT_D, ORDRES, DURS, NTS, VALIDS, RADARS, PENS, BASE, FIRST, AUTO_M, WHY,
     dist, heat, fmtDist, parseCoords, player, nameOf, cfg, plays, teams, team, teamOf, live,
     newRoom, join, rename, removePlayer, setTeam, shuffleTeams, setHostPlays, setSettings, setZone,
