@@ -11,11 +11,11 @@ Jeu d’ambiance en deux équipes, original, inspiré du principe des jeux « le
 
 ## Mode « Sans équipes, pour le fun »
 
-Choix dans le salon (« ⚔️ En équipes » / « 🎉 Sans équipes, pour le fun »), en un seul téléphone comme en multi (2 joueurs minimum en multi). Pas de plateau : chacun devine à son tour (ordre de la liste), tous les autres font deviner (en multi, ils voient tous le mot et peuvent toucher « Trouvé ! » / « Passer » ; pas de « Faute ! »). À chaque tour, une épreuve au hasard (jamais deux fois la même de suite, bouton « 🎲 Autre épreuve ») et une contrainte si l’option est activée. On joue autant de tours qu’on veut ; « Terminer la partie » (récap ou menu ⋯, hôte) affiche le total et les mots trouvés par chacun quand il devinait.
+Choix dans le salon (« ⚔️ En équipes » / « 🎉 Sans équipes, pour le fun »), en un seul téléphone comme en multi (2 joueurs minimum en multi). Pas de plateau : chacun devine à son tour (ordre de la liste), tous les autres font deviner (en multi, ils voient tous le mot et peuvent toucher « Trouvé ! » / « Passer » ; pas de « Faute ! »). À chaque tour, on choisit l’épreuve parmi les 12 (n’importe quel joueur peut choisir, ou « 🎲 Au hasard », jamais deux fois la même de suite ; « ↩︎ Changer d’épreuve » pour revenir au choix), puis une contrainte est tirée si l’option est activée. On joue autant de tours qu’on veut ; « Terminer la partie » (récap ou menu ⋯, hôte) affiche le total et les mots trouvés par chacun quand il devinait.
 
 ## Déroulé (en équipes)
 
-1. **Le plateau** : 9 épreuves (4, 6, 9 ou 12, tirées parmi 12). L’équipe tirée au sort, puis celle qui a le moins de points, choisit l’épreuve (ou « Au hasard ») et joue en premier ; l’autre équipe joue ensuite la même épreuve, avec d’autres mots.
+1. **Le plateau** : 9 épreuves (4, 6, 9 ou 12 tirées au hasard parmi 12, ou « ✋ À la carte » : on coche les épreuves voulues dans le salon, 2 minimum). L’équipe tirée au sort, puis celle qui a le moins de points, choisit l’épreuve (ou « Au hasard ») et joue en premier ; l’autre équipe joue ensuite la même épreuve, avec d’autres mots.
 2. **La présentation** : l’épreuve, sa règle, la contrainte de l’équipe et le nom du devineur (les devineurs tournent dans chaque équipe ; « Quelqu’un d’autre devine » pour changer).
 3. **La manche** : compte à rebours 3-2-1, puis 45, 60 (par défaut) ou 90 secondes. Bips et vibrations à chaque mot, aux 5 dernières secondes et à la fin. Bouton « Stop » pour arrêter.
 4. **Le récap** : la liste des mots (trouvés / passés / fautes) ; on touche un mot pour le corriger, puis « Valider ». Le mot à l’écran à la fin du chrono ne compte pas.

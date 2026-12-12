@@ -284,14 +284,15 @@
     const chip = (a, v, cur, label) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-a="set" data-k="${a}" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
     return `<div class="panel"><div class="kicker">Réglages</div>
       <label style="margin-top:0">Temps ${st.libre ? 'par tour' : 'par équipe et par épreuve'}</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
-      ${st.libre ? '' : `<label>Nombre d’épreuves (tirées au hasard parmi ${C.KEYS.length})</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n)).join('')}</div>`}
+      ${st.libre ? '' : `<label>Épreuves du plateau</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n + ' au hasard')).join('')}${chip('n', 0, st.n, '✋ À la carte')}</div>
+        ${st.n === 0 ? `<p class="mut small" style="margin:8px 0">Touche les épreuves à mettre sur le plateau (${(st.sel || []).length} choisie${(st.sel || []).length > 1 ? 's' : ''}) :</p><div class="chips">${C.KEYS.map(k => `<button class="chip ${(st.sel || []).includes(k) ? 'on' : ''}" data-a="set" data-k="sel" data-v="${k}" ${h ? '' : 'disabled'}>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</button>`).join('')}</div>` : ''}`}
       <label>Contraintes (${st.libre ? 'une à chaque tour' : 'une par équipe et par épreuve'})</label><div class="chips">${chip('gages', true, st.gages, 'Oui')}${chip('gages', false, st.gages, 'Non')}</div></div>`;
   }
   function modeBlock() {
     const st = Object.assign({}, C.DEF, S.settings), h = isHost();
     const b = (v, label, d) => `<button class="chip ${!!st.libre === v ? 'on' : ''}" data-a="set" data-k="libre" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
     return `<div class="chips" style="margin:12px 0 4px">${b(false, '⚔️ En équipes')}${b(true, '🎉 Sans équipes, pour le fun')}</div>
-      <p class="mut small" style="margin:0 0 4px">${st.libre ? 'Chacun devine à son tour, tous les autres font deviner. Une épreuve au hasard à chaque tour, on arrête quand on veut.' : 'Deux équipes, un plateau d’épreuves, la meilleure équipe gagne.'}</p>`;
+      <p class="mut small" style="margin:0 0 4px">${st.libre ? 'Chacun devine à son tour, tous les autres font deviner. On choisit l’épreuve à chaque tour (ou au hasard), on arrête quand on veut.' : 'Deux équipes, un plateau d’épreuves, la meilleure équipe gagne.'}</p>`;
   }
   function lobby() {
     const intro = solo()
@@ -329,7 +330,13 @@
     if (g.phase === 'end') return topbar() + `<div class="wrap">${endView()}</div>`;
     if (g.phase === 'play' && solo()) return frontView();
     let body = '';
-    if (g.phase === 'pick') {
+    if (g.phase === 'pick' && g.libre) {
+      const gname = g.guesser ? nm(g.guesser) : null;
+      body = `<div class="kicker">Tour ${g.turn + 1} · ${gname ? (g.guesser === myId ? 'c’est toi qui devines' : gname + ' devine') : 'au suivant de deviner'}</div>
+        <h2 style="margin:0 0 4px">Choisissez l’épreuve</h2><p class="mut small" style="margin:0">N’importe qui peut choisir. La règle de l’épreuve s’affiche ensuite.</p>
+        <div class="board" style="--tc:var(--yel)">${C.KEYS.map(k => `<button class="tile${k === g.prev ? ' cur' : ''}" data-a="pick" data-k="${k}"><span class="e">${C.THEMES[k].ico}</span><span class="n">${esc(C.THEMES[k].nom)}</span><span class="r">${esc(C.THEMES[k].regle)}</span></button>`).join('')}</div>
+        <button class="btn-soft" data-a="rnd">🎲 Au hasard</button>${g.prev ? '<p class="mut small" style="text-align:center">Encadrée : l’épreuve du tour précédent.</p>' : ''}`;
+    } else if (g.phase === 'pick') {
       const can = solo() || C.teamOf(S, myId) === g.chooser;
       body = `<div class="kicker t${g.chooser}" style="color:var(--tc)">${EMB[g.chooser]} ${tName(g.chooser)} ${solo() || !can ? 'choisissent' : '(ton équipe) choisissez'} l’épreuve</div>
         <p class="mut small" style="margin:0">${Object.keys(g.res).length ? 'L’équipe qui a le moins de points choisit, et joue en premier.' : 'Tirée au sort pour commencer. L’équipe qui choisit joue en premier.'}</p>
@@ -347,7 +354,7 @@
   }
   function readyView() {
     const g = S.game, r = role(), gname = g.guesser ? nm(g.guesser) : null;
-    const step = g.libre ? `<div class="kicker">Tour ${g.turn + 1} · épreuve au hasard</div>` : `<div class="kicker">Épreuve ${Object.keys(g.res).length}/${g.board.length} · ${g.step === 0 ? 'première équipe' : 'deuxième équipe'}</div>`;
+    const step = g.libre ? `<div class="kicker">Tour ${g.turn + 1}</div>` : `<div class="kicker">Épreuve ${Object.keys(g.res).length}/${g.board.length} · ${g.step === 0 ? 'première équipe' : 'deuxième équipe'}</div>`;
     if (g.libre) return freeReady(step, r, gname);
     if (r === 'solo') {
       return `${step}<div class="t${g.team}"><div class="who">${EMB[g.team]} ${tName(g.team)}</div>
@@ -380,7 +387,7 @@
         <button class="tgl ${ui.tilt ? 'on' : ''}" data-a="tilt"><i></i><span>Valider en inclinant le téléphone<br><span class="mut small">vers le sol = trouvé, vers le plafond = passer</span></span></button>` : '';
     return `${step}${me}<div style="--tc:var(--yel)">${themeCard(true)}</div>${howto}
       <div class="stack" style="margin-top:12px"><button class="btn-main" data-a="go">${r === 'guess' ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>
-      <div class="row"><button class="btn-soft" data-a="reroll">🎲 Autre épreuve</button>${S.players.length > 1 ? '<button class="btn-soft" data-a="nextg">Quelqu’un d’autre</button>' : ''}</div></div>`;
+      <div class="row"><button class="btn-soft" data-a="reroll">↩︎ Changer d’épreuve</button>${S.players.length > 1 ? '<button class="btn-soft" data-a="nextg">Quelqu’un d’autre</button>' : ''}</div></div>`;
   }
   // multi : le mot (ou le chrono pour le devineur) et les boutons
   function playView() {
@@ -414,7 +421,7 @@
       <p class="mut small" style="margin:4px 0 10px">${can ? 'Touchez un mot pour corriger (trouvé ↔ raté), puis validez.' : ''}</p>
       <ul class="rec">${g.words.map((w, i) => `<li class="${w.r}"><button data-a="tog" data-i="${i}"><span class="m">${w.r === 'ok' ? '✓' : '✗'}</span><span>${esc(w.w)}</span>${why[w.r] && w.r === 'foul' ? '<em>faute</em>' : ''}</button></li>`).join('') || '<li class="mut" style="padding:12px 0">Aucun mot cette fois…</li>'}</ul>
       <div style="margin-top:16px"><button class="btn-main" data-a="validate">Valider ${plural(n, 'point')} <span class="kbd"><kbd>Entrée</kbd></span></button></div>
-      <p class="mut small" style="text-align:center">${g.libre ? `Ensuite : ${nextP ? 'au tour de ' + esc(nextP.name) : 'le tour suivant'}, avec une autre épreuve.${isHost() ? ' <button class="linkish" data-a="finishask" style="width:auto;min-height:0;display:inline">Terminer la partie</button>' : ''}` : g.step === 0 ? `Ensuite : ${tName(1 - g.team)} sur la même épreuve.` : 'Ensuite : le plateau, pour choisir l’épreuve suivante.'}</p>`;
+      <p class="mut small" style="text-align:center">${g.libre ? `Ensuite : ${nextP ? 'au tour de ' + esc(nextP.name) : 'le tour suivant'}, et on choisit l’épreuve.${isHost() ? ' <button class="linkish" data-a="finishask" style="width:auto;min-height:0;display:inline">Terminer la partie</button>' : ''}` : g.step === 0 ? `Ensuite : ${tName(1 - g.team)} sur la même épreuve.` : 'Ensuite : le plateau, pour choisir l’épreuve suivante.'}</p>`;
   }
   function freeEnd() {
     const g = S.game, ps = C.ranking(S).filter(p => p.score || S.players.length);
@@ -462,7 +469,7 @@
       <p><b>La contrainte.</b> Chaque équipe tire en plus une contrainte pour l’épreuve (debout sur un pied, en chuchotant, comme un commentateur sportif…).</p>
       <p><b>Un seul téléphone.</b> Celui qui devine tient le téléphone sur son front, écran vers son équipe : il tape l’écran côté main droite quand il a trouvé, côté main gauche pour passer (ou il incline le téléphone vers le sol / le plafond si l’option est activée).</p>
       <p><b>Chacun son téléphone.</b> Le devineur ne voit pas les mots. Ses coéquipiers les voient et touchent « Trouvé ! » ou « Passer ». L’équipe adverse voit aussi les mots et peut crier « Faute ! » si la règle n’est pas respectée : le mot est annulé.</p>
-      <p><b>Sans équipes, pour le fun.</b> À choisir avant de lancer : chacun devine à son tour, tous les autres font deviner, avec une épreuve et une contrainte au hasard à chaque tour (« Autre épreuve » pour en changer). On s’arrête quand on veut avec « Terminer la partie » : on voit combien de mots chacun a trouvés.</p>
+      <p><b>Sans équipes, pour le fun.</b> À choisir avant de lancer : chacun devine à son tour, tous les autres font deviner, l’épreuve se choisit à chaque tour (ou « Au hasard »), avec une contrainte tirée au sort. On s’arrête quand on veut avec « Terminer la partie » : on voit combien de mots chacun a trouvés.</p>
       <p><b>Les points.</b> Un mot trouvé = un point. À la fin du chrono, on peut corriger la liste avant de valider. L’équipe qui a le plus de points à la fin du plateau gagne.</p>
       <p class="kbd">Au clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> trouvé, <kbd>←</kbd> passer, <kbd>F</kbd> faute, <kbd>Entrée</kbd> pour lancer ou valider.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
