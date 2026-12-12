@@ -410,7 +410,7 @@
       <div class="or">ou</div>
       <div class="panel"><div class="opt-t">Nouvelle partie</div><p class="opt-d">Tu la crées, puis tu invites les autres avec le lien ou le QR code.</p><button class="btn-main" data-a="create">Créer une partie</button></div>`}
       <div class="row"><button class="btn-soft" data-a="soloask">Jouer seul</button><button class="btn-line" data-a="rules">Les règles</button></div>
-      <p class="mut small" style="text-align:center;margin-top:22px">9 trous · 1 à 8 joueurs · chacun son tour ou tous en même temps · écran TV facultatif</p></div>`;
+      <p class="mut small" style="text-align:center;margin-top:22px">27 trous en 3 parcours · 1 à 8 joueurs · chacun son tour ou tous en même temps · écran TV facultatif</p></div>`;
   }
   function joinForm() {
     const g = S.game, playing = g && !g.over;
@@ -423,12 +423,20 @@
   function chips(a, opts, curV, dis) {
     return `<div class="chips">${opts.map(([v, l]) => `<button class="chip ${String(curV) === String(v) ? 'on' : ''}" data-a="${a}" data-v="${v}" ${dis ? 'disabled' : ''}>${l}</button>`).join('')}</div>`;
   }
+  const COURSEINFO = {
+    n: '9 trous pour commencer, du Tremplin au Grand Huit.',
+    f: '9 trous plus corsés : escaliers, canal, moulins et labyrinthe.',
+    s: 'Les 9 plus durs : montagne, cratère, glacier, jusqu’au Final des Sommets.',
+    r3: '3 trous tirés au hasard parmi les 27 : une partie éclair.',
+    r9: '9 trous tirés au hasard parmi les 27.',
+    all: 'Les 27 trous à la suite : la grande tournée !'
+  };
   function settingsPanel(st, dis, pre) {
     pre = pre || '';
     const modes = pre ? '' : `<div class="kicker" style="margin-top:16px">Qui joue quand ?</div>${chips(pre + 'mode', [['turn', 'Chacun son tour'], ['free', 'Tous en même temps']], st.mode, dis)}
       <p class="mut small" style="margin:8px 0 0">${st.mode === 'turn' ? 'Un coup chacun, à tour de rôle ; le meilleur du trou précédent commence.' : 'Chacun tape dès que sa balle s’arrête : plus rapide à beaucoup.'}</p>`;
-    return `<div class="panel"><div class="kicker">Le parcours</div>${chips(pre + 'holes', Object.keys(T.HOLECOUNTS).map(k => [k, T.HOLECOUNTS[k]]), st.holes, dis)}
-      <p class="mut small" style="margin:8px 0 0">${st.holes >= 9 ? 'Les 9 trous dans l’ordre, du plus simple au Grand Huit.' : 'Tirés au hasard parmi les 9, dans l’ordre du parcours.'}</p>
+    return `<div class="panel"><div class="kicker">Le parcours</div>${chips(pre + 'course', Object.keys(T.COURSES).map(k => [k, T.COURSES[k]]), T.COURSES[st.course] ? st.course : 'n', dis)}
+      <p class="mut small" style="margin:8px 0 0">${COURSEINFO[st.course] || COURSEINFO.n}</p>
       ${modes}</div>`;
   }
   function players() {
@@ -560,7 +568,7 @@
       case 'soloask': { const n = val('nm').trim(); if (n) store.set('name', n); ui.sheet = { k: 'soloask' }; render(); break; }
       case 'solo': startSolo(); break;
       case 'soloagain': startSolo(); break;
-      case 'sholes': { const st = store.get('solo', {}); st[a.slice(1)] = a === 'smode' ? el.dataset.v : +el.dataset.v; store.set('solo', st); render(); break; }
+      case 'scourse': { const st = store.get('solo', {}); delete st.holes; st.course = el.dataset.v; store.set('solo', st); render(); break; }
       case 'quitsolo': solo = null; ui.sheet = null; pend = null; render(); break;
       case 'share': ui.sheet = null; share(); render(); break;
       case 'tv': ui.sheet = null; window.open(tvUrl(), '_blank'); render(); break;
@@ -579,7 +587,7 @@
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => T.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; confirmThen('Retirer ' + T.nameOf(S, id) + ' ?', 'Il ou elle pourra revenir avec le code.', () => commit(s => T.removePlayer(s, id)), 'Retirer'); break; }
-      case 'holes': case 'mode': { const v = el.dataset.v; commit(s => T.setSettings(s, { [a]: v })); break; }
+      case 'course': case 'mode': { const v = el.dataset.v; commit(s => T.setSettings(s, { [a]: v })); break; }
       case 'start': commit((s, n) => T.startGame(s, n)); break;
       case 'again': commit((s, n) => { T.toLobby(s); T.startGame(s, n); }); break;
       case 'lobby': commit(s => T.toLobby(s)); break;

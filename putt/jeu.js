@@ -25,7 +25,7 @@
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
-  /* ---------- Les 9 trous (en relief) ----------
+  /* ---------- Les 27 trous (en relief), en trois parcours de 9 ----------
      floor : contours (leurs bords sont des bordures) ; blocks : obstacles en bois ; zones : sable, eau, glace ;
      terrain : niveaux { r, h } ou rampes { r, ramp: 'x' | 'y', h: [hauteur au bord gauche/haut, au bord droit/bas] }
      (le dernier qui contient le point gagne) ; bowls : cuvettes (d > 0) ou bosses (d < 0) qui s'ajoutent ;
@@ -78,7 +78,96 @@
       zones: [{ t: 'water', r: [30, 120, 18, 16] }],
       bowls: [{ c: [72, 30, 12], d: 1 }],
       mills: [{ c: [50, 82], L: 12, n: 3, w: -1.4 }],
-      bumpers: [[46, 34, 3.5]] }
+      bumpers: [[46, 34, 3.5]] },
+    // ---------- Les Falaises (trous 10 à 18) ----------
+    { name: 'L’Escalier', par: 3, tee: [50, 142], cup: [50, 26],
+      floor: [rect(30, 16, 40, 136)],
+      terrain: [{ r: [30, 66, 40, 30], h: 2 }, { r: [30, 16, 40, 36], h: 4 }, { r: [30, 96, 40, 14], ramp: 'y', h: [2, 0] }, { r: [30, 52, 40, 14], ramp: 'y', h: [4, 2] }],
+      bumpers: [[50, 104, 3], [42, 80, 3], [58, 80, 3], [42, 38, 3], [58, 38, 3]] },
+    { name: 'Le Virage', par: 2, tee: [29, 142], cup: [74, 32],
+      floor: [[[14, 152], [44, 152], [44, 60], [86, 60], [86, 16], [14, 16]]],
+      terrain: [{ r: [14, 16, 72, 44], ramp: 'x', h: [0, 2] }],
+      bowls: [{ c: [74, 32, 10], d: 0.9 }],
+      bumpers: [[29, 36, 3]] },
+    { name: 'La Double Cuvette', par: 3, tee: [50, 144], cup: [62, 40],
+      floor: [rect(16, 16, 68, 136)],
+      bowls: [{ c: [36, 88, 14], d: 1.6 }, { c: [62, 40, 10], d: 0.7 }, { c: [50, 120, 10], d: -1.2 }],
+      bumpers: [[58, 68, 3.5]] },
+    { name: 'Le Toboggan Glacé', par: 3, tee: [50, 142], cup: [50, 30],
+      floor: [rect(22, 16, 56, 136)],
+      terrain: [{ r: [22, 16, 56, 48], h: 3 }, { r: [22, 64, 56, 56], ramp: 'y', h: [3, 0] }],
+      zones: [{ t: 'ice', r: [22, 64, 56, 56] }],
+      bumpers: [[36, 92, 3], [64, 92, 3]] },
+    { name: 'Les Quilles', par: 2, tee: [50, 142], cup: [50, 30],
+      floor: [rect(18, 16, 64, 136)],
+      bowls: [{ c: [50, 30, 9], d: 0.6 }],
+      bumpers: [[34, 60, 3], [50, 60, 3], [66, 60, 3], [42, 75, 3], [58, 75, 3], [34, 90, 3], [50, 90, 3], [66, 90, 3]] },
+    { name: 'Le Canal', par: 4, tee: [28, 140], cup: [70, 30],
+      floor: [rect(14, 16, 72, 136)],
+      zones: [{ t: 'water', r: [44, 16, 12, 136] }, { t: 'sand', c: [72, 72, 7] }],
+      bridges: [[44, 118, 12, 10], [44, 40, 12, 10]],
+      blocks: [rect(14, 78, 30, 4)] },
+    { name: 'Les Deux Moulins', par: 4, tee: [50, 142], cup: [50, 28],
+      floor: [rect(20, 16, 60, 136)],
+      blocks: [rect(20, 96, 17, 8), rect(63, 96, 17, 8), rect(20, 54, 17, 8), rect(63, 54, 17, 8)],
+      bowls: [{ c: [50, 28, 10], d: 0.7 }],
+      mills: [{ c: [50, 100], L: 12, n: 3, w: 1.5 }, { c: [50, 58], L: 12, n: 3, w: -1.5 }] },
+    { name: 'Le Belvédère', par: 3, tee: [50, 142], cup: [50, 62],
+      floor: [rect(14, 16, 72, 136)],
+      blocks: [rect(34, 46, 32, 4), rect(34, 50, 4, 52), rect(62, 50, 4, 52)],
+      terrain: [{ r: [38, 50, 24, 36], h: 3 }, { r: [38, 86, 24, 16], ramp: 'y', h: [3, 0] }],
+      bumpers: [[50, 114, 4], [24, 60, 3], [76, 60, 3]] },
+    { name: 'Le Labyrinthe', par: 4, tee: [24, 142], cup: [70, 28],
+      floor: [rect(14, 16, 72, 136)],
+      blocks: [rect(14, 122, 52, 4), rect(34, 96, 52, 4), rect(14, 70, 52, 4), rect(34, 44, 52, 4)],
+      bowls: [{ c: [70, 28, 10], d: 0.7 }],
+      tunnels: [{ a: [76, 140], b: [24, 86], d: [1, 0] }] },
+    // ---------- Les Sommets (trous 19 à 27) ----------
+    { name: 'La Montagne', par: 3, tee: [50, 142], cup: [50, 30],
+      floor: [rect(14, 16, 72, 136)],
+      bowls: [{ c: [50, 86, 26], d: -3.5 }, { c: [50, 30, 10], d: 0.8 }],
+      bumpers: [[50, 46, 3]] },
+    { name: 'La Grimpette', par: 3, tee: [50, 140], cup: [28, 30],
+      floor: [[[14, 152], [86, 152], [86, 110], [58, 110], [58, 60], [86, 60], [86, 16], [14, 16], [14, 60], [42, 60], [42, 110], [14, 110]]],
+      terrain: [{ r: [14, 16, 72, 44], h: 4.5 }, { r: [42, 60, 16, 50], ramp: 'y', h: [4.5, 0] }],
+      bowls: [{ c: [28, 30, 10], d: 0.8 }],
+      bumpers: [[50, 36, 3.5]] },
+    { name: 'Le Cratère', par: 2, tee: [50, 142], cup: [50, 50],
+      floor: [[[34, 152], [66, 152], [86, 128], [86, 36], [68, 16], [32, 16], [14, 36], [14, 128]]],
+      bowls: [{ c: [50, 50, 30], d: -3 }, { c: [50, 50, 14], d: 5 }],
+      bumpers: [[28, 110, 3], [72, 110, 3]] },
+    { name: 'La Corniche', par: 4, tee: [40, 142], cup: [50, 32],
+      floor: [rect(14, 16, 72, 136)],
+      zones: [{ t: 'water', r: [14, 104, 52, 24] }, { t: 'water', r: [34, 64, 52, 24] }],
+      bumpers: [[24, 46, 3], [76, 46, 3]] },
+    { name: 'Le Glacier', par: 3, tee: [70, 142], cup: [30, 30],
+      floor: [rect(16, 16, 68, 136)],
+      zones: [{ t: 'ice', r: [16, 40, 68, 96] }],
+      blocks: [rect(16, 96, 48, 4), rect(36, 64, 48, 4)],
+      bowls: [{ c: [30, 30, 7], d: 0.4 }],
+      bumpers: [[70, 112, 3], [44, 28, 3]] },
+    { name: 'Les Terrasses', par: 4, tee: [50, 144], cup: [40, 28],
+      floor: [rect(16, 112, 68, 40), rect(16, 64, 68, 40), rect(16, 16, 68, 40)],
+      terrain: [{ r: [16, 64, 68, 40], ramp: 'x', h: [2, 4] }, { r: [16, 16, 68, 40], h: 6 }],
+      bumpers: [[50, 126, 3], [60, 30, 3]],
+      tunnels: [{ a: [74, 120], b: [70, 98], d: [0, -1] }, { a: [26, 72], b: [70, 50], d: [0, -1] }] },
+    { name: 'Le Pendule', par: 3, tee: [50, 142], cup: [50, 28],
+      floor: [rect(20, 16, 60, 136)],
+      terrain: [{ r: [20, 16, 60, 26], h: 1.5 }, { r: [20, 42, 60, 10], ramp: 'y', h: [1.5, 0] }],
+      sliders: [{ r: [38, 110, 24, 4], a: [18, 0], T: 3 }, { r: [38, 84, 24, 4], a: [-18, 0], T: 2.6 }, { r: [38, 58, 24, 4], a: [18, 0], T: 3.4 }] },
+    { name: 'Les Tremplins', par: 3, tee: [50, 144], cup: [60, 28],
+      floor: [rect(30, 16, 40, 136)],
+      zones: [{ t: 'sand', r: [30, 78, 14, 8] }, { t: 'sand', r: [56, 104, 14, 8] }],
+      bowls: [{ c: [42, 120, 12], d: -2 }, { c: [58, 94, 12], d: -2 }, { c: [42, 66, 12], d: -2 }],
+      bumpers: [[56, 46, 3]] },
+    { name: 'Le Final des Sommets', par: 4, tee: [24, 142], cup: [72, 30],
+      floor: [rect(12, 16, 76, 136)],
+      blocks: [rect(12, 100, 56, 4), rect(32, 52, 56, 4)],
+      terrain: [{ r: [12, 56, 76, 44], h: 2.5 }, { r: [12, 16, 76, 40], h: 5 }, { r: [68, 96, 20, 10], ramp: 'y', h: [2.5, 0] }, { r: [12, 44, 20, 14], ramp: 'y', h: [5, 2.5] }],
+      zones: [{ t: 'ice', r: [12, 106, 76, 18] }, { t: 'sand', c: [56, 24, 6] }],
+      bowls: [{ c: [72, 30, 12], d: 1.2 }],
+      bumpers: [[44, 136, 3], [46, 34, 3]],
+      sliders: [{ r: [36, 76, 24, 4], a: [20, 0], T: 3.2 }] }
   ];
   // la hauteur du sol et sa pente (dh/dx, dh/dy)
   const GRAV = 600;
@@ -320,8 +409,11 @@
   }
 
   /* ---------- La salle ---------- */
-  const DEF = { holes: 9, mode: 'turn' };
-  const HOLECOUNTS = { 3: '3 trous', 6: '6 trous', 9: 'les 9 trous' };
+  const DEF = { course: 'n', mode: 'turn' };
+  // les parcours : trois de 9 trous, ou des trous tirés au hasard parmi les 27, ou tout
+  const COURSES = { n: 'Les Nuages', f: 'Les Falaises', s: 'Les Sommets', r3: '3 au hasard', r9: '9 au hasard', all: 'les 27 trous' };
+  const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+  const COURSELIST = { n: range(0, 9), f: range(9, 18), s: range(18, 27) };
   function clean(name) { return String(name || '').trim().replace(/\s+/g, ' ').slice(0, 16) || 'Joueur'; }
   function err(m) { const e = new Error(m); e.user = true; return e; }
   function newRoom(code, hostId, name, now) {
@@ -376,23 +468,23 @@
   }
   function setSettings(s, o) {
     s.settings = { ...DEF, ...s.settings };
-    if (o.holes != null && HOLECOUNTS[o.holes]) s.settings.holes = +o.holes;
+    if (o.course != null && COURSES[o.course]) s.settings.course = o.course;
     if (o.mode === 'turn' || o.mode === 'free') s.settings.mode = o.mode;
     fitBots(s);
   }
   // pas de robots dans la salle (Boris : « c'est jouable en solo ») ; botShot sert aux tests (chaque trou est jouable)
   function fitBots(s) { s.bots = []; }
   const participants = s => s.players.concat(s.bots || []);
-  // nouvelle partie : trous tirés au hasard (dans l'ordre du parcours) si on n'en joue pas 9
+  // nouvelle partie : le parcours choisi, ou des trous tirés au hasard (remis dans l'ordre)
   function startGame(s, now, seed) {
     if (s.game && !s.game.over) throw err('Une partie est déjà en cours.');
     fitBots(s);
     const st = { ...DEF, ...s.settings }, ids = participants(s).map(p => p.id);
     if (!ids.length) throw err('Il faut au moins un joueur.');
     seed = (seed || (Math.floor(Math.random() * 2147483647) ^ (now & 0xffff))) >>> 0 || 7;
-    const r = rng(seed), all = HOLES.map((h, i) => i);
-    let list = all;
-    if (st.holes < all.length) { const pick = all.slice(); for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; } list = pick.slice(0, st.holes).sort((a, b) => a - b); }
+    const r = rng(seed), all = HOLES.map((h, i) => i), course = COURSES[st.course] ? st.course : 'n';
+    let list = COURSELIST[course] || all;
+    if (course === 'r3' || course === 'r9') { const pick = all.slice(); for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; } list = pick.slice(0, course === 'r3' ? 3 : 9).sort((a, b) => a - b); }
     s.games = (s.games || 0) + 1;
     const g = { n: s.games, id: s.games + '-' + seed.toString(36), seed, list, h: 0, mode: st.mode, ids, balls: {}, cards: {}, turn: null, ready: now + 2500, next: 0, over: false, at: now };
     ids.forEach(id => { g.cards[id] = []; });
@@ -490,7 +582,7 @@
   }
   const relTxt = d => d === 0 ? 'par' : (d > 0 ? '+' : '−') + Math.abs(d);
 
-  const TF = { GRAV, terrainAt, heightAt, HZ, DT, W, H, R, CUP, SINK, VMAX, MAXN, MAXP, SURF, COLS, LEVELS, HOLES, DEF, HOLECOUNTS, BOTNAMES,
+  const TF = { GRAV, terrainAt, heightAt, HZ, DT, W, H, R, CUP, SINK, VMAX, MAXN, MAXP, SURF, COLS, LEVELS, HOLES, DEF, COURSES, COURSELIST, BOTNAMES,
     rng, prep, inZone, inPoly, sliderAt, millAng, Roll, simulate, shotOf, field, botShot,
     newRoom, player, bot, who, nameOf, colOf, isBot, join, rename, setColor, removePlayer, setSettings, fitBots, participants,
     startGame, holeOf, nextTurn, canShoot, shoot, giveUp, advance, total, parSum, standing, ranking, toLobby, scoreWord, relTxt };
