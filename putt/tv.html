@@ -56,6 +56,7 @@ html,body{margin:0;height:100%;background:radial-gradient(70% 40% at 40% -8%,rgb
 .tbl td,.tbl th{padding:.6vmin 1.1vmin;border-bottom:1px solid var(--line);text-align:center}.tbl th{color:var(--mut)}
 .tbl td.nmc{text-align:left;font-weight:800;white-space:nowrap}
 .tbl td.under{color:#7cf08b;font-weight:900}.tbl td.ace{color:var(--gold);font-weight:900}.tbl td.over{color:#ff9aa8}
+.tbl.long{font-size:1.6vmin}.tbl.long td,.tbl.long th{padding:.5vmin .5vmin}
 .pop{position:absolute;left:50%;top:12%;transform:translateX(-50%);font:400 7vmin/1.1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 .8vmin 0 #a3243a;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 .pop.on{opacity:1}.pop small{display:block;font:800 2.8vmin/1.3 "Nunito",sans-serif;color:var(--ink)}
 </style>
@@ -116,7 +117,7 @@ html,body{margin:0;height:100%;background:radial-gradient(70% 40% at 40% -8%,rgb
   }
   function table(g) {
     const pars = g.list.map(i => T.HOLES[i].par);
-    return `<table class="tbl"><tr><th></th>${g.list.map((x, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr><tr><td class="nmc mut">Par</td>${pars.map(p => `<td class="mut">${p}</td>`).join('')}<td class="mut">${pars.reduce((a, b) => a + b, 0)}</td></tr>
+    return `<table class="tbl${g.list.length > 12 ? ' long' : ''}"><tr><th></th>${g.list.map((x, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr><tr><td class="nmc mut">Par</td>${pars.map(p => `<td class="mut">${p}</td>`).join('')}<td class="mut">${pars.reduce((a, b) => a + b, 0)}</td></tr>
       ${T.ranking(S).map(r => `<tr><td class="nmc">${sw(r.id)} ${esc(r.name)}</td>${g.list.map((x, i) => { const v = g.cards[r.id][i]; const c = v == null ? '' : v === 1 ? 'ace' : v < pars[i] ? 'under' : v > pars[i] ? 'over' : ''; return `<td class="${c}">${v == null ? '·' : v}</td>`; }).join('')}<td><b>${r.t}</b></td></tr>`).join('')}</table>`;
   }
   let overKey = '';

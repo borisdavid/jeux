@@ -4,8 +4,8 @@ const T = require('../putt/jeu.js');
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const up = -Math.PI / 2;
 
-t('les 9 trous : départ et trou sur la pelouse, hors des blocs et de l’eau', () => {
-  assert.strictEqual(T.HOLES.length, 9);
+t('les 27 trous : départ et trou sur la pelouse, hors des blocs et de l’eau', () => {
+  assert.strictEqual(T.HOLES.length, 27); assert.deepStrictEqual(Object.values(T.COURSELIST).flat(), T.HOLES.map((h, i) => i));
   T.HOLES.forEach((h, i) => {
     [h.tee, h.cup].forEach(p => {
       assert.ok(h.floor.some(f => T.inPoly(f, p[0], p[1])), 'trou ' + (i + 1));
@@ -61,7 +61,7 @@ t('les tunnels font ressortir la balle de l’autre côté', () => {
   assert.ok(r.y < 66, 'ressortie dans la salle du haut (' + r.y + ')');
 });
 t('chacun son tour, pénalité à l’eau, fin du trou, trou suivant, fin de partie', () => {
-  const s = T.newRoom('ABCD', 'a', 'Ana', 0); T.join(s, 'b', 'Bob'); T.setSettings(s, { holes: 3 });
+  const s = T.newRoom('ABCD', 'a', 'Ana', 0); T.join(s, 'b', 'Bob'); T.setSettings(s, { course: 'r3' });
   T.startGame(s, 1000, 42);
   const g = s.game; assert.strictEqual(g.list.length, 3); assert.strictEqual(g.turn, 'a');
   assert.ok(!T.canShoot(g, 'a', 1000)); assert.ok(T.canShoot(g, 'a', 4000)); assert.ok(!T.canShoot(g, 'b', 4000));
@@ -81,7 +81,7 @@ t('chacun son tour, pénalité à l’eau, fin du trou, trou suivant, fin de par
   assert.strictEqual(T.ranking(s)[0].t, Math.min(T.total(g, 'a'), T.total(g, 'b')));
 });
 t('à l’eau : +1 coup et retour au point de départ du coup', () => {
-  const s = T.newRoom('ABCD', 'a', 'Ana', 0); T.setSettings(s, { holes: 9 }); T.startGame(s, 0, 1);
+  const s = T.newRoom('ABCD', 'a', 'Ana', 0); T.startGame(s, 0, 1);
   const g = s.game; g.h = 4; s.game.balls.a = { x: 30, y: 120, n: 0, k: 0, done: false }; g.ready = 0;
   const r = T.shoot(s, 'a', 0, { a: up, p: 0.5, ph: 1 }, 1000);
   assert.strictEqual(r.res, 'water'); assert.strictEqual(g.balls.a.n, 2); assert.strictEqual(g.balls.a.x, 30); assert.strictEqual(g.balls.a.y, 120);
