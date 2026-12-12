@@ -45,7 +45,7 @@
   const imgs = {}, subs = {};
   function want(ch) {
     if (!room || subs[ch]) return;
-    subs[ch] = room.sub(ch, o => { imgs[ch] = o && o.d ? o.d : null; paint(ch); });
+    subs[ch] = room.sub(ch, o => { imgs[ch] = o ? (o.d || o.u || null) : null; paint(ch); });
   }
   function paint(ch) {
     document.querySelectorAll(`img[data-ch="${ch}"]`).forEach(im => { if (imgs[ch]) { if (im.src !== imgs[ch]) im.src = imgs[ch]; im.classList.add('in'); } });
@@ -239,12 +239,15 @@
   function photosBlock() {
     const ps = S.photos;
     return `<h2>Les photos à retrouver (${ps.length})</h2><div class="panel">
-      ${ps.length ? `<ul class="plist">${ps.map((p, i) => `<li><button class="th" data-a="editph" data-p="${p.id}" aria-label="Modifier la photo ${i + 1}"><img data-ch="p-${p.id}" alt=""><b>${i + 1}</b></button>
-        <button class="pinfo" data-a="editph" data-p="${p.id}"><span>${p.hint ? '💡 ' + esc(p.hint) : '<span class="mut">Pas d’indice</span>'}</span><span class="small ${p.lat != null ? 'okc' : 'mut'}">${p.lat != null ? '📍 Position notée' : 'Sans position GPS'}</span></button>
+      ${ps.length ? `<ul class="plist ${S.hostPlays ? 'blur' : ''}">${ps.map((p, i) => `<li><button class="th" data-a="editph" data-p="${p.id}" aria-label="Modifier la photo ${i + 1}"><img data-ch="p-${p.id}" alt=""><b>${i + 1}</b></button>
+        <button class="pinfo" data-a="editph" data-p="${p.id}"><span>${p.hint ? '💡 ' + esc(p.hint) : '<span class="mut">Pas d’indice</span>'}</span><span class="small ${p.lat != null ? 'okc' : 'mut'}">${p.src === 'pmx' ? '🎲 Vue de rue · ' : ''}${p.lat != null ? '📍 Position notée' : 'Sans position GPS'}</span></button>
         <span class="updn"><button data-a="mv" data-p="${p.id}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Monter">↑</button><button data-a="mv" data-p="${p.id}" data-d="1" ${i < ps.length - 1 ? '' : 'disabled'} aria-label="Descendre">↓</button></span></li>`).join('')}</ul>`
         : '<p class="mut" style="margin:0 0 12px">Ajoute les photos que les joueurs devront retrouver. Elles restent cachées jusqu’au départ.</p>'}
+      ${S.hostPlays && ps.length ? '<p class="mut small" style="margin:8px 0 0">Tu joues aussi : les photos sont floutées pour ne pas te gâcher la surprise.</p>' : ''}
+      <button class="btn-main pmxb" data-a="pmxask" style="margin-top:12px">🎲 Photos de rue au hasard dans la zone</button>
+      <p class="mut small" style="margin:6px 0 0;text-align:center">Gratuit, sans bouger : des vues de rue Panoramax (l’équivalent libre de Street View), position GPS comprise.</p>
       <div class="row" style="margin-top:12px"><button class="btn-soft" data-a="addcam">📸 Prendre une photo</button><button class="btn-soft" data-a="addgal">🖼️ Depuis la galerie</button></div>
-      <details class="tip"><summary>Astuce : prendre les photos, ou utiliser Street View</summary>
+      <details class="tip"><summary>Astuce : prendre les photos, ou utiliser une capture Street View</summary>
         <p><b>Sur place</b> : « Prendre une photo » note aussi ta position GPS (pour l’aide chaud / froid et la validation automatique).</p>
         <p><b>Avec Street View</b> (sans bouger de chez toi) : dans Google Maps, ouvre Street View à l’endroit choisi, fais une capture d’écran, recadre-la pour cacher le nom de la rue, puis « Depuis la galerie ». Pour la position : appui long sur la carte, copie les coordonnées et colle-les dans la photo (touche la photo).</p></details></div>`;
   }
@@ -332,7 +335,7 @@
       <p class="mut small" style="text-align:center;margin:6px 0 0">Place-toi au même endroit, même angle, même cadrage.</p>`;
     const hint = p.hint ? (C.hinted(S, tid, pid) || st === 'ok' ? `<div class="hint">💡 ${esc(p.hint)}</div>` : `<button class="btn-soft btn-small" data-a="hint" data-p="${pid}">💡 Voir l’indice${c.pen ? ' (−' + c.pen + ' pts)' : ''}</button>`) : '';
     const radar = c.radar !== 'non' && p.lat != null && st !== 'ok' ? `<div class="radar" data-radar="${pid}"></div>` : '';
-    return `<div class="det ${big ? 'big' : ''}"><div class="shot"><img data-ch="p-${pid}" data-a="view" alt="Photo à retrouver"><span class="vf"></span></div>
+    return `<div class="det ${big ? 'big' : ''}"><div class="shot"><img data-ch="p-${pid}" data-a="view" alt="Photo à retrouver"><span class="vf"></span>${p.src === 'pmx' ? '<span class="cred">📷 Panoramax</span>' : ''}</div>
       <div class="tools">${hint}${radar}</div>${act}</div>`;
   }
   function playView() {
@@ -389,7 +392,7 @@
     const s = ui.sheet, g = S && S.game;
     if (s.k === 'rules') return `<h2>Comment on joue</h2><div class="rules">
       <p>Une chasse aux photos en vrai, dehors, un téléphone par personne (ou par équipe).</p>
-      <p><b>1. L’organisateur prépare.</b> Il décrit la zone de jeu (un quartier, un parc, un village…) et ajoute les photos à retrouver : prises sur place, ou des captures de Street View. Il peut ajouter un indice et noter la position GPS de chaque photo.</p>
+      <p><b>1. L’organisateur prépare.</b> Il décrit la zone de jeu (un quartier, un parc, un village…) et ajoute les photos à retrouver : des vues de rue tirées au hasard dans la zone (Panoramax, gratuit), des photos prises sur place, ou des captures de Street View. Il peut ajouter un indice et noter la position GPS de chaque photo.</p>
       <p><b>2. Les joueurs cherchent.</b> En équipes ou chacun pour soi. Au départ, les photos s’affichent : il faut trouver l’endroit exact où chacune a été prise.</p>
       <p><b>3. On reprend la photo.</b> Une fois sur place, « J’y suis » ouvre l’appareil photo : même endroit, même angle, même cadrage. La photo part à la validation.</p>
       <p><b>4. Validation.</b> L’organisateur (ou, selon le réglage, les autres équipes) compare l’originale et la reprise, et valide ou refuse. Avec le réglage GPS, une photo prise à moins de ${C.AUTO_M} m du lieu est validée toute seule.</p>
@@ -410,13 +413,27 @@
     if (s.k === 'photo') { if (!g || !C.photo(S, s.p)) return ''; return `<h2 style="margin-top:0">Photo n° ${pnum(s.p)}</h2>${detail(s.p, false)}<button class="btn-line" data-a="close" style="margin-top:10px">Fermer</button>`; }
     if (s.k === 'edit') {
       const p = C.photo(S, s.p); if (!p) return '';
-      return `<h2 style="margin-top:0">Photo n° ${pnum(p.id)}</h2><div class="shot"><img data-ch="p-${p.id}" data-a="view" alt=""></div>
+      return `<h2 style="margin-top:0">Photo n° ${pnum(p.id)}</h2><div class="shot ${S.hostPlays && !s.seen ? 'blur' : ''}"><img data-ch="p-${p.id}" data-a="${S.hostPlays && !s.seen ? 'unblur' : 'view'}" alt="">${S.hostPlays && !s.seen ? '<span class="reveal">Touche pour voir</span>' : ''}</div>
+        ${p.src === 'pmx' ? '<button class="btn-soft btn-small" data-a="pmxswap" style="margin-top:8px">🔄 Une autre vue de rue au hasard</button>' : ''}
         <label for="eh">Indice (facultatif)</label><input id="eh" maxlength="140" value="${esc(p.hint)}" placeholder="ex. Près d’une fontaine" data-enter="savehint">
         <label>Position GPS</label>
-        ${p.lat != null ? `<p style="margin:0 0 8px">📍 ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}${p.acc ? ` <span class="mut small">(±${p.acc} m)</span>` : ''} · <a href="${mapUrl(p.lat, p.lng)}" target="_blank" rel="noopener">voir</a></p>` : '<p class="mut small" style="margin:0 0 8px">Pas de position : pas d’aide GPS ni de validation automatique pour cette photo.</p>'}
+        ${p.lat != null && S.hostPlays && !s.seen ? '<p style="margin:0 0 8px">📍 Position notée (cachée tant que tu n’as pas regardé la photo)</p>' : p.lat != null ? `<p style="margin:0 0 8px">📍 ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}${p.acc ? ` <span class="mut small">(±${p.acc} m)</span>` : ''} · <a href="${mapUrl(p.lat, p.lng)}" target="_blank" rel="noopener">voir</a></p>` : '<p class="mut small" style="margin:0 0 8px">Pas de position : pas d’aide GPS ni de validation automatique pour cette photo.</p>'}
         <div class="row"><button class="btn-soft btn-small" data-a="phpos">📍 Je suis à l’endroit</button>${p.lat != null ? '<button class="btn-line btn-small" data-a="phposclr" style="width:auto">Effacer</button>' : ''}</div>
         <div class="row" style="margin-top:8px"><input id="ec" placeholder="ou colle des coordonnées / un lien de carte" data-enter="phcoords"><button class="btn-soft btn-small" data-a="phcoords" style="flex:none;width:auto">OK</button></div>
         <div class="stack" style="margin-top:16px"><button class="btn-main" data-a="savehint">Enregistrer</button><button class="btn-line" data-a="delph">Supprimer cette photo</button></div>`;
+    }
+    if (s.k === 'pmx') {
+      const z = S.zone || {}, c = s.c || (z.lat != null ? { lat: z.lat, lng: z.lng } : null), left = C.MAXPH - S.photos.length;
+      return `<h2 style="margin-top:0">🎲 Photos de rue au hasard</h2>
+        <p class="mut small" style="margin:-4px 0 6px">L’appli pioche des vues de rue <b>Panoramax</b> (photos libres prises par des contributeurs, surtout en France) dans un cercle autour d’un point, bien réparties. Chacune arrive avec sa position GPS.</p>
+        <label>Autour de</label>
+        ${c ? `<p style="margin:0 0 8px">📍 ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)} · <a href="${mapUrl(c.lat, c.lng)}" target="_blank" rel="noopener">voir</a>${s.c ? '' : ' <span class="mut small">(centre de la zone)</span>'}</p>` : '<p class="mut small" style="margin:0 0 8px">Choisis un point de départ :</p>'}
+        <div class="row"><button class="btn-soft btn-small" data-a="pmxhere">📍 Ma position</button></div>
+        <div class="row" style="margin-top:8px"><input id="pc" placeholder="ou colle des coordonnées / un lien de carte" data-enter="pmxcoords"><button class="btn-soft btn-small" data-a="pmxcoords" style="flex:none;width:auto">OK</button></div>
+        <label>Rayon</label><div class="chips">${C.RADII.map(r => `<button class="chip ${s.r === r ? 'on' : ''}" data-a="pmxr" data-v="${r}">${r < 1000 ? r + ' m' : r / 1000 + ' km'}</button>`).join('')}</div>
+        <label>Nombre de photos</label><div class="chips">${[1, 3, 5, 8, 10].filter(n => n <= left).map(n => `<button class="chip ${s.n === n ? 'on' : ''}" data-a="pmxn" data-v="${n}">${n}</button>`).join('') || '<span class="mut small">Plus de place (maximum atteint).</span>'}</div>
+        <div class="stack" style="margin-top:16px"><button class="btn-main" data-a="pmxgo" ${c && left ? '' : 'disabled'}>${s.busy ? 'Recherche…' : 'Tirer ' + plural(Math.min(s.n, left), 'photo')}</button><button class="btn-line" data-a="close">Annuler</button></div>
+        <p class="mut small" style="margin:10px 0 0">Pas de photos dans le coin ? Agrandis le rayon, ou ajoute des captures d’écran Street View depuis la galerie.</p>`;
     }
     if (s.k === 'judge') {
       const x = g && g.subs.find(y => y.i === s.s);
@@ -505,6 +522,58 @@
     } finally { busy = false; }
   }
 
+  /* ---------- Vues de rue Panoramax ---------- */
+  const pool = {};   // dernières recherches, par carré : on ne redemande pas à chaque « une autre »
+  async function pmxSearch(lat, lng, r) {
+    const url = C.pmxUrl(lat, lng, r);
+    if (pool[url]) return pool[url];
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const to = setTimeout(() => ctl && ctl.abort(), 20000);
+    try {
+      const res = await fetch(url, { signal: ctl ? ctl.signal : undefined, headers: { Accept: 'application/geo+json, application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return (pool[url] = C.pmxParse(await res.json()));
+    } finally { clearTimeout(to); }
+  }
+  async function pmxDraw() {
+    const sh = ui.sheet, z = S.zone || {}, c = sh.c || (z.lat != null ? { lat: z.lat, lng: z.lng } : null);
+    if (!c || busy || sh.busy) return;
+    const n = Math.min(sh.n, C.MAXPH - S.photos.length); if (n < 1) return;
+    sh.busy = true; render(); busy = true;
+    try {
+      let list;
+      try { list = await pmxSearch(c.lat, c.lng, sh.r); } catch (e) { toast('Panoramax ne répond pas. Réessaie dans un moment.'); return; }
+      const avoid = S.photos.filter(p => p.lat != null).map(p => ({ id: p.pmx || p.id, lat: p.lat, lng: p.lng }));
+      const pick = C.spread(list, n, c.lat, c.lng, sh.r, Math.random, avoid);
+      if (!pick.length) { toast(list.length ? 'Plus de nouvelles vues ici : agrandis le rayon.' : 'Aucune vue de rue Panoramax dans ce coin : agrandis le rayon ou change de point.'); return; }
+      const add = [];
+      for (const p of pick) { const id = rid(8); if (await room.pub('p-' + id, { u: p.u })) { imgs['p-' + id] = p.u; add.push({ id, src: 'pmx', pmx: p.id, lat: p.lat, lng: p.lng }); } }
+      const ok = await commit(s => {
+        add.forEach(o => { if (s.photos.length < C.MAXPH) C.addPhoto(s, o); });
+        if ((s.zone || {}).lat == null) C.setZone(s, { lat: c.lat, lng: c.lng });
+        s.zone.r = sh.r;
+      });
+      if (ok) { if (ui.sheet === sh) ui.sheet = null; toast(pick.length < n ? `Seulement ${plural(pick.length, 'vue')} trouvée${pick.length > 1 ? 's' : ''} dans ce rayon.` : plural(pick.length, 'photo') + ' ajoutée' + (pick.length > 1 ? 's' : '') + ' !'); }
+    } finally { sh.busy = false; busy = false; render(); }
+  }
+  async function pmxSwap(pid) {
+    const ph = C.photo(S, pid); if (!ph || ph.lat == null || busy) return;
+    busy = true; toast('Recherche d’une autre vue…');
+    try {
+      const z = S.zone || {}, c = z.lat != null ? { lat: z.lat, lng: z.lng } : { lat: ph.lat, lng: ph.lng }, r = z.r || 600;
+      let list;
+      try { list = await pmxSearch(c.lat, c.lng, r); } catch (e) { toast('Panoramax ne répond pas. Réessaie dans un moment.'); return; }
+      const avoid = S.photos.filter(p => p.lat != null && p.id !== pid).map(p => ({ id: p.pmx || p.id, lat: p.lat, lng: p.lng })).concat([{ id: ph.pmx, lat: null }]);
+      const p = C.spread(list, 1, c.lat, c.lng, r, Math.random, avoid)[0];
+      if (!p) { toast('Pas d’autre vue dans ce rayon.'); return; }
+      if (!(await room.pub('p-' + pid, { u: p.u }))) { toast('Envoi impossible (connexion ?).'); return; }
+      imgs['p-' + pid] = p.u;
+      await commit(s => C.editPhoto(s, pid, { pmx: p.id, lat: p.lat, lng: p.lng, acc: null }));
+      if (ui.sheet && ui.sheet.k === 'edit') ui.sheet.seen = false;
+      toast('Nouvelle vue !');
+    } finally { busy = false; render(); }
+  }
+
   /* ---------- Actions ---------- */
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return;
@@ -555,6 +624,14 @@
       case 'phcoords': { const pid = ui.sheet.p, c = C.parseCoords(val('ec')); if (!c) return toast('Coordonnées non reconnues (ex. 45.7640, 4.8357).'); commit(s => C.editPhoto(s, pid, c)).then(() => toast('Position notée.')); break; }
       case 'delph': { const pid = ui.sheet.p; confirmThen('Supprimer cette photo ?', '', () => commit(s => C.removePhoto(s, pid)).then(ok => { if (ok) room.pub('p-' + pid, null); }), 'Supprimer'); break; }
       case 'start': commit((s, t) => C.start(s, t)); break;
+      case 'pmxask': ui.sheet = { k: 'pmx', r: (S.zone && S.zone.r) || 600, n: Math.min(5, C.MAXPH - S.photos.length) || 1, c: null }; render(); break;
+      case 'pmxr': ui.sheet.r = +el.dataset.v; render(); break;
+      case 'pmxn': ui.sheet.n = +el.dataset.v; render(); break;
+      case 'pmxhere': { const sh = ui.sheet; toast('Recherche de ta position…'); getPos(10000).then(p => { if (!p) return toast('Position introuvable : autorise la localisation.'); sh.c = { lat: p.lat, lng: p.lng }; if (ui.sheet === sh) render(); }); break; }
+      case 'pmxcoords': { const c = C.parseCoords(val('pc')); if (!c) return toast('Coordonnées non reconnues (ex. 45.7640, 4.8357).'); ui.sheet.c = c; render(); break; }
+      case 'pmxgo': pmxDraw(); break;
+      case 'pmxswap': pmxSwap(ui.sheet.p); break;
+      case 'unblur': ui.sheet.seen = true; render(); break;
       // chasse
       case 'open': ui.sheet = { k: 'photo', p: el.dataset.p }; render(); break;
       case 'view': { const ch = el.dataset.ch; if (!imgs[ch]) return; ui.sheet = { k: 'view', ch, back: ui.sheet && ui.sheet.k !== 'view' ? ui.sheet : null }; render(); break; }
