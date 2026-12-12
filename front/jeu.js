@@ -57,7 +57,11 @@
   function setSettings(s, o) {
     const st = s.settings;
     if (o.t != null && TIMES.includes(+o.t)) st.t = +o.t;
-    if (o.n != null && NS.includes(+o.n)) st.n = +o.n;
+    if (o.n != null && (NS.includes(+o.n) || +o.n === 0)) st.n = +o.n;   // 0 : épreuves choisies à la carte (st.sel)
+    if (o.sel != null && T[o.sel]) {
+      const sel = (st.sel || []).filter(k => T[k]);
+      st.sel = sel.includes(o.sel) ? sel.filter(k => k !== o.sel) : sel.concat([o.sel]);
+    }
     const yes = v => v === true || v === 'true' || v === 1 || v === '1';
     if (o.gages != null) st.gages = yes(o.gages);
     if (o.libre != null) st.libre = yes(o.libre);
@@ -79,26 +83,34 @@
   function start(s, now, rnd) {
     if (!canStart(s)) throw { user: true, message: libre(s) ? 'Il faut au moins 2 joueurs.' : 'Il faut au moins 2 joueurs dans chaque équipe.' };
     const st = Object.assign({}, DEF, s.settings);
-    const board = shuffle(KEYS, rnd).slice(0, st.n);
+    const sel = (st.sel || []).filter(k => T[k]);
+    if (!st.libre && st.n === 0 && sel.length < 2) throw { user: true, message: 'Choisis au moins 2 épreuves.' };
+    const board = st.n === 0 ? sel.slice() : shuffle(KEYS, rnd).slice(0, st.n);
     // ordre d'affichage stable : celui de la liste des épreuves
     board.sort((a, b) => KEYS.indexOf(a) - KEYS.indexOf(b));
     s.game = { board, res: {}, pts: [0, 0], gi: [0, 0], chooser: Math.floor((rnd || Math.random)() * 2), phase: 'pick', cur: null, step: 0, order: [0, 1],
       team: null, guesser: null, gage: null, gages: {}, used: {}, words: [], start: 0, end: 0, last: null, n: (s.game ? s.game.n || 0 : 0) + 1 };
-    // sans équipes : pas de plateau, une épreuve au hasard à chaque tour, chacun devine à son tour
+    // sans équipes : pas de plateau, on choisit l'épreuve (ou le hasard) à chaque tour, chacun devine à son tour
     if (st.libre) { const g = s.game; g.libre = true; g.board = KEYS.slice(); g.ps = {}; g.turn = 0; g.total = 0; freeTurn(s, rnd); }
   }
-  function freeTurn(s, rnd, keep) {
-    const g = s.game, st = Object.assign({}, DEF, s.settings);
-    const prev = g.cur;
-    if (!keep) g.cur = pick(KEYS.filter(k => k !== prev), rnd);
+  function freeTurn(s) {
+    const g = s.game;
+    if (g.cur) g.prev = g.cur;
+    g.cur = null; g.gage = null;
     g.team = 0; g.step = 0;
     g.guesser = s.players.length ? s.players[g.turn % s.players.length].id : null;
-    g.gage = st.gages ? drawGage(g.cur, rnd) : null;
     g.words = []; g.start = g.end = 0;
+    g.phase = 'pick';
+  }
+  function freeChoose(s, theme, rnd) {
+    const g = s.game, st = Object.assign({}, DEF, s.settings);
+    if (!T[theme]) return false;
+    g.cur = theme;
+    g.gage = st.gages ? drawGage(theme, rnd) : null;
     g.phase = 'ready';
   }
-  // sans équipes : une autre épreuve pour ce tour
-  function reroll(s, rnd) { const g = s.game; if (!g || !g.libre || g.phase !== 'ready') return false; freeTurn(s, rnd); }
+  // sans équipes : revenir au choix de l'épreuve pour ce tour
+  function reroll(s) { const g = s.game; if (!g || !g.libre || g.phase !== 'ready') return false; freeTurn(s); }
   // sans équipes : on arrête quand on veut
   function finish(s) { const g = s.game; if (!g || !g.libre || g.phase === 'play' || g.phase === 'end') return false; g.phase = 'end'; s.parties = (s.parties || 0) + 1; }
   // classement des joueurs (sans équipes) : mots trouvés en devinant
@@ -112,6 +124,7 @@
   function choose(s, team, theme, rnd) {
     const g = s.game;
     if (!g || g.phase !== 'pick') return false;
+    if (g.libre) return freeChoose(s, theme, rnd);
     if (team !== g.chooser && team !== -1) throw { user: true, message: 'C’est à l’autre équipe de choisir.' };
     if (!g.board.includes(theme) || g.res[theme]) return false;
     const st = Object.assign({}, DEF, s.settings);
@@ -122,6 +135,7 @@
   }
   function chooseRandom(s, team, rnd) {
     const g = s.game; if (!g || g.phase !== 'pick') return false;
+    if (g.libre) return freeChoose(s, pick(KEYS.filter(k => k !== g.prev), rnd), rnd);
     return choose(s, team, pick(left(g), rnd), rnd);
   }
   const left = g => g.board.filter(k => !g.res[k]);

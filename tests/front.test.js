@@ -85,6 +85,14 @@ assert.ok(g.gi[0] >= 4 && g.gi[1] >= 4);
 const who = g.done.filter(d => d.team === 0).map(d => d.who);
 assert.ok(new Set(who).size === 2, 'chacun devine à son tour : ' + who);
 
+// épreuves à la carte
+{
+  const t = C.newRoom('T', 'a', 'A', 0); ['b', 'c', 'd'].forEach(x => C.join(t, x, x));
+  C.setSettings(t, { n: 0 }); C.setSettings(t, { sel: 'betes' });
+  assert.throws(() => C.start(t, 0, rnd), e => /2 épreuves/.test(e.message));
+  C.setSettings(t, { sel: 'expr' }); C.setSettings(t, { sel: 'films' }); C.setSettings(t, { sel: 'expr' });
+  C.start(t, 0, rnd); assert.deepStrictEqual(t.game.board.slice().sort(), ['betes', 'films']);
+}
 // un seul téléphone : pas de minimum, prénoms facultatifs
 const o = C.newRoom('SOLO', 'dev', '', 0, true);
 assert.strictEqual(o.players.length, 0); assert.strictEqual(C.canStart(o), true);
@@ -107,23 +115,26 @@ C.shuffleTeams(m, rnd); assert.ok(Math.abs(C.members(m, 0).length - C.members(m,
   assert.strictEqual(C.canStart(f), true);
   C.start(f, 0, rnd);
   const g = f.game;
-  assert.ok(g.libre); assert.strictEqual(g.phase, 'ready'); assert.strictEqual(g.guesser, 'a');
+  assert.ok(g.libre); assert.strictEqual(g.phase, 'pick'); assert.strictEqual(g.guesser, 'a');
+  C.choose(f, -1, 'films', rnd); assert.strictEqual(g.cur, 'films'); assert.strictEqual(g.phase, 'ready');
+  C.reroll(f); assert.strictEqual(g.phase, 'pick'); C.choose(f, -1, 'films', rnd);
   const th = []; const seen = [];
   for (let k = 0; k < 4; k++) {
+    if (k) { assert.strictEqual(g.phase, 'pick'); C.chooseRandom(f, -1, rnd); }
     th.push(g.cur); seen.push(g.guesser);
     C.go(f, 0, rnd); for (let i = 0; i <= k; i++) C.mark(f, i, 'ok', C.COUNT + 10 + i, rnd);
     C.tick(f, g.end); C.validate(f);
-    assert.strictEqual(g.phase, 'ready');
+    assert.strictEqual(g.phase, 'pick');
   }
   assert.deepStrictEqual(seen, ['a', 'b', 'c', 'a']);
   for (let i = 1; i < th.length; i++) assert.notStrictEqual(th[i], th[i - 1], 'pas deux fois la même épreuve de suite');
   assert.deepStrictEqual(g.ps, { a: 1 + 4, b: 2, c: 3 }); assert.strictEqual(g.total, 10);
-  const c0 = g.cur; C.reroll(f, rnd); assert.notStrictEqual(g.cur, c0); assert.strictEqual(g.guesser, 'b');
+  C.choose(f, -1, 'plats', rnd); assert.strictEqual(g.cur, 'plats'); assert.strictEqual(g.guesser, 'b');
   C.nextGuesser(f); assert.strictEqual(g.guesser, 'c');
   C.finish(f); assert.strictEqual(g.phase, 'end'); assert.strictEqual(f.parties, 1);
   assert.deepStrictEqual(C.ranking(f).map(p => p.id), ['a', 'c', 'b']);
   // un seul téléphone sans équipes, sans prénoms
   const o2 = C.newRoom('SOLO', 'dev', '', 0, true); C.setSettings(o2, { libre: true }); C.start(o2, 0, rnd);
-  assert.strictEqual(o2.game.guesser, null); C.go(o2, 0, rnd); C.tick(o2, o2.game.end); C.validate(o2); assert.strictEqual(o2.game.turn, 1);
+  assert.strictEqual(o2.game.guesser, null); C.chooseRandom(o2, -1, rnd); C.go(o2, 0, rnd); C.tick(o2, o2.game.end); C.validate(o2); assert.strictEqual(o2.game.turn, 1);
 }
 console.log('front : tous les tests passent');
