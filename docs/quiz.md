@@ -17,7 +17,7 @@ De 1 à 30 joueurs, un téléphone chacun. Les questions s’affichent sur la t�
 - **Mode** : Classique, Réponse libre ou Buzzer (voir plus bas).
 - **Difficulté** : De plus en plus dur (par défaut : un tiers de questions faciles, puis moyennes, puis difficiles), Facile, Moyen, Difficile, ou tous niveaux mélangés.
 - **Nombre de questions** : 10, 15, 20 ou 30.
-- **Temps pour répondre** : 10, 15, 20 ou 30 secondes.
+- **Temps pour répondre** : 10, 15, 20 ou 30 secondes, ou **Sans chrono** : la réponse s’affiche quand tout le monde a répondu, ou quand l’hôte appuie sur « Afficher la réponse » (bouton sur son téléphone). La rapidité compte toujours : 1000 points tout de suite, 500 au bout de 30 s ou plus. En mode buzzer, celui qui buzze garde ses 8 s pour répondre.
 - **Estimations** (modes classique et réponse libre) : environ une question sur cinq demande un nombre.
 - **Enchaînement** : automatique (9 s de correction, avec bouton Pause) ou manuel (l’hôte passe à la suite).
 - **Catégories** : une ou plusieurs, ou « Toutes ».

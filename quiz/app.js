@@ -188,7 +188,7 @@
       <div class="chips">${Object.keys(Q.MODES).map(m => chip('mode', m, st.mode, Q.MODES[m].nom)).join('')}</div>
       <p class="mut small" style="margin:8px 0 0">${Q.MODES[st.mode].desc}</p>
       <label>Nombre de questions</label><div class="chips">${[10, 15, 20, 30].map(n => chip('n', n, st.n, n)).join('')}</div>
-      <label>Temps pour répondre</label><div class="chips">${[10, 15, 20, 30].map(n => chip('dur', n, st.dur, n + ' s')).join('')}</div>
+      <label>Temps pour répondre</label><div class="chips">${[10, 15, 20, 30].map(n => chip('dur', n, st.dur, n + ' s')).join('')}${chip('dur', 0, st.dur, 'Sans chrono')}</div>
       <label>Difficulté</label><div class="chips">${[4, 1, 2, 3, 0].map(n => chip('niv', n, st.niv, Q.NIV[n])).join('')}</div>
       ${st.mode !== 'buzzer' ? `<label>Questions d’estimation (le plus proche gagne)</label><div class="chips">${chip('estset', 1, st.est ? 1 : 0, 'Oui')}${chip('estset', 0, st.est ? 1 : 0, 'Non')}</div>` : ''}
       <label>Enchaînement des questions</label><div class="chips">${chip('auto', 1, st.auto ? 1 : 0, 'Automatique')}${chip('auto', 0, st.auto ? 1 : 0, 'L’hôte passe à la suite')}</div></div>
@@ -213,6 +213,8 @@
   function header(g, q) {
     return `<div class="kicker">Question ${g.i + 1}/${g.list.length} · ${q.e} ${esc(q.cat)}${q.lvl ? ' · ' + Q.NIV[q.lvl] : ''}</div>`;
   }
+  // chrono de la question ; sans chrono, l'hôte a un bouton pour passer à la réponse
+  const qtimer = g => g.end ? timer(g.end, g.dur * 1000) : `<p class="mut small" style="text-align:center;margin:0 0 8px">⏳ Sans chrono : on attend que tout le monde réponde</p>${isHost() ? '<button class="btn-soft" data-a="skipask" style="margin-bottom:10px">Afficher la réponse</button>' : ''}`;
   const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
 
   function gameView() {
@@ -239,22 +241,22 @@
         return `${timer(g.buzz.until, Q.BUZZ_MS)}<div class="banner pop"><div class="mut small">On a buzzé !</div><div class="big">${nm(g.buzz.id)}</div><p class="mut" style="margin:6px 0 0">répond…</p></div>`;
       }
       const out = g.out.includes(myId);
-      return `${timer(g.end, g.dur * 1000)}${g.out.length ? `<p class="small mut" style="text-align:center">Déjà raté : ${g.out.map(nm).join(', ')}</p>` : ''}
+      return `${qtimer(g)}${g.out.length ? `<p class="small mut" style="text-align:center">Déjà raté : ${g.out.map(nm).join(', ')}</p>` : ''}
         ${out ? `<div class="banner ko"><div class="big">Raté !</div><p style="margin:6px 0 0">Les autres peuvent encore buzzer.</p></div>` : `<button class="buzz" data-a="buzz">BUZZ</button><p class="kbd mut small" style="text-align:center">ou appuie sur <kbd>Espace</kbd></p>`}`;
     }
     if (q.t === 'est') {
-      if (mine) return `${timer(g.end, g.dur * 1000)}<div class="banner"><div class="mut small">Ta réponse</div><div class="big">${fmt(mine.c)} ${esc(q.u)}</div></div><p class="mut small" style="text-align:center">${nAns}/${n} ont répondu</p>`;
-      return `${timer(g.end, g.dur * 1000)}<p class="mut small" style="margin-top:-6px">Estimation : le plus proche gagne.</p>
+      if (mine) return `${qtimer(g)}<div class="banner"><div class="mut small">Ta réponse</div><div class="big">${fmt(mine.c)} ${esc(q.u)}</div></div><p class="mut small" style="text-align:center">${nAns}/${n} ont répondu</p>`;
+      return `${qtimer(g)}<p class="mut small" style="margin-top:-6px">Estimation : le plus proche gagne.</p>
         <div class="est"><input id="es" inputmode="decimal" autocomplete="off" placeholder="Ton estimation" value="${esc(ui.est)}"><span class="mut" style="flex:none">${esc(q.u)}</span></div>
         <div style="margin-top:12px"><button class="btn-main" data-a="est">Valider</button></div>`;
     }
     if (g.mode === 'libre') {
-      if (mine) return `${timer(g.end, g.dur * 1000)}<div class="banner"><div class="mut small">Ta réponse</div><div class="big" style="font-size:30px;word-break:break-word">${esc(mine.c)}</div></div><p class="mut small" style="text-align:center">${nAns}/${n} ont répondu</p>`;
-      return `${timer(g.end, g.dur * 1000)}<p class="mut small" style="margin-top:-6px">Pas de propositions : tape ta réponse. Les petites fautes sont pardonnées.</p>
+      if (mine) return `${qtimer(g)}<div class="banner"><div class="mut small">Ta réponse</div><div class="big" style="font-size:30px;word-break:break-word">${esc(mine.c)}</div></div><p class="mut small" style="text-align:center">${nAns}/${n} ont répondu</p>`;
+      return `${qtimer(g)}<p class="mut small" style="margin-top:-6px">Pas de propositions : tape ta réponse. Les petites fautes sont pardonnées.</p>
         <input id="lb" autocomplete="off" autocapitalize="sentences" maxlength="60" placeholder="Ta réponse" value="${esc(ui.lb)}">
         <div style="margin-top:12px"><button class="btn-main" data-a="lb">Valider</button></div>`;
     }
-    return `${timer(g.end, g.dur * 1000)}${options(g, q, mine ? o => o === mine.c ? 'pick' : 'dim' : null)}
+    return `${qtimer(g)}${options(g, q, mine ? o => o === mine.c ? 'pick' : 'dim' : null)}
       <p class="mut small" style="text-align:center;margin-top:12px">${mine ? 'Réponse enregistrée · ' : ''}${nAns}/${n} ont répondu</p>`;
   }
 
@@ -313,6 +315,7 @@
       <p><b>Estimations.</b> De temps en temps, il faut deviner un nombre. Le plus proche gagne ${Q.P.est[0]} points, le 2e ${Q.P.est[1]}, le 3e ${Q.P.est[2]}. Pile la bonne valeur : +${Q.P.exact} de bonus.</p>
       <p><b>Réponse libre.</b> Pas de propositions : on tape sa réponse. Les accents, majuscules, articles et petites fautes sont pardonnés ; pour une personne, le nom de famille suffit. L’hôte peut corriger un jugement à la main pendant la correction.</p>
       <p><b>Difficulté.</b> Facile, Moyen, Difficile, tout mélangé, ou « De plus en plus dur » : un tiers de questions faciles, puis moyennes, puis difficiles.</p>
+      <p><b>Sans chrono.</b> Dans les réglages, « Sans chrono » laisse le temps de réfléchir : la réponse s’affiche quand tout le monde a répondu, ou quand l’hôte appuie sur « Afficher la réponse ». Répondre vite rapporte quand même plus.</p>
       <p><b>Mode buzzer.</b> Personne ne voit les réponses au départ. Le premier qui buzze a ${Q.BUZZ_MS / 1000} secondes pour choisir : juste, +${Q.P.buzzOk} ; faux ou trop lent, −${Q.P.buzzKo} et les autres peuvent buzzer à leur tour.</p>
       <p>Le classement s’affiche après chaque question. À la fin : podium, et on peut rejouer avec de nouvelles questions.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
