@@ -46,7 +46,7 @@
       const v = patch[k];
       if (k === 'mode' && MODES[v]) st.mode = v;
       if (k === 'n' && [5, 10, 15, 20, 30].includes(+v)) st.n = +v;
-      if (k === 'dur' && [10, 15, 20, 30].includes(+v)) st.dur = +v;
+      if (k === 'dur' && [0, 10, 15, 20, 30].includes(+v)) st.dur = +v; // 0 = sans chrono
       if (k === 'est' || k === 'auto') st[k] = !!v;
       if (k === 'niv' && [0, 1, 2, 3, 4].includes(+v)) st.niv = +v;
       if (k === 'cats') st.cats = Array.isArray(v) && v.length ? v.slice(0, 20) : null;
@@ -90,8 +90,9 @@
     s.game = Object.assign({ n: s.parties, mode: st.mode, niv: st.niv, dur: st.dur, auto: st.auto, list, i: 0 }, fresh(now, st.dur));
     return s;
   }
+  // sans chrono (dur = 0) : end = 0, on attend toutes les réponses ou que l'hôte passe
   function fresh(now, dur) {
-    return { phase: 'question', t0: now + PREP, end: now + PREP + dur * 1000, ans: {}, buzz: null, out: [], gain: {}, rank: null, nextAt: null };
+    return { phase: 'question', t0: now + PREP, end: dur ? now + PREP + dur * 1000 : 0, ans: {}, buzz: null, out: [], gain: {}, rank: null, nextAt: null };
   }
 
   const current = (s, bank) => s.game && bank.get(s.game.list[s.game.i].id);
@@ -105,7 +106,7 @@
     if (!player(s, id)) throw uerr('Tu ne fais pas partie de la partie.');
     if (g.ans[id] != null) return s;
     if (now < g.t0 - 500) throw uerr('Pas encore !');
-    if (now > g.end + 1500) throw uerr('Trop tard !');
+    if (g.end && now > g.end + 1500) throw uerr('Trop tard !');
     const q = current(s, bank);
     let ok;
     if (q.t === 'qcm' && g.mode === 'libre') {
@@ -119,7 +120,7 @@
       c = Number(String(c).replace(',', '.').replace(/\s/g, ''));
       if (!isFinite(c)) throw uerr('Entre un nombre.');
     }
-    g.ans[id] = { c, t: Math.max(0, Math.min(g.dur * 1000, now - g.t0)) };
+    g.ans[id] = { c, t: Math.max(0, Math.min(span(g), now - g.t0)) };
     if (ok != null) g.ans[id].ok = ok;
     if (allAnswered(s)) reveal(s, bank, now);
     return s;
@@ -132,8 +133,8 @@
     if (g.buzz) throw uerr(nameOf(s, g.buzz.id) + ' a été plus rapide !');
     if (g.out.includes(id)) throw uerr('Tu as déjà tenté ta chance.');
     if (now < g.t0 - 300) throw uerr('Pas encore !');
-    if (now > g.end + 500) throw uerr('Trop tard !');
-    g.buzz = { id, at: now, until: now + BUZZ_MS, rem: Math.max(0, g.end - now) };
+    if (g.end && now > g.end + 500) throw uerr('Trop tard !');
+    g.buzz = { id, at: now, until: now + BUZZ_MS, rem: g.end ? Math.max(0, g.end - now) : 0 };
     return s;
   }
 
@@ -147,12 +148,12 @@
   function judge(s, bank, c, now) {
     const g = s.game, b = g.buzz, id = b.id;
     g.buzz = null;
-    if (!player(s, id)) { g.end = now + Math.max(b.rem, 5000); return; }
+    if (!player(s, id)) { if (g.end) g.end = now + Math.max(b.rem, 5000); return; }
     g.ans[id] = { c, t: now - b.at };
     if (c === 0) { g.gain[id] = P.buzzOk; reveal(s, bank, now); return; }
     g.gain[id] = -P.buzzKo;
     g.out.push(id);
-    g.end = now + Math.max(b.rem, 5000);
+    if (g.end) g.end = now + Math.max(b.rem, 5000);
     if (s.players.every(p => g.out.includes(p.id))) reveal(s, bank, now);
   }
 
@@ -179,7 +180,9 @@
     return s;
   }
 
-  const speedPts = (g, t) => r10(P.max - (P.max - P.min) * t / (g.dur * 1000));
+  // sans chrono, la rapidité compte quand même : 1000 points tout de suite, 500 au bout de 30 s
+  const span = g => (g.dur || 30) * 1000;
+  const speedPts = (g, t) => r10(P.max - (P.max - P.min) * Math.min(t, span(g)) / span(g));
 
   // réponse libre : l'hôte corrige à la main une réponse mal jugée (pendant la correction)
   function setOk(s, id, ok) {
@@ -241,7 +244,7 @@
     if (!g) return false;
     if (g.phase === 'question') {
       if (g.buzz) return now > g.buzz.until + 300;
-      return now > g.end + 300 || (g.mode !== 'buzzer' && allAnswered(s));
+      return (!!g.end && now > g.end + 300) || (g.mode !== 'buzzer' && allAnswered(s));
     }
     return g.phase === 'reveal' && !!g.nextAt && now >= g.nextAt;
   }

@@ -126,4 +126,29 @@ assert.throws(() => Q.join(mk(2), 'x', 'alice'), /déjà pris/);
   assert.ok(!g.gain.p0);
 }
 
+// sans chrono : on attend toutes les réponses (ou l'hôte), la rapidité compte sur 30 s
+{
+  const s = mk(2); Q.setSettings(s, { dur: 0, est: false }); assert.strictEqual(s.settings.dur, 0);
+  Q.start(s, B, 0, rnd); const g = s.game;
+  assert.strictEqual(g.end, 0);
+  assert.ok(!Q.tick(s, B, g.t0 + 3600000));
+  Q.answer(s, B, 'p0', 0, g.t0 + 600000);        // très tard mais accepté → 500
+  assert.strictEqual(g.phase, 'question');
+  Q.answer(s, B, 'p1', 0, g.t0 + 15000);         // 15 s → 750
+  assert.strictEqual(g.phase, 'reveal');
+  assert.deepStrictEqual(g.gain, { p0: 500, p1: 750 });
+  Q.next(s, 700000); assert.strictEqual(g.end, 0);
+  Q.skip(s, B, 710000); assert.strictEqual(g.phase, 'reveal');
+}
+// sans chrono, mode buzzer : une erreur ne relance pas de chrono
+{
+  const s = mk(2); Q.setSettings(s, { mode: 'buzzer', dur: 0 }); Q.start(s, B, 0, rnd); const g = s.game;
+  Q.buzz(s, 'p0', g.t0 + 100000);
+  assert.ok(Q.tick(s, B, g.buzz.until + 400));   // trop lent
+  assert.strictEqual(g.end, 0); assert.strictEqual(g.phase, 'question');
+  assert.ok(!Q.tick(s, B, g.t0 + 9e6));
+  Q.buzz(s, 'p1', g.t0 + 9e6); Q.buzzAnswer(s, B, 'p1', 0, g.t0 + 9e6 + 1000);
+  assert.strictEqual(g.phase, 'reveal');
+}
+
 console.log('quiz : tous les tests passent');
