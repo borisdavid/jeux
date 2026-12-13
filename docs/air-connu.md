@@ -1,0 +1,32 @@
+# Air Connu ! · blind test
+
+https://borisdavid.github.io/jeux/air/ · écran TV : `air/tv.html#CODE` (bouton « Écran TV » du salon).
+
+## Le principe
+
+Un extrait musical (10, 20 ou 30 s) passe sur la télé. Chacun a son téléphone comme buzzer et tape sa réponse : le **titre**, l’**artiste**, ou les deux.
+
+- **Mode buzzer** (par défaut) : le premier qui buzze coupe la musique et a 15 s pour écrire. Titre juste : 1 pt, artiste juste : 1 pt. Ce qui est trouvé s’affiche pour tout le monde (TV et téléphones) et la musique reprend pour trouver le reste. Une réponse sans rien de bon (ou rien du tout) : on ne peut plus buzzer sur cette chanson.
+- **Tout le monde écrit** : pas de buzzer, chacun tape autant d’essais qu’il veut pendant l’extrait (10 max). Pour le titre comme pour l’artiste : 3 pts au 1er qui trouve, 2 pts au 2e, 1 pt aux suivants. La chanson s’arrête quand tout le monde a tout trouvé.
+- Après chaque chanson : pochette, titre, artiste, année, qui a trouvé quoi, classement. Enchaînement automatique (9 s) ou par l’hôte.
+
+## Correction
+
+Tolérante (`Air.judge`) : accents, majuscules, ponctuation, articles (le/la/les/the…), petites fautes (1 à 3 lettres selon la longueur). La réponse peut contenir le titre et l’artiste dans n’importe quel ordre (« hey jude des beatles »). Pour un artiste : nom complet, chaque membre d’un duo (« Bruno Mars »), ou le nom de famille d’un nom en deux mots (« Hallyday »). Variantes acceptées dans `chansons.js` après `~` (« Libérée, délivrée~Let It Go »). L’hôte peut corriger chaque réponse (boutons Titre ✓/✗, Artiste ✓/✗) pendant l’écran de réponse ; les points sont recalculés.
+
+## Les chansons
+
+- `chansons.js` : ~470 tubes en 12 catégories (chanson française culte, années 80 FR, 90-2000 FR, hits FR récents, rap FR, tubes 60-70 / 80 / 90 / 2000 / 2010-2020, dessins animés et films, tubes de l’été). Une ligne = `Titre|Artiste|Année`. Id = `clé.rang` : n’ajouter qu’en fin de liste.
+- Ou **une playlist Deezer publique** : recherche par mots-clés (ou lien `deezer.com/.../playlist/123`) dans le salon ; jusqu’à 300 morceaux copiés dans les réglages de la partie.
+- Les extraits ne sont pas hébergés : `musique.js` les cherche au moment de jouer sur l’API publique Deezer (JSONP, sans clé, extraits de 30 s), sinon sur iTunes Search. Il faut internet. Une chanson introuvable est remplacée par une des 6 chansons de réserve.
+- Pas deux fois la même chanson dans une salle tant qu’il en reste (`used`).
+
+## Le son
+
+Réglage « Le son passe par » : **l’écran TV** (par défaut, il faut toucher « Activer le son » sur la TV, exigence des navigateurs) ou **le téléphone de l’hôte**. La lecture est calée sur l’heure du serveur (`t0`, `pos`) : pause au buzz, reprise après la réponse, recalage si l’écart dépasse 0,8 s.
+
+## Technique
+
+- `jeu.js` (objet `Air`, règles pures, testées par `node tests/air.test.js`), `app.js` (téléphone), `tv.html`, `musique.js` (recherche des extraits + lecteur), `sync.js` (copie de celle du quiz, clés `rooms/air-CODE`).
+- Phases d’une chanson : `load` (l’hôte cherche l’extrait ; les autres téléphones prennent le relais après 5 s, la TV après 8 s) → `play` → `reveal` → suivante. L’hôte précharge la chanson suivante.
+- Discussion (`chat.js`), accueil « invitation » et `clavier.js` (Espace pour buzzer, Entrée pour valider) branchés comme dans les autres jeux.

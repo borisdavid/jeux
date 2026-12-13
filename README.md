@@ -1,6 +1,6 @@
 # Jeux de soirée sur téléphone
 
-Vingt-quatre applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
+Vingt-cinq applis web gratuites, sans installation : chacun ouvre le lien sur son téléphone, rejoint la partie avec un code ou un QR code, et tout se synchronise en temps réel. Un écran TV peut afficher la partie.
 
 | Appli | Lien | Écran TV | Doc |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Vingt-quatre applis web gratuites, sans installation : chacun ouvre le lien sur 
 | **Méninges** · lettres et calcul (mot le plus long, compte le plus proche) | https://borisdavid.github.io/jeux/meninges/ | `meninges/tv.html#CODE` (bouton « Écran TV ») | [docs/meninges.md](docs/meninges.md) |
 | **Dans la Confidence** · mot secret à deviner et Complice à démasquer | https://borisdavid.github.io/jeux/confidence/ | `confidence/tv.html#CODE` (bouton « Écran TV ») | [docs/confidence.md](docs/confidence.md) |
 | **C’est du Pipeau !** · réponses chiffrées et menteur caché | https://borisdavid.github.io/jeux/pipeau/ | `pipeau/tv.html#CODE` (bouton « Écran TV ») | [docs/pipeau.md](docs/pipeau.md) |
+| **Air Connu !** · blind test (extraits musicaux sur la TV, buzzer et réponse sur le téléphone, ~470 tubes ou une playlist Deezer) | https://borisdavid.github.io/jeux/air/ | `air/tv.html#CODE` (bouton « Écran TV », conseillé pour le son) | [docs/air-connu.md](docs/air-connu.md) |
 | **Au Micro !** · organiser une soirée karaoké (playlist partagée, vidéos YouTube) | https://borisdavid.github.io/jeux/karaoke/ | `karaoke/tv.html#CODE` (menu ⋯ › « Ouvrir l’écran TV ») | [docs/karaoke.md](docs/karaoke.md) |
 | **Dame de Pique** · jeu de plis (cœurs et dame de pique), cartes virtuelles, robots pour compléter la table | https://borisdavid.github.io/jeux/dame/ | `dame/tv.html#CODE` (bouton « Écran TV ») | [docs/dame.md](docs/dame.md) |
 | **Président** · jeu de défausse (paires, brelans, 2 le plus fort), rôles Président / Trou du cul et échanges de cartes, robots | https://borisdavid.github.io/jeux/president/ | `president/tv.html#CODE` (bouton « Écran TV ») | [docs/president.md](docs/president.md) |
@@ -39,7 +40,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
 
 ## Technique
 
-- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `bac/` (Tac au Bac !), `gribouille/` (Gribouille !), `front/` (Sur le Front !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `equipe/` (Fine Équipe), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort), `petarade/` (Pétarade !), `caboches/` (Caboches !), `golf/` (Trou en Folie !), `putt/` (Putt Perché !), `point-de-vue/` (Point de Vue) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, `clavier.js`, Firebase, MQTT, QR code).
+- Dossiers : `table-poker/` (Tapis), `mots/` (Faux-Semblant), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `air/` (Air Connu !), `bac/` (Tac au Bac !), `gribouille/` (Gribouille !), `front/` (Sur le Front !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `equipe/` (Fine Équipe), `gauche-droite/` (Gauche ou Droite ?), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort), `petarade/` (Pétarade !), `caboches/` (Caboches !), `golf/` (Trou en Folie !), `putt/` (Putt Perché !), `point-de-vue/` (Point de Vue) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, `clavier.js`, Firebase, MQTT, QR code).
 - Ordinateur : `clavier.js` (à inclure dans toute nouvelle appli) met la classe `kb` sur `<html>` quand on joue au clavier/à la souris et l’enlève dès qu’on touche l’écran. Écrire les aides en double : `<span class="tch">tactile</span><span class="kbd">clavier</span>` ; `Clavier.on()` en JS.
 - Site statique hébergé par GitHub Pages (branche `main` de ce dépôt).
 - Synchro : base Firebase Realtime Database du projet `tapis-poker` (`config.js`), état de chaque partie stocké en JSON sous `rooms/<clé>` ; serveur MQTT public en secours si Firebase n’est pas configuré.
@@ -49,6 +50,7 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - Méninges : `rooms/men-CODE`
   - Dans la Confidence : `rooms/conf-CODE`
   - C’est du Pipeau ! : `rooms/pipeau-CODE`
+  - Air Connu ! : `rooms/air-CODE`
   - Au Micro ! : `rooms/karaoke-CODE` (code à 5 caractères, la soirée reste tant que l’organisateur ne la supprime pas)
   - Tac au Bac ! : `rooms/bac-CODE`
   - Gribouille ! : `rooms/grib-CODE` (partie) et `rooms/grib-CODE-c-NOM` (dessin en direct : `done` traits finis, `live` trait en cours)
@@ -68,4 +70,4 @@ Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme 
   - Putt Perché ! : `rooms/putt-CODE` (partie) et `rooms/putt-CODE-c-aim` (visée en direct)
   - Point de Vue : `rooms/pdv-CODE` (chasse) et `rooms/pdv-CODE-c-p-ID` / `rooms/pdv-CODE-c-s-ID` (images : photos à retrouver, photos reprises)
   - Discussion (toutes les apps, `chat.js` à la racine) : la clé de la partie suivie de `-chat`, par ex. `rooms/quiz-CODE-chat`, `rooms/CODE-chat` pour Tapis
-- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/bac.test.js` (Tac au Bac !) `node tests/gribouille.test.js` (Gribouille !) `node tests/dame.test.js` (Dame de Pique) `node tests/president.test.js` (Président) `node tests/ploum.test.js` (Ploum) `node tests/pioche.test.js` (Pioche !) `node tests/equipe.test.js` (Fine Équipe) `node tests/gauche-droite.test.js` (Gauche ou Droite ?) `node tests/blocs.test.js` (Dégringole !) `node tests/serpentins.test.js` (Serpentins !) `node tests/angle-mort.test.js` (Angle Mort) `node tests/petarade.test.js` (Pétarade !) `node tests/caboches.test.js` (Caboches !) `node tests/golf.test.js` (Trou en Folie !) `node tests/putt.test.js` (Putt Perché !) et `node tests/point-de-vue.test.js` (Point de Vue).
+- Tests : `node tests/engine.test.js` (poker), `node tests/mots.test.js` (Faux-Semblant), `node tests/quiz.test.js` (Ça Buzze !) `node tests/meninges.test.js` (Méninges) `node tests/confidence.test.js` (Dans la Confidence) `node tests/pipeau.test.js` (C’est du Pipeau !) `node tests/karaoke.test.js` (Au Micro !) `node tests/air.test.js` (Air Connu !) `node tests/bac.test.js` (Tac au Bac !) `node tests/gribouille.test.js` (Gribouille !) `node tests/dame.test.js` (Dame de Pique) `node tests/president.test.js` (Président) `node tests/ploum.test.js` (Ploum) `node tests/pioche.test.js` (Pioche !) `node tests/equipe.test.js` (Fine Équipe) `node tests/gauche-droite.test.js` (Gauche ou Droite ?) `node tests/blocs.test.js` (Dégringole !) `node tests/serpentins.test.js` (Serpentins !) `node tests/angle-mort.test.js` (Angle Mort) `node tests/petarade.test.js` (Pétarade !) `node tests/caboches.test.js` (Caboches !) `node tests/golf.test.js` (Trou en Folie !) `node tests/putt.test.js` (Putt Perché !) et `node tests/point-de-vue.test.js` (Point de Vue).
