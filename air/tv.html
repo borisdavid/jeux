@@ -75,13 +75,17 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 .tries{display:flex;flex-wrap:wrap;gap:1.2vmin;margin-top:2.4vmin}
 .feed{font-size:3vmin;margin-top:2vmin;min-height:4vmin}
 .start{position:fixed;inset:0;z-index:30;background:rgba(10,6,14,.88);display:grid;place-items:center;text-align:center;cursor:pointer}
+#volbox{position:fixed;right:2vmin;bottom:2vmin;display:flex;align-items:center;gap:1vmin;background:rgba(255,255,255,.08);border-radius:3vmin;padding:.6vmin 1.6vmin;color:var(--mut);font-size:1.8vmin;z-index:10;opacity:.55;transition:opacity .2s}
+#volbox:hover,#volbox:focus-within{opacity:1}
+#volbox #snd{position:static;background:none;padding:0;font-size:2.4vmin}
+#volbox input{width:16vmin;accent-color:var(--y)}
 .start button{font:800 5vmin/1 "Unbounded",sans-serif;background:var(--y);color:#2a1200;border:0;border-radius:3vmin;padding:3vmin 6vmin;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="tv" class="center"><div><div class="brand" style="justify-content:center"><img src="icon.svg" alt="">Air Connu !</div><p class="mut" id="msg">Connexion…</p></div></div>
-<div class="start" id="start"><div><div class="brand" style="justify-content:center;margin-bottom:4vmin"><img src="icon.svg" alt="">Air Connu !</div><button>🔊 Activer le son</button><p class="mut" style="font-size:2.6vmin;margin-top:3vmin">Les navigateurs demandent un clic avant de jouer de la musique.<br>Branchez cet écran sur des enceintes et montez le volume.</p></div></div>
-<button id="snd">🔊 Son activé</button>
+<div class="start" id="start"><div><div class="brand" style="justify-content:center;margin-bottom:4vmin"><img src="icon.svg" alt="">Air Connu !</div><button>🔊 Activer le son</button><p class="mut" style="font-size:2.6vmin;margin-top:3vmin">Les navigateurs demandent un clic avant de jouer de la musique.<br>Volume : le curseur en bas à droite, ou les flèches ↑ ↓ du clavier.</p></div></div>
+<div id="volbox"><button id="snd" aria-label="Couper le son">🔊</button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume de la musique"><span id="volv"></span></div>
 <script src="../config.js"></script>
 <script src="sync.js"></script>
 <script src="../chat.js"></script>
@@ -108,11 +112,22 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
   let ac = null;
   const start = document.getElementById('start'), snd = document.getElementById('snd');
   start.onclick = () => { player.unlock(); try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} start.remove(); beep(660, .12); };
-  snd.onclick = () => { player.el.muted = !player.el.muted; snd.textContent = player.el.muted ? '🔇 Son coupé' : '🔊 Son activé'; };
+  const vol = document.getElementById('vol'), volv = document.getElementById('volv');
+  const showVol = () => { const v = Math.round(player.volume * 100); vol.value = v; volv.textContent = player.el.muted ? 'coupé' : v + ' %'; snd.textContent = player.el.muted || !v ? '🔇' : v < 40 ? '🔉' : '🔊'; };
+  showVol();
+  vol.oninput = () => { player.setVolume(vol.value / 100); showVol(); };
+  snd.onclick = () => { player.el.muted = !player.el.muted; showVol(); };
+  // clavier : ↑ / ↓ pour le volume, M pour couper
+  addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'INPUT' && e.target !== vol) return;
+    if (e.key === 'ArrowUp' || e.key === '+') { player.setVolume(player.volume + .1); showVol(); e.preventDefault(); }
+    else if (e.key === 'ArrowDown' || e.key === '-') { player.setVolume(player.volume - .1); showVol(); e.preventDefault(); }
+    else if (e.key === 'm' || e.key === 'M') { player.el.muted = !player.el.muted; showVol(); }
+  });
   function beep(f, d, type, when) {
     if (!ac || player.el.muted) return;
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
-    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.16 * Math.max(.05, player.volume), t); g.gain.exponentialRampToValueAtTime(.001, t + d);
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
   }
   const jingle = fs => fs.forEach((f, i) => beep(f, .18, 'triangle', i * .12));
