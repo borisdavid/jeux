@@ -25,8 +25,10 @@ Tolérante (`Air.judge`) : accents, majuscules, ponctuation, articles (le/la/les
 
 Réglage « Le son passe par » : **l’écran TV** (par défaut, il faut toucher « Activer le son » sur la TV, exigence des navigateurs) ou **le téléphone de l’hôte**. La lecture est calée sur l’heure du serveur (`t0`, `pos`) : pause au buzz, reprise après la réponse, recalage si l’écart dépasse 0,8 s.
 
+Volume : curseur en bas à droite de l’écran TV (flèches ↑/↓, M pour couper), ou curseur sous l’extrait sur le téléphone de l’hôte quand le son passe par lui. Gardé sur l’appareil. Sur iPhone, seuls les boutons du téléphone agissent (Safari ignore le volume réglé par une page).
+
 ## Technique
 
 - `jeu.js` (objet `Air`, règles pures, testées par `node tests/air.test.js`), `app.js` (téléphone), `tv.html`, `musique.js` (recherche des extraits + lecteur), `sync.js` (copie de celle du quiz, clés `rooms/air-CODE`).
 - Phases d’une chanson : `load` (l’hôte cherche l’extrait ; les autres téléphones prennent le relais après 5 s, la TV après 8 s) → `play` → `reveal` → suivante. L’hôte précharge la chanson suivante.
-- Discussion (`chat.js`), accueil « invitation » et `clavier.js` (Espace pour buzzer, Entrée pour valider) branchés comme dans les autres jeux.
+- Discussion (`chat.js`), accueil « invitation » et `clavier.js` (Espace pour buzzer, puis on tape directement : le curseur se place tout seul dans le champ de réponse, Entrée pour valider) branchés comme dans les autres jeux.

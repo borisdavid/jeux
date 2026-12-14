@@ -158,6 +158,9 @@
     else $app.innerHTML = topbar() + `<div class="wrap">${S.game ? gameView() : lobby()}</div>`;
     if (ui.sheet) $app.insertAdjacentHTML('beforeend', `<div class="sheet-bg" data-a="close"><div class="sheet" data-stop>${sheet()}</div></div>`);
     if (active) { const el = document.getElementById(active); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
+    // champ de réponse qui apparaît (buzz, début d'extrait) : on y met le curseur, pour taper directement au clavier
+    const rp = document.getElementById('rp');
+    if (rp && !ui.sheet && (!active || active === 'rp') && document.activeElement !== rp) { try { rp.focus({ preventScroll: true }); } catch (e) {} }
     const q = document.getElementById('qrimg'); if (q) drawQR(q);
   }
 
@@ -256,8 +259,16 @@
     else if (g.phase === 'play') h += playView(g);
     else h += revealView(g);
     if (soundHere() && !player.ok) h += `<button class="btn-main" data-a="unlock" style="margin-top:12px">🔊 Toucher pour activer le son ici</button>`;
+    if (soundHere()) h += volume();
     if (soundHere() && player.error) h += `<p class="small" style="color:var(--ko);text-align:center">Cet extrait ne veut pas se lire. Passe à la chanson suivante (menu ⋯).</p>`;
     return h;
+  }
+
+  // réglage du volume (seulement sur l'appareil qui joue la musique)
+  function volume() {
+    const v = Math.round(player.volume * 100);
+    return `<div class="vol"><button class="ico" data-a="vol" data-v="-10" aria-label="Moins fort">🔉</button><input id="vol" type="range" min="0" max="100" step="5" value="${v}" aria-label="Volume de la musique"><button class="ico" data-a="vol" data-v="10" aria-label="Plus fort">🔊</button><span class="mut small" id="volv">${v} %</span></div>
+      <p class="mut small tch" style="margin:2px 0 0;text-align:center">Sur iPhone, utilise les boutons de volume du téléphone.</p>`;
   }
 
   function slots(g, mine) {
@@ -376,19 +387,24 @@
   function confirmThen(title, text, fn, ok) { ui.sheet = { k: 'confirm', title, text, ok }; ui.confirmFn = fn; render(); }
 
   /* ---------- Actions ---------- */
-  $app.addEventListener('input', e => { if (e.target.id === 'rp') ui.rp = e.target.value; if (e.target.id === 'pq') ui.pq = e.target.value; });
+  $app.addEventListener('input', e => {
+    if (e.target.id === 'rp') ui.rp = e.target.value; if (e.target.id === 'pq') ui.pq = e.target.value;
+    if (e.target.id === 'vol') { player.setVolume(e.target.value / 100); const t = document.getElementById('volv'); if (t) t.textContent = e.target.value + ' %'; }
+  });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', rp: 'rp', rn: 'rename', pq: 'plsearch' }[e.target.id];
     if (m) { e.preventDefault(); act(m, e.target); }
   });
-  // au clavier : Espace ou Entrée pour buzzer
+  // au clavier : Espace ou Entrée pour buzzer ; une lettre tapée hors du champ y va quand même
   document.addEventListener('keydown', e => {
-    if (e.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || document.querySelector('.sheet-bg')) return;
-    if (e.key !== ' ' && e.key !== 'Enter') return;
-    const el = $app.querySelector('[data-a="buzz"]');
-    if (!el) return;
-    e.preventDefault(); act('buzz', el);
+    if (e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector('.sheet-bg')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const bz = $app.querySelector('[data-a="buzz"]');
+    if (bz && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); act('buzz', bz); return; }
+    if (e.target.tagName === 'BUTTON') return;
+    const rp = document.getElementById('rp');
+    if (rp && e.key.length === 1) rp.focus();
   });
   $app.addEventListener('pointerdown', e => {
     if (soundHere() || (isHost() && S && S.settings && S.settings.son === 'hote')) player.unlock();
@@ -440,6 +456,7 @@
       case 'cat': { const v = el.dataset.v; commit(s => { const c = ((s.settings && s.settings.cats) || []).slice(); if (!v) return A.setSettings(s, { cats: null }); const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); A.setSettings(s, { cats: c }); }); break; }
       case 'start': if (S.settings && S.settings.son === 'hote' && isHost()) player.unlock(); commit((s, n) => A.start(s, C, n)); break;
       case 'unlock': player.unlock(); render(); break;
+      case 'vol': player.setVolume(player.volume + (+el.dataset.v) / 100); render(); break;
       case 'buzz': {
         const g = S && S.game;
         if (!g || g.phase !== 'play' || g.buzz || ui.busy) return;
@@ -474,5 +491,5 @@
     else render();
   } else if (last) enterRoom(last, null);
   else render();
-  window.__air = { get state() { return S; }, myId };
+  window.__air = { get state() { return S; }, myId, player };
 }

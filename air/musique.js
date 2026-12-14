@@ -93,8 +93,14 @@
   function Player() {
     const a = new Audio(); a.preload = 'auto';
     let url = null, unlocked = false, err = false;
+    const VK = 'airconnu.volume';
+    let vol = 0.8; try { const v = parseFloat(localStorage.getItem(VK)); if (v >= 0 && v <= 1) vol = v; } catch (e) {}
+    a.volume = vol;
     const self = {
       el: a,
+      get volume() { return vol; },
+      // volume de 0 à 1, gardé sur cet appareil (sur iPhone, seuls les boutons du téléphone changent le volume)
+      setVolume(v) { vol = Math.max(0, Math.min(1, +v || 0)); a.volume = vol; a.muted = false; try { localStorage.setItem(VK, String(vol)); } catch (e) {} },
       get error() { return err; },
       get ok() { return unlocked; },
       // à appeler pendant un clic (exigence des navigateurs pour le son)
