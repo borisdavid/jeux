@@ -10,6 +10,10 @@ Un extrait musical (10, 20 ou 30 s) passe sur la télé. Chacun a son téléphon
 - **Tout le monde écrit** : pas de buzzer, chacun tape autant d’essais qu’il veut pendant l’extrait (10 max). Pour le titre comme pour l’artiste : 3 pts au 1er qui trouve, 2 pts au 2e, 1 pt aux suivants. La chanson s’arrête quand tout le monde a tout trouvé.
 - Après chaque chanson : pochette, titre, artiste, année, qui a trouvé quoi, classement. Enchaînement automatique (9 s) ou par l’hôte.
 
+## Répondre à la voix
+
+Si le navigateur a la reconnaissance vocale (Chrome, Android, Safari iPhone récent), un bouton 🎤 est à côté du champ de réponse : on parle, le texte reconnu (en français) s’affiche et s’envoie tout seul, puis passe par la même correction. Réglage perso dans le salon, « Ma réponse : ⌨️ Je l’écris / 🎤 Je la dis » (gardé sur le téléphone) : avec « Je la dis », en mode buzzer le micro s’ouvre dès qu’on buzze ; en mode « tout le monde écrit », on touche 🎤 à chaque essai.
+
 ## Correction
 
 Tolérante (`Air.judge`) : accents, majuscules, ponctuation, articles (le/la/les/the…), petites fautes (1 à 3 lettres selon la longueur). La réponse peut contenir le titre et l’artiste dans n’importe quel ordre (« hey jude des beatles »). Pour un artiste : nom complet, chaque membre d’un duo (« Bruno Mars »), ou le nom de famille d’un nom en deux mots (« Hallyday »). Variantes acceptées dans `chansons.js` après `~` (« Libérée, délivrée~Let It Go »). L’hôte peut corriger chaque réponse (boutons Titre ✓/✗, Artiste ✓/✗) pendant l’écran de réponse ; les points sont recalculés.

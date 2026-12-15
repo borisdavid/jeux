@@ -99,6 +99,7 @@
     if (!ga || ga.i !== gb.i || ga.n !== gb.n) { ui.rp = ''; }
     if (ga && ga.phase === 'play' && gb.phase === 'reveal' && ga.i === gb.i) { const g = gb.gain[myId]; vib(g > 0 ? [60, 40, 60] : 40); }
     if (gb.buzz && (!ga || !ga.buzz) && gb.buzz.id === myId) { vib(120); ui.rp = ''; }
+    if (voice.on && (gb.phase !== 'play' || (gb.mode === 'buzzer' && (!gb.buzz || gb.buzz.id !== myId) && ga && ga.buzz && ga.buzz.id === myId))) stopListen();
   }
 
   /* ---------- Lecture du son (téléphone de l'hôte si choisi) ---------- */
@@ -162,7 +163,7 @@
     if (active) { const el = document.getElementById(active); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
     // champ de réponse qui apparaît (buzz, début d'extrait) : on y met le curseur, pour taper directement au clavier
     const rp = document.getElementById('rp');
-    if (rp && !ui.sheet && (!active || active === 'rp') && document.activeElement !== rp) { try { rp.focus({ preventScroll: true }); } catch (e) {} }
+    if (rp && !ui.sheet && !voice.on && (!active || active === 'rp') && document.activeElement !== rp) { try { rp.focus({ preventScroll: true }); } catch (e) {} }
     const q = document.getElementById('qrimg'); if (q) drawQR(q);
   }
 
@@ -243,6 +244,8 @@
         <div class="row"><button class="btn-soft" data-a="share">Partager le lien</button><button class="btn-soft" data-a="tv">Écran TV</button></div></div>
       <h2>Joueurs (${n})</h2>${scoreList({ score: ended, kick: true })}
       ${settingsBlock()}
+      ${SR ? `<div class="panel"><div class="kicker">Ma réponse (réglage perso)</div><div class="chips"><button class="chip ${voice.pref ? '' : 'on'}" data-a="voicepref" data-v="0">⌨️ Je l’écris</button><button class="chip ${voice.pref ? 'on' : ''}" data-a="voicepref" data-v="1">🎤 Je la dis</button></div>
+        <p class="mut small" style="margin:8px 0 0">${voice.pref ? 'En mode buzzer, le micro s’ouvre dès que tu buzzes : dis le titre et/ou l’artiste. En mode « tout le monde écrit », touche 🎤 pour parler.' : 'Le bouton 🎤 reste disponible à côté du champ de réponse.'}</p></div>` : ''}
       <button class="btn-main" data-a="start">${ended ? 'Lancer une nouvelle partie' : 'Lancer le blind test'}</button>
       <p class="mut small" style="text-align:center">${st.son === 'tv' ? 'Ouvre l’écran TV sur une télé ou un ordinateur relié à des enceintes, et touche « Activer le son ».' : st.son === 'tous' ? 'La musique sort de chaque téléphone (et de l’écran TV s’il est ouvert), en même temps. Pratique à distance ou avec des écouteurs. Chacun règle son volume.' : 'La musique sort du téléphone de ' + nm(S.hostId) + ' : monte le volume (ou branche une enceinte).'}</p>`;
   }
@@ -288,9 +291,34 @@
   }
 
   function answerBox(ph) {
-    return `<input id="rp" autocomplete="off" autocorrect="off" autocapitalize="sentences" maxlength="80" placeholder="${ph}" value="${esc(ui.rp)}">
+    const mic = SR ? `<button class="mic ${voice.on ? 'on' : ''}" data-a="mic" aria-label="${voice.on ? 'Arrêter le micro' : 'Répondre à la voix'}">🎤</button>` : '';
+    return `<div class="row"><input id="rp" autocomplete="off" autocorrect="off" autocapitalize="sentences" maxlength="80" placeholder="${voice.on ? 'Parle, je t’écoute…' : ph}" value="${esc(ui.rp)}">${mic}</div>
+      ${voice.on ? '<p class="small" style="margin:6px 0 0;color:var(--y);text-align:center">🎤 Dis le titre et/ou l’artiste : ça s’envoie tout seul.</p>' : ''}
       <div style="margin-top:10px"><button class="btn-main" data-a="rp">Valider</button></div>`;
   }
+
+  /* ---------- Réponse à la voix (reconnaissance vocale du navigateur) ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const voice = { on: false, rec: null, pref: !!SR && store.get('voice', false) };
+  function listen() {
+    if (!SR || voice.on) return;
+    let rec;
+    try { rec = new SR(); } catch (e) { toast('Micro indisponible sur ce navigateur.'); return; }
+    rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let sent = false;
+    rec.onresult = e => {
+      let txt = '', fin = false;
+      for (let i = 0; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
+      ui.rp = txt.trim().slice(0, 80);
+      const el = document.getElementById('rp'); if (el) el.value = ui.rp;
+      if (fin && ui.rp && !sent) { sent = true; try { rec.stop(); } catch (er) {} act('rp'); }
+    };
+    rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Autorise le micro pour répondre à la voix.'); else if (e.error === 'no-speech') toast('Je n’ai rien entendu.'); };
+    rec.onend = () => { voice.on = false; voice.rec = null; render(); };
+    try { rec.start(); voice.on = true; voice.rec = rec; vib(30); } catch (e) { voice.on = false; }
+    render();
+  }
+  function stopListen() { if (voice.rec) { try { voice.rec.abort(); } catch (e) {} } voice.on = false; voice.rec = null; }
 
   function playView(g) {
     const t = now();
@@ -462,10 +490,13 @@
       case 'vol': player.setVolume(player.volume + (+el.dataset.v) / 100); render(); break;
       case 'buzz': {
         const g = S && S.game;
-        if (!g || g.phase !== 'play' || g.buzz || ui.busy) return;
-        ui.busy = true; commit((s, n) => A.buzz(s, myId, n)).then(() => { ui.busy = false; });
+        if (!g || g.phase !== 'play' || g.buzz || ui.busy || g.out.includes(myId)) return;
+        if (voice.pref) listen(); // le micro doit démarrer pendant le geste (exigence des navigateurs)
+        ui.busy = true; commit((s, n) => A.buzz(s, myId, n)).then(ok => { ui.busy = false; if (!ok) stopListen(); });
         break;
       }
+      case 'mic': if (voice.on) stopListen(); else listen(); render(); break;
+      case 'voicepref': voice.pref = el.dataset.v === '1'; store.set('voice', voice.pref); render(); break;
       case 'rp': {
         const t = ui.rp.trim(); const g = S.game;
         if (!t && g.mode !== 'buzzer') return toast('Écris une réponse.');
