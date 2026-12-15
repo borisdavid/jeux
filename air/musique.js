@@ -118,7 +118,7 @@
         const want = pos / 1000;
         if (!playing) { if (!a.paused) a.pause(); if (g.phase === 'play' && now < g.t0 && Math.abs(a.currentTime - want) > .3) { try { a.currentTime = want; } catch (e) {} } return; }
         if (a.ended) return;
-        if (g.phase === 'play' && Math.abs(a.currentTime - want) > .8 && (!a.duration || want < a.duration)) { try { a.currentTime = want; } catch (e) {} }
+        if (g.phase === 'play' && Math.abs(a.currentTime - want) > (g.son === 'tous' ? .35 : .8) && (!a.duration || want < a.duration)) { try { a.currentTime = want; } catch (e) {} }
         if (a.paused) { const p = a.play(); if (p) p.catch(() => {}); }
       }
     };
