@@ -102,4 +102,5 @@ assert.deepStrictEqual(J('Si', 'Zaz', 'sia'), { t: false, a: false });
   A.setSettings(s, { n: 10 }); A.start(s, C, 0, rnd);
   assert.ok(s.game.list.every(x => x.dz >= 100)); assert.strictEqual(s.game.list.length, 16);
 }
+{ const s = mk(1); A.setSettings(s, { son: 'tous' }); assert.strictEqual(s.settings.son, 'tous'); A.start(s, C, 0, rnd); assert.strictEqual(s.game.son, 'tous'); A.setSettings(s, { son: 'radio' }); assert.strictEqual(s.settings.son, 'tous'); }
 console.log('air : tous les tests passent');

@@ -23,7 +23,7 @@ Tolérante (`Air.judge`) : accents, majuscules, ponctuation, articles (le/la/les
 
 ## Le son
 
-Réglage « Le son passe par » : **l’écran TV** (par défaut, il faut toucher « Activer le son » sur la TV, exigence des navigateurs) ou **le téléphone de l’hôte**. La lecture est calée sur l’heure du serveur (`t0`, `pos`) : pause au buzz, reprise après la réponse, recalage si l’écart dépasse 0,8 s.
+Réglage « Le son passe par » : **l’écran TV** (par défaut, il faut toucher « Activer le son » sur la TV, exigence des navigateurs) ou **le téléphone de l’hôte**, ou **tous les téléphones** (chaque téléphone et l’écran TV s’il est ouvert jouent l’extrait en même temps, recalage à 0,35 s ; chacun touche une fois « Activer le son ici », règle son volume ou coupe le son chez lui). La lecture est calée sur l’heure du serveur (`t0`, `pos`) : pause au buzz, reprise après la réponse, recalage si l’écart dépasse 0,8 s.
 
 Volume : curseur en bas à droite de l’écran TV (flèches ↑/↓, M pour couper), ou curseur sous l’extrait sur le téléphone de l’hôte quand le son passe par lui. Gardé sur l’appareil. Sur iPhone, seuls les boutons du téléphone agissent (Safari ignore le volume réglé par une page).
 

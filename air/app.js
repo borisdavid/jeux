@@ -102,7 +102,9 @@
   }
 
   /* ---------- Lecture du son (téléphone de l'hôte si choisi) ---------- */
-  const soundHere = () => S && S.game && S.game.son === 'hote' && isHost();
+  // le son sort de ce téléphone : l'hôte (« téléphone de l'hôte ») ou tout le monde (« tous les téléphones »)
+  const soundHere = () => S && S.game && ((S.game.son === 'hote' && isHost()) || S.game.son === 'tous');
+  const willSound = () => S && S.settings && ((S.settings.son === 'hote' && isHost()) || S.settings.son === 'tous');
 
   /* ---------- Recherche des extraits : l'hôte d'abord, les autres prennent le relais ---------- */
   const looking = {};
@@ -227,7 +229,7 @@
       <p class="mut small" style="margin:8px 0 0">${A.MODES[st.mode].desc}</p>
       <label>Nombre de chansons</label><div class="chips">${[10, 15, 20, 30].map(n => chip('n', n, st.n, n)).join('')}</div>
       <label>Durée de l’extrait</label><div class="chips">${[10, 20, 30].map(n => chip('dur', n, st.dur, n + ' s')).join('')}</div>
-      <label>Le son passe par</label><div class="chips">${chip('son', 'tv', st.son, '📺 L’écran TV')}${chip('son', 'hote', st.son, '📱 Le téléphone de ' + nm(S.hostId))}</div>
+      <label>Le son passe par</label><div class="chips">${chip('son', 'tv', st.son, '📺 L’écran TV')}${chip('son', 'hote', st.son, '📱 Le téléphone de ' + nm(S.hostId))}${chip('son', 'tous', st.son, '🎧 Tous les téléphones')}</div>
       <label>Enchaînement</label><div class="chips">${chip('auto', 1, st.auto ? 1 : 0, 'Automatique')}${chip('auto', 0, st.auto ? 1 : 0, 'L’hôte passe à la suite')}</div></div>
       ${src}`;
   }
@@ -242,7 +244,7 @@
       <h2>Joueurs (${n})</h2>${scoreList({ score: ended, kick: true })}
       ${settingsBlock()}
       <button class="btn-main" data-a="start">${ended ? 'Lancer une nouvelle partie' : 'Lancer le blind test'}</button>
-      <p class="mut small" style="text-align:center">${st.son === 'tv' ? 'Ouvre l’écran TV sur une télé ou un ordinateur relié à des enceintes, et touche « Activer le son ».' : 'La musique sort du téléphone de ' + nm(S.hostId) + ' : monte le volume (ou branche une enceinte).'}</p>`;
+      <p class="mut small" style="text-align:center">${st.son === 'tv' ? 'Ouvre l’écran TV sur une télé ou un ordinateur relié à des enceintes, et touche « Activer le son ».' : st.son === 'tous' ? 'La musique sort de chaque téléphone (et de l’écran TV s’il est ouvert), en même temps. Pratique à distance ou avec des écouteurs. Chacun règle son volume.' : 'La musique sort du téléphone de ' + nm(S.hostId) + ' : monte le volume (ou branche une enceinte).'}</p>`;
   }
 
   const timer = (until, span) => `<div class="bar"><i data-until="${until}" data-span="${span}" style="width:${Math.max(0, 100 * (until - now()) / span)}%"></i></div>`;
@@ -267,7 +269,7 @@
   // réglage du volume (seulement sur l'appareil qui joue la musique)
   function volume() {
     const v = Math.round(player.volume * 100);
-    return `<div class="vol"><button class="ico" data-a="vol" data-v="-10" aria-label="Moins fort">🔉</button><input id="vol" type="range" min="0" max="100" step="5" value="${v}" aria-label="Volume de la musique"><button class="ico" data-a="vol" data-v="10" aria-label="Plus fort">🔊</button><span class="mut small" id="volv">${v} %</span></div>
+    return `<div class="vol"><button class="ico" data-a="mute" aria-label="${player.el.muted ? 'Remettre' : 'Couper'} le son ici">${player.el.muted ? '🔇' : '🔉'}</button><input id="vol" type="range" min="0" max="100" step="5" value="${v}" aria-label="Volume de la musique"><button class="ico" data-a="vol" data-v="10" aria-label="Plus fort">🔊</button><span class="mut small" id="volv">${player.el.muted ? 'coupé' : v + ' %'}</span></div>
       <p class="mut small tch" style="margin:2px 0 0;text-align:center">Sur iPhone, utilise les boutons de volume du téléphone.</p>`;
   }
 
@@ -407,7 +409,7 @@
     if (rp && e.key.length === 1) rp.focus();
   });
   $app.addEventListener('pointerdown', e => {
-    if (soundHere() || (isHost() && S && S.settings && S.settings.son === 'hote')) player.unlock();
+    if (soundHere() || willSound()) player.unlock();
     const el = e.target.closest('[data-a="buzz"]');
     if (!el) return;
     e.preventDefault(); act('buzz', el);
@@ -454,8 +456,9 @@
         break;
       }
       case 'cat': { const v = el.dataset.v; commit(s => { const c = ((s.settings && s.settings.cats) || []).slice(); if (!v) return A.setSettings(s, { cats: null }); const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); A.setSettings(s, { cats: c }); }); break; }
-      case 'start': if (S.settings && S.settings.son === 'hote' && isHost()) player.unlock(); commit((s, n) => A.start(s, C, n)); break;
+      case 'start': if (willSound()) player.unlock(); commit((s, n) => A.start(s, C, n)); break;
       case 'unlock': player.unlock(); render(); break;
+      case 'mute': player.el.muted = !player.el.muted; render(); break;
       case 'vol': player.setVolume(player.volume + (+el.dataset.v) / 100); render(); break;
       case 'buzz': {
         const g = S && S.game;

@@ -46,7 +46,7 @@
       if (k === 'n' && [10, 15, 20, 30].includes(+v)) st.n = +v;
       if (k === 'dur' && [10, 20, 30].includes(+v)) st.dur = +v;
       if (k === 'auto') st.auto = !!v;
-      if (k === 'son' && ['tv', 'hote'].includes(v)) st.son = v;
+      if (k === 'son' && ['tv', 'hote', 'tous'].includes(v)) st.son = v; // tous = chaque téléphone (et la TV) joue la musique
       if (k === 'src' && ['base', 'pl'].includes(v)) st.src = v;
       if (k === 'cats') st.cats = Array.isArray(v) && v.length ? v.slice(0, 20) : null;
     }
