@@ -20,7 +20,7 @@ Tolérante (`Air.judge`) : accents, majuscules, ponctuation, articles (le/la/les
 
 ## Les chansons
 
-- `chansons.js` : ~470 tubes en 12 catégories (chanson française culte, années 80 FR, 90-2000 FR, hits FR récents, rap FR, tubes 60-70 / 80 / 90 / 2000 / 2010-2020, dessins animés et films, tubes de l’été). Une ligne = `Titre|Artiste|Année`. Id = `clé.rang` : n’ajouter qu’en fin de liste.
+- `chansons.js` : ~2 000 tubes en 12 catégories (130 à 230 par catégorie) (chanson française culte, années 80 FR, 90-2000 FR, hits FR récents, rap FR, tubes 60-70 / 80 / 90 / 2000 / 2010-2020, dessins animés et films, tubes de l’été). Une ligne = `Titre|Artiste|Année`. Id = `clé.rang` : n’ajouter qu’en fin de liste.
 - Ou **une playlist Deezer publique** : recherche par mots-clés (ou lien `deezer.com/.../playlist/123`) dans le salon ; jusqu’à 300 morceaux copiés dans les réglages de la partie.
 - Les extraits ne sont pas hébergés : `musique.js` les cherche au moment de jouer sur l’API publique Deezer (JSONP, sans clé, extraits de 30 s), sinon sur iTunes Search. Il faut internet. Une chanson introuvable est remplacée par une des 6 chansons de réserve.
 - Pas deux fois la même chanson dans une salle tant qu’il en reste (`used`).

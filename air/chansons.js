@@ -45,7 +45,114 @@ Pour un flirt|Michel Delpech~Delpech|1971
 Les Démons de minuit|Images|1986
 Vertige de l'amour|Alain Bashung~Bashung|1981
 Il est cinq heures, Paris s'éveille~Paris s'éveille|Jacques Dutronc~Dutronc|1968
-L'Aigle noir|Barbara|1970` },
+L'Aigle noir|Barbara|1970
+Mon amant de Saint-Jean|Lucienne Delyle~Patrick Bruel|1942
+Padam padam|Édith Piaf~Piaf|1951
+Milord|Édith Piaf~Piaf|1959
+Hymne à l'amour|Édith Piaf~Piaf|1950
+Les Feuilles mortes|Yves Montand~Montand|1946
+La Mer|Charles Trenet~Trenet|1946
+Y'a d'la joie|Charles Trenet~Trenet|1938
+Douce France|Charles Trenet~Trenet|1947
+Emmenez-moi|Charles Aznavour~Aznavour|1967
+Hier encore|Charles Aznavour~Aznavour|1964
+For me formidable|Charles Aznavour~Aznavour|1963
+Le Plat Pays|Jacques Brel~Brel|1962
+Amsterdam|Jacques Brel~Brel|1964
+Bambino|Dalida|1956
+Gigi l'amoroso|Dalida|1974
+Salma ya salama|Dalida|1977
+Le Jardin extraordinaire|Charles Trenet~Trenet|1957
+Le Temps des fleurs|Dalida|1968
+Siffler sur la colline|Joe Dassin|1968
+Le Petit Pain au chocolat|Joe Dassin|1969
+L'Amérique|Joe Dassin|1970
+À toi|Joe Dassin|1976
+Le Téléphone pleure|Claude François|1974
+Cette année-là|Claude François|1976
+Belles ! Belles ! Belles !|Claude François|1962
+Le Lundi au soleil|Claude François|1972
+Retiens la nuit|Johnny Hallyday~Johnny|1961
+Noir c'est noir|Johnny Hallyday~Johnny|1966
+Gabrielle|Johnny Hallyday~Johnny|1976
+Quelque chose de Tennessee|Johnny Hallyday~Johnny|1985
+Da Dou Ron Ron|Johnny Hallyday~Johnny|1963
+La Plus Belle pour aller danser|Sylvie Vartan~Vartan|1964
+Comme un garçon|Sylvie Vartan~Vartan|1967
+Poupée de cire, poupée de son|France Gall|1965
+Sacré Charlemagne|France Gall|1964
+Les Sucettes|France Gall|1966
+Initials B.B.|Serge Gainsbourg~Gainsbourg|1968
+Couleur café|Serge Gainsbourg~Gainsbourg|1964
+Le Métèque|Georges Moustaki~Moustaki|1969
+Le Chasseur|Michel Delpech~Delpech|1974
+Elle est d'ailleurs|Pierre Bachelet~Bachelet|1980
+Les Corons|Pierre Bachelet~Bachelet|1982
+Capitaine abandonné|Gold|1985
+On ira tous au paradis|Michel Polnareff~Polnareff|1972
+Lettre à France|Michel Polnareff~Polnareff|1977
+Je suis malade|Serge Lama~Lama|1973
+La Montagne|Jean Ferrat~Ferrat|1964
+Aimer à perdre la raison|Jean Ferrat~Ferrat|1971
+Que serais-je sans toi|Jean Ferrat~Ferrat|1964
+Le Déserteur|Boris Vian~Vian|1954
+Les Comédiens|Charles Aznavour~Aznavour|1962
+Mes emmerdes|Charles Aznavour~Aznavour|1976
+Je m'voyais déjà|Charles Aznavour~Aznavour|1960
+Il faut savoir|Charles Aznavour~Aznavour|1961
+Quand on n'a que l'amour|Jacques Brel~Brel|1956
+La Valse à mille temps|Jacques Brel~Brel|1959
+Ces gens-là|Jacques Brel~Brel|1966
+Mathilde|Jacques Brel~Brel|1964
+L'Auvergnat~Chanson pour l'Auvergnat|Georges Brassens~Brassens|1955
+Le Gorille|Georges Brassens~Brassens|1952
+Les Passantes|Georges Brassens~Brassens|1972
+Supplique pour être enterré à la plage de Sète|Georges Brassens~Brassens|1966
+Je suis venu te dire que je m'en vais|Serge Gainsbourg~Gainsbourg|1973
+Bonnie and Clyde|Serge Gainsbourg~Brigitte Bardot|1968
+Harley Davidson|Brigitte Bardot~Bardot|1967
+Le Temps de l'amour|Françoise Hardy~Hardy|1962
+Comment te dire adieu|Françoise Hardy~Hardy|1968
+Mon amie la rose|Françoise Hardy~Hardy|1964
+Les Cactus|Jacques Dutronc~Dutronc|1967
+Et moi, et moi, et moi|Jacques Dutronc~Dutronc|1966
+J'aime les filles|Jacques Dutronc~Dutronc|1967
+Dis, quand reviendras-tu ?~Dis quand reviendras-tu|Barbara|1964
+Mourir sur scène|Dalida|1983
+Ciao ciao bambina|Dalida|1959
+Darla dirladada|Dalida|1970
+Les Cornichons|Nino Ferrer|1966
+Il est mort le soleil|Nino Ferrer|1968
+Les Bals populaires|Michel Sardou~Sardou|1970
+J'habite en France|Michel Sardou~Sardou|1970
+Je vole|Michel Sardou~Sardou|1978
+La Java de Broadway|Michel Sardou~Sardou|1977
+Message personnel|Françoise Hardy~Hardy|1973
+Pas de boogie woogie|Eddy Mitchell~Mitchell|1976
+La Dernière Séance|Eddy Mitchell~Mitchell|1977
+Couleur menthe à l'eau|Eddy Mitchell~Mitchell|1980
+Sur la route de Memphis|Eddy Mitchell~Mitchell|1976
+Je l'aime à mourir|Francis Cabrel~Cabrel|1979
+Petite Marie|Francis Cabrel~Cabrel|1977
+Les Murs de poussière|Francis Cabrel~Cabrel|1977
+La Ballade des gens heureux|Gérard Lenorman~Lenorman|1975
+Si j'étais président|Gérard Lenorman~Lenorman|1980
+Michèle|Gérard Lenorman~Lenorman|1976
+Les Moulins de mon cœur|Michel Legrand~Legrand|1968
+Nathalie|Gilbert Bécaud~Bécaud|1964
+Et maintenant|Gilbert Bécaud~Bécaud|1961
+L'important c'est la rose|Gilbert Bécaud~Bécaud|1967
+Je reviens te chercher|Gilbert Bécaud~Bécaud|1967
+Allô maman bobo|Alain Souchon~Souchon|1977
+J'ai dix ans|Alain Souchon~Souchon|1974
+Laisse béton|Renaud|1977
+Morgane de toi|Renaud|1983
+Marche à l'ombre|Renaud|1980
+Hexagone|Renaud|1975
+Chanson sur ma drôle de vie|Véronique Sanson~Sanson|1973
+Sous le ciel de Paris|Édith Piaf~Piaf|1954
+L'Accordéoniste|Édith Piaf~Piaf|1940
+` },
     { k: 'fr8', nom: 'Années 80 en français', e: '📼', l: `
 Ella, elle l'a|France Gall|1987
 Résiste|France Gall|1981
@@ -85,7 +192,110 @@ Le Bal masqué|La Compagnie créole~Compagnie créole|1984
 Né quelque part|Maxime Le Forestier~Le Forestier|1988
 Le Jerk|Thierry Hazard~Hazard|1990
 Macumba|Jean-Pierre Mader~Mader|1985
-Africa|Rose Laurens|1982` },
+Africa|Rose Laurens|1982
+Partenaire particulier|Partenaire Particulier|1985
+Boys Boys Boys|Sabrina|1987
+C'est bon pour le moral|La Compagnie créole~Compagnie créole|1983
+Ça plane pour moi|Plastic Bertrand|1977
+Embrasse-moi idiot|Forbans~Les Forbans|1982
+Chacun fait (c'qui lui plaît)~Chacun fait ce qui lui plaît|Chagrin d'amour|1981
+Banana split|Lio|1979
+Amoureux solitaires|Lio|1980
+Ève lève-toi|Julie Pietri~Pietri|1986
+Mise au point|Jakie Quartz|1983
+Pas toi|Jean-Jacques Goldman~Goldman|1985
+Il suffira d'un signe|Jean-Jacques Goldman~Goldman|1981
+Envole-moi|Jean-Jacques Goldman~Goldman|1984
+Puisque tu pars|Jean-Jacques Goldman~Goldman|1987
+Comme toi|Jean-Jacques Goldman~Goldman|1982
+Tous les cris les S.O.S.~SOS|Daniel Balavoine~Balavoine|1985
+Le Coup de folie|Thierry Pastor|1982
+Les Nuits sans Kim Wilde~Kim Wilde|Laurent Voulzy~Voulzy|1985
+Rockollection|Laurent Voulzy~Voulzy|1977
+Femme des années 80|Michel Sardou~Sardou|1981
+Être une femme|Michel Sardou~Sardou|1981
+La Maladie d'amour|Michel Sardou~Sardou|1973
+Lucie|Daniel Balavoine~Balavoine|1985
+Encore et encore|Francis Cabrel~Cabrel|1985
+C'est écrit|Francis Cabrel~Cabrel|1989
+Nuit magique|Catherine Lara|1986
+Cœur de loup|Philippe Lafontaine~Lafontaine|1989
+Tout pour la musique|France Gall|1981
+Viens je t'emmène|France Gall|1978
+Douce|Marc Lavoine~Lavoine|1987
+Johnny, Johnny|Jeanne Mas|1985
+Sans contrefaçon|Mylène Farmer~Mylène|1987
+Ainsi soit je...~Ainsi soit je|Mylène Farmer~Mylène|1988
+Tristana|Mylène Farmer~Mylène|1987
+J'ai encore rêvé d'elle|Il était une fois|1975
+Trois nuits par semaine|Indochine|1985
+Ça (c'est vraiment toi)~C'est vraiment toi|Téléphone|1982
+New York avec toi|Téléphone|1984
+Femmes... je vous aime~Femmes je vous aime|Julien Clerc|1982
+Mélissa|Julien Clerc|1984
+Lili voulait aller danser|Julien Clerc|1987
+Plus grandir|Mylène Farmer~Mylène|1985
+Maman a tort|Mylène Farmer~Mylène|1984
+L'Amour à la plage|Niagara|1986
+Pendant que les champs brûlent|Niagara|1990
+Je dois m'en aller|Niagara|1987
+Les Bêtises|Sabine Paturel|1986
+Une autre histoire|Gérard Blanc|1987
+Belle-Île-en-Mer|Laurent Voulzy|1985
+Ces idées-là|Jean-Jacques Goldman~Goldman|1983
+Au bout de mes rêves|Jean-Jacques Goldman~Goldman|1982
+Je marche seul|Jean-Jacques Goldman~Goldman|1985
+Il changeait la vie|Jean-Jacques Goldman~Goldman|1987
+Elle a fait un bébé toute seule|Jean-Jacques Goldman~Goldman|1987
+Vivre ou survivre|Daniel Balavoine~Balavoine|1985
+Dieu que c'est beau|Daniel Balavoine~Balavoine|1985
+Ça c'est vraiment toi|Téléphone|1982
+La Bombe humaine|Téléphone|1979
+Hygiaphone|Téléphone|1977
+Ma gueule|Johnny Hallyday~Johnny|1979
+Tout l'amour que j'ai pour toi|Johnny Hallyday~Johnny|1977
+Mon fils|Johnny Hallyday~Johnny|1983
+Le Rital|Claude Barzotti~Barzotti|1983
+Madame|Claude Barzotti~Barzotti|1981
+Les Uns contre les autres|Fabienne Thibeault|1978
+SOS d'un terrien en détresse|Daniel Balavoine~Balavoine|1978
+Le Monde est stone|Fabienne Thibeault~Starmania|1978
+Quand on arrive en ville|Daniel Balavoine~Starmania|1978
+Musique|France Gall|1977
+Si maman si|France Gall|1977
+Débranche|France Gall|1984
+Diego libre dans sa tête|Johnny Hallyday~France Gall|1981
+Les Princes des villes|Michel Berger~Berger|1981
+Seras-tu là ?|Michel Berger~Berger|1975
+Quelques mots d'amour|Michel Berger~Berger|1980
+La Groupie du pianiste|Michel Berger~Berger|1980
+Paris Latino|Bandolero|1983
+Gaby oh Gaby|Alain Bashung~Bashung|1980
+Osez Joséphine|Alain Bashung~Bashung|1991
+Mes yeux dans tes yeux|Jean-Luc Lahaye~Lahaye|1983
+Femme que j'aime|Jean-Luc Lahaye~Lahaye|1982
+Papa chanteur|Jean-Luc Lahaye~Lahaye|1985
+Besoin de rien, envie de toi~Besoin de rien envie de toi|Peter et Sloane|1984
+Si la vie est cadeau|Corinne Hermès|1983
+Les Divas du dancing|Philippe Cataldo~Cataldo|1985
+Cargo de nuit|Axel Bauer|1983
+La Boum~Reality|Richard Sanderson|1980
+Ça fait rire les oiseaux|La Compagnie créole~Compagnie créole|1986
+Allô allô monsieur l'ordinateur|Dorothée|1985
+Miss Maggie|Renaud|1985
+Banlieue rouge|Renaud|1980
+Love on the Beat|Serge Gainsbourg~Gainsbourg|1984
+Lemon Incest|Serge Gainsbourg~Charlotte Gainsbourg|1984
+Pull marine|Isabelle Adjani~Adjani|1983
+Quoi|Jane Birkin~Birkin|1985
+Les Valses de Vienne|François Feldman~Feldman|1989
+Joy|François Feldman~Feldman|1989
+Petit Franck|François Feldman~Feldman|1990
+C'est la ouate|Caroline Loeb~Loeb|1986
+J'aime regarder les filles|Patrick Coutin~Coutin|1981
+Quand j'serai KO|Alain Souchon~Souchon|1988
+Rame|Alain Souchon~Souchon|1980
+` },
     { k: 'fr9', nom: 'Années 90-2000 en français', e: '💿', l: `
 Foule sentimentale|Alain Souchon~Souchon|1993
 Ultra moderne solitude|Alain Souchon~Souchon|1988
@@ -99,11 +309,9 @@ Belle|Garou~Notre-Dame de Paris|1998
 Seul|Garou|2000
 Tu es foutu|In-Grid|2003
 Le Vent nous portera|Noir Désir|2001
-Aïcha|Khaled|1996
 Didi|Khaled|1992
 Lucie|Pascal Obispo~Obispo|1996
 Moi... Lolita~Moi Lolita|Alizée|2000
-J'en ai marre|Alizée|2003
 Tomber la chemise|Zebda|1999
 Parce qu'on vient de loin|Corneille|2002
 Elle me dit|Mika|2011
@@ -124,7 +332,124 @@ Amoureuse|Véronique Sanson|1972
 Si seulement je pouvais lui manquer|Calogero|2004
 Les Mots|Mylène Farmer~Seal|2001
 J'te l'dis quand même|Patrick Bruel~Bruel|1990
-Au soleil|Jenifer|2004` },
+Au soleil|Jenifer|2004
+Sur la route|Raphaël|2005
+Caravane|Raphaël|2005
+Seul au monde|Patrick Bruel~Bruel|1990
+Place des grands hommes|Patrick Bruel~Bruel|1989
+Sarbacane|Francis Cabrel~Cabrel|1989
+Ces soirées-là|Yannick|2000
+Je danse le Mia|IAM|1994
+Allez allez allez|Bob Sinclar|1999
+Sa raison d'être|Pascal Obispo~Ensemble|1997
+Il me dit que je suis belle|Patricia Kaas~Kaas|1993
+Ma liberté de penser|Florent Pagny~Pagny|2003
+Savoir aimer|Florent Pagny~Pagny|1997
+Caruso|Florent Pagny~Pagny|1997
+Hey Oh|Tragédie|2003
+Sexy|Lorie|2006
+Près de moi|Lorie|2002
+Week-end|Lorie|2005
+Tu m'oublieras|Larusso|1998
+Laisse parler les gens|Jacky Brown~Dixième Bataillon|2003
+Fan|Pascal Obispo~Obispo|2003
+Je t'aime|Lara Fabian|1996
+Tout|Lara Fabian|1997
+Né en 17 à Leidenstadt|Jean-Jacques Goldman~Goldman|1990
+Juste après|Jean-Jacques Goldman~Goldman|1996
+Saint-Denis|Grand Corps Malade|2006
+Cassé|Nolwenn Leroy~Nolwenn|2004
+Donne-moi le temps|Jenifer|2002
+Ma révolution|Jenifer|2004
+Qui a le droit|Patrick Bruel~Bruel|1990
+Tombé pour elle|Pascal Obispo~Obispo|1993
+Millésime|Pascal Obispo~Obispo|1997
+Personne|Pascal Obispo~Obispo|1998
+N'importe quoi|Florent Pagny~Pagny|1988
+Immortelle|Lara Fabian|2001
+On ira|Jean-Jacques Goldman~Goldman|1997
+Natacha|Jean-Jacques Goldman~Goldman|1990
+Je sais pas|Céline Dion~Céline|1995
+On ne change pas|Céline Dion~Céline|1998
+Destin|Céline Dion~Céline|1995
+J'irai où tu iras|Céline Dion~Céline~Jean-Jacques Goldman|1995
+Gitan|Garou|2000
+California|Mylène Farmer~Mylène|1995
+XXL|Mylène Farmer~Mylène|1995
+L'Âme-stram-gram~L'Âme stram gram|Mylène Farmer~Mylène|1999
+Optimistique-moi|Mylène Farmer~Mylène|2000
+Je te rends ton amour|Mylène Farmer~Mylène|1999
+J'ai demandé à la lune|Indochine|2002
+Mala Vida|Mano Negra|1988
+King Kong Five|Mano Negra|1989
+Un jour en France|Noir Désir|1996
+L'Homme pressé|Noir Désir|1996
+Tostaky|Noir Désir|1992
+La Nuit je mens|Alain Bashung~Bashung|1998
+Ma petite entreprise|Alain Bashung~Bashung|1994
+Je t'emmène au vent|Louise Attaque|1997
+Léa|Louise Attaque|1997
+Si c'était à refaire|Louise Attaque|2000
+Femme like U|K-Maro|2004
+Crazy|K-Maro|2005
+Vivo per lei|Andrea Bocelli~Hélène Ségara|1997
+Il y a trop de gens qui t'aiment|Hélène Ségara~Ségara|1999
+Elle, tu l'aimes...~Elle tu l'aimes|Hélène Ségara~Ségara|2000
+Les Vallées d'Irlande|Hélène Ségara~Ségara|2003
+Hors-saison|Francis Cabrel~Cabrel|1999
+Il faudra leur dire|Francis Cabrel~Cabrel|1986
+Je pense encore à toi|Patricia Kaas~Kaas|1994
+Entrer dans la lumière|Patricia Kaas~Kaas|1993
+Marie|Johnny Hallyday~Johnny|2002
+Vivre pour le meilleur|Johnny Hallyday~Johnny|1999
+Sang pour sang|Johnny Hallyday~Johnny|1999
+Ma Philosophie|Amel Bent|2004
+Ne retiens pas tes larmes|Amel Bent|2009
+Face à la mer|Calogero~Passi|2004
+En apesanteur|Calogero|2002
+Yalla|Calogero|2002
+Je m'appelle Hélène|Hélène Rollès~Hélène|1993
+Pour l'amour d'un garçon|Hélène Rollès~Hélène|1994
+Shame on U|Ophélie Winter|1996
+Dieu m'a donné la foi|Ophélie Winter|1995
+L'Envie d'aimer|Daniel Lévi~Les Dix Commandements|2000
+Les Rois du monde|Roméo et Juliette|2000
+Aimer|Roméo et Juliette|2000
+Vivre|Notre-Dame de Paris~Noa|1998
+Danse mon Esmeralda|Garou~Notre-Dame de Paris|1998
+J'ai besoin de la lune|Bruno Pelletier~Notre-Dame de Paris|1998
+Nos jours heureux|Les Enfoirés|1999
+La Chanson des Restos~Les Restos du cœur|Les Enfoirés|1985
+Tu ne m'as pas laissé le temps|David Hallyday~Hallyday|1999
+High|David Hallyday~Hallyday|1988
+Un homme heureux|William Sheller~Sheller|1991
+Les Filles du bord de mer|Arno|1995
+Sous les jupes des filles|Alain Souchon|1993
+Aïcha|Khaled|1996
+Mourir demain|Natasha St-Pier~Pascal Obispo|2003
+Tu trouveras|Natasha St-Pier|2002
+Zen|Zazie|1995
+Rue de la paix|Zazie|2002
+Je suis un homme|Zazie|2007
+Sensualité|Axelle Red|1993
+Parce que c'est toi|Axelle Red|1999
+L'Autre Finistère|Les Innocents|1992
+Lambé an dro|Matmatah|1998
+L'Hymne de nos campagnes|Tryo|1998
+Jeune et con|Saez|1999
+Lola|Superbus|2006
+Butterfly|Superbus|2004
+Alice et June|Indochine|2005
+Double je|Christophe Willem|2007
+J'traîne des pieds|Olivia Ruiz|2005
+Le Dîner|Bénabar|2005
+Saga Africa|Yannick Noah|1991
+Un monde parfait|Ilona Mitrecey|2005
+J'en ai marre|Alizée|2001
+Nouveau western|MC Solaar|1994
+À nos actes manqués|Fredericks Goldman Jones|1990
+Repenti|Renan Luce|2006
+` },
     { k: 'frn', nom: 'Hits français d’aujourd’hui', e: '📱', l: `
 Papaoutai|Stromae|2013
 Alors on danse|Stromae|2009
@@ -161,14 +486,109 @@ Tout le bonheur du monde|Sinsemilia|2004
 La Grenade|Clara Luciani|2018
 Respire encore|Clara Luciani|2021
 Voilà|Barbara Pravi|2021
-Désolé|Sexion d'Assaut|2012
 Habibi|Tayc|2021
 Sur ma route|Black M|2014
 Ton visage|Fréro Delavega|2014
 Un homme debout|Claudio Capéo~Capéo|2016
 La Thune|Angèle|2018
 Tout va bien|Orelsan|2021
-Ma meilleure ennemie|Stromae~Pomme|2024` },
+Ma meilleure ennemie|Stromae~Pomme|2024
+On ira|Zaz|2013
+Comme des enfants|Coeur de pirate|2008
+J'ai cherché|Amir|2016
+On dirait|Amir|2016
+Longtemps|Amir|2018
+Toi + moi|Grégoire|2008
+Reine|Dadju|2018
+Jaloux|Dadju|2018
+Bella ciao|Maître Gims~Gims|2018
+Hola señorita|Maître Gims~Gims~Maluma|2019
+Toi et moi|Guillaume Grand|2010
+Beau-papa|Vianney|2020
+Carmen|Stromae|2015
+Ta fête|Stromae|2014
+L'Enfer|Stromae|2022
+Fils de joie|Stromae|2022
+Chocolat|Lartiste|2017
+Mafiosa|Lartiste|2017
+Copines|Aya Nakamura~Aya|2018
+Comportement|Aya Nakamura~Aya|2018
+Doudou|Aya Nakamura~Aya|2022
+Jolie nana|Aya Nakamura~Aya|2023
+Oui ou non|Angèle|2018
+Démons|Angèle~Damso|2021
+Aimer à mort|Louane|2020
+Avant toi|Vitaa~Slimane|2019
+Je te le donne|Vitaa~Slimane|2019
+Ça va ça vient|Vitaa~Slimane|2020
+Paradis|Orelsan|2017
+Chandelier|Stromae~Sia|2014
+Me quemo|Kendji Girac~Kendji|2017
+Conmigo|Kendji Girac~Kendji|2017
+Tiago|Kendji Girac~Kendji|2018
+Évidemment|Kendji Girac~Kendji|2021
+Petite émilie|Kendji Girac~Kendji|2021
+N'y pense plus|Tayc|2021
+Zombie|Maître Gims~Gims|2013
+J'me tire|Maître Gims~Gims|2013
+Ma beauté|Maître Gims~Gims|2015
+Caméléon|Maître Gims~Gims|2018
+La Même|Maître Gims~Gims~Vianney|2018
+La Loi de Murphy|Angèle|2018
+Flemme|Angèle|2018
+Le Reste|Clara Luciani|2018
+Nue|Clara Luciani|2018
+Coeur|Clara Luciani|2021
+Je sais pas danser|Pomme|2019
+Bob Marley|Dadju|2019
+Si t'étais là|Louane|2017
+Midi sur novembre|Louane|2014
+Il est où le bonheur|Christophe Maé~Maé|2016
+On s'attache|Christophe Maé~Maé|2007
+Belle demoiselle|Christophe Maé~Maé|2010
+Dingue, dingue, dingue~Dingue dingue dingue|Christophe Maé~Maé|2010
+Je ne sais pas|Joyce Jonathan|2010
+Ça ira|Joyce Jonathan|2011
+Je l'aime à mourir|Shakira|2011
+Le Prince Aladin|Kev Adams~Black M|2015
+Je suis chez moi|Black M|2015
+Mesdames|Grand Corps Malade|2020
+Clown|Soprano|2014
+États d'amour|Amir|2017
+Rétine|Amir|2019
+Comme ci comme ça|Zaz|2013
+Paris sera toujours Paris|Zaz|2014
+Si|Zaz|2018
+Le Dernier Jour du disco|Juliette Armanet~Armanet|2021
+L'Amour en solitaire|Juliette Armanet~Armanet|2017
+Corps|Yseult|2019
+Saint Claude|Christine and the Queens~Christine|2014
+Tilted|Christine and the Queens~Christine|2014
+Girlfriend|Christine and the Queens~Christine|2018
+La Symphonie des éclairs|Zaho de Sagazan|2023
+À l'aube|Slimane|2016
+Viens on s'aime|Slimane|2016
+Mon amour|Slimane|2024
+Le Chemin|Kyo~Sita|2003
+Je saigne encore|Kyo|2003
+Je cours|Kyo|2004
+Maman|Louane|2015
+Nous|Julien Doré~Doré|2016
+Le Lac|Julien Doré~Doré|2016
+Paris-Seychelles|Julien Doré~Doré|2013
+Coco Câline|Julien Doré~Doré|2016
+Kiss Me Again|Julien Doré~Doré|2021
+Mais je t'aime|Camille Lellouche~Grand Corps Malade|2020
+Je t'aime à l'italienne|Kendji Girac|2019
+Tout l'univers|Gjon's Tears|2020
+Ego|Willy William|2015
+Je te pardonne|Maître Gims|2016
+Allez reste|Boulevard des Airs|2018
+Bruxelles|Boulevard des Airs|2015
+Comme moi|Shakira~Black M|2017
+Le Coach|Soprano|2016
+Un jour je marierai un ange|Pierre de Maere|2022
+` },
     { k: 'rap', nom: 'Rap français', e: '🎤', l: `
 La Fièvre|Suprême NTM~NTM|1995
 Laisse pas traîner ton fils|Suprême NTM~NTM|1998
@@ -205,7 +625,105 @@ DKR|Booba|2015
 Kitoko|Ninho|2017
 Rappel|Nekfeu|2016
 Wesh alors|Jul|2015
-J'suis QLF|PNL|2015` },
+J'suis QLF|PNL|2015
+Ma Benz|Suprême NTM~NTM|1998
+Pass pass le oinj|Suprême NTM~NTM|1995
+Nirvana|Doc Gynéco~Gynéco|1996
+Pitbull|Booba|2006
+Validée|Booba|2015
+Dolce Vita|Booba|2017
+Lettre à une femme|Ninho|2017
+Goutte d'eau|Ninho|2020
+Jefe|Ninho|2021
+Mamacita|Ninho|2019
+La vie qu'on mène|Ninho|2017
+Égérie|Nekfeu|2019
+Je suis|Bigflo & Oli~Bigflo et Oli|2017
+Plus tard|Bigflo & Oli~Bigflo et Oli|2018
+Comme d'hab|Bigflo & Oli~Bigflo et Oli|2015
+Bouger la tête|Sexion d'Assaut~Sexion|2012
+Wati by Night|Sexion d'Assaut~Sexion|2011
+Avant qu'elle parte|Sexion d'Assaut~Sexion|2012
+Macarena|Damso|2017
+Trop beau|Lomepal|2019
+Je ne me vois pas briller|Jul|2015
+On m'appelle l'ovni|Jul|2016
+Le Classico organisé|Jul~Classico organisé|2021
+Freestyle PSG|Niska|2017
+Tchoin|Kaaris|2016
+Dans la légende|PNL|2016
+Deux frères|PNL|2019
+Le monde ou rien|PNL|2015
+La pluie|Orelsan~Stromae|2017
+Défaite de famille|Orelsan|2017
+Notes pour trop tard|Orelsan|2017
+J'ai pas les mots|Diam's|2003
+Ma France à moi|Diam's|2006
+Jeune demoiselle|Diam's|2006
+Confessions nocturnes|Diam's~Vitaa|2006
+La Kiffance|Diam's~113|2006
+Le Bilan|Sefyu|2008
+Molotov 4|Sefyu|2006
+Les Bad Boys de Marseille|Akhenaton~IAM|1995
+Nés sous la même étoile|IAM|1997
+L'Empire du côté obscur|IAM|1997
+Elle donne son corps avant son nom|IAM|1997
+Je zappe et je mate|Passi|1997
+Né ici|Booba|2006
+Petite fille|Booba|2015
+Ma définition|Booba|2002
+Feu de bois|Damso|2018
+Mosaïque solitaire|Damso|2017
+Maman ne le sait pas|Ninho~Niska|2019
+Humanoïde|Nekfeu|2016
+Princesse|Nekfeu|2015
+Cheum|Nekfeu|2015
+Yeux disent|Lomepal|2017
+Club|Lomepal|2018
+Bienvenue chez moi|Bigflo & Oli~Bigflo et Oli|2017
+Ma direction|Sexion d'Assaut|2011
+Hiro|Soprano|2014
+En feu|Soprano|2016
+J'oublie tout|Jul|2016
+Tu la love|Jul|2016
+Sors le cross volé|Jul|2015
+Naha|PNL|2016
+Commando|Niska|2017
+Salé|Niska|2017
+Zoo|Kaaris|2013
+San|Orelsan|2017
+Raelsan|Orelsan|2011
+Bienvenue chez les Bylkas|Moha La Squale|2018
+Die|Gazo|2022
+Bolide allemand|SDM|2023
+Meuda|Tiakola|2022
+Laboratoire|Werenoi|2023
+Hardcore|Ideal J|1998
+Le Zin|Jul|2016
+Boulbi|Booba|2006
+Garde la pêche|Booba|2004
+Pas le temps pour les regrets|Booba|2002
+Hasta la vista|Lacrim|2015
+Oh bah oui|Jul|2015
+My World|Jul|2016
+Qui est l'exemple ?|Rohff|2002
+La Puissance|Rohff|2004
+Le Son des bandits|Sniper|2001
+Gravé dans la roche|Sniper|2003
+Ramenez la coupe à la maison|Vegedream|2018
+Bad Boy|Marwa Loud|2018
+Calypso|Damso|2017
+La Source|1995|2011
+Le Bruit de mon âme|Kery James|2008
+Lettre à la République|Kery James|2012
+Mon papa à moi est un gangster|Stomy Bugsy|1996
+Désolé|Sexion d'Assaut|2010
+Pour ceux|Mafia K'1 Fry|2003
+Tony Sosa|Booba|2013
+Kalash|Booba|2010
+Zumba Café|Kaaris|2013
+Rentre dans le cercle|Sofiane|2017
+` },
     { k: 'i70', nom: 'Tubes 60-70', e: '🕺', l: `
 Hey Jude|The Beatles~Beatles|1968
 Let It Be|The Beatles~Beatles|1970
@@ -246,7 +764,161 @@ Highway to Hell|AC/DC~ACDC|1979
 Good Vibrations|The Beach Boys~Beach Boys|1966
 I Got You (I Feel Good)~I Feel Good|James Brown|1965
 Waterloo|ABBA|1974
-Can't Take My Eyes Off You|Frankie Valli|1967` },
+Can't Take My Eyes Off You|Frankie Valli|1967
+Let's Stay Together|Al Green|1971
+My Girl|The Temptations~Temptations|1964
+Stand by Me|Ben E. King|1961
+Johnny B. Goode|Chuck Berry|1958
+Jailhouse Rock|Elvis Presley~Elvis|1957
+Can't Help Falling in Love|Elvis Presley~Elvis|1961
+Suspicious Minds|Elvis Presley~Elvis|1969
+Hound Dog|Elvis Presley~Elvis|1956
+Twist and Shout|The Beatles~Beatles|1963
+I Want to Hold Your Hand|The Beatles~Beatles|1963
+All You Need Is Love|The Beatles~Beatles|1967
+Come Together|The Beatles~Beatles|1969
+Yellow Submarine|The Beatles~Beatles|1966
+Angie|The Rolling Stones~Rolling Stones~Stones|1973
+Sympathy for the Devil|The Rolling Stones~Rolling Stones~Stones|1968
+Somebody to Love|Queen|1976
+Killer Queen|Queen|1974
+Fernando|ABBA|1976
+Take a Chance on Me|ABBA|1977
+The Winner Takes It All|ABBA|1980
+Money, Money, Money~Money Money Money|ABBA|1976
+Night Fever|Bee Gees|1977
+How Deep Is Your Love|Bee Gees|1977
+Boogie Wonderland|Earth, Wind & Fire~Earth Wind and Fire|1979
+Let's Groove|Earth, Wind & Fire~Earth Wind and Fire|1981
+Get Down On It|Kool & the Gang~Kool and the Gang|1981
+Celebration|Kool & the Gang~Kool and the Gang|1980
+Hot Stuff|Donna Summer|1979
+I Feel Love|Donna Summer|1977
+Ain't No Sunshine|Bill Withers|1971
+Lean on Me|Bill Withers|1972
+Sunny|Boney M.~Boney M|1976
+Ma Baker|Boney M.~Boney M|1977
+Rivers of Babylon|Boney M.~Boney M|1978
+In the Navy|Village People|1979
+Go West|Village People~Pet Shop Boys|1979
+Lady Marmalade|Labelle|1974
+Good Times|Chic|1979
+Dancing in the Street|Martha and the Vandellas~Martha Reeves|1964
+Mrs. Robinson~Mrs Robinson|Simon & Garfunkel~Simon and Garfunkel|1968
+The Sound of Silence|Simon & Garfunkel~Simon and Garfunkel|1965
+Bridge over Troubled Water|Simon & Garfunkel~Simon and Garfunkel|1970
+Proud Mary|Creedence Clearwater Revival~CCR|1969
+Have You Ever Seen the Rain|Creedence Clearwater Revival~CCR|1970
+Rocket Man|Elton John|1972
+Your Song|Elton John|1970
+Crocodile Rock|Elton John|1972
+No Woman, No Cry~No Woman No Cry|Bob Marley|1974
+Could You Be Loved|Bob Marley|1980
+Is This Love|Bob Marley|1978
+Get Up, Stand Up~Get Up Stand Up|Bob Marley|1973
+Smoke on the Water|Deep Purple|1972
+Black Magic Woman|Santana|1970
+Piano Man|Billy Joel|1973
+Dreams|Fleetwood Mac|1977
+Go Your Own Way|Fleetwood Mac|1977
+Ain't No Stoppin' Us Now|McFadden & Whitehead|1979
+Daniel|Elton John|1973
+Sorry Seems to Be the Hardest Word|Elton John|1976
+Don't Go Breaking My Heart|Elton John~Kiki Dee|1976
+American Pie|Don McLean|1971
+Vincent|Don McLean|1971
+Layla|Derek and the Dominos~Eric Clapton|1970
+Wonderful Tonight|Eric Clapton|1977
+Knockin' on Heaven's Door|Bob Dylan~Dylan|1973
+Like a Rolling Stone|Bob Dylan~Dylan|1965
+Blowin' in the Wind|Bob Dylan~Dylan|1963
+Purple Haze|Jimi Hendrix~Hendrix|1967
+Hey Joe|Jimi Hendrix~Hendrix|1966
+All Along the Watchtower|Jimi Hendrix~Hendrix|1968
+Whole Lotta Love|Led Zeppelin|1969
+Black Dog|Led Zeppelin|1971
+Immigrant Song|Led Zeppelin|1970
+Paranoid|Black Sabbath|1970
+Iron Man|Black Sabbath|1970
+Money|Pink Floyd|1973
+Time|Pink Floyd|1973
+Comfortably Numb|Pink Floyd|1979
+Ziggy Stardust|David Bowie~Bowie|1972
+Starman|David Bowie~Bowie|1972
+Life on Mars?~Life on Mars|David Bowie~Bowie|1971
+Changes|David Bowie~Bowie|1971
+Rebel Rebel|David Bowie~Bowie|1974
+Brown Sugar|The Rolling Stones~Rolling Stones~Stones|1971
+Jumpin' Jack Flash|The Rolling Stones~Rolling Stones~Stones|1968
+Gimme Shelter|The Rolling Stones~Rolling Stones~Stones|1969
+Honky Tonk Women|The Rolling Stones~Rolling Stones~Stones|1969
+Miss You|The Rolling Stones~Rolling Stones~Stones|1978
+Penny Lane|The Beatles~Beatles|1967
+Strawberry Fields Forever|The Beatles~Beatles|1967
+Help!~Help|The Beatles~Beatles|1965
+Can't Buy Me Love|The Beatles~Beatles|1964
+A Hard Day's Night|The Beatles~Beatles|1964
+Ob-La-Di, Ob-La-Da~Obladi Oblada|The Beatles~Beatles|1968
+Something|The Beatles~Beatles|1969
+Eleanor Rigby|The Beatles~Beatles|1966
+Michelle|The Beatles~Beatles|1965
+Love Me Do|The Beatles~Beatles|1962
+California Dreamin'|The Mamas & the Papas~Mamas and the Papas|1965
+San Francisco|Scott McKenzie|1967
+Take It Easy|Eagles|1972
+Born to Run|Bruce Springsteen~Springsteen|1975
+I Was Made for Lovin' You|Kiss|1979
+Rock and Roll All Nite|Kiss|1975
+We Are the Champions|Queen|1977
+Bicycle Race|Queen|1978
+Crazy Little Thing Called Love|Queen|1979
+SOS|ABBA|1975
+Chiquitita|ABBA|1979
+Voulez-Vous|ABBA|1979
+Super Trouper|ABBA|1980
+Knowing Me, Knowing You|ABBA|1977
+Does Your Mother Know|ABBA|1979
+Tragedy|Bee Gees|1979
+More Than a Woman|Bee Gees|1977
+You Should Be Dancing|Bee Gees|1976
+Bad Girls|Donna Summer|1979
+Love to Love You Baby|Donna Summer|1975
+Never Can Say Goodbye|Gloria Gaynor|1974
+Disco Inferno|The Trammps~Trammps|1976
+Car Wash|Rose Royce|1976
+Kung Fu Fighting|Carl Douglas|1974
+Get Down Tonight|KC and the Sunshine Band~KC & the Sunshine Band|1975
+That's the Way (I Like It)~That's the Way I Like It|KC and the Sunshine Band~KC & the Sunshine Band|1975
+Boogie Oogie Oogie|A Taste of Honey|1978
+Funkytown|Lipps Inc.~Lipps Inc|1979
+Ring My Bell|Anita Ward|1979
+Use Me|Bill Withers|1972
+Isn't She Lovely|Stevie Wonder|1976
+Sir Duke|Stevie Wonder|1976
+I Wish|Stevie Wonder|1976
+You Are the Sunshine of My Life|Stevie Wonder|1973
+Signed, Sealed, Delivered I'm Yours~Signed Sealed Delivered|Stevie Wonder|1970
+I Heard It Through the Grapevine|Marvin Gaye|1968
+What's Going On|Marvin Gaye|1971
+Let's Get It On|Marvin Gaye|1973
+Sexual Healing|Marvin Gaye|1982
+Papa Was a Rollin' Stone|The Temptations~Temptations|1972
+ABC|The Jackson 5~Jackson 5~Jackson Five|1970
+I'll Be There|The Jackson 5~Jackson 5~Jackson Five|1970
+Rock with You|Michael Jackson~Jackson|1979
+Don't Stop 'Til You Get Enough|Michael Jackson~Jackson|1979
+Think|Aretha Franklin|1968
+(You Make Me Feel Like) A Natural Woman~Natural Woman|Aretha Franklin|1967
+Chain of Fools|Aretha Franklin|1967
+Sweet Caroline|Neil Diamond|1969
+Mr. Tambourine Man|The Byrds~Byrds|1965
+Je t'aime... moi non plus|Jane Birkin~Serge Gainsbourg|1969
+Seasons in the Sun|Terry Jacks|1974
+Sugar Sugar|The Archies~Archies|1969
+Venus|Shocking Blue|1969
+Upside Down|Diana Ross|1980
+I'm Coming Out|Diana Ross|1980
+` },
     { k: 'i80', nom: 'Tubes 80', e: '🎹', l: `
 Billie Jean|Michael Jackson~Jackson|1982
 Thriller|Michael Jackson~Jackson|1982
@@ -286,7 +958,161 @@ Time After Time|Cyndi Lauper|1984
 Smalltown Boy|Bronski Beat|1984
 Just Can't Get Enough|Depeche Mode|1981
 Enjoy the Silence|Depeche Mode|1990
-Gimme Hope Jo'anna|Eddy Grant|1988` },
+Gimme Hope Jo'anna|Eddy Grant|1988
+Material Girl|Madonna|1984
+Papa Don't Preach|Madonna|1986
+Holiday|Madonna|1983
+Into the Groove|Madonna|1985
+Bad|Michael Jackson~Jackson|1987
+Smooth Criminal|Michael Jackson~Jackson|1987
+Man in the Mirror|Michael Jackson~Jackson|1988
+Wanna Be Startin' Somethin'|Michael Jackson~Jackson|1982
+Let's Dance|David Bowie~Bowie|1983
+Where the Streets Have No Name|U2|1987
+Sunday Bloody Sunday|U2|1983
+Pride (In the Name of Love)~Pride|U2|1984
+I Still Haven't Found What I'm Looking For|U2|1987
+Jump|Van Halen|1984
+Money for Nothing|Dire Straits|1985
+Sultans of Swing|Dire Straits|1978
+Walk of Life|Dire Straits|1985
+Total Eclipse of the Heart|Bonnie Tyler|1983
+Holding Out for a Hero|Bonnie Tyler|1984
+Physical|Olivia Newton-John|1981
+Bette Davis Eyes|Kim Carnes|1981
+Kids in America|Kim Wilde|1981
+You Spin Me Round (Like a Record)~You Spin Me Round|Dead or Alive|1984
+Don't You Want Me|The Human League~Human League|1981
+Fade to Grey|Visage|1980
+Video Killed the Radio Star|The Buggles~Buggles|1979
+Karma Chameleon|Culture Club|1983
+Do You Really Want to Hurt Me|Culture Club|1982
+Every Little Thing She Does Is Magic|The Police~Police|1981
+Message in a Bottle|The Police~Police|1979
+Roxanne|The Police~Police|1978
+Running Up That Hill|Kate Bush|1985
+I Just Called to Say I Love You|Stevie Wonder|1984
+Say You, Say Me~Say You Say Me|Lionel Richie|1985
+All Night Long (All Night)~All Night Long|Lionel Richie|1983
+Hello|Lionel Richie|1984
+We Are the World|USA for Africa|1985
+Do They Know It's Christmas?~Do They Know It's Christmas|Band Aid|1984
+Walk Like an Egyptian|The Bangles~Bangles|1986
+Eternal Flame|The Bangles~Bangles|1989
+Here I Go Again|Whitesnake|1987
+The Power of Love|Huey Lewis and the News~Huey Lewis|1985
+In the Air Tonight|Phil Collins|1981
+Another Day in Paradise|Phil Collins|1989
+You Can't Hurry Love|Phil Collins|1982
+Faith|George Michael|1987
+Wild Boys|Duran Duran|1984
+Hungry Like the Wolf|Duran Duran|1982
+Self Control|Laura Branigan|1984
+Gloria|Laura Branigan|1982
+Rock the Casbah|The Clash~Clash|1982
+Should I Stay or Should I Go|The Clash~Clash|1982
+Pump Up the Jam|Technotronic|1989
+Words|F.R. David~FR David|1982
+Owner of a Lonely Heart|Yes|1983
+I'm Still Standing|Elton John|1983
+Nothing's Gonna Stop Us Now|Starship|1987
+Dancing on the Ceiling|Lionel Richie|1986
+Living on My Own|Freddie Mercury~Mercury|1985
+I Want to Break Free|Queen|1984
+Radio Ga Ga|Queen|1984
+A Kind of Magic|Queen|1986
+Who Wants to Live Forever|Queen|1986
+The Show Must Go On|Queen|1991
+Born in the U.S.A.~Born in the USA|Bruce Springsteen~Springsteen|1984
+Dancing in the Dark|Bruce Springsteen~Springsteen|1984
+Streets of Philadelphia|Bruce Springsteen~Springsteen|1993
+Summer of '69~Summer of 69|Bryan Adams|1984
+Heaven|Bryan Adams|1985
+It's a Sin|Pet Shop Boys|1987
+West End Girls|Pet Shop Boys|1985
+Always on My Mind|Pet Shop Boys|1987
+Go West|Pet Shop Boys|1993
+Personal Jesus|Depeche Mode|1989
+People Are People|Depeche Mode|1984
+Policy of Truth|Depeche Mode|1990
+Boys Don't Cry|The Cure~Cure|1979
+Friday I'm in Love|The Cure~Cure|1992
+Lovesong|The Cure~Cure|1989
+Just Like Heaven|The Cure~Cure|1987
+Love Will Tear Us Apart|Joy Division|1980
+Blue Monday|New Order|1983
+There Is a Light That Never Goes Out|The Smiths~Smiths|1986
+This Charming Man|The Smiths~Smiths|1983
+Forever Young|Alphaville|1984
+Big in Japan|Alphaville|1984
+The Lady in Red|Chris de Burgh|1986
+Hold Me Now|Thompson Twins|1983
+Don't Worry, Be Happy~Don't Worry Be Happy|Bobby McFerrin|1988
+Simply the Best~The Best|Tina Turner|1989
+What's Love Got to Do with It|Tina Turner|1984
+Private Dancer|Tina Turner|1984
+We Don't Need Another Hero|Tina Turner|1985
+Sledgehammer|Peter Gabriel|1986
+Don't Give Up|Peter Gabriel~Kate Bush|1986
+Mad World|Tears for Fears|1982
+Everybody Wants to Rule the World|Tears for Fears|1985
+Shout|Tears for Fears|1984
+Saving All My Love for You|Whitney Houston~Whitney|1985
+How Will I Know|Whitney Houston~Whitney|1985
+Greatest Love of All|Whitney Houston~Whitney|1986
+One Moment in Time|Whitney Houston~Whitney|1988
+I Should Be So Lucky|Kylie Minogue~Kylie|1987
+The Loco-Motion|Kylie Minogue~Kylie|1988
+Especially for You|Kylie Minogue~Jason Donovan|1988
+Together Forever|Rick Astley|1988
+You Give Love a Bad Name|Bon Jovi|1986
+Bad Medicine|Bon Jovi|1988
+Paradise City|Guns N' Roses~Guns and Roses|1987
+Welcome to the Jungle|Guns N' Roses~Guns and Roses|1987
+Pour Some Sugar on Me|Def Leppard|1987
+Carrie|Europe|1987
+Still Loving You|Scorpions|1984
+Rock You Like a Hurricane|Scorpions|1984
+Thunderstruck|AC/DC~ACDC|1990
+You Shook Me All Night Long|AC/DC~ACDC|1980
+Hells Bells|AC/DC~ACDC|1980
+The Way You Make Me Feel|Michael Jackson~Jackson|1987
+Dirty Diana|Michael Jackson~Jackson|1987
+Human Nature|Michael Jackson~Jackson|1982
+Open Your Heart|Madonna|1986
+Express Yourself|Madonna|1989
+Lucky Star|Madonna|1983
+Who's That Girl|Madonna|1987
+When Doves Cry|Prince|1984
+1999|Prince|1982
+Raspberry Beret|Prince|1985
+Manic Monday|The Bangles~Bangles|1986
+True Colors|Cyndi Lauper|1986
+Heaven Is a Place on Earth|Belinda Carlisle|1987
+Here Comes the Rain Again|Eurythmics|1984
+There Must Be an Angel|Eurythmics|1985
+Love Is a Battlefield|Pat Benatar|1983
+Never Tear Us Apart|INXS|1988
+Need You Tonight|INXS|1987
+Smooth Operator|Sade|1984
+Don't Leave Me This Way|The Communards~Communards|1986
+Nikita|Elton John|1985
+Sacrifice|Elton John|1989
+Too Shy|Kajagoogoo|1983
+Come On Eileen|Dexys Midnight Runners|1982
+Ebony and Ivory|Paul McCartney~Stevie Wonder|1982
+We Didn't Start the Fire|Billy Joel|1989
+Venus|Bananarama|1986
+Holding Back the Years|Simply Red|1985
+If You Don't Know Me by Now|Simply Red|1989
+Kokomo|The Beach Boys~Beach Boys|1988
+Big Love|Fleetwood Mac|1987
+Everywhere|Fleetwood Mac|1987
+Little Lies|Fleetwood Mac|1987
+Fame|Irene Cara|1980
+Maniac|Michael Sembello|1983
+Never Ending Story~The NeverEnding Story|Limahl|1984
+` },
     { k: 'i90', nom: 'Tubes 90', e: '📀', l: `
 Smells Like Teen Spirit|Nirvana|1991
 Wonderwall|Oasis|1995
@@ -327,7 +1153,173 @@ Pretty Fly (for a White Guy)~Pretty Fly|The Offspring~Offspring|1998
 All Star|Smash Mouth|1999
 Larger Than Life|Backstreet Boys|1999
 Kiss from a Rose|Seal|1994
-What's Up?~What's Up|4 Non Blondes|1993` },
+What's Up?~What's Up|4 Non Blondes|1993
+Gonna Make You Sweat (Everybody Dance Now)~Everybody Dance Now|C+C Music Factory|1990
+The Rhythm of the Night|Corona|1993
+Be My Lover|La Bouche|1995
+Another Night|Real McCoy|1994
+No Limit|2 Unlimited|1993
+Get Ready for This|2 Unlimited|1991
+Boom Boom Boom|Vengaboys|1998
+Better Off Alone|Alice Deejay|1999
+Sandstorm|Darude|1999
+Children|Robert Miles|1995
+9 PM (Till I Come)~9 PM|ATB|1998
+Cotton Eye Joe|Rednex|1994
+Common People|Pulp|1995
+Song 2|Blur|1997
+Parklife|Blur|1994
+Champagne Supernova|Oasis|1995
+Under the Bridge|Red Hot Chili Peppers|1991
+Scar Tissue|Red Hot Chili Peppers|1999
+Californication|Red Hot Chili Peppers|1999
+Come as You Are|Nirvana|1991
+Enter Sandman|Metallica|1991
+Nothing Else Matters|Metallica|1991
+November Rain|Guns N' Roses~Guns and Roses|1991
+Everybody Hurts|R.E.M.~REM|1992
+Wind of Change|Scorpions|1990
+Black Hole Sun|Soundgarden|1994
+Self Esteem|The Offspring~Offspring|1994
+The Kids Aren't Alright|The Offspring~Offspring|1998
+Basket Case|Green Day|1994
+Ironic|Alanis Morissette|1995
+You Oughta Know|Alanis Morissette|1995
+Say You'll Be There|Spice Girls|1996
+2 Become 1|Spice Girls|1996
+Quit Playing Games (with My Heart)~Quit Playing Games|Backstreet Boys|1996
+As Long as You Love Me|Backstreet Boys|1997
+Bye Bye Bye|NSYNC~N Sync|2000
+Genie in a Bottle|Christina Aguilera|1999
+Fantasy|Mariah Carey|1995
+All I Want for Christmas Is You|Mariah Carey|1994
+Hero|Mariah Carey|1993
+Un-Break My Heart~Unbreak My Heart|Toni Braxton|1996
+Everything I Do (I Do It for You)~Everything I Do|Bryan Adams|1991
+Please Forgive Me|Bryan Adams|1993
+Unbelievable|EMF|1990
+The Power|Snap!~Snap|1990
+Informer|Snow|1992
+It's My Life|Dr. Alban~Dr Alban|1992
+Sing Hallelujah!~Sing Hallelujah|Dr. Alban~Dr Alban|1993
+Jump Around|House of Pain|1992
+California Love|2Pac~Tupac|1995
+Men in Black|Will Smith|1997
+Gettin' Jiggy wit It|Will Smith|1998
+Tubthumping|Chumbawamba|1997
+Lovefool|The Cardigans~Cardigans|1996
+Don't Speak|No Doubt|1995
+Life|Haddaway|1993
+Things That Make You Go Hmmm...|C+C Music Factory|1991
+Ride on Time|Black Box|1989
+Everybody Everybody|Black Box|1990
+Pump Up the Volume|M/A/R/R/S~MARRS|1987
+I've Been Thinking About You|Londonbeat|1990
+Moving On Up|M People|1993
+Sweet Dreams (Ok Ok)~Sweet Dreams|La Bouche|1994
+Please Don't Go|Double You|1992
+Short Dick Man|20 Fingers|1994
+Take Me Away|Culture Beat|1994
+All That She Wants|Ace of Base|1992
+The Sign|Ace of Base|1993
+Don't Turn Around|Ace of Base|1994
+Happy Nation|Ace of Base|1992
+Dreams|The Cranberries~Cranberries|1992
+Linger|The Cranberries~Cranberries|1993
+Ode to My Family|The Cranberries~Cranberries|1994
+Live Forever|Oasis|1994
+Girls & Boys~Girls and Boys|Blur|1994
+Lucky|Radiohead|1997
+Karma Police|Radiohead|1997
+High and Dry|Radiohead|1995
+Paranoid Android|Radiohead|1997
+Fake Plastic Trees|Radiohead|1995
+Lithium|Nirvana|1992
+Heart-Shaped Box|Nirvana|1993
+The Man Who Sold the World|Nirvana|1994
+Give It Away|Red Hot Chili Peppers|1991
+Otherside|Red Hot Chili Peppers|1999
+Jeremy|Pearl Jam|1991
+Alive|Pearl Jam|1991
+Black|Pearl Jam|1991
+Plush|Stone Temple Pilots|1993
+Hunger Strike|Temple of the Dog|1991
+Interstate Love Song|Stone Temple Pilots|1994
+Killing in the Name|Rage Against the Machine|1992
+Bulls on Parade|Rage Against the Machine|1996
+Buddy Holly|Weezer|1994
+Say It Ain't So|Weezer|1994
+Closing Time|Semisonic|1998
+Iris|Goo Goo Dolls|1998
+Slide|Goo Goo Dolls|1998
+Semi-Charmed Life|Third Eye Blind|1997
+One Headlight|The Wallflowers~Wallflowers|1996
+Truly Madly Deeply|Savage Garden|1997
+I Want You|Savage Garden|1996
+Breakfast at Tiffany's|Deep Blue Something|1995
+MMMBop|Hanson|1997
+Spice Up Your Life|Spice Girls|1997
+Stop|Spice Girls|1997
+Viva Forever|Spice Girls|1998
+Never Ever|All Saints|1997
+Pure Shores|All Saints|2000
+C'est la vie|B*Witched|1998
+Tragedy|Steps|1998
+5,6,7,8|Steps|1997
+Back for Good|Take That|1995
+Never Forget|Take That|1995
+Relight My Fire|Take That~Lulu|1993
+Angels|Robbie Williams|1997
+Let Me Entertain You|Robbie Williams|1998
+Millennium|Robbie Williams|1998
+She's the One|Robbie Williams|1999
+Show Me the Meaning of Being Lonely|Backstreet Boys|1999
+I'll Make Love to You|Boyz II Men|1994
+End of the Road|Boyz II Men|1992
+No Scrubs|TLC|1999
+Doo Wop (That Thing)~Doo Wop|Lauryn Hill|1998
+Ready or Not|Fugees~The Fugees|1996
+Hey Lover|LL Cool J|1995
+Regulate|Warren G~Nate Dogg|1994
+Nuthin' but a 'G' Thang~Nuthin But a G Thang|Dr. Dre~Snoop Dogg|1992
+Still D.R.E.~Still Dre|Dr. Dre~Snoop Dogg|1999
+Hypnotize|The Notorious B.I.G.~Notorious BIG~Biggie|1997
+Juicy|The Notorious B.I.G.~Notorious BIG~Biggie|1994
+I'll Be Missing You|Puff Daddy~Faith Evans|1997
+Changes|2Pac~Tupac|1998
+Dear Mama|2Pac~Tupac|1995
+Ms. Jackson|OutKast|2000
+My Name Is|Eminem|1999
+Encore une fois|Sash!|1996
+Ecuador|Sash!|1997
+Discothèque|U2|1997
+One|U2|1991
+Mysterious Ways|U2|1991
+Wish You Were Here|Rednex|1995
+Lemon Tree|Fool's Garden|1995
+Kiss Me|Sixpence None the Richer|1997
+Hand in My Pocket|Alanis Morissette|1995
+Shiny Happy People|R.E.M.~REM|1991
+Man on the Moon|R.E.M.~REM|1992
+Frozen|Madonna|1998
+Ray of Light|Madonna|1998
+Music|Madonna|2000
+Erotica|Madonna|1992
+Jump|Kris Kross|1992
+Whoomp! (There It Is)~Whoomp There It Is|Tag Team|1993
+I'm Too Sexy|Right Said Fred|1991
+Breathe|The Prodigy~Prodigy|1996
+Firestarter|The Prodigy~Prodigy|1996
+Block Rockin' Beats|The Chemical Brothers~Chemical Brothers|1997
+Praise You|Fatboy Slim|1998
+The Rockafeller Skank|Fatboy Slim|1998
+Right Here, Right Now|Fatboy Slim|1999
+Insomnia|Faithless|1995
+God Is a DJ|Faithless|1998
+Professional Widow|Tori Amos|1996
+Bitch|Meredith Brooks|1997
+Just a Girl|No Doubt|1995
+` },
     { k: 'i00', nom: 'Tubes 2000', e: '🎧', l: `
 Crazy in Love|Beyoncé~Beyonce|2003
 Single Ladies (Put a Ring on It)~Single Ladies|Beyoncé~Beyonce|2008
@@ -368,7 +1360,172 @@ Call on Me|Eric Prydz|2004
 Love Generation|Bob Sinclar|2005
 Lady (Hear Me Tonight)~Lady|Modjo|2000
 Sexy Bitch|David Guetta~Akon|2009
-Chasing Cars|Snow Patrol|2006` },
+Chasing Cars|Snow Patrol|2006
+Hollaback Girl|Gwen Stefani|2005
+Rich Girl|Gwen Stefani|2004
+Lady Marmalade|Christina Aguilera~Pink~Mýa~Lil' Kim|2001
+Get the Party Started|Pink~P!nk|2001
+So What|Pink~P!nk|2008
+Oops!... I Did It Again~Oops I Did It Again|Britney Spears~Britney|2000
+Womanizer|Britney Spears~Britney|2008
+Circus|Britney Spears~Britney|2008
+Irreplaceable|Beyoncé~Beyonce|2006
+Survivor|Destiny's Child|2001
+Say My Name|Destiny's Child|1999
+Fallin'|Alicia Keys|2001
+No One|Alicia Keys|2007
+Empire State of Mind|Jay-Z~Alicia Keys|2009
+Stan|Eminem|2000
+The Real Slim Shady|Eminem|2000
+Sweet Dreams|Beyoncé~Beyonce|2009
+Just Dance|Lady Gaga~Gaga|2008
+Paparazzi|Lady Gaga~Gaga|2009
+Telephone|Lady Gaga~Gaga~Beyoncé|2010
+Don't Stop the Music|Rihanna|2007
+SOS|Rihanna|2006
+Disturbia|Rihanna|2008
+Beautiful Day|U2|2000
+Fix You|Coldplay|2005
+Yellow|Coldplay|2000
+The Scientist|Coldplay|2002
+Somewhere Only We Know|Keane|2004
+Take Me Out|Franz Ferdinand|2004
+Are You Gonna Be My Girl|Jet|2003
+Boulevard of Broken Dreams|Green Day|2004
+American Idiot|Green Day|2004
+It's My Life|Bon Jovi|2000
+Bring Me to Life|Evanescence|2003
+Sk8er Boi|Avril Lavigne|2002
+Girlfriend|Avril Lavigne|2007
+You're Beautiful|James Blunt|2005
+Bad Day|Daniel Powter|2005
+Apologize|OneRepublic~Timbaland|2007
+Promiscuous|Nelly Furtado~Timbaland|2006
+Maneater|Nelly Furtado|2006
+Say It Right|Nelly Furtado|2006
+Sexy Back~SexyBack|Justin Timberlake~Timberlake|2006
+Cry Me a River|Justin Timberlake~Timberlake|2002
+Rock Your Body|Justin Timberlake~Timberlake|2003
+Gold Digger|Kanye West|2005
+Stronger|Kanye West|2007
+Low|Flo Rida|2007
+Right Round|Flo Rida|2009
+Love the Way You Lie|Eminem~Rihanna|2010
+Beautiful Girls|Sean Kingston|2007
+Smack That|Akon|2006
+Lonely|Akon|2005
+Mercy|Duffy|2008
+Satisfaction|Benny Benassi|2002
+Ella elle l'a|Kate Ryan|2008
+World, Hold On~World Hold On|Bob Sinclar|2006
+Rock DJ|Robbie Williams|2000
+Feel|Robbie Williams|2002
+Halo|Beyoncé~Beyonce|2008
+If I Were a Boy|Beyoncé~Beyonce|2008
+Baby Boy|Beyoncé~Sean Paul|2003
+Déjà Vu|Beyoncé~Beyonce|2006
+Temperature|Sean Paul|2005
+Get Busy|Sean Paul|2003
+Gimme the Light|Sean Paul|2002
+She Wolf|Shakira|2009
+Underneath Your Clothes|Shakira|2001
+Can't Fight the Moonlight|LeAnn Rimes|2000
+Beautiful|Christina Aguilera|2002
+Dirrty|Christina Aguilera|2002
+Candyman|Christina Aguilera|2006
+Get Ur Freak On|Missy Elliott|2001
+Work It|Missy Elliott|2002
+Hot in Herre|Nelly|2002
+Dilemma|Nelly~Kelly Rowland|2002
+Ride wit Me|Nelly|2001
+Family Affair|Mary J. Blige|2001
+U Remind Me|Usher|2001
+Burn|Usher|2004
+OMG|Usher|2010
+Ignition (Remix)~Ignition|R. Kelly|2003
+Drop It Like It's Hot|Snoop Dogg~Pharrell|2004
+Signs|Snoop Dogg~Justin Timberlake|2005
+Candy Shop|50 Cent|2005
+P.I.M.P.~PIMP|50 Cent|2003
+21 Questions|50 Cent|2003
+Just Lose It|Eminem|2004
+Mockingbird|Eminem|2004
+Sing for the Moment|Eminem|2003
+When I'm Gone|Eminem|2005
+Like Toy Soldiers|Eminem|2004
+My Humps|The Black Eyed Peas~Black Eyed Peas|2005
+Don't Phunk with My Heart|The Black Eyed Peas~Black Eyed Peas|2005
+Boom Boom Pow|The Black Eyed Peas~Black Eyed Peas|2009
+Shut Up|The Black Eyed Peas~Black Eyed Peas|2003
+Let's Get It Started|The Black Eyed Peas~Black Eyed Peas|2004
+Hey Mama|The Black Eyed Peas~Black Eyed Peas|2003
+Pon de Replay|Rihanna|2005
+Rude Boy|Rihanna|2009
+Shut Up and Drive|Rihanna|2007
+Take a Bow|Rihanna|2008
+Unfaithful|Rihanna|2006
+Hate That I Love You|Rihanna~Ne-Yo|2007
+So Sick|Ne-Yo|2006
+Closer|Ne-Yo|2008
+Miss Independent|Ne-Yo|2008
+Beautiful Liar|Beyoncé~Shakira|2007
+Behind These Hazel Eyes|Kelly Clarkson|2005
+Because of You|Kelly Clarkson|2004
+My Happy Ending|Avril Lavigne|2004
+Hey There Delilah|Plain White T's|2006
+How to Save a Life|The Fray~Fray|2005
+Use Somebody|Kings of Leon|2008
+Sex on Fire|Kings of Leon|2008
+Last Nite|The Strokes~Strokes|2001
+Reptilia|The Strokes~Strokes|2004
+Fell in Love with a Girl|The White Stripes~White Stripes|2002
+Float On|Modest Mouse|2004
+Dani California|Red Hot Chili Peppers|2006
+Can't Stop|Red Hot Chili Peppers|2002
+By the Way|Red Hot Chili Peppers|2002
+Snow (Hey Oh)~Snow|Red Hot Chili Peppers|2006
+The Middle|Jimmy Eat World|2001
+All the Small Things|Blink-182|1999
+I Miss You|Blink-182|2003
+In Too Deep|Sum 41|2001
+Fat Lip|Sum 41|2001
+Welcome to the Black Parade|My Chemical Romance|2006
+Helena|My Chemical Romance|2004
+Misery Business|Paramore|2007
+Decode|Paramore|2008
+Crawling|Linkin Park|2000
+Faint|Linkin Park|2003
+What I've Done|Linkin Park|2007
+My Immortal|Evanescence|2003
+Wake Me Up When September Ends|Green Day|2005
+Holiday|Green Day|2005
+Uprising|Muse|2009
+Supermassive Black Hole|Muse|2006
+Starlight|Muse|2006
+Time to Pretend|MGMT|2007
+Kids|MGMT|2007
+Electric Feel|MGMT|2008
+Back to Black|Amy Winehouse|2006
+You Know I'm No Good|Amy Winehouse|2006
+Tears Dry on Their Own|Amy Winehouse|2007
+The Way I Are|Timbaland|2007
+Give It to Me|Timbaland|2007
+Chasing Pavements|Adele|2008
+Hometown Glory|Adele|2007
+Foundations|Kate Nash|2007
+Smile|Lily Allen|2006
+Fuck You|Lily Allen|2009
+Pjanoo|Eric Prydz|2008
+Proper Education|Eric Prydz|2007
+Put Your Hands Up for Detroit|Fedde Le Grand|2006
+The Bad Touch|Bloodhound Gang|1999
+Kernkraft 400|Zombie Nation|1999
+Music Sounds Better with You|Stardust|1998
+Love Story|Taylor Swift|2008
+You Belong with Me|Taylor Swift|2008
+Party in the U.S.A.~Party in the USA|Miley Cyrus|2009
+The Climb|Miley Cyrus|2009
+` },
     { k: 'i10', nom: 'Tubes 2010-2020', e: '🔥', l: `
 Rolling in the Deep|Adele|2010
 Someone Like You|Adele|2011
@@ -409,7 +1566,196 @@ Roar|Katy Perry|2013
 Firework|Katy Perry|2010
 Diamonds|Rihanna|2012
 Cheap Thrills|Sia|2016
-Señorita~Senorita|Shawn Mendes~Camila Cabello|2019` },
+Señorita~Senorita|Shawn Mendes~Camila Cabello|2019
+Someone You Loved|Lewis Capaldi|2018
+Shallow|Lady Gaga~Bradley Cooper|2018
+Rather Be|Clean Bandit|2014
+Rockabye|Clean Bandit|2016
+Shut Up and Dance|Walk the Moon|2014
+Can't Hold Us|Macklemore & Ryan Lewis~Macklemore|2012
+Thrift Shop|Macklemore & Ryan Lewis~Macklemore|2012
+Blurred Lines|Robin Thicke|2013
+Party Rock Anthem|LMFAO|2011
+Sexy and I Know It|LMFAO|2011
+Timber|Pitbull~Kesha|2013
+Give Me Everything|Pitbull|2011
+Tik Tok|Kesha|2009
+Grenade|Bruno Mars|2010
+Just the Way You Are|Bruno Mars|2010
+Locked Out of Heaven|Bruno Mars|2012
+24K Magic|Bruno Mars|2016
+Treasure|Bruno Mars|2013
+Die With a Smile|Lady Gaga~Bruno Mars|2024
+Love Yourself|Justin Bieber~Bieber|2015
+Baby|Justin Bieber~Bieber|2010
+What Do You Mean?~What Do You Mean|Justin Bieber~Bieber|2015
+Stay|The Kid Laroi~Justin Bieber|2021
+Bad Blood|Taylor Swift~Taylor|2014
+Blank Space|Taylor Swift~Taylor|2014
+Anti-Hero|Taylor Swift~Taylor|2022
+Cruel Summer|Taylor Swift~Taylor|2019
+Watermelon Sugar|Harry Styles|2019
+New Rules|Dua Lipa|2017
+Physical|Dua Lipa|2020
+Houdini|Dua Lipa|2023
+Save Your Tears|The Weeknd~Weeknd|2020
+Starboy|The Weeknd~Weeknd|2016
+Can't Feel My Face|The Weeknd~Weeknd|2015
+Drivers License|Olivia Rodrigo|2021
+Good 4 U|Olivia Rodrigo|2021
+Lose Control|Teddy Swims|2023
+Espresso|Sabrina Carpenter|2024
+Birds of a Feather|Billie Eilish~Billie|2024
+Ocean Eyes|Billie Eilish~Billie|2016
+Thunder|Imagine Dragons|2017
+Demons|Imagine Dragons|2012
+Pompeii|Bastille|2013
+Riptide|Vance Joy|2013
+Let Her Go|Passenger|2012
+Hey Brother|Avicii|2013
+Summer|Calvin Harris|2014
+This Is What You Came For|Calvin Harris~Rihanna|2016
+One Kiss|Calvin Harris~Dua Lipa|2018
+Faded|Alan Walker|2015
+Prayer in C|Lilly Wood and the Prick~Robin Schulz|2014
+Waves|Mr. Probz~Robin Schulz|2014
+Lush Life|Zara Larsson|2015
+Hall of Fame|The Script~Script|2012
+Turn Down for What|DJ Snake~Lil Jon|2013
+Taki Taki|DJ Snake|2018
+Sweet but Psycho|Ava Max|2018
+Kings & Queens~Kings and Queens|Ava Max|2020
+Mr. Saxobeat~Mr Saxobeat|Alexandra Stan|2010
+I Follow Rivers|Lykke Li|2011
+Bad Habits|Ed Sheeran~Sheeran|2021
+Shivers|Ed Sheeran~Sheeran|2021
+Photograph|Ed Sheeran~Sheeran|2014
+Castle on the Hill|Ed Sheeran~Sheeran|2017
+Galway Girl|Ed Sheeran~Sheeran|2017
+Sing|Ed Sheeran~Sheeran|2014
+The A Team|Ed Sheeran~Sheeran|2011
+Love Me Like You Do|Ellie Goulding|2015
+Burn|Ellie Goulding|2013
+Lights|Ellie Goulding|2011
+Drunk in Love|Beyoncé~Beyonce|2013
+Formation|Beyoncé~Beyonce|2016
+Love on Top|Beyoncé~Beyonce|2011
+Run the World (Girls)~Run the World|Beyoncé~Beyonce|2011
+We Found Love|Rihanna|2011
+Only Girl (In the World)~Only Girl|Rihanna|2010
+Work|Rihanna~Drake|2016
+One Dance|Drake|2016
+Hotline Bling|Drake|2015
+God's Plan|Drake|2018
+In My Feelings|Drake|2018
+Sicko Mode|Travis Scott|2018
+Goosebumps|Travis Scott|2016
+HUMBLE.~Humble|Kendrick Lamar|2017
+Not Like Us|Kendrick Lamar|2024
+Sunflower|Post Malone~Swae Lee|2018
+Circles|Post Malone|2019
+Rockstar|Post Malone~21 Savage|2017
+Congratulations|Post Malone|2016
+Without Me|Halsey|2018
+Closer|The Chainsmokers~Chainsmokers|2016
+Something Just Like This|The Chainsmokers~Coldplay|2017
+Don't Let Me Down|The Chainsmokers~Chainsmokers|2016
+Paris|The Chainsmokers~Chainsmokers|2017
+Hymn for the Weekend|Coldplay|2016
+A Sky Full of Stars|Coldplay|2014
+Paradise|Coldplay|2011
+Adventure of a Lifetime|Coldplay|2015
+My Universe|Coldplay~BTS|2021
+Dynamite|BTS|2020
+Butter|BTS|2021
+How You Like That|Blackpink|2020
+Kill This Love|Blackpink|2019
+APT.|Rosé~Bruno Mars|2024
+Attention|Charlie Puth|2017
+See You Again|Wiz Khalifa~Charlie Puth|2015
+We Don't Talk Anymore|Charlie Puth~Selena Gomez|2016
+Lose You to Love Me|Selena Gomez|2019
+Havana|Camila Cabello|2017
+Never Be the Same|Camila Cabello|2018
+Work from Home|Fifth Harmony|2016
+Worth It|Fifth Harmony|2015
+Bang Bang|Jessie J~Ariana Grande~Nicki Minaj|2014
+Price Tag|Jessie J|2011
+7 Rings|Ariana Grande|2019
+Thank U, Next~Thank U Next|Ariana Grande|2018
+Problem|Ariana Grande|2014
+Side to Side|Ariana Grande|2016
+Positions|Ariana Grande|2020
+Super Bass|Nicki Minaj|2011
+Starships|Nicki Minaj|2012
+Anaconda|Nicki Minaj|2014
+All About That Bass|Meghan Trainor|2014
+Dark Horse|Katy Perry|2013
+Teenage Dream|Katy Perry|2010
+Last Friday Night (T.G.I.F.)~Last Friday Night|Katy Perry|2011
+California Gurls|Katy Perry|2010
+Hey, Soul Sister~Hey Soul Sister|Train|2010
+Pumped Up Kicks|Foster the People|2010
+Feel It Still|Portugal. The Man~Portugal the Man|2017
+Take Me to Church|Hozier|2013
+Ho Hey|The Lumineers~Lumineers|2012
+Little Talks|Of Monsters and Men|2011
+Budapest|George Ezra|2014
+Shotgun|George Ezra|2018
+Do I Wanna Know?|Arctic Monkeys|2013
+R U Mine?|Arctic Monkeys|2012
+Heathens|Twenty One Pilots|2016
+Stressed Out|Twenty One Pilots|2015
+Ride|Twenty One Pilots|2015
+High Hopes|Panic! at the Disco|2018
+Centuries|Fall Out Boy|2014
+Uma Thurman|Fall Out Boy|2015
+Natural|Imagine Dragons|2018
+Enemy|Imagine Dragons|2021
+Bones|Imagine Dragons|2022
+Beggin'|Måneskin~Maneskin|2021
+I Wanna Be Your Slave|Måneskin~Maneskin|2021
+Unholy|Sam Smith~Kim Petras|2022
+Too Good at Goodbyes|Sam Smith|2017
+I'm Not the Only One|Sam Smith|2014
+Latch|Disclosure~Sam Smith|2012
+Lovers on the Sun|David Guetta|2014
+Hey Mama|David Guetta|2015
+Play Hard|David Guetta|2013
+I'm Good (Blue)~I'm Good|David Guetta~Bebe Rexha|2022
+Memories|Maroon 5|2019
+Girls Like You|Maroon 5~Cardi B|2018
+Sugar|Maroon 5|2015
+Payphone|Maroon 5|2012
+Animals|Martin Garrix|2013
+Scared to Be Lonely|Martin Garrix~Dua Lipa|2017
+In the Name of Love|Martin Garrix~Bebe Rexha|2016
+Stay the Night|Zedd~Hayley Williams|2013
+Clarity|Zedd|2012
+Wolves|Selena Gomez~Marshmello|2017
+Happier|Marshmello~Bastille|2018
+Alone|Marshmello|2016
+Calm Down|Rema~Selena Gomez|2022
+Tití me preguntó|Bad Bunny|2022
+Dákiti|Bad Bunny|2020
+La Bicicleta|Carlos Vives~Shakira|2016
+Bzrp Music Sessions, Vol. 53~Shakira Bzrp|Shakira~Bizarrap|2023
+Vampire|Olivia Rodrigo|2023
+Greedy|Tate McRae|2023
+Paint the Town Red|Doja Cat|2023
+Say So|Doja Cat|2019
+Kiss Me More|Doja Cat~SZA|2021
+Kill Bill|SZA|2022
+Snooze|SZA|2022
+Cold Heart|Elton John~Dua Lipa|2021
+Heat Waves|Glass Animals|2020
+Dance the Night|Dua Lipa|2023
+Too Sweet|Hozier|2024
+A Bar Song (Tipsy)~A Bar Song|Shaboozey|2024
+Beautiful Things|Benson Boone|2024
+Please Please Please|Sabrina Carpenter|2024
+Good Luck, Babe!~Good Luck Babe|Chappell Roan|2024
+` },
     { k: 'dis', nom: 'Dessins animés et films', e: '🎬', l: `
 Libérée, délivrée~Let It Go|La Reine des neiges~Frozen|2013
 Hakuna Matata|Le Roi lion~Roi lion|1994
@@ -442,11 +1788,118 @@ Can't Stop the Feeling!~Can't Stop the Feeling|Les Trolls~Trolls~Justin Timberla
 Le Bleu Lumière~How Far I'll Go|Vaiana~Moana|2016
 Supercalifragilisticexpialidocious|Mary Poppins|1964
 Partir là-bas~Part of Your World|La Petite Sirène~Petite Sirène|1989
-Les Rois du monde|Roméo et Juliette|2000
 Le Temps des cathédrales|Notre-Dame de Paris|1998
 Mamma Mia|Mamma Mia!~ABBA|2008
 Le Tourbillon de la vie|Jules et Jim~Jeanne Moreau|1962
-Remember Me|Coco|2017` },
+Remember Me|Coco|2017
+L'Air du vent~Colors of the Wind|Pocahontas|1995
+Belle|La Belle et la Bête~Belle et la Bête|1991
+Histoire éternelle~Tale as Old as Time|La Belle et la Bête~Belle et la Bête|1991
+C'est la fête~Be Our Guest|La Belle et la Bête~Belle et la Bête|1991
+Embrasse-la~Kiss the Girl|La Petite Sirène~Petite Sirène|1989
+Pauvres âmes en perdition~Poor Unfortunate Souls|La Petite Sirène~Petite Sirène|1989
+Un poco loco|Coco|2017
+Hé ho~Heigh-Ho|Blanche-Neige|1937
+Siffler en travaillant~Whistle While You Work|Blanche-Neige|1937
+Quand on prie la bonne étoile~When You Wish Upon a Star|Pinocchio|1940
+Être un homme comme vous~I Wan'na Be Like You|Le Livre de la jungle~Livre de la jungle|1967
+Aie confiance~Trust in Me|Le Livre de la jungle~Livre de la jungle|1967
+Je n'en dirai rien~I Won't Say|Hercule|1997
+De zéro en héros~Zero to Hero|Hercule|1997
+Réflexion~Reflection|Mulan|1998
+Dans un autre monde~Into the Unknown|La Reine des neiges 2~Frozen 2|2019
+Je voudrais un bonhomme de neige~Do You Want to Build a Snowman|La Reine des neiges~Frozen|2013
+L'amour brille sous les étoiles~Can You Feel the Love Tonight|Le Roi lion~Roi lion|1994
+Soyez prêtes~Be Prepared|Le Roi lion~Roi lion|1994
+Once Upon a Dream~J'en ai rêvé|La Belle au bois dormant|1959
+Bella Notte|La Belle et le Clochard|1955
+Lose Yourself|8 Mile~Eminem|2002
+Over the Rainbow|Le Magicien d'Oz~Judy Garland|1939
+Singin' in the Rain~Chantons sous la pluie|Chantons sous la pluie|1952
+Mrs. Robinson|Le Lauréat~Simon & Garfunkel|1968
+Oh, Pretty Woman~Oh Pretty Woman|Pretty Woman~Roy Orbison|1964
+Unchained Melody|Ghost~Righteous Brothers|1965
+Don't You (Forget About Me)|The Breakfast Club~Simple Minds|1985
+Danger Zone|Top Gun~Kenny Loggins|1986
+Take My Breath Away|Top Gun~Berlin|1986
+Gonna Fly Now|Rocky~Bill Conti|1976
+What a Feeling|Flashdance~Irene Cara|1983
+Footloose|Footloose~Kenny Loggins|1984
+Summer Nights|Grease~John Travolta|1978
+Greased Lightnin'|Grease~John Travolta|1978
+Writing's on the Wall|James Bond~Sam Smith|2015
+Goldfinger|James Bond~Shirley Bassey|1964
+I Don't Want to Miss a Thing|Armageddon~Aerosmith|1998
+Everything I Do|Robin des Bois~Bryan Adams|1991
+Run to You|Bodyguard~Whitney Houston|1992
+Speechless|Aladdin~Naomi Scott|2019
+What Was I Made For?|Barbie~Billie Eilish|2023
+I'm Just Ken|Barbie~Ryan Gosling|2023
+Married Life|Là-haut~Up|2009
+Au bout du rêve~Almost There|La Princesse et la Grenouille|2009
+Le Lion est mort ce soir~The Lion Sleeps Tonight|Le Roi lion~Timon et Pumbaa|1994
+Montre-toi~Show Yourself|La Reine des neiges 2~Frozen 2|2019
+Life Is a Highway|Cars~Rascal Flatts|2006
+Real Gone|Cars~Sheryl Crow|2006
+Un morceau de sucre~A Spoonful of Sugar|Mary Poppins|1964
+Chim Chim Cher-ee~Chem cheminée|Mary Poppins|1964
+Try Everything|Zootopie~Shakira|2016
+I Like to Move It|Madagascar~Reel 2 Real|2005
+All Star|Shrek~Smash Mouth|2001
+I'm a Believer|Shrek~Smash Mouth|2001
+Hallelujah|Shrek~Rufus Wainwright|2001
+Holding Out for a Hero|Shrek 2~Jennifer Saunders|2004
+Accidentally in Love|Shrek 2~Counting Crows|2004
+Kung Fu Fighting|Kung Fu Panda~Cee Lo Green|2008
+Real in Rio|Rio|2011
+Hot Wings|Rio|2011
+Everything Is Awesome~Tout est super génial|La Grande Aventure Lego~Lego Movie|2014
+La Boum~Reality|La Boum~Richard Sanderson|1980
+La Chanson d'Hélène|Les Choses de la vie~Romy Schneider|1970
+Il était une fois dans l'Ouest~Once Upon a Time in the West|Il était une fois dans l'Ouest~Ennio Morricone|1968
+Le Bon, la Brute et le Truand~The Good the Bad and the Ugly|Le Bon, la Brute et le Truand~Ennio Morricone|1966
+Le Professionnel~Chi Mai|Le Professionnel~Ennio Morricone|1981
+Star Wars (Main Theme)~Star Wars|Star Wars~John Williams|1977
+La Marche impériale~Imperial March|Star Wars~John Williams|1980
+Jurassic Park|Jurassic Park~John Williams|1993
+Indiana Jones~Raiders March|Indiana Jones~John Williams|1981
+Les Dents de la mer~Jaws|Les Dents de la mer~John Williams|1975
+Harry Potter~Hedwig's Theme|Harry Potter~John Williams|2001
+Retour vers le futur~Back to the Future|Retour vers le futur~Alan Silvestri|1985
+The Power of Love|Retour vers le futur~Huey Lewis|1985
+He's a Pirate|Pirates des Caraïbes|2003
+Mission impossible|Mission impossible~Lalo Schifrin|1966
+James Bond Theme|James Bond~Monty Norman|1962
+Pink Panther~La Panthère rose|La Panthère rose~Henry Mancini|1963
+Moon River|Diamants sur canapé~Audrey Hepburn|1961
+Stand by Me|Stand by Me~Ben E. King|1986
+Gangsta's Paradise|Esprits rebelles~Coolio|1995
+Glory|Selma~John Legend|2014
+See You Again|Fast and Furious 7~Wiz Khalifa|2015
+Naatu Naatu|RRR|2022
+Running Up That Hill|Stranger Things~Kate Bush|1985
+Bella ciao|La Casa de papel|2017
+Les Mystérieuses Cités d'or|Les Mystérieuses Cités d'or|1983
+Goldorak|Goldorak|1978
+Capitaine Flam|Capitaine Flam|1981
+Albator|Albator|1980
+Dragon Ball|Dragon Ball|1988
+Dragon Ball Z~Kamehameha|Dragon Ball Z|1990
+Les Chevaliers du Zodiaque|Les Chevaliers du Zodiaque|1988
+Olive et Tom|Olive et Tom|1988
+Candy|Candy|1978
+Ulysse 31|Ulysse 31|1981
+Il était une fois... la Vie~Il était une fois la vie|Il était une fois la vie|1987
+Inspecteur Gadget|Inspecteur Gadget|1983
+Pokémon~Attrapez-les tous|Pokémon|1999
+Totally Spies|Totally Spies|2001
+Bob l'éponge|Bob l'éponge~SpongeBob|1999
+Les Simpson|Les Simpson~Simpsons|1989
+Friends~I'll Be There for You|Friends~The Rembrandts|1995
+Game of Thrones|Game of Thrones|2011
+La Casa de papel~My Life Is Going On|La Casa de papel|2017
+Una mattina|Intouchables~Ludovico Einaudi|2004
+` },
     { k: 'ete', nom: 'Tubes de l’été', e: '🏖️', l: `
 Lambada|Kaoma|1989
 La Macarena~Macarena|Los del Río~Los del Rio|1995
@@ -482,7 +1935,108 @@ Mi Gente|J Balvin~Balvin|2017
 Shalala Lala~Shalala lala|Vengaboys|2000
 We're Going to Ibiza~We're Going to Ibiza!|Vengaboys|1999
 I Like to Move It|Reel 2 Real|1993
-Freed from Desire|Gala|1996` }
+Freed from Desire|Gala|1996
+Zouk la sé sèl médikaman nou ni~Zouk la se sel medikaman nou ni|Kassav'~Kassav|1984
+Sur un air latino|Lorie|2003
+Corazón espinado|Santana~Maná|1999
+Maria Maria|Santana|1999
+Smooth|Santana~Rob Thomas|1999
+Bamboléo|Gipsy Kings|1987
+Djobi Djoba|Gipsy Kings|1987
+Volare|Gipsy Kings|1989
+Chihuahua|DJ BoBo|2002
+Pata Pata|Miriam Makeba|1967
+Bella ciao|Naestro~Maître Gims|2018
+Échame la culpa~Echame la culpa|Luis Fonsi~Demi Lovato|2017
+Limbo|Daddy Yankee|2012
+Dura|Daddy Yankee|2018
+Con calma|Daddy Yankee|2019
+Bailar|Deorro~Elvis Crespo|2016
+Suavemente|Elvis Crespo|1998
+La Copa de la vida~Cup of Life|Ricky Martin|1998
+María|Ricky Martin|1995
+Obsesión|Aventura|2002
+La Tortura|Shakira|2005
+Chantaje|Shakira|2016
+Loca|Shakira|2010
+Le Sens de la vie|Tal|2012
+Sea, Sex and Sun|Serge Gainsbourg~Gainsbourg|1978
+Mi Mi Mi|Serebro|2013
+Sun of Jamaica|Goombay Dance Band|1980
+Living la Vida Loca|Ricky Martin|1999
+Moliendo café|Mina|1961
+Dónde estás corazón~Donde estas corazon|Shakira|1995
+Bailamos|Enrique Iglesias~Iglesias|1999
+Duele el corazón|Enrique Iglesias~Iglesias|2016
+Súbeme la radio|Enrique Iglesias~Iglesias|2017
+Hero|Enrique Iglesias~Iglesias|2001
+Escape|Enrique Iglesias~Iglesias|2001
+Taboo|Don Omar|2011
+Dale Don Dale|Don Omar|2004
+Pobre diabla|Don Omar|2003
+Rompe|Daddy Yankee|2005
+Lo que pasó, pasó|Daddy Yankee|2004
+Felices los 4|Maluma|2017
+Hawái~Hawai|Maluma|2020
+Corazón|Maluma|2017
+Sobredosis|Romeo Santos|2018
+Propuesta indecente|Romeo Santos|2013
+Ginza|J Balvin|2015
+Ay vamos|J Balvin|2014
+X|Nicky Jam~J Balvin|2018
+El perdón|Nicky Jam~Enrique Iglesias|2015
+Hasta el amanecer|Nicky Jam|2016
+Travesuras|Nicky Jam|2014
+Clandestina|Emma Peters~JVLIAN|2020
+Dynamite|Taio Cruz|2010
+Stereo Love|Edward Maya~Vika Jigulina|2009
+This Is My Life|Edward Maya|2010
+Infinity 2008|Guru Josh Project|2008
+Barbra Streisand|Duck Sauce|2010
+Papi chulo|Lorna|2003
+Ella me levantó|Daddy Yankee|2007
+La camisa negra|Juanes|2004
+Me enamora|Juanes|2007
+Rayando el sol|Maná|1990
+Bésame mucho|Consuelo Velázquez~Luis Miguel|1940
+Guantanamera|Joseíto Fernández~Celia Cruz|1966
+La vida es un carnaval|Celia Cruz|1998
+Quimbara|Celia Cruz|1974
+Chan Chan|Buena Vista Social Club|1997
+El cuarto de Tula|Buena Vista Social Club|1997
+Oye cómo va|Santana|1970
+Samba de Janeiro|Bellini|1997
+Mas que nada|Sérgio Mendes|1966
+Garota de Ipanema~The Girl from Ipanema|Astrud Gilberto~Stan Getz|1964
+Aquarela do Brasil~Brazil|Ary Barroso|1939
+Tico-Tico no fubá~Tico tico|Zequinha de Abreu|1917
+Cuba|Gibson Brothers|1979
+Que sera mi vida|Gibson Brothers|1979
+Mariana|Gibson Brothers|1980
+Sous le soleil de Bodega|Les Négresses Vertes|1988
+Kole Sere|Philippe Lavil~Jocelyne Béroard|1986
+Mwen malad aw|Kassav'~Kassav|1987
+Bella|Wolfine~Maluma|2019
+Sweet Lullaby|Deep Forest|1992
+La Isla Bonita|Alizée|2007
+Vamos a la playa|Righeira|1983
+Yeke yeke|Mory Kanté|1987
+Caramelldansen|Caramella Girls|2001
+Jerusalema|Master KG~Nomcebo|2019
+Hey Baby|DJ Ötzi|2000
+Le Lion est mort ce soir|Pow woW|1992
+Le Petit Bonhomme en mousse|Patrick Sébastien~Sébastien|2003
+Viens boire un p'tit coup à la maison|Licence IV|1987
+Rock the Boat|The Hues Corporation|1974
+Tunak Tunak Tun|Daler Mehndi|1998
+Tusa|Karol G|2019
+Bum Bum Tam Tam|MC Fioti|2017
+La Gozadera|Gente de Zona|2015
+Ritmo|The Black Eyed Peas~J Balvin|2019
+Sofia|Alvaro Soler|2016
+El Mismo Sol|Alvaro Soler|2015
+Calma|Pedro Capó|2018
+` }
   ];
   const songs = {};
   for (const c of CATS) {
