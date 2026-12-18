@@ -115,3 +115,10 @@ assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
 // deux paires identiques dans deux catégories restent indépendantes
 { const M = require('../mots/mots.js'); const twins = M.LISTE.filter(p => p.a === 'Goku' && p.b === 'Vegeta'); assert.strictEqual(twins.length, 2);
   const f = J.fixDelete(null, J.keyOf('Goku', 'Vegeta', 'Dragon Ball')); assert.strictEqual(J.pairs(f, null).filter(p => p.a === 'Goku' && p.b === 'Vegeta').length, 1); console.log('OK : clés par catégorie'); }
+// mode un seul téléphone : la table désigne l'éliminé ; le mot de l'éliminé n'est pas dévoilé
+{ const s = mk(5); J.startRound(s, rnd); J.startClues(s); speakAll(s);
+  const r = roles(s), t = Object.keys(r).find(id => r[id] === 'sosie');
+  J.pick(s, null); assert.strictEqual(s.round.phase, 'result'); assert.strictEqual(s.round.alive.length, 5);
+  J.nextLap(s); speakAll(s); J.pick(s, t);
+  assert.strictEqual(s.round.last.id, t); assert.ok(!('word' in s.round.last)); assert.ok(!('word' in s.round.out[0]));
+  console.log('OK : choix direct et mot caché'); }

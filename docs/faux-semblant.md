@@ -25,7 +25,7 @@ Composition automatique selon le nombre de joueurs (modifiable dans le salon) :
 1. **Mot secret** : chacun touche sa carte pour voir son mot (elle se recache seule après 6 s), puis « J’ai vu mon mot ».
 2. **Indices** : chacun son tour, à voix haute, un mot ou une courte phrase qui évoque son mot sans le dire. Le Fantôme ne commence jamais. L’indice peut aussi être tapé pour l’afficher sur la TV.
    Réglage « Tours d’indices avant chaque vote » (1, 2 ou 3) : avec 2 ou 3, chacun donne autant d’indices avant de voter ; ils s’affichent bout à bout.
-3. **Vote** : chacun vote sur son téléphone. Égalité → on revote entre les ex æquo ; nouvelle égalité → personne ne sort. L’éliminé·e révèle son rôle.
+3. **Vote** : chacun vote sur son téléphone. Égalité → on revote entre les ex æquo ; nouvelle égalité → personne ne sort. L’éliminé·e révèle son rôle (mais pas son mot : les mots ne sont dévoilés qu’en fin de manche).
 4. **Dernière chance du Fantôme** : s’il est éliminé, il tape le mot des Initiés. S’il a juste, il gagne seul.
 5. On recommence les indices jusqu’à la victoire d’un camp.
 
@@ -43,6 +43,14 @@ Les scores s’additionnent de manche en manche.
 Cuisine, Boissons, Maison & objets, Vêtements, Animaux, Métiers & gens, Lieux, Transports, Loisirs & sport, Fêtes & moments, Imaginaire & écrans, Nature & météo, Corps & santé, École & bureau, Musique & spectacles, Pays & villes, Soirée & apéro, Enfance, et côté geek : Anime & manga, Jeux vidéo, Musique & artistes, Films & séries, Super-héros & fantasy, Internet & réseaux, Sciences & espace, Sport & champions, Dragon Ball.
 
 Une paire déjà jouée ne revient pas tant que les catégories choisies ne sont pas épuisées. La liste est dans [`mots/mots.js`](../mots/mots.js).
+
+## Un seul téléphone
+
+Sur l’accueil, « Jouer sur ce téléphone » : on entre les prénoms dans l’ordre de la table et les mêmes réglages qu’en ligne.
+Le téléphone passe de main en main pour que chacun découvre son mot, l’appli indique qui doit donner un indice,
+puis la table vote à main levée et touche le joueur éliminé (ou « Égalité : personne ne sort »).
+Le Fantôme éliminé reprend le téléphone pour deviner. « Revoir son mot » permet à un joueur qui a oublié de le relire.
+La partie et les scores restent dans le téléphone, même si on ferme la page.
 
 ## Corriger la liste de mots
 

@@ -122,6 +122,13 @@
   function render() {
     const active = document.activeElement && document.activeElement.id;
     const sel = active && document.activeElement.selectionStart;
+    if (window.Solo && Solo.on) {
+      $app.innerHTML = Solo.html();
+      const sh = Solo.sheet() || (ui.sheet ? sheet() : null);
+      if (sh) $app.insertAdjacentHTML('beforeend', `<div class="sheet-bg" data-a="close"><div class="sheet" data-stop>${sh}</div></div>`);
+      if (active) { const el = document.getElementById(active); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
+      return;
+    }
     if (!code) $app.innerHTML = home();
     else if (!S) $app.innerHTML = `${topbar()}<div class="wrap"><p class="mut" style="text-align:center;margin-top:60px">Connexion à la partie ${esc(code)}…</p></div>`;
     else if (!J.player(S, myId)) $app.innerHTML = topbar() + `<div class="wrap">${joinForm()}</div>`;
@@ -150,6 +157,7 @@
       <div class="panel"><div class="opt-t">Rejoindre des amis</div><p class="opt-d">Entre le code de leur partie (ou ouvre le lien qu’ils t’ont envoyé).</p><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" value="${esc(h)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.14em;font-weight:700"><button class="btn-main" data-a="join" style="flex:none;width:auto">Rejoindre</button></div></div>
       <div class="or">ou</div>
       <div class="panel"><div class="opt-t">Nouvelle partie</div><p class="opt-d">Tu la crées, puis tu invites les autres avec le lien ou le QR code.</p><button class="btn-main" data-a="create">Créer une partie</button></div>`}
+      <div class="panel"><div class="opt-t">Un seul téléphone</div><p class="opt-d">Pas assez de téléphones ? On se passe celui-ci pour découvrir son mot, et on vote à main levée.</p><button class="btn-soft" data-a="solo" style="width:100%">Jouer sur ce téléphone</button></div>
       <button class="btn-line" data-a="rules">Comment on joue ?</button>
       <button class="btn-line" data-a="words" style="margin-top:10px">Corriger ou ajouter des paires de mots</button>
       <p class="mut small" style="text-align:center;margin-top:22px">3 à 20 joueurs · un téléphone chacun · un écran TV en option</p></div>`;
@@ -273,7 +281,6 @@
     const detail = Object.keys(t).sort((a, b) => t[b] - t[a]).map(id => `${nm(id)} ${t[id]}`).join(' · ');
     if (!L.id) return `<div class="banner pop"><div class="win">Égalité</div><p>Personne ne sort ce tour-ci.</p><p class="mut small">${detail}</p></div>`;
     let h = `<div class="banner pop"><div class="mut small">Éliminé·e</div><div class="win">${nm(L.id)}</div><p style="font-size:18px">était ${L.role ? J.ROLES[L.role].art : '?'} ${roleTag(L.role)}</p>`;
-    if (L.word) h += `<p class="mut">Son mot : <b class="serif" style="color:var(--ink)">${esc(L.word)}</b></p>`;
     h += `<p class="mut small">${detail}</p>`;
     if (r.guess && r.guess.id === L.id) h += `<p>Il/elle a proposé « ${esc(r.guess.text || '—')} » : <b>${r.guess.ok ? 'bonne réponse !' : 'raté.'}</b></p>`;
     return h + `</div>`;
@@ -361,7 +368,7 @@
   function confirmThen(title, text, fn, ok) { ui.sheet = { k: 'confirm', title, text, ok }; ui.confirmFn = fn; render(); }
 
   /* ---------- Actions ---------- */
-  $app.addEventListener('input', e => { if (e.target.id === 'wq') { ui.wq = e.target.value; render(); } if (e.target.id === 'cl') ui.clue = e.target.value; if (e.target.id === 'gs') ui.guess = e.target.value; });
+  $app.addEventListener('input', e => { if (e.target.classList.contains('sname') && window.Solo) Solo.setName(+e.target.dataset.i, e.target.value); if (e.target.id === 'wq') { ui.wq = e.target.value; render(); } if (e.target.id === 'cl') ui.clue = e.target.value; if (e.target.id === 'gs') ui.guess = e.target.value; });
   $app.addEventListener('change', e => { if (e.target.id === 'wc') { ui.wc = e.target.value; render(); } });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
@@ -377,6 +384,7 @@
 
   function act(a, el) {
     const val = id => (document.getElementById(id) || {}).value || '';
+    if (window.Solo && (Solo.on || a === 'solo') && Solo.act(a, el)) return;
     switch (a) {
       case 'create': { const n = val('nm').trim(); if (!n) return toast('Entre ton prénom.'); store.set('name', n); createRoom(n); break; }
       case 'join': { const c = val('jc').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('Le code fait 4 caractères.'); const n = val('nm').trim(); if (n) store.set('name', n); enterRoom(c, n || null); break; }
@@ -425,10 +433,13 @@
     }
   }
 
+  if (window.Solo) Solo.init({ esc, av, toast, render, fix: () => FIX, confirmThen });
   // démarrage : lien #CODE ou dernière partie
   const h = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const last = store.get('room', null);
-  if (h.length >= 4 && h.length <= 6) {
+  if (h.length >= 4 && h.length <= 6 && window.Solo && Solo.on) Solo.act('squit');
+  if (window.Solo && Solo.on) render();
+  else if (h.length >= 4 && h.length <= 6) {
     if (last === h || store.get('name', '')) enterRoom(h, last === h ? null : store.get('name', '') || null);
     else render();
   } else if (last) enterRoom(last, null);

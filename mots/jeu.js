@@ -244,11 +244,21 @@
   function eliminate(s, id, info) {
     const r = s.round, sc = secret(s, id) || {};
     r.alive = r.alive.filter(x => x !== id);
-    r.out.push({ id, role: sc.r, word: sc.w || null, lap: r.lap });
-    r.last = Object.assign({ id, role: sc.r, word: sc.w || null, lap: r.lap }, info || {});
+    r.out.push({ id, role: sc.r, lap: r.lap });
+    r.last = Object.assign({ id, role: sc.r, lap: r.lap }, info || {});
     r.candidates = null; r.tie = null; r.votes = {};
     if (sc.r === 'fantome' && !(info && info.left)) { r.phase = 'guess'; return; }
     checkEnd(s);
+  }
+
+  // mode un seul téléphone : la table désigne directement l'éliminé (null = personne)
+  function pick(s, id) {
+    const r = R(s);
+    if (r.phase !== 'vote') throw err('Ce n’est pas le moment du vote.');
+    if (!id) { r.last = { id: null, votes: {}, tally: {}, lap: r.lap }; r.candidates = null; r.votes = {}; r.phase = 'result'; return s; }
+    if (!r.alive.includes(id)) throw err('Ce joueur est déjà éliminé.');
+    eliminate(s, id, { votes: {}, tally: {} });
+    return s;
   }
 
   function norm(t) {
@@ -343,6 +353,6 @@
   function toLobby(s) { s.round = null; return s; }
   function resetScores(s) { s.players.forEach(p => { p.score = 0; }); return s; }
 
-  const api = { pairs, keyOf, checkPair, fixEdit, fixDelete, fixRestore, fixAdd, tours, ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
+  const api = { pick, pairs, keyOf, checkPair, fixEdit, fixDelete, fixRestore, fixAdd, tours, ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Jeu = api;
 })(this);

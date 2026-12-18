@@ -98,7 +98,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
       const L = r.last, t = (L && L.tally) || {};
       const det = Object.keys(t).sort((a, b) => t[b] - t[a]).map(id => `${nm(id)} : ${t[id]}`).join(' · ');
       if (!L || !L.id) h += `<div class="banner"><div class="big">Égalité</div><p style="font-size:3vmin">Personne ne sort.</p><p class="mut">${det}</p></div>`;
-      else h += `<div class="banner"><p class="mut" style="font-size:2.4vmin;margin:0">Éliminé·e</p><div class="big">${nm(L.id)}</div><p style="font-size:3.4vmin">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p>${L.word ? `<p class="mut" style="font-size:2.4vmin">Son mot : <b class="serif" style="color:var(--ink)">${esc(L.word)}</b></p>` : ''}<p class="mut">${det}</p>
+      else h += `<div class="banner"><p class="mut" style="font-size:2.4vmin;margin:0">Éliminé·e</p><div class="big">${nm(L.id)}</div><p style="font-size:3.4vmin">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p><p class="mut">${det}</p>
         ${r.phase === 'guess' ? '<p style="font-size:3vmin">Le Fantôme tente de deviner le mot des Initiés…</p>' : ''}${r.guess && r.guess.id === L.id ? `<p style="font-size:3vmin">Proposition : « ${esc(r.guess.text || '—')} », ${r.guess.ok ? 'bonne réponse !' : 'raté.'}</p>` : ''}</div>`;
       h += compo + outList(r);
     }
