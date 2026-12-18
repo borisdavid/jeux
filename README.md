@@ -5,7 +5,7 @@ Vingt-six applis web gratuites, sans installation : chacun ouvre le lien sur son
 | Appli | Lien | Écran TV | Doc |
 |---|---|---|---|
 | **Tapis** · jetons de poker virtuels | https://borisdavid.github.io/jeux/table-poker/ | `table-poker/spectateur.html#CODE` (lien dans le menu de la table) | [docs/tapis.md](docs/tapis.md) |
-| **Agent Double** · jeu de mots à imposteurs | https://borisdavid.github.io/jeux/mots/ | `mots/tv.html#CODE` (bouton « Écran TV ») | [docs/agent-double.md](docs/agent-double.md) |
+| **Agent Double** · jeu de mots à imposteurs | https://borisdavid.github.io/jeux/mots/ | `mots/tv.html#CODE` (bouton « Écran TV ») | [docs/undercover.md](docs/undercover.md) |
 | **Ça Buzze !** · quiz multijoueur (1 000 questions, 3 niveaux) | https://borisdavid.github.io/jeux/quiz/ | `quiz/tv.html#CODE` (bouton « Écran TV ») | [docs/quiz.md](docs/quiz.md) |
 | **Méninges** · lettres et calcul (mot le plus long, compte le plus proche) | https://borisdavid.github.io/jeux/meninges/ | `meninges/tv.html#CODE` (bouton « Écran TV ») | [docs/meninges.md](docs/meninges.md) |
 | **Dans la Confidence** · mot secret à deviner et Complice à démasquer | https://borisdavid.github.io/jeux/confidence/ | `confidence/tv.html#CODE` (bouton « Écran TV ») | [docs/confidence.md](docs/confidence.md) |
