@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Faux-Semblant · écran TV</title>
+<title>Qui est l’espion ? · écran TV</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600;1,9..144,800&family=DM+Sans:wght@400;500;700&display=swap">
@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 </style>
 </head>
 <body>
-<div id="tv" class="center"><div><div class="brand">Faux-Semblant</div><p class="mut" id="msg">Connexion…</p></div></div>
+<div id="tv" class="center"><div><div class="brand">Qui est l’espion ?</div><p class="mut" id="msg">Connexion…</p></div></div>
 <script src="../config.js"></script>
 <script src="sync.js"></script>
 <script src="../chat.js"></script>
@@ -68,7 +68,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 
   function side() {
     const ps = S.players.slice().sort((a, b) => b.score - a.score);
-    return `<div class="side"><div class="brand">Faux-Semblant</div>
+    return `<div class="side"><div class="brand">Qui est l’espion ?</div>
       <div class="codebox">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div class="code">${esc(S.code)}</div><div class="mut">Scanne pour rejoindre</div></div>
       <div class="phase" style="margin-top:1vmin">Scores</div><ul class="score">${ps.map(p => `<li><span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join('')}</ul></div>`;
   }
@@ -114,7 +114,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     return `<p class="phase" style="margin-top:3vmin">Éliminés</p><div class="grid">${r.out.map(o => `<div class="p dim">${av(o.id)}<span class="grow">${nm(o.id)}</span>${tag(o.role)}</div>`).join('')}</div>`;
   }
   function render() {
-    if (!S) { $.className = 'center'; $.innerHTML = `<div><div class="brand">Faux-Semblant</div><p class="mut">Partie ${esc(code)} introuvable ou fermée.</p></div>`; return; }
+    if (!S) { $.className = 'center'; $.innerHTML = `<div><div class="brand">Qui est l’espion ?</div><p class="mut">Partie ${esc(code)} introuvable ou fermée.</p></div>`; return; }
     $.className = 'screen'; $.innerHTML = `<div style="overflow:hidden">${main()}</div>${side()}`;
   }
 }

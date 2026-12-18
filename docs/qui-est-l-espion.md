@@ -1,4 +1,4 @@
-# Faux-Semblant · jeu de mots à imposteurs
+# Qui est l’espion ? · jeu de mots à imposteurs
 
 **Jouer :** https://borisdavid.github.io/jeux/mots/
 **Écran TV :** bouton « Écran TV » dans le salon ou menu ⋯ (adresse `https://borisdavid.github.io/jeux/mots/tv.html#CODE`)

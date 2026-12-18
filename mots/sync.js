@@ -1,4 +1,4 @@
-/* Faux-Semblant : copie de la synchro de Tapis (clés de room préfixées « mots- »).
+/* Qui est l’espion ? : copie de la synchro de Tapis (clés de room préfixées « mots- »).
    Synchronisation de l'état d'une table entre tous les appareils.
    - Firebase Realtime Database si config.js contient une config (transactions : aucun conflit possible)
    - sinon broker MQTT public (message retenu), en secours.
@@ -10,7 +10,7 @@
   const emu = qs.get('fbemu');
   const fbConfig = emu ? { projectId: 'demo-tapis', databaseURL: 'http://' + emu + '?ns=demo-tapis' } : CFG.firebase;
   const KIND = qs.get('sync') === 'mqtt' || !fbConfig || !fbConfig.databaseURL ? 'mqtt' : 'firebase';
-  const NS = 'faux-semblant-v1/';
+  const NS = 'faux-semblant-v1/'; // ancien nom du jeu, gardé pour ne pas couper les parties en cours
 
   function load(src) {
     return new Promise((res, rej) => {

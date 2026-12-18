@@ -1,4 +1,4 @@
-// Tests des règles de Faux-Semblant : node tests/mots.test.js
+// Tests des règles de « Qui est l’espion ? » : node tests/mots.test.js
 const J = require('../mots/jeu.js');
 const assert = require('assert');
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -74,7 +74,7 @@ for (let t = 0; t < 30; t++) {
 { const s = mk(5); J.startRound(s, rnd); const w = J.words(s); assert.ok(!JSON.stringify(s).includes(w.init)); }
 
 assert.strictEqual(J.norm('L’Arc-en-ciel'), J.norm('arc en ciel'));
-console.log('OK : règles de Faux-Semblant');
+console.log('OK : règles de « Qui est l’espion ? »');
 // choix des catégories
 { const s = mk(4); s.settings.cats = ['Enfance', 'Pays & villes'];
   for (let i = 0; i < 20; i++) { J.startRound(s, rnd); assert.ok(s.settings.cats.includes(s.round.cat)); s.round = null; }

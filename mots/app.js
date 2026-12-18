@@ -1,4 +1,4 @@
-/* Faux-Semblant — interface téléphone. L'état de la partie est synchronisé par sync.js (Firebase, sinon MQTT). */
+/* Qui est l’espion ? — interface téléphone. L'état de la partie est synchronisé par sync.js (Firebase, sinon MQTT). */
 {
   const J = window.Jeu;
   const qs = new URLSearchParams(location.search);
@@ -147,7 +147,7 @@
     const name = store.get('name', '');
     const h = (location.hash || '').replace('#', '').toUpperCase();
     const inv = /^[A-Z0-9]{4,6}$/.test(h) ? h : '';
-    return `<div class="wrap${inv ? ' inv' : ''}"><div class="hero"><div class="mask">🎭</div><h1>Faux-Semblant</h1><p>Un mot chacun. Quelques Sosies. Un Fantôme sans mot.<br>Trouvez qui fait semblant.</p></div>
+    return `<div class="wrap${inv ? ' inv' : ''}"><div class="hero"><div class="mask">🕵️</div><h1>Qui est l’espion ?</h1><p>Un mot chacun. Quelques Sosies. Un Fantôme sans mot.<br>Trouvez qui fait semblant.</p></div>
       ${inv ? `
       <div class="panel invite"><div class="kick">Tu es invité·e à rejoindre la partie</div><div class="bigcode">${esc(inv)}</div>
         <label for="nm">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille" data-enter="join"><input id="jc" type="hidden" value="${esc(inv)}">
@@ -361,7 +361,7 @@
   function drawQR(img) { try { const q = qrcode(0, 'M'); q.addData(joinUrl()); q.make(); img.src = q.createDataURL(6, 2); } catch (e) { img.classList.add('hidden'); } }
   async function share() {
     const url = joinUrl();
-    try { if (navigator.share) { await navigator.share({ title: 'Faux-Semblant', text: 'Rejoins la partie ' + code, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { if (navigator.share) { await navigator.share({ title: 'Qui est l’espion ?', text: 'Rejoins la partie ' + code, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); toast('Lien copié !'); } catch (e) { toast(url); }
   }
 
