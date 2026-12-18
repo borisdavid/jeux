@@ -1,4 +1,4 @@
-/* Agent Double : paires de mots proches. Pour chaque manche, un mot va aux Initiés et l'autre aux Sosies (au hasard). */
+/* Qui est l’espion ? : paires de mots proches. Pour chaque manche, un mot va aux Initiés et l'autre aux Sosies (au hasard). */
 (function (root) {
   const PAIRES = {
     'Cuisine': [

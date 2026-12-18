@@ -1,4 +1,4 @@
-/* Agent Double : règles du jeu (fonctions pures sur l'état de la partie).
+/* Qui est l’espion ? : règles du jeu (fonctions pures sur l'état de la partie).
    Rôles : Initié (mot de la majorité), Sosie (mot proche, ne sait pas qu'il est Sosie), Fantôme (aucun mot, bluffe).
    Les fonctions modifient l'objet reçu (une copie fournie par l'appli) et lèvent { user: true, message } si l'action est refusée. */
 (function (root) {

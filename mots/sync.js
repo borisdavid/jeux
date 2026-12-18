@@ -1,4 +1,4 @@
-/* Agent Double : copie de la synchro de Tapis (clés de room préfixées « mots- »).
+/* Qui est l’espion ? : copie de la synchro de Tapis (clés de room préfixées « mots- »).
    Synchronisation de l'état d'une table entre tous les appareils.
    - Firebase Realtime Database si config.js contient une config (transactions : aucun conflit possible)
    - sinon broker MQTT public (message retenu), en secours.

@@ -1,4 +1,4 @@
-/* Agent Double — mode « un seul téléphone » : on se passe le téléphone pour découvrir son mot,
+/* Qui est l’espion ? — mode « un seul téléphone » : on se passe le téléphone pour découvrir son mot,
    les indices se disent à voix haute et la table désigne ensemble le joueur éliminé.
    Même moteur que le mode en ligne (jeu.js), état gardé dans le téléphone (localStorage). */
 (function (root) {
