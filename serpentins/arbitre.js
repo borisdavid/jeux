@@ -45,7 +45,12 @@
     // on ne meurt jamais sur un bout de trace pas encore affiché
     if (c.racer) (c.q[i] = c.q[i] || []).push(m);
     if (need) this.ask(c, i);
-    if (m.dead && !(old && old.dead)) this.event(c, { k: 'ko', i, by: m.by });
+    if (m.dead && !(old && old.dead)) {
+      // tête contre tête : l'autre m'a percuté de face, je tombe aussi (même si mon téléphone ne l'a pas encore vu)
+      const R = c.racer;
+      if (m.tt && m.by === c.me && R && R.alive && m.h && m.h[0] && Math.hypot(R.x - m.h[0][0] / 2, R.y - m.h[0][1] / 2) < 60) { R.kill(i, this.now(), true); this.publish('go'); }
+      this.event(c, { k: 'ko', i, by: m.by, tt: m.tt });
+    }
   };
   L.ask = function (c, i) {
     const t = performance.now();
@@ -73,11 +78,11 @@
   L.publish = function (ph) {
     const c = this.cur, R = c.racer, now = this.now(), t = R.take();
     c.seq++; c.ring.push([c.seq, t.clr ? 1 : 0, t.p]); if (c.ring.length > 8) c.ring.shift();
-    const m = { r: c.id, k: c.seq, ph, t: R.t, sp: R.base, h: [R.head(now)], c: c.ring, dead: R.alive ? 0 : R.die, by: R.by, cl: R.cl, ts: now };
+    const m = { r: c.id, k: c.seq, ph, t: R.t, sp: R.base, h: [R.head(now)], c: c.ring, dead: R.alive ? 0 : R.die, by: R.by, tt: R.tete ? 1 : 0, cl: R.cl, ts: now };
     this.o.room.pub('p-' + this.o.me, m);
     const old = c.msgs[c.me]; c.msgs[c.me] = m;
     if (this.o.arena) this.o.arena.feed(c.me, m);
-    if (m.dead && !(old && old.dead)) this.event(c, { k: 'ko', i: c.me, by: m.by });
+    if (m.dead && !(old && old.dead)) this.event(c, { k: 'ko', i: c.me, by: m.by, tt: m.tt });
     c.pubAt = performance.now();
   };
   L.run = function () {
@@ -98,7 +103,7 @@
         c.acc += p - c.last; c.last = p;
         let k = Math.floor(c.acc / STEP);
         if (k > 12) { k = 12; c.acc = 0; } else c.acc -= k * STEP;
-        const arb = c.arb, env = { now, walls: !!(arb && arb.wl > now), bon: arb ? arb.b.map(([id, kk, x, y]) => ({ id, k: kk, x, y })) : [] };
+        const arb = c.arb, env = { now, tips: this.o.arena ? this.o.arena.tips() : [], walls: !!(arb && arb.wl > now), bon: arb ? arb.b.map(([id, kk, x, y]) => ({ id, k: kk, x, y })) : [] };
         const d = this.o.dir();
         for (let s = 0; s < k && R.alive; s++) {
           const got = R.step(d, env);
