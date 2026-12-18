@@ -43,6 +43,11 @@
     }
     return out;
   }
+  function segDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const u = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - ax - u * dx, py - ay - u * dy);
+  }
   const F = { dead: 1, pen: 2, turbo: 4, fantome: 8, pagaille: 16, gros: 32 };
 
   // o : { seed, i, n, sp } ; la grille contient ma trace et celles des autres au fur et à mesure qu'elles arrivent
@@ -55,7 +60,7 @@
     this.alive = true; this.gap = 0; this.nextGap = Math.round(this.rand(1.2, 3) * HZ);
     this.fx = { turbo: 0, fantome: 0, pagaille: 0, gros: 0 }; // jusqu'à quelle heure (ms, horloge serveur)
     this.pen = false; this.w = WIDTH; this.buf = []; this.hist = []; this.clr = false;
-    this.die = 0; this.by = null; this.cl = []; this.d = 0;
+    this.die = 0; this.by = null; this.tete = false; this.cl = []; this.d = 0;
     this.tr = []; this.last = []; // traces des autres, telles que reçues
   }
   const R = Racer.prototype;
@@ -97,6 +102,20 @@
         if (o === this.i + 1 && this.t - this.stamp[c] < grace) continue;
         by = o === this.i + 1 ? 'soi' : o - 1; break;
       }
+      // les têtes des autres et le petit bout de trace entre leur dernier point reçu et leur tête,
+      // tels qu'ils sont affichés à l'écran (env.tips) : sinon deux têtes se traversaient
+      if (by === null) for (const tp of env.tips || []) {
+        if (tp.ghost) continue;
+        // tête contre tête : contre sa tête affichée, ou là où elle est vraiment (le réseau la montre en retard)
+        const hx = tp.rx == null ? tp.x : tp.rx, hy = tp.ry == null ? tp.y : tp.ry;
+        if (Math.hypot(tp.x - this.x, tp.y - this.y) < hw + tp.hw + 1 || Math.hypot(hx - this.x, hy - this.y) < hw + tp.hw + 1) { by = tp.i; this.tete = true; break; }
+        if (!tp.pen || tp.lx == null) continue;
+        for (const side of [0, -0.7, 0.7]) {
+          const x = this.x + ca * ahead - sa * hw * side, y = this.y + sa * ahead + ca * hw * side;
+          if (segDist(x, y, tp.lx, tp.ly, tp.x, tp.y) < tp.hw + 0.3) { by = tp.i; break; }
+        }
+        if (by !== null) break;
+      }
     }
     if (by !== null) {
       this.alive = false; this.die = now; this.by = by;
@@ -126,6 +145,12 @@
       return b;
     }
     return null;
+  };
+  // éliminé de l'extérieur (tête contre tête vue par l'autre téléphone)
+  R.kill = function (by, now, tete) {
+    if (!this.alive) return;
+    this.alive = false; this.die = now; this.by = by; this.tete = !!tete;
+    if (this.pen) { this.emit(this.w); this.pen = false; }
   };
   R.mark = function (x, y, r, v, t) {
     const x0 = Math.max(0, Math.floor((x - r) / CELL)), x1 = Math.min(GW - 1, Math.floor((x + r) / CELL));

@@ -68,7 +68,7 @@
     if (!S || !S.round || r.id !== S.round.id) return;
     const me = r.ids.indexOf(myId);
     {
-      if (e.k === 'ko' && e.i === me) { vib(300); pop('Touché !', 'warn', e.by === 'mur' ? 'dans le bord' : e.by === 'soi' ? 'dans ta propre trace' : 'dans la trace de ' + C.nameOf(S, r.ids[e.by])); }
+      if (e.k === 'ko' && e.i === me) { vib(300); pop('Touché !', 'warn', e.by === 'mur' ? 'dans le bord' : e.by === 'soi' ? 'dans ta propre trace' : (e.tt ? 'tête contre tête avec ' : 'dans la trace de ') + C.nameOf(S, r.ids[e.by])); }
       else if (e.k === 'bonus') {
         const B = C.BONUS[e.b]; if (!B) return;
         if (e.i === me) { vib(30); pop(B.ico + ' ' + B.name, '', B.txt); }

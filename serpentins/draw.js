@@ -38,7 +38,7 @@
   A.setCols = function (cols) { if (cols.join() !== this.cols.join()) { this.cols = cols.slice(); this.repaint(); } };
   A.repaint = function () {
     this.octx.clearRect(0, 0, this.off.width, this.off.height);
-    this.P.forEach((P, i) => { P.last = null; const to = P.done; P.done = 0; this.paint(i, to); });
+    this.P.forEach((P, i) => { P.last = null; P.lu = null; const to = P.done; P.done = 0; this.paint(i, to); });
   };
   // peint la trace du joueur i jusqu'à l'indice « to »
   A.paint = function (i, to) {
@@ -50,7 +50,7 @@
     for (let j = P.done; j + 2 < to; j += 3) {
       const x = arr[j] * sc, y = arr[j + 1] * sc, w = arr[j + 2];
       if (w && l) { c.lineWidth = this.lw(w); c.beginPath(); c.moveTo(l[0], l[1]); c.lineTo(x, y); c.stroke(); }
-      l = [x, y];
+      l = [x, y]; P.lu = [arr[j] / 2, arr[j + 1] / 2];
     }
     P.last = l; P.done = Math.max(P.done, to - (to % 3));
   };
@@ -79,6 +79,18 @@
     const buf = Math.min(220, 45 + (hi - lo) * 0.6);
     return performance.now() - lo - buf;
   };
+  // où est VRAIMENT la tête du joueur i maintenant (son dernier message, prolongé du temps de transport) : sert aux face-à-face
+  A.real = function (i) {
+    const P = this.P[i], s = P && P.smp[P.smp.length - 1]; if (!s || !P.tr8.length) return null;
+    let lo = Infinity; P.tr8.forEach(([, d]) => { if (d < lo) lo = d; });
+    const h = s.h, f = h[3], dt = Math.max(0, Math.min(0.5, (performance.now() - lo - s.ts) / 1000));
+    let x = h[0] / 2, y = h[1] / 2, a = h[2] / 100;
+    if (!(f & SP.F.dead) && s.ph === 'go' && dt) {
+      const sp = this.speed() * (f & SP.F.turbo ? 1.55 : 1), da = (h[4] || 0) * SP.turnRate(sp) * dt;
+      x += Math.cos(a + da / 2) * sp * dt; y += Math.sin(a + da / 2) * sp * dt;
+    }
+    return { x, y };
+  };
   // position affichée du joueur i à l'instant t (heure serveur)
   A.head = function (i, t, local) {
     if (i === this.me && local) {
@@ -106,6 +118,18 @@
       if (nx > 0 && ny > 0 && nx < SP.W && ny < SP.H) return { x: nx, y: ny, a: A0.a + da, f: A0.f };
     }
     return A0;
+  };
+  // pour ma grille de collision : têtes des autres et bout de trace jusqu'à la tête, tels qu'affichés (en unités)
+  A.tips = function () {
+    const out = [];
+    this.P.forEach((P, i) => {
+      if (i === this.me || !P.smp.length) return;
+      const h = this.head(i, now()); if (!h || (h.f & SP.F.dead)) return;
+      const lu = P.lu, near = lu && Math.hypot(lu[0] - h.x, lu[1] - h.y) < 40;
+      const rl = this.real(i);
+      out.push({ i, x: h.x, y: h.y, rx: rl ? rl.x : h.x, ry: rl ? rl.y : h.y, hw: (h.f & SP.F.gros ? SP.WIDTH * 2.6 : SP.WIDTH) / 2, pen: !!(h.f & SP.F.pen) && near, lx: near ? lu[0] : null, ly: near ? lu[1] : null, ghost: !!(h.f & SP.F.fantome) });
+    });
+    return out;
   };
   A.speed = function () { return this.sp || 88; };
   A.frame = function (rnow, o) {

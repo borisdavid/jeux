@@ -95,7 +95,7 @@ html,body{margin:0;height:100%;background:radial-gradient(60% 40% at 10% -8%,rgb
     if (!S || !S.round || r.id !== S.round.id) return;
     const nm = i => esc(C.nameOf(S, r.ids[i]));
     let t = '';
-    if (e.k === 'ko') t = `${swId(r.ids[e.i])} ${nm(e.i)} ${e.by === 'mur' ? 'percute le bord' : e.by === 'soi' ? 's’emmêle dans sa trace' : e.by === 'parti' ? 'a quitté la manche' : typeof e.by === 'number' ? 'percute la trace de ' + nm(e.by) : 'est éliminé·e'}`;
+    if (e.k === 'ko') t = `${swId(r.ids[e.i])} ${nm(e.i)} ${e.by === 'mur' ? 'percute le bord' : e.by === 'soi' ? 's’emmêle dans sa trace' : e.by === 'parti' ? 'a quitté la manche' : typeof e.by === 'number' ? (e.tt ? 'percute de face ' : 'percute la trace de ') + nm(e.by) : 'est éliminé·e'}`;
     else if (e.k === 'bonus') { const B = C.BONUS[e.b]; if (B) t = `${B.ico} ${nm(e.i)} : ${esc(B.name)} <span class="mut">(${esc(B.txt)})</span>`; }
     if (!t) return;
     const d = document.createElement('div'); d.innerHTML = t; $feed.appendChild(d);

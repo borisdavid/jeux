@@ -33,6 +33,26 @@ t('percuter la trace d’un autre, reçue par message', () => {
   runTo(B, 0);
   assert.strictEqual(B.by, 0); assert.ok(Math.abs(B.x - 400) < 10);
 });
+t('tête contre tête : on tombe sur la tête de l’autre telle qu’affichée', () => {
+  const A = new SP.Racer({ seed: 1, i: 0, n: 2, sp: 100 }); A.start();
+  A.x = 300; A.y = 500; A.a = 0; A.nextGap = 1e9;
+  let k = 0; while (A.alive && k < 200) { A.step(0, env({ tips: [{ i: 1, x: 340, y: 500, hw: 3.25, pen: false }] })); k++; }
+  assert.strictEqual(A.by, 1); assert.ok(A.tete); assert.ok(A.x > 330 && A.x < 335);
+});
+t('le petit bout de trace entre le dernier point reçu et la tête tue aussi', () => {
+  const A = new SP.Racer({ seed: 1, i: 0, n: 2, sp: 100 }); A.start();
+  A.x = 300; A.y = 500; A.a = 0; A.nextGap = 1e9;
+  const tip = { i: 1, x: 350, y: 520, lx: 350, ly: 480, hw: 3.25, pen: true }; // segment vertical x=350, tête loin de ma route
+  let k = 0; while (A.alive && k < 200) { A.step(0, env({ tips: [tip] })); k++; }
+  assert.strictEqual(A.by, 1); assert.ok(!A.tete); assert.ok(A.x > 340 && A.x < 348);
+  const G = new SP.Racer({ seed: 1, i: 0, n: 2, sp: 100 }); G.start(); G.x = 300; G.y = 500; G.a = 0; G.nextGap = 1e9;
+  for (let j = 0; j < 60; j++) G.step(0, env({ tips: [Object.assign({}, tip, { ghost: true })] }));
+  assert.ok(G.alive, 'un fantôme ne bloque personne');
+});
+t('éliminé de l’extérieur (tête contre tête vue par l’autre)', () => {
+  const A = solo(); A.kill(1, 5000, true);
+  assert.ok(!A.alive && A.tete && A.by === 1 && A.die === 5000);
+});
 t('les trous dans la trace laissent passer', () => {
   const pts = []; for (let y = 100; y <= 1000; y += 5) if (y <= 490 || y >= 525) pts.push(800, y * 2, (y === 100 || y === 525) ? 0 : 6.5); // trou de 490 à 525
   const B = new SP.Racer({ seed: 1, i: 1, n: 2, sp: 100 }); B.start();
