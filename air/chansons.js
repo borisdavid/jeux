@@ -2036,6 +2036,206 @@ Ritmo|The Black Eyed Peas~J Balvin|2019
 Sofia|Alvaro Soler|2016
 El Mismo Sol|Alvaro Soler|2015
 Calma|Pedro Capó|2018
+` },
+    // « artiste » = le jeu (titre du morceau en anglais le plus souvent, variantes après ~)
+    { k: 'jeu', nom: 'Jeux vidéo (OST)', e: '🎮', l: `
+Ground Theme~Overworld Theme~Thème principal|Super Mario Bros.|1985
+Underground Theme|Super Mario Bros.~Mario|1985
+Castle Theme|Super Mario Bros. 3~Mario|1988
+Super Mario World Overworld~Athletic Theme|Super Mario World~Mario|1990
+Dire, Dire Docks|Super Mario 64~Mario 64|1996
+Bob-omb Battlefield|Super Mario 64~Mario 64|1996
+Jump Up, Super Star!|Super Mario Odyssey~Mario Odyssey|2017
+Rainbow Road|Mario Kart~Mario Kart 64|1996
+Mario Kart 8 Main Theme|Mario Kart 8~Mario Kart|2014
+Gusty Garden Galaxy|Super Mario Galaxy~Mario Galaxy|2007
+Dr. Mario Fever|Dr. Mario|1990
+Zelda Main Theme~Overworld|The Legend of Zelda~Zelda|1986
+Hyrule Field|The Legend of Zelda: Ocarina of Time~Ocarina of Time~Zelda|1998
+Gerudo Valley|The Legend of Zelda: Ocarina of Time~Ocarina of Time~Zelda|1998
+Song of Storms|The Legend of Zelda: Ocarina of Time~Ocarina of Time~Zelda|1998
+Saria's Song~Lost Woods|The Legend of Zelda: Ocarina of Time~Ocarina of Time~Zelda|1998
+Zelda's Lullaby|The Legend of Zelda~Zelda|1991
+Dragon Roost Island|The Legend of Zelda: The Wind Waker~Wind Waker~Zelda|2002
+Breath of the Wild Main Theme|The Legend of Zelda: Breath of the Wild~Breath of the Wild~Zelda|2017
+Ballad of the Goddess|The Legend of Zelda: Skyward Sword~Skyward Sword~Zelda|2011
+Green Hill Zone|Sonic the Hedgehog~Sonic|1991
+Chemical Plant Zone|Sonic the Hedgehog 2~Sonic|1992
+Live and Learn|Sonic Adventure 2~Sonic|2001
+Escape from the City|Sonic Adventure 2~Sonic|2001
+His World|Sonic the Hedgehog (2006)~Sonic|2006
+Korobeiniki~Type A|Tetris|1989
+Pokémon Theme~Opening|Pokémon Rouge et Bleu~Pokémon|1996
+Route 1|Pokémon Rouge et Bleu~Pokémon|1996
+Pallet Town~Bourg Palette|Pokémon Rouge et Bleu~Pokémon|1996
+Wild Pokémon Battle~Combat Pokémon sauvage|Pokémon Rouge et Bleu~Pokémon|1996
+Pokémon Center~Centre Pokémon|Pokémon Rouge et Bleu~Pokémon|1996
+Lavender Town~Lavanville|Pokémon Rouge et Bleu~Pokémon|1996
+Champion Battle~Combat contre le Maître|Pokémon Rouge et Bleu~Pokémon|1996
+Prelude|Final Fantasy|1987
+Prologue~Main Theme|Final Fantasy~Final Fantasy|1987
+Victory Fanfare|Final Fantasy~Final Fantasy|1987
+Chocobo Theme|Final Fantasy~Final Fantasy|1988
+One-Winged Angel|Final Fantasy VII~Final Fantasy|1997
+Aerith's Theme|Final Fantasy VII~Final Fantasy|1997
+Those Who Fight~Let the Battles Begin|Final Fantasy VII~Final Fantasy|1997
+Eyes on Me|Final Fantasy VIII~Final Fantasy|1999
+To Zanarkand|Final Fantasy X~Final Fantasy|2001
+Terra's Theme|Final Fantasy VI~Final Fantasy|1994
+Dancing Mad|Final Fantasy VI~Final Fantasy|1994
+Simple and Clean|Kingdom Hearts~Utada Hikaru|2002
+Dearly Beloved|Kingdom Hearts|2002
+Corridors of Time|Chrono Trigger|1995
+To Far Away Times|Chrono Trigger|1995
+Frog's Theme|Chrono Trigger|1995
+Megalovania|Undertale|2015
+Hopes and Dreams|Undertale|2015
+Fallen Down|Undertale|2015
+Sweden|Minecraft|2011
+Wet Hands|Minecraft|2011
+Subwoofer Lullaby|Minecraft|2011
+Still Alive|Portal|2007
+Want You Gone|Portal 2|2011
+Halo Theme~Mjolnir Mix|Halo|2001
+Dragonborn|The Elder Scrolls V: Skyrim~Skyrim|2011
+Far Horizons|The Elder Scrolls V: Skyrim~Skyrim|2011
+Secunda|The Elder Scrolls V: Skyrim~Skyrim|2011
+Baba Yetu|Civilization IV~Civilization|2005
+Ezio's Family|Assassin's Creed II~Assassin's Creed|2009
+Leave the Night|Assassin's Creed IV: Black Flag~Assassin's Creed|2013
+The Witcher 3 Main Theme~Geralt of Rivia|The Witcher 3: Wild Hunt~The Witcher|2015
+The Wolven Storm|The Witcher 3: Wild Hunt~The Witcher|2015
+Silver for Monsters|The Witcher 3: Wild Hunt~The Witcher|2015
+Toss a Coin to Your Witcher|The Witcher|2019
+The Last of Us Main Theme|The Last of Us|2013
+Allowed to Be Happy|The Last of Us Part II~The Last of Us|2020
+Red Dead Redemption Main Theme|Red Dead Redemption|2010
+Far Away|Red Dead Redemption~José González|2010
+That's the Way It Is|Red Dead Redemption 2~Red Dead|2018
+Unshaken|Red Dead Redemption 2~Red Dead|2018
+Welcome to Los Santos|Grand Theft Auto V~GTA V~GTA|2013
+GTA San Andreas Theme~Main Theme|Grand Theft Auto: San Andreas~GTA San Andreas~GTA|2004
+GTA IV Theme~Soviet Connection|Grand Theft Auto IV~GTA IV~GTA|2008
+Doom E1M1~At Doom's Gate|Doom|1993
+Rip & Tear|Doom (2016)~Doom|2016
+BFG Division|Doom (2016)~Doom|2016
+The Only Thing They Fear Is You|Doom Eternal~Doom|2020
+Mass Effect Theme|Mass Effect|2007
+An End, Once and For All|Mass Effect 3~Mass Effect|2012
+Snake Eater|Metal Gear Solid 3: Snake Eater~Metal Gear Solid|2004
+Metal Gear Solid Main Theme|Metal Gear Solid|1998
+Theme of Laura|Silent Hill 2~Silent Hill|2001
+Promise|Silent Hill 2~Silent Hill|2001
+Gwyn, Lord of Cinder|Dark Souls|2011
+Firelink Shrine|Dark Souls|2011
+Elden Ring Main Theme|Elden Ring|2022
+Malenia, Blade of Miquella|Elden Ring|2022
+Great Fairy Fountain|The Legend of Zelda: Ocarina of Time~Ocarina of Time~Zelda|1998
+Mute City|F-Zero|1990
+Big Blue|F-Zero|1990
+DK Island Swing|Donkey Kong Country~Donkey Kong|1994
+Aquatic Ambiance|Donkey Kong Country~Donkey Kong|1994
+Stickerbush Symphony|Donkey Kong Country 2~Donkey Kong|1995
+Green Greens|Kirby's Dream Land~Kirby|1992
+Gourmet Race|Kirby Super Star~Kirby|1996
+Lifelight|Super Smash Bros. Ultimate~Smash Bros|2018
+Super Smash Bros. Brawl Main Theme|Super Smash Bros. Brawl~Smash Bros|2008
+Metroid Main Theme~Brinstar|Metroid|1986
+Vampire Killer|Castlevania|1986
+Bloody Tears|Castlevania II~Castlevania|1987
+Dracula's Castle|Castlevania: Symphony of the Night~Castlevania|1997
+Dr. Wily Stage 1|Mega Man 2~Mega Man|1988
+Guile's Theme|Street Fighter II~Street Fighter|1991
+Ken's Theme|Street Fighter II~Street Fighter|1991
+Ryu's Theme|Street Fighter II~Street Fighter|1991
+Mortal Kombat~Techno Syndrome|Mortal Kombat|1993
+Pac-Man Theme~Intermission|Pac-Man|1980
+Space Invaders|Space Invaders|1978
+Animal Crossing Main Theme~5 PM|Animal Crossing|2001
+New Horizons Main Theme|Animal Crossing: New Horizons~Animal Crossing|2020
+Wii Shop Channel|Wii|2006
+Mii Channel|Wii|2006
+Wii Sports Theme|Wii Sports|2006
+Tetris 99 Main Theme|Tetris 99~Tetris|2019
+Splattack!|Splatoon|2015
+Inkoming!|Splatoon|2015
+Calamari Inkantation|Splatoon 2~Splatoon|2017
+Spider Dance|Undertale|2015
+Rayman Origins Main Theme|Rayman Origins~Rayman|2011
+Crash Bandicoot Main Theme~N. Sanity Beach|Crash Bandicoot~Crash|1996
+Spyro Main Theme~Stone Hill|Spyro the Dragon~Spyro|1998
+Lara Croft Theme|Tomb Raider|1996
+Jak and Daxter Main Theme|Jak and Daxter|2001
+God of War Main Theme|God of War|2005
+Memories of Mother|God of War~God of War|2018
+Uncharted Main Theme~Nate's Theme|Uncharted|2007
+Nascence|Journey|2012
+Apotheosis|Journey|2012
+Bury the Light|Devil May Cry 5~Devil May Cry|2019
+Devil Trigger|Devil May Cry 5~Devil May Cry|2019
+Rules of Nature|Metal Gear Rising: Revengeance~Metal Gear Rising|2013
+It Has to Be This Way|Metal Gear Rising: Revengeance~Metal Gear Rising|2013
+Weight of the World|NieR: Automata~Nier|2017
+Song of the Ancients|NieR~Nier|2010
+Life Will Change|Persona 5~Persona|2016
+Last Surprise|Persona 5~Persona|2016
+Wake Up, Get Up, Get Out There|Persona 5~Persona|2016
+Pursuit|Ace Attorney~Phoenix Wright|2001
+Objection!|Ace Attorney~Phoenix Wright|2001
+Professor Layton's Theme|Professeur Layton~Layton|2007
+Clubstep|Geometry Dash|2013
+Stereo Madness|Geometry Dash|2013
+Fortnite Lobby Theme~Default Dance|Fortnite|2017
+Among Us Theme~Main Menu|Among Us|2018
+Rocket League Main Menu~Flying Kitty|Rocket League|2015
+Legends Never Die|League of Legends|2017
+RISE|League of Legends|2018
+Enemy|Arcane~League of Legends~Imagine Dragons|2021
+Warriors|League of Legends~Imagine Dragons|2014
+World of Warcraft Main Theme~Legends of Azeroth|World of Warcraft~Warcraft|2004
+Invincible|World of Warcraft~Warcraft|2008
+Tristram|Diablo|1996
+StarCraft Terran Theme|StarCraft|1998
+Age of Empires II Main Theme|Age of Empires II~Age of Empires|1999
+Hell March|Command & Conquer: Red Alert~Red Alert|1996
+Sims Buy Mode~Neighborhood|Les Sims~The Sims|2000
+SimCity 4 Theme~By the Bay|SimCity 4~SimCity|2003
+Angry Birds Theme|Angry Birds|2009
+Candy Crush Saga Theme|Candy Crush Saga|2012
+Clash of Clans Theme|Clash of Clans|2012
+Subway Surfers Theme|Subway Surfers|2012
+Fruit Ninja Theme|Fruit Ninja|2010
+Grasswalk|Plants vs. Zombies|2009
+Zombies on Your Lawn|Plants vs. Zombies|2009
+Stardew Valley Overture|Stardew Valley|2016
+Ori, Lost in the Storm|Ori and the Blind Forest~Ori|2015
+Light of Nibel|Ori and the Blind Forest~Ori|2015
+Hollow Knight Main Theme~Enter Hallownest|Hollow Knight|2017
+City of Tears|Hollow Knight|2017
+Celeste Prologue~First Steps|Celeste|2018
+Resurrections|Celeste|2018
+Cuphead Main Theme~Don't Deal with the Devil|Cuphead|2017
+Floral Fury|Cuphead|2017
+Hades Main Theme~No Escape|Hades|2020
+Good Riddance|Hades|2020
+Overworld Day|Terraria|2011
+Fable Main Theme~Oakvale|Fable|2004
+Bioshock Main Theme~Beyond the Sea|BioShock|2007
+Will the Circle Be Unbroken|BioShock Infinite~BioShock|2013
+Fallout 4 Main Theme|Fallout 4~Fallout|2015
+I Don't Want to Set the World on Fire|Fallout 3~Fallout|2008
+Atom Bomb Baby|Fallout 3~Fallout|2008
+Gangplank Galleon|Donkey Kong Country~Donkey Kong|1994
+Modern Warfare 2 Main Theme|Call of Duty: Modern Warfare 2~Call of Duty|2009
+Battlefield 1 Main Theme|Battlefield 1~Battlefield|2016
+Riders on the Storm|Need for Speed: Underground 2~Need for Speed~Snoop Dogg|2004
+Song 2|FIFA 98~FIFA~Blur|1997
+Overwatch Main Theme|Overwatch|2016
+$100 Bills|Beat Saber|2018
+Bonetrousle|Undertale|2015
+Death by Glamour|Undertale|2015
+Lumière|Clair Obscur: Expedition 33~Expedition 33|2025
+Une vie à t'aimer|Clair Obscur: Expedition 33~Expedition 33|2025
 ` }
   ];
   const songs = {};

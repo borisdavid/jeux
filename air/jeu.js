@@ -80,7 +80,7 @@
     const seenK = new Set(), uniq = pool.filter(x => { const k = key(x); if (seenK.has(k)) return false; seenK.add(k); return true; });
     const used = new Set(s.used || []);
     let fresh = uniq.filter(x => !used.has(x.k));
-    const extra = 6; // chansons de réserve si un extrait est introuvable
+    const extra = (st.cats || []).includes('jeu') ? 20 : 6; // chansons de réserve si un extrait est introuvable (musiques de jeux : plus souvent absentes de Deezer)
     if (fresh.length < st.n + extra) { const ks = new Set(uniq.map(x => x.k)); s.used = (s.used || []).filter(k => !ks.has(k)); fresh = uniq.slice(); }
     const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; return o; });
     s.players.forEach(p => { p.score = 0; p.ok = 0; });
