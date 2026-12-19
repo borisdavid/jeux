@@ -13,7 +13,7 @@
   if (window.Chat) Chat.me(myId);
 
   let S = null, room = null, code = null, connected = false, pendingCreate = null, pendingName = null;
-  let ui = { sheet: null, rp: '', busy: false, pq: '', pls: null, plBusy: false };
+  let ui = { sheet: null, rp: '', busy: false, pq: '', pls: null, plBusy: false, yq: '', ytBusy: false, plOpen: false };
   const $app = document.getElementById('app');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const COLORS = ['#ff8a9b', '#4be08a', '#ffd23f', '#7fd3ff', '#b9a2ff', '#ffb3d1', '#c2ef7a', '#ffc58a', '#8fe3ee', '#e0c3a0'];
@@ -189,7 +189,7 @@
       <div class="or">ou</div>
       <div class="panel"><div class="opt-t">Nouvelle partie</div><p class="opt-d">Tu la crées, puis tu invites les autres avec le lien ou le QR code.</p><button class="btn-main" data-a="create">Créer une partie</button></div>`}
       <button class="btn-line" data-a="rules">Comment on joue ?</button>
-      <p class="mut small" style="text-align:center;margin-top:22px">${C.ids().length} chansons · ${C.CATS.length} catégories · ou ta playlist Deezer · 1 à 30 joueurs</p></div>`;
+      <p class="mut small" style="text-align:center;margin-top:22px">${C.ids().length} chansons · ${C.CATS.length} catégories · ou ta playlist Deezer ou YouTube · 1 à 30 joueurs</p></div>`;
   }
 
   function joinForm() {
@@ -213,13 +213,19 @@
     const chip = (a, v, cur, label) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-a="${a}" data-v="${v}">${label}</button>`;
     const cats = st.cats || [];
     const pl = st.src === 'pl' && st.pl;
+    const plKind = pl ? (pl.yt ? 'yt' : 'dz') : null;
+    const kind = ui.plOpen || plKind; // 'dz' = Deezer, 'yt' = YouTube
     let src = `<div class="panel"><div class="kicker">Les chansons</div>
-      <div class="chips">${chip('src', 'base', pl ? 'pl' : 'base', '🎵 Notre sélection')}${chip('src', 'pl', pl || ui.plOpen ? 'pl' : 'base', '🔎 Une playlist Deezer')}</div>`;
-    if (pl || ui.plOpen) {
-      src += pl ? `<div class="plcur"><div class="grow"><b>${esc(pl.nom)}</b><div class="mut small">${pl.tr.length} morceaux · playlist Deezer</div></div><button class="btn-small" data-a="plclear">Changer</button></div>` : '';
-      if (!pl) src += `<p class="mut small" style="margin:10px 0 6px">Cherche une playlist (« années 80 », « rap français », « Disney »…) ou colle le lien d’une playlist Deezer publique.</p>
+      <div class="chips">${chip('src', 'base', kind || 'base', '🎵 Notre sélection')}${chip('src', 'pl', kind === 'dz' ? 'pl' : '', '🔎 Une playlist Deezer')}${chip('src', 'yt', kind === 'yt' ? 'yt' : '', '▶️ Une playlist YouTube')}</div>`;
+    if (kind) {
+      if (pl && plKind === kind) src += `<div class="plcur"><div class="grow"><b>${esc(pl.nom)}</b><div class="mut small">${pl.tr.length} morceaux · playlist ${pl.yt ? 'YouTube' : 'Deezer'}</div></div><button class="btn-small" data-a="plclear">Changer</button></div>`
+        + (pl.yt ? '<p class="mut small" style="margin:10px 0 0">Titre et artiste sont lus dans le nom des vidéos (« Artiste - Titre ») : l’hôte peut corriger une réponse refusée à tort.</p>' : '');
+      else if (kind === 'dz') src += `<p class="mut small" style="margin:10px 0 6px">Cherche une playlist (« années 80 », « rap français », « Disney »…) ou colle le lien d’une playlist Deezer publique.</p>
         <div class="row"><input id="pq" autocomplete="off" placeholder="ex. tubes 2000" value="${esc(ui.pq)}"><button class="btn-main" data-a="plsearch" style="flex:none;width:auto">${ui.plBusy ? '…' : 'Chercher'}</button></div>
         ${ui.pls ? (ui.pls.length ? `<ul class="list pls">${ui.pls.map((p, i) => `<li data-a="plpick" data-i="${i}" role="button" tabindex="0">${p.img ? `<img src="${esc(p.img)}" alt="">` : '<span class="av">♪</span>'}<span class="grow"><b>${esc(p.nom)}</b><span class="mut small"><br>${p.n} morceaux${p.par ? ' · ' + esc(p.par) : ''}</span></span></li>`).join('')}</ul>` : '<p class="mut small">Aucune playlist trouvée.</p>') : ''}`;
+      else src += `<p class="mut small" style="margin:10px 0 6px">Colle le lien d’une playlist YouTube publique ou non répertoriée (YouTube › Partager › Copier le lien). 200 vidéos au plus. La musique sort de la vidéo, sans l’image.</p>
+        <div class="row"><input id="yq" autocomplete="off" inputmode="url" placeholder="https://youtube.com/playlist?list=…" value="${esc(ui.yq)}"${ui.ytBusy ? ' disabled' : ''}><button class="btn-main" data-a="ytload" style="flex:none;width:auto"${ui.ytBusy ? ' disabled' : ''}>${ui.ytBusy ? '…' : 'Charger'}</button></div>
+        ${ui.ytBusy ? '<p class="mut small" id="ytp" style="margin:8px 0 0">Lecture de la playlist…</p>' : ''}`;
     } else {
       src += `<label>Catégories</label><div class="chips"><button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Tout mélanger</button>${C.CATS.map(c => `<button class="chip ${cats.includes(c.k) ? 'on' : ''}" data-a="cat" data-v="${c.k}">${c.e} ${esc(c.nom)}</button>`).join('')}</div>
         <p class="small" style="margin:12px 0 0">${C.ids(cats).length} chansons</p>`;
@@ -389,7 +395,7 @@
       <p><b>Mode buzzer.</b> Un extrait de ${A.DEF.dur} secondes passe. Le premier qui buzze coupe la musique et a ${A.ANS_MS / 1000} secondes pour écrire le titre, l’artiste, ou les deux. Titre juste : ${A.PTS.buzz} pt ; artiste juste : ${A.PTS.buzz} pt. Ce qui est trouvé s’affiche pour tout le monde, et la musique reprend pour trouver le reste. Une réponse sans rien de bon (ou pas de réponse) : tu ne peux plus buzzer sur cette chanson.</p>
       <p><b>Tout le monde écrit.</b> Pas de buzzer : chacun tape ses idées pendant l’extrait, autant d’essais qu’il veut. Pour le titre comme pour l’artiste, le 1er qui trouve marque ${A.PTS.ecrit[0]} pts, le 2e ${A.PTS.ecrit[1]}, les suivants ${A.PTS.ecrit[2]}.</p>
       <p><b>Correction.</b> Les accents, majuscules, « le/la/the » et petites fautes sont pardonnés ; pour un chanteur, le nom de famille suffit (« Hallyday »). Pour les dessins animés et les films, l’« artiste » est le film. L’hôte peut corriger un jugement à la main après chaque chanson.</p>
-      <p><b>Les chansons.</b> ${C.ids().length} tubes répartis en ${C.CATS.length} catégories, ou n’importe quelle playlist publique Deezer (cherchez-la dans les réglages). Les extraits viennent de Deezer (ou d’iTunes) : il faut une connexion internet.</p></div>
+      <p><b>Les chansons.</b> ${C.ids().length} tubes répartis en ${C.CATS.length} catégories, ou n’importe quelle playlist publique Deezer ou YouTube (dans les réglages). Les extraits viennent de Deezer (ou d’iTunes), ou des vidéos YouTube pour une playlist YouTube : il faut une connexion internet.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     if (s.k === 'menu') return `<h2>Partie ${esc(code)}</h2><div class="stack">
       <button class="btn-soft" data-a="share">Partager le lien de la partie</button>
@@ -418,12 +424,12 @@
 
   /* ---------- Actions ---------- */
   $app.addEventListener('input', e => {
-    if (e.target.id === 'rp') ui.rp = e.target.value; if (e.target.id === 'pq') ui.pq = e.target.value;
+    if (e.target.id === 'rp') ui.rp = e.target.value; if (e.target.id === 'pq') ui.pq = e.target.value; if (e.target.id === 'yq') ui.yq = e.target.value;
     if (e.target.id === 'vol') { player.setVolume(e.target.value / 100); const t = document.getElementById('volv'); if (t) t.textContent = e.target.value + ' %'; }
   });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', rp: 'rp', rn: 'rename', pq: 'plsearch' }[e.target.id];
+    const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname', rp: 'rp', rn: 'rename', pq: 'plsearch', yq: 'ytload' }[e.target.id];
     if (m) { e.preventDefault(); act(m, e.target); }
   });
   // au clavier : Espace ou Entrée pour buzzer ; une lettre tapée hors du champ y va quand même
@@ -468,8 +474,27 @@
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + A.nameOf(S, id) + ' ?', 'Ses points sont perdus.', () => commit(s => A.removePlayer(s, id)), 'Retirer'); break; }
       case 'mode': case 'n': case 'dur': case 'son': { const v = el.dataset.v; commit(s => A.setSettings(s, { [a]: v })); break; }
       case 'auto': { const v = el.dataset.v === '1'; commit(s => A.setSettings(s, { auto: v })); break; }
-      case 'src': { const v = el.dataset.v; ui.plOpen = v === 'pl'; if (v === 'base') commit(s => A.setSettings(s, { src: 'base' })); else if (S.settings && S.settings.pl) commit(s => A.setSettings(s, { src: 'pl' })); else render(); break; }
-      case 'plclear': ui.plOpen = true; ui.pls = null; commit(s => { s.settings.pl = null; }); break;
+      case 'src': {
+        const v = el.dataset.v, k = v === 'pl' ? 'dz' : v === 'yt' ? 'yt' : false, cur = S.settings && S.settings.pl;
+        ui.plOpen = k;
+        if (!k) commit(s => A.setSettings(s, { src: 'base' }));
+        else if (cur && (cur.yt ? 'yt' : 'dz') === k) commit(s => A.setSettings(s, { src: 'pl' }));
+        else if (cur) commit(s => A.setPlaylist(s, null));
+        else render();
+        break;
+      }
+      case 'plclear': { const pl = S.settings && S.settings.pl; ui.plOpen = pl && pl.yt ? 'yt' : 'dz'; ui.pls = null; commit(s => { s.settings.pl = null; }); break; }
+      case 'ytload': {
+        if (ui.ytBusy) return;
+        const q = ui.yq.trim(); if (!q) return toast('Colle le lien de la playlist YouTube.');
+        if (!M.ytId(q)) return toast('Ce lien ne contient pas de playlist (il faut « list=… » dedans).');
+        ui.ytBusy = true; render();
+        M.ytList(q, (i, n) => { const e = document.getElementById('ytp'); if (e) e.textContent = 'Lecture des titres… ' + (i + 1) + ' / ' + n; })
+          .then(r => commit(s => A.setPlaylist(s, { id: r.id, nom: 'Playlist YouTube', yt: true, tr: r.tr })).then(ok => { if (ok) { ui.plOpen = false; ui.yq = ''; } }))
+          .catch(e => toast(e && e.message === 'vide' ? 'Playlist introuvable : vérifie qu’elle est publique ou non répertoriée.' : 'YouTube ne répond pas. Réessaie.'))
+          .then(() => { ui.ytBusy = false; render(); });
+        break;
+      }
       case 'plsearch': {
         const q = ui.pq.trim(); if (!q) return toast('Écris ce que tu cherches.');
         ui.plBusy = true; render();
