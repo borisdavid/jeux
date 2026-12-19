@@ -52,13 +52,15 @@
     }
     return s;
   }
-  // playlist Deezer choisie par l'hôte : { id, nom, tr: [{ dz, t, a }] }
+  // playlist choisie par l'hôte : Deezer { id, nom, tr: [{ dz, t, a }] } ou YouTube { id, nom, yt: true, tr: [{ yt, t, a }] }
   function setPlaylist(s, pl) {
     const st = s.settings = Object.assign({}, DEF, s.settings);
     if (!pl) { st.pl = null; st.src = 'base'; return s; }
-    const tr = (pl.tr || []).filter(x => x && x.t && x.a).slice(0, 300).map(x => ({ dz: x.dz, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) }));
+    const tr = (pl.tr || []).filter(x => x && x.t && x.a && (!x.yt || /^[\w-]{11}$/.test(x.yt))).slice(0, 300)
+      .map(x => x.yt ? { yt: x.yt, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) } : { dz: x.dz, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) });
     if (tr.length < 3) throw uerr('Cette playlist n’a pas assez de morceaux jouables.');
     st.pl = { id: pl.id, nom: String(pl.nom || 'Playlist').slice(0, 60), tr };
+    if (pl.yt) st.pl.yt = true; // playlist YouTube (sinon Deezer)
     st.src = 'pl';
     return s;
   }
@@ -70,7 +72,7 @@
     if (!s.players.length) throw uerr('Il faut au moins un joueur.');
     const st = Object.assign({}, DEF, s.settings);
     let pool;
-    if (st.src === 'pl' && st.pl) pool = st.pl.tr.map(x => Object.assign({ k: 'dz' + x.dz }, x));
+    if (st.src === 'pl' && st.pl) pool = st.pl.tr.map(x => Object.assign({ k: x.yt ? 'yt' + x.yt : 'dz' + x.dz }, x));
     else pool = bank.ids(st.cats).map(id => { const x = bank.get(id); return { k: id, t: x.t, ta: x.ta, a: x.a, aa: x.aa, y: x.y, c: x.c }; });
     if (!pool.length) throw uerr('Aucune chanson à jouer.');
     // jamais deux fois la même chanson (même titre et artiste) dans une salle, tant qu'il en reste
@@ -80,7 +82,7 @@
     let fresh = uniq.filter(x => !used.has(x.k));
     const extra = 6; // chansons de réserve si un extrait est introuvable
     if (fresh.length < st.n + extra) { const ks = new Set(uniq.map(x => x.k)); s.used = (s.used || []).filter(k => !ks.has(k)); fresh = uniq.slice(); }
-    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; return o; });
+    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; return o; });
     s.players.forEach(p => { p.score = 0; p.ok = 0; });
     s.parties = (s.parties || 0) + 1;
     s.game = { n: s.parties, mode: st.mode, dur: st.dur, auto: st.auto, son: st.son, total: Math.min(st.n, list.length), list, i: 0, done: 0, phase: 'load', since: now, fails: 0 };

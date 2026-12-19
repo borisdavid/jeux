@@ -2,7 +2,8 @@
    Extraits : API publique Deezer (JSONP, sans clé), sinon iTunes Search (JSONP). Rien n'est hébergé ici.
    Musique.find(chanson) → { u: url mp3/m4a, img: pochette }   (ou null)
    Musique.playlists(texte), Musique.playlist(id) → playlists Deezer
-   Musique.Player : <audio> calé sur la position de la partie (Air.posAt). */
+   Musique.ytList(lien) → morceaux d'une playlist YouTube publique (via le lecteur YouTube intégré, sans clé)
+   Musique.Player : <audio> (ou lecteur YouTube caché pour une playlist YouTube) calé sur la position de la partie (Air.posAt). */
 (function (root) {
   let n = 0;
   function jsonp(url, cbParam, ms) {
@@ -26,6 +27,7 @@
   const sameTitle = (want, got) => { const a = N(want), b = N(got); return !!a && !!b && (b.includes(a) || a.includes(b)); };
 
   async function fromDeezer(song) {
+    if (song.yt) return { u: 'yt:' + song.yt, img: 'https://i.ytimg.com/vi/' + song.yt + '/hqdefault.jpg' };
     if (song.dz) {
       const t = await dz('track/' + song.dz);
       if (t && t.preview) return { u: t.preview, img: t.album && (t.album.cover_big || t.album.cover_medium) };
@@ -59,6 +61,7 @@
   }
   const cache = {};
   function find(song) {
+    if (song.yt) return Promise.resolve({ u: 'yt:' + song.yt, img: 'https://i.ytimg.com/vi/' + song.yt + '/hqdefault.jpg' });
     const k = song.dz ? 'dz' + song.dz : song.t + '|' + song.a;
     if (!cache[k]) cache[k] = (async () => {
       try { const r = await fromDeezer(song); if (r) return r; } catch (e) {}
@@ -89,10 +92,106 @@
   }
   const cleanTitle = t => String(t).replace(/\s*[([].*?(remaster|version|edit|mix|live|feat|ft\.|bande originale|from|mono|stereo).*?[)\]]/ig, '').replace(/\s+-\s+.*(remaster|version|edit|mix|live).*$/i, '').trim().slice(0, 80);
 
+
+  /* ---------- YouTube : API du lecteur intégré (sans clé) ---------- */
+  let ytP = null;
+  function ytApi() {
+    if (root.YT && root.YT.Player) return Promise.resolve(root.YT);
+    if (!ytP) ytP = new Promise((res, rej) => {
+      const prev = root.onYouTubeIframeAPIReady;
+      root.onYouTubeIframeAPIReady = () => { if (prev) try { prev(); } catch (e) {} res(root.YT); };
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = () => { ytP = null; rej(new Error('YouTube ne répond pas')); };
+      document.head.appendChild(s);
+      setTimeout(() => rej(new Error('YouTube ne répond pas')), 15000);
+    });
+    return ytP;
+  }
+  // lecteur caché (hors écran : la vidéo ne doit pas montrer le titre)
+  function ytPlayer(events) {
+    return ytApi().then(YT => new Promise(res => {
+      const d = document.createElement('div');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:-480px;top:0;width:320px;height:180px;opacity:0;pointer-events:none;overflow:hidden';
+      box.setAttribute('aria-hidden', 'true'); box.appendChild(d); document.body.appendChild(box);
+      const p = new YT.Player(d, { width: 320, height: 180, playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3 },
+        events: Object.assign({}, events, { onReady: () => res(p) }) });
+      p.__box = box;
+    }));
+  }
+  const ytId = s => { const m = String(s || '').match(/[?&]list=([\w-]{10,})/) || String(s || '').trim().match(/^((?:PL|OL|RD|UU|FL|LL)[\w-]{8,})$/); return m ? m[1] : null; };
+  // « Artiste - Titre (Clip officiel) » → { t, a }
+  function ytTitle(title, author) {
+    let x = String(title || '');
+    if (!/\s[-–—]\s/.test(x)) x = x.replace(/\s[|｜]\s/, ' - ');
+    x = x.replace(/[([【][^)\]】]*[)\]】]/g, ' ').replace(/\s[|｜].*$/, '')
+      .replace(/\b(official|officiel|officielle|clip|video|vidéo|audio|lyrics?|paroles|hd|4k|remaster(ed)?|visualizer)\b/ig, ' ')
+      .replace(/\s+/g, ' ').trim();
+    const cut = v => String(v || '').replace(/["“”«»]/g, '').replace(/[\s\-–—:]+$/, '').trim();
+    const parts = x.split(/\s+[-–—~]\s+|\s*[-–—]\s+|\s+[-–—]\s*/).filter(Boolean);
+    let a, t;
+    if (parts.length >= 2) { a = parts[0]; t = parts.slice(1).join(' - '); }
+    else { t = x; a = String(author || '').replace(/\s*-\s*topic$/i, '').replace(/vevo$/i, '').replace(/\s*(official|officiel)\s*$/i, '').trim(); }
+    // titre sans les invités (« feat. … ») ; les artistes gardés : la correction accepte chacun d'eux
+    t = String(t).replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '');
+    return { t: cut(t).slice(0, 80) || String(title).slice(0, 80), a: cut(a).slice(0, 60) || '?' };
+  }
+  // morceaux d'une playlist YouTube publique : identifiants via le lecteur (200 max), titres via les données de chaque vidéo
+  async function ytList(link, prog) {
+    const list = ytId(link);
+    if (!list) throw new Error('lien');
+    let p; const st = {};
+    p = await ytPlayer({ onStateChange: e => { st.s = e.data; }, onError: e => { st.err = e.data; } });
+    try {
+      p.cuePlaylist({ listType: 'playlist', list });
+      let ids = [];
+      for (let i = 0; i < 60 && !ids.length; i++) { await new Promise(r => setTimeout(r, 250)); ids = (p.getPlaylist && p.getPlaylist()) || []; }
+      if (!ids.length) throw new Error('vide');
+      ids = ids.slice(0, 200);
+      const out = [];
+      for (let i = 0; i < ids.length; i++) {
+        if (prog) prog(i, ids.length);
+        st.err = null; st.s = null;
+        p.cueVideoById(ids[i]);
+        let d = null;
+        for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 75)); if (st.err) break; d = p.getVideoData && p.getVideoData(); if (d && d.video_id === ids[i] && d.title) break; d = null; }
+        if (d && d.title) { const x = ytTitle(d.title, d.author); out.push({ yt: ids[i], t: x.t, a: x.a }); }
+      }
+      return { id: list, tr: out };
+    } finally { try { p.destroy(); p.__box.remove(); } catch (e) {} }
+  }
+
   /* Lecteur : suit la partie. sync(g, now) à appeler souvent (4 fois par seconde). */
   function Player() {
     const a = new Audio(); a.preload = 'auto';
     let url = null, unlocked = false, err = false;
+    // lecteur YouTube (playlist YouTube) : créé au premier besoin
+    let yp = null, ypLoading = false, ypVid = null, ypStart = null, ypSeek = 0, ypState = -1;
+    function ensureYp() {
+      if (yp || ypLoading) return;
+      ypLoading = true;
+      ytPlayer({ onStateChange: e => { ypState = e.data; }, onError: () => { err = true; } }).then(p => { yp = p; }).catch(() => { err = true; }).then(() => { ypLoading = false; });
+    }
+    function ytSync(g, now, pos) {
+      ensureYp();
+      if (!yp) return;
+      const id = g.url.slice(3);
+      if (id !== ypVid) { ypVid = id; ypStart = null; ypState = -1; try { yp.cueVideoById(id); } catch (e) {} }
+      try { yp.setVolume(Math.round(vol * 100)); if (a.muted) yp.mute(); else yp.unMute(); } catch (e) {}
+      const playing = g.phase === 'reveal' || (g.play && now >= g.t0);
+      if (ypStart === null) {
+        const d = Math.floor((yp.getDuration && yp.getDuration()) || 0);
+        if (!d) { if (playing && unlocked && ypState !== 1 && ypState !== 3) { try { yp.mute(); yp.playVideo(); } catch (e) {} } return; }
+        // même début sur tous les appareils : 30 % de la vidéo (60 s max), en gardant de quoi jouer l'extrait
+        ypStart = Math.max(0, Math.min(60, Math.floor(d * .3), d - (g.dur || 30) - 2));
+      }
+      const want = ypStart + pos / 1000;
+      const cur = yp.getCurrentTime ? yp.getCurrentTime() : 0;
+      if (!playing || !unlocked) { if (ypState === 1 || ypState === 3) try { yp.pauseVideo(); } catch (e) {} return; }
+      if (g.phase === 'play' && Math.abs(cur - want) > (g.son === 'tous' ? .5 : 1) && now - ypSeek > 1500) { ypSeek = now; try { yp.seekTo(want, true); } catch (e) {} }
+      if (ypState !== 1 && ypState !== 3) try { yp.playVideo(); } catch (e) {}
+    }
+    function ytStop() { if (yp && (ypState === 1 || ypState === 3)) try { yp.pauseVideo(); } catch (e) {} }
     const VK = 'airconnu.volume';
     let vol = 0.8; try { const v = parseFloat(localStorage.getItem(VK)); if (v >= 0 && v <= 1) vol = v; } catch (e) {}
     a.volume = vol;
@@ -107,11 +206,16 @@
       unlock() {
         if (unlocked) return;
         unlocked = true;
+        ensureYp(); if (yp) try { yp.playVideo(); yp.pauseVideo(); } catch (e) {}
         try { if (!a.src) { a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; } const p = a.play(); if (p) p.then(() => { if (!url) a.pause(); }).catch(() => {}); } catch (e) {}
       },
-      stop() { try { a.pause(); } catch (e) {} },
+      stop() { try { a.pause(); } catch (e) {} ytStop(); },
+      // prépare le lecteur YouTube à l'avance (playlist YouTube choisie)
+      prepYt() { ensureYp(); },
       sync(g, now, pos) {
-        if (!g || !g.url || g.phase === 'load' || g.phase === 'end') { if (!a.paused) a.pause(); return; }
+        if (!g || !g.url || g.phase === 'load' || g.phase === 'end') { if (!a.paused) a.pause(); ytStop(); return; }
+        if (g.url.startsWith('yt:')) { if (!a.paused) a.pause(); if (g.url !== url) { url = g.url; err = false; } ytSync(g, now, pos); return; }
+        ytStop();
         if (g.url !== url) { url = g.url; err = false; a.src = url; a.onerror = () => { err = true; }; try { a.load(); } catch (e) {} }
         if (!unlocked) return;
         const playing = g.phase === 'reveal' || (g.play && now >= g.t0);
@@ -125,5 +229,5 @@
     return self;
   }
 
-  root.Musique = { find, playlists, playlist, Player, cleanTitle };
+  root.Musique = { find, playlists, playlist, Player, cleanTitle, ytList, ytId, ytTitle };
 })(this);
