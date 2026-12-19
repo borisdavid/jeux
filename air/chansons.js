@@ -2106,7 +2106,6 @@ Leave the Night|Assassin's Creed IV: Black Flag~Assassin's Creed|2013
 The Witcher 3 Main Theme~Geralt of Rivia|The Witcher 3: Wild Hunt~The Witcher|2015
 The Wolven Storm|The Witcher 3: Wild Hunt~The Witcher|2015
 Silver for Monsters|The Witcher 3: Wild Hunt~The Witcher|2015
-Toss a Coin to Your Witcher|The Witcher|2019
 The Last of Us Main Theme|The Last of Us|2013
 Allowed to Be Happy|The Last of Us Part II~The Last of Us|2020
 Red Dead Redemption Main Theme|Red Dead Redemption|2010
@@ -2236,6 +2235,166 @@ Bonetrousle|Undertale|2015
 Death by Glamour|Undertale|2015
 Lumière|Clair Obscur: Expedition 33~Expedition 33|2025
 Une vie à t'aimer|Clair Obscur: Expedition 33~Expedition 33|2025
+` },
+    // « artiste » = le film ou la série (musiques de films, génériques de séries)
+    { k: 'fil', nom: 'Films et séries', e: '🍿', l: `
+The Godfather Waltz~Le Parrain|Le Parrain~The Godfather|1972
+Speak Softly Love|Le Parrain~The Godfather|1972
+Hymn to the Sea|Titanic|1997
+Now We Are Free|Gladiator|2000
+Time|Inception|2010
+Cornfield Chase|Interstellar|2014
+No Time for Caution|Interstellar|2014
+Spybreak!|Matrix~The Matrix|1999
+Clubbed to Death|Matrix~The Matrix|1999
+Duel of the Fates|Star Wars|1999
+Across the Stars|Star Wars|2002
+Binary Sunset~Force Theme|Star Wars|1977
+Cantina Band|Star Wars|1977
+The Avengers~Avengers Theme|Avengers|2012
+Portals|Avengers: Endgame~Avengers|2019
+Hooked on a Feeling|Les Gardiens de la Galaxie~Guardians of the Galaxy|2014
+Mr. Blue Sky|Les Gardiens de la Galaxie 2~Guardians of the Galaxy|2017
+Wakanda|Black Panther|2018
+Spider-Man Theme|Spider-Man|2002
+Superman Theme|Superman|1978
+Batman Theme~Batman 1989|Batman|1989
+Why So Serious?|The Dark Knight~Batman|2008
+Something in the Way|The Batman~Batman|2022
+Concerning Hobbits~La Comté|Le Seigneur des anneaux~Lord of the Rings|2001
+The Breaking of the Fellowship|Le Seigneur des anneaux~Lord of the Rings|2001
+May It Be|Le Seigneur des anneaux~Lord of the Rings|2001
+Into the West|Le Seigneur des anneaux~Lord of the Rings|2003
+Misty Mountains|Le Hobbit~The Hobbit|2012
+Double Trouble|Harry Potter|2004
+Leaving Hogwarts|Harry Potter|2001
+Lily's Theme|Harry Potter|2010
+E.T. Flying Theme|E.T.|1982
+Close Encounters~Rencontres du troisième type|Rencontres du troisième type|1977
+Schindler's List Theme~La Liste de Schindler|La Liste de Schindler|1993
+Jack Sparrow|Pirates des Caraïbes~Pirates of the Caribbean|2006
+Up Is Down|Pirates des Caraïbes~Pirates of the Caribbean|2007
+Davy Jones|Pirates des Caraïbes~Pirates of the Caribbean|2006
+This Land|Le Roi lion~The Lion King|1994
+Axel F|Le Flic de Beverly Hills~Beverly Hills Cop|1984
+Ecstasy of Gold~L'Extase de l'or|Le Bon, la Brute et le Truand|1966
+Deborah's Theme|Il était une fois en Amérique|1984
+Cinema Paradiso~Love Theme|Cinema Paradiso|1988
+Gabriel's Oboe|Mission|1986
+Chariots of Fire~Les Chariots de feu|Les Chariots de feu|1981
+Conquest of Paradise|1492~Vangelis|1992
+Tubular Bells|L'Exorciste|1973
+Halloween Theme|Halloween|1978
+Psycho|Psychose~Psycho|1960
+Also sprach Zarathustra~Ainsi parlait Zarathoustra|2001 : L'Odyssée de l'espace|1968
+Lux Aeterna|Requiem for a Dream|2000
+Terminator Theme|Terminator|1984
+You Could Be Mine|Terminator 2|1991
+Top Gun Anthem|Top Gun|1986
+Hold My Hand|Top Gun: Maverick~Top Gun|2022
+Misirlou|Pulp Fiction|1994
+You Never Can Tell|Pulp Fiction~Chuck Berry|1994
+Son of a Preacher Man|Pulp Fiction~Dusty Springfield|1994
+Girl, You'll Be a Woman Soon|Pulp Fiction|1994
+Bang Bang (My Baby Shot Me Down)|Kill Bill~Nancy Sinatra|2003
+Battle Without Honor or Humanity|Kill Bill|2003
+Twisted Nerve|Kill Bill|2003
+Stuck in the Middle with You|Reservoir Dogs|1992
+Comptine d'un autre été|Le Fabuleux Destin d'Amélie Poulain~Amélie Poulain~Yann Tiersen|2001
+La Valse d'Amélie|Le Fabuleux Destin d'Amélie Poulain~Amélie Poulain~Yann Tiersen|2001
+Vois sur ton chemin|Les Choristes|2004
+Caresse sur l'océan|Les Choristes|2004
+Le Grand Bleu~The Big Blue|Le Grand Bleu|1988
+Diva Dance|Le Cinquième Élément|1997
+Shape of My Heart|Léon~Sting|1994
+Un homme et une femme|Un homme et une femme|1966
+La Chèvre|La Chèvre|1981
+Le Grand Blond|Le Grand Blond avec une chaussure noire|1972
+Just Because of You|Les Bronzés font du ski~Les Bronzés|1979
+Douliou douliou Saint-Tropez|Le Gendarme de Saint-Tropez|1964
+La Soupe aux choux|La Soupe aux choux|1981
+Le Dîner de cons|Le Dîner de cons|1998
+Bienvenue chez les Ch'tis|Bienvenue chez les Ch'tis|2008
+Astérix et Obélix : Mission Cléopâtre|Astérix et Obélix : Mission Cléopâtre~Astérix|2002
+Les Visiteurs|Les Visiteurs|1993
+Nemo Egg|Le Monde de Nemo~Nemo|2003
+Le Festin|Ratatouille~Camille|2007
+Test Drive|Dragons~How to Train Your Dragon|2010
+Forbidden Friendship|Dragons~How to Train Your Dragon|2010
+Merry-Go-Round of Life|Le Château ambulant~Howl's Moving Castle|2004
+One Summer's Day~Le Voyage de Chihiro|Le Voyage de Chihiro~Spirited Away|2001
+My Neighbor Totoro~Totoro|Mon voisin Totoro~Totoro|1988
+Path of the Wind|Mon voisin Totoro~Totoro|1988
+Princess Mononoke Theme|Princesse Mononoké~Mononoke|1997
+Shrek Fairytale|Shrek|2001
+Mia & Sebastian's Theme|La La Land|2016
+Another Day of Sun|La La Land|2016
+A Million Dreams|The Greatest Showman|2017
+The Greatest Show|The Greatest Showman|2017
+Rewrite the Stars|The Greatest Showman|2017
+Bloody Mary~Wednesday Dance|Mercredi~Wednesday|2022
+Goo Goo Muck|Mercredi~Wednesday|2022
+Stranger Things Theme|Stranger Things|2016
+The Rains of Castamere|Game of Thrones|2012
+Light of the Seven|Game of Thrones|2016
+House of the Dragon Theme|House of the Dragon~Game of Thrones|2022
+Breaking Bad Theme|Breaking Bad|2008
+Baby Blue|Breaking Bad~Badfinger|2013
+Better Call Saul Theme~Line of Best Fit|Better Call Saul|2015
+The Office Theme|The Office|2005
+Smelly Cat|Friends|1995
+How I Met Your Mother Theme~Hey Beautiful|How I Met Your Mother|2005
+The Big Bang Theory Theme~History of Everything|The Big Bang Theory~Barenaked Ladies|2007
+Sherlock Theme|Sherlock|2010
+Doctor Who Theme|Doctor Who|1963
+The X-Files Theme|X-Files|1993
+Twin Peaks Theme~Falling|Twin Peaks|1990
+Dexter Main Title|Dexter|2006
+Woke Up This Morning|Les Soprano~The Sopranos|1999
+Red Right Hand|Peaky Blinders~Nick Cave|2013
+Lost Theme|Lost|2004
+Prison Break Theme|Prison Break|2005
+24 Theme|24 heures chrono~24|2001
+Desperate Housewives Theme|Desperate Housewives|2004
+Gossip Girl Theme|Gossip Girl|2007
+Way Back Then|Squid Game|2021
+Pink Soldiers|Squid Game|2021
+My Life Is Going On|La Casa de papel~Cecilia Krull|2017
+Tuyo|Narcos~Rodrigo Amarante|2015
+Succession Theme|Succession|2018
+The Crown Main Title|The Crown|2016
+Westworld Main Title|Westworld|2016
+The Mandalorian|The Mandalorian~Star Wars|2019
+Toss a Coin to Your Witcher|The Witcher (série)~The Witcher|2019
+All for Us|Euphoria~Labrinth|2019
+Mon soleil|Emily in Paris~Ashley Park|2022
+Lupin Theme|Lupin|2021
+Kaamelott|Kaamelott|2005
+Plus belle la vie|Plus belle la vie|2004
+Hélène et les Garçons|Hélène et les Garçons|1992
+Le Prince de Bel-Air~Fresh Prince|Le Prince de Bel-Air~Fresh Prince of Bel-Air|1990
+Baywatch~I'm Always Here|Alerte à Malibu~Baywatch|1989
+MacGyver Theme|MacGyver|1985
+Magnum Theme|Magnum|1980
+L'Agence tous risques~A-Team|L'Agence tous risques~The A-Team|1983
+K 2000~Knight Rider|K 2000~Knight Rider|1982
+Starsky et Hutch|Starsky et Hutch|1975
+La Famille Addams~Addams Family|La Famille Addams|1964
+Ma sorcière bien-aimée~Bewitched|Ma sorcière bien-aimée|1964
+Twilight Zone~La Quatrième Dimension|La Quatrième Dimension|1959
+Columbo|Columbo|1971
+Inspecteur Derrick~Derrick|Derrick|1974
+Going the Distance|Rocky|1976
+Everybody's Talkin'|Macadam Cowboy|1969
+Raindrops Keep Fallin' on My Head|Butch Cassidy et le Kid|1969
+The Entertainer|L'Arnaque|1973
+Shaft|Shaft|1971
+Where Is My Mind?|Fight Club~Pixies|1999
+Murder on the Dancefloor|Saltburn~Sophie Ellis-Bextor|2023
+Can You Hear the Music|Oppenheimer|2023
+Paul's Dream|Dune|2021
+I See You|Avatar~Leona Lewis|2009
+The Medallion Calls|Pirates des Caraïbes~Pirates of the Caribbean|2003
 ` }
   ];
   const songs = {};
