@@ -6,8 +6,8 @@ let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return see
 const mk = n => { const s = A.newRoom('ABCD', 'p0', 'Alice', 0); for (let i = 1; i < n; i++) A.join(s, 'p' + i, 'Joueur' + i); return s; };
 const info = { u: 'https://x/a.mp3', img: 'https://x/a.jpg' };
 
-// banque : 14 catégories, champs remplis, pas de doublon dans une catégorie
-assert.ok(C.ids().length >= 450 && C.CATS.length === 14);
+// banque : 15 catégories, champs remplis, pas de doublon dans une catégorie
+assert.ok(C.ids().length >= 450 && C.CATS.length === 15);
 for (const c of C.CATS) {
   const seen = new Set();
   for (const id of C.ids([c.k])) { const x = C.get(id); assert.ok(x.t && x.a && x.y > 1900 && x.y < 2030, id); const k = A.norm(x.t); assert.ok(!seen.has(k), 'doublon ' + id); seen.add(k); }
