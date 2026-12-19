@@ -1877,8 +1877,6 @@ Gangsta's Paradise|Esprits rebelles~Coolio|1995
 Glory|Selma~John Legend|2014
 See You Again|Fast and Furious 7~Wiz Khalifa|2015
 Naatu Naatu|RRR|2022
-Running Up That Hill|Stranger Things~Kate Bush|1985
-Bella ciao|La Casa de papel|2017
 Les Mystérieuses Cités d'or|Les Mystérieuses Cités d'or|1983
 Goldorak|Goldorak|1978
 Capitaine Flam|Capitaine Flam|1981
@@ -1895,9 +1893,6 @@ Pokémon~Attrapez-les tous|Pokémon|1999
 Totally Spies|Totally Spies|2001
 Bob l'éponge|Bob l'éponge~SpongeBob|1999
 Les Simpson|Les Simpson~Simpsons|1989
-Friends~I'll Be There for You|Friends~The Rembrandts|1995
-Game of Thrones|Game of Thrones|2011
-La Casa de papel~My Life Is Going On|La Casa de papel|2017
 Una mattina|Intouchables~Ludovico Einaudi|2004
 ` },
     { k: 'ete', nom: 'Tubes de l’été', e: '🏖️', l: `
@@ -2236,8 +2231,8 @@ Death by Glamour|Undertale|2015
 Lumière|Clair Obscur: Expedition 33~Expedition 33|2025
 Une vie à t'aimer|Clair Obscur: Expedition 33~Expedition 33|2025
 ` },
-    // « artiste » = le film ou la série (musiques de films, génériques de séries)
-    { k: 'fil', nom: 'Films et séries', e: '🍿', l: `
+    // « artiste » = le film
+    { k: 'fil', nom: 'Films', e: '🍿', l: `
 The Godfather Waltz~Le Parrain|Le Parrain~The Godfather|1972
 Speak Softly Love|Le Parrain~The Godfather|1972
 Hymn to the Sea|Titanic|1997
@@ -2332,6 +2327,26 @@ Another Day of Sun|La La Land|2016
 A Million Dreams|The Greatest Showman|2017
 The Greatest Show|The Greatest Showman|2017
 Rewrite the Stars|The Greatest Showman|2017
+Feather Theme|Forrest Gump|1994
+Chanson des jumelles|Les Demoiselles de Rochefort|1967
+Je ne pourrai jamais vivre sans toi|Les Parapluies de Cherbourg|1964
+For the Love of a Princess|Braveheart|1995
+Tennessee|Pearl Harbor|2001
+Promentory|Le Dernier des Mohicans|1992
+Out of Africa Main Title|Out of Africa|1985
+Lawrence of Arabia Overture|Lawrence d'Arabie|1962
+Lara's Theme|Le Docteur Jivago|1965
+Where Do I Begin|Love Story|1970
+Derezzed|Tron : L'Héritage~Tron~Daft Punk|2010
+Nightcall|Drive~Kavinsky|2011
+A Real Hero|Drive~College|2011
+Born Slippy|Trainspotting~Underworld|1996
+Hand Covers Bruise|The Social Network|2010
+Bella's Lullaby|Twilight|2008
+The Hanging Tree|Hunger Games~Jennifer Lawrence|2014
+` },
+    // « artiste » = la série (génériques et musiques de séries)
+    { k: 'ser', nom: 'Séries', e: '📺', l: `
 Bloody Mary~Wednesday Dance|Mercredi~Wednesday|2022
 Goo Goo Muck|Mercredi~Wednesday|2022
 Stranger Things Theme|Stranger Things|2016
@@ -2384,17 +2399,40 @@ Ma sorcière bien-aimée~Bewitched|Ma sorcière bien-aimée|1964
 Twilight Zone~La Quatrième Dimension|La Quatrième Dimension|1959
 Columbo|Columbo|1971
 Inspecteur Derrick~Derrick|Derrick|1974
-Going the Distance|Rocky|1976
-Everybody's Talkin'|Macadam Cowboy|1969
-Raindrops Keep Fallin' on My Head|Butch Cassidy et le Kid|1969
-The Entertainer|L'Arnaque|1973
-Shaft|Shaft|1971
-Where Is My Mind?|Fight Club~Pixies|1999
-Murder on the Dancefloor|Saltburn~Sophie Ellis-Bextor|2023
-Can You Hear the Music|Oppenheimer|2023
-Paul's Dream|Dune|2021
-I See You|Avatar~Leona Lewis|2009
-The Medallion Calls|Pirates des Caraïbes~Pirates of the Caribbean|2003
+Bella ciao|La Casa de papel|2017
+Friends~I'll Be There for You|Friends~The Rembrandts|1995
+Game of Thrones|Game of Thrones|2011
+Where You Lead|Gilmore Girls|2000
+Superman~I'm No Superman|Scrubs~Lazlo Bane|2001
+Boss of Me|Malcolm~They Might Be Giants|2000
+I Don't Want to Wait|Dawson~Paula Cole|1998
+How Soon Is Now?|Charmed~Love Spit Love|1998
+Buffy Theme|Buffy contre les vampires~Buffy|1997
+I Don't Want to Be|Les Frères Scott~One Tree Hill~Gavin DeGraw|2003
+California|Newport Beach~The O.C.~Phantom Planet|2004
+This Life|Sons of Anarchy~Curtis Stigers|2008
+Far from Any Road|True Detective~The Handsome Family|2014
+If I Had a Heart|Vikings~Fever Ray|2013
+The Walking Dead Theme|The Walking Dead|2010
+Teardrop|Dr House~House~Massive Attack|2004
+A Beautiful Mine|Mad Men~RJD2|2007
+Six Feet Under Theme|Six Feet Under|2001
+Goodbye|Dark~Apparat|2017
+Ted Lasso Theme|Ted Lasso|2020
+Severance Main Title|Severance|2022
+Aloha~White Lotus Theme|The White Lotus|2021
+Yellowstone Theme|Yellowstone|2018
+Downton Abbey Theme|Downton Abbey|2010
+Jaguar|Les Revenants~Mogwai|2012
+Navarro Theme|Navarro|1989
+The Avengers Theme~Chapeau melon|Chapeau melon et bottes de cuir|1965
+The Saint Theme|Le Saint|1962
+Hawaii Five-O|Hawaï police d'État~Hawaii Five-O|1968
+Dallas Theme|Dallas|1978
+Happy Days Theme|Happy Days|1974
+Where Everybody Knows Your Name|Cheers|1982
+Seinfeld Theme|Seinfeld|1989
+Miami Vice Theme|Deux flics à Miami~Miami Vice|1984
 ` }
   ];
   const songs = {};
