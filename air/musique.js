@@ -22,6 +22,7 @@
   const dz = path => jsonp(DZ + path + (path.includes('?') ? '&' : '?') + 'output=jsonp', 'callback');
   const it = q => jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=10&country=FR&term=' + encodeURIComponent(q), 'callback');
 
+  const FR = ['dis', 'fil', 'ser'];
   const N = x => root.Air ? root.Air.norm(x) : String(x).toLowerCase();
   const sameArtist = (want, got) => { const a = N(want), b = N(got); return !!a && !!b && (b.includes(a) || a.includes(b)); };
   const sameTitle = (want, got) => { const a = N(want), b = N(got); return !!a && !!b && (b.includes(a) || a.includes(b)); };
@@ -38,14 +39,34 @@
     ].concat((song.aa || []).slice(0, 1).map(a => 'search?q=' + encodeURIComponent(song.t + ' ' + a) + '&limit=15'))
      .concat((song.ta || []).slice(0, 1).map(t => 'search?q=' + encodeURIComponent(t + ' ' + song.a) + '&limit=15'));
     const arts = [song.a].concat(song.aa || []), tits = [song.t].concat(song.ta || []);
+    // dessins animés, films, séries : « artiste » = le film. On veut la version française (bande originale française)
+    const fr = FR.includes(song.c);
+    if (fr) tries.unshift('search?q=' + encodeURIComponent('album:"' + song.a + '" track:"' + song.t + '"') + '&limit=15');
+    const alb = x => (x.album && x.album.title) || '';
+    const frMark = x => /fran[cç]ais|version fr|\bvf\b/i.test(alb(x));
+    const enMark = x => /original (motion picture |broadway |television )?soundtrack|motion picture|\bost\b|songs from|english version|music from/i.test(alb(x));
+    // version française : album marqué « français », ou album au nom (français) du film sans mention anglaise
+    const isFr = x => frMark(x) || (!enMark(x) && arts.some(a => { const n = N(a); return n.length > 2 && N(alb(x)).includes(n); }));
+    const isEn = x => enMark(x) && !frMark(x);
+    let spare = null, enSpare = null; // enSpare : version anglaise, en dernier recours
     for (const q of tries) {
       let r; try { r = await dz(q); } catch (e) { continue; }
       const list = (r && r.data || []).filter(x => x.preview);
       if (!list.length) continue;
-      const good = list.find(x => tits.some(t => sameTitle(t, x.title_short || x.title)) && arts.some(a => sameArtist(a, x.artist && x.artist.name)))
-        || list.find(x => tits.some(t => sameTitle(t, x.title_short || x.title)));
+      const okT = x => tits.some(t => sameTitle(t, x.title_short || x.title));
+      const okA = x => arts.some(a => sameArtist(a, x.artist && x.artist.name));
+      if (fr) {
+        const f = list.find(x => okT(x) && frMark(x)) || list.find(x => okT(x) && isFr(x));
+        if (f) return { u: f.preview, img: f.album && (f.album.cover_big || f.album.cover_medium) };
+        spare = spare || list.find(x => okT(x) && okA(x) && !isEn(x)) || list.find(x => okT(x) && !isEn(x)) || null;
+        enSpare = enSpare || list.find(okT) || null;
+        continue;
+      }
+      const good = list.find(x => okT(x) && okA(x)) || list.find(okT);
       if (good) return { u: good.preview, img: good.album && (good.album.cover_big || good.album.cover_medium) };
     }
+    spare = spare || enSpare;
+    if (spare) return { u: spare.preview, img: spare.album && (spare.album.cover_big || spare.album.cover_medium) };
     return null;
   }
   async function fromItunes(song) {

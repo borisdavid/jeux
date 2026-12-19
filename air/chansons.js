@@ -1791,7 +1791,7 @@ Partir là-bas~Part of Your World|La Petite Sirène~Petite Sirène|1989
 Le Temps des cathédrales|Notre-Dame de Paris|1998
 Mamma Mia|Mamma Mia!~ABBA|2008
 Le Tourbillon de la vie|Jules et Jim~Jeanne Moreau|1962
-Remember Me|Coco|2017
+Ne m'oublie pas~Remember Me|Coco|2017
 L'Air du vent~Colors of the Wind|Pocahontas|1995
 Belle|La Belle et la Bête~Belle et la Bête|1991
 Histoire éternelle~Tale as Old as Time|La Belle et la Bête~Belle et la Bête|1991
@@ -1811,7 +1811,7 @@ Dans un autre monde~Into the Unknown|La Reine des neiges 2~Frozen 2|2019
 Je voudrais un bonhomme de neige~Do You Want to Build a Snowman|La Reine des neiges~Frozen|2013
 L'amour brille sous les étoiles~Can You Feel the Love Tonight|Le Roi lion~Roi lion|1994
 Soyez prêtes~Be Prepared|Le Roi lion~Roi lion|1994
-Once Upon a Dream~J'en ai rêvé|La Belle au bois dormant|1959
+J'en ai rêvé~Once Upon a Dream|La Belle au bois dormant|1959
 Bella Notte|La Belle et le Clochard|1955
 Lose Yourself|8 Mile~Eminem|2002
 Over the Rainbow|Le Magicien d'Oz~Judy Garland|1939
@@ -1832,7 +1832,7 @@ Goldfinger|James Bond~Shirley Bassey|1964
 I Don't Want to Miss a Thing|Armageddon~Aerosmith|1998
 Everything I Do|Robin des Bois~Bryan Adams|1991
 Run to You|Bodyguard~Whitney Houston|1992
-Speechless|Aladdin~Naomi Scott|2019
+Parler~Speechless|Aladdin~Hiba Tawaji|2019
 What Was I Made For?|Barbie~Billie Eilish|2023
 I'm Just Ken|Barbie~Ryan Gosling|2023
 Married Life|Là-haut~Up|2009
@@ -1853,7 +1853,7 @@ Accidentally in Love|Shrek 2~Counting Crows|2004
 Kung Fu Fighting|Kung Fu Panda~Cee Lo Green|2008
 Real in Rio|Rio|2011
 Hot Wings|Rio|2011
-Everything Is Awesome~Tout est super génial|La Grande Aventure Lego~Lego Movie|2014
+Tout est super génial~Everything Is Awesome|La Grande Aventure Lego~Lego Movie|2014
 La Boum~Reality|La Boum~Richard Sanderson|1980
 La Chanson d'Hélène|Les Choses de la vie~Romy Schneider|1970
 Il était une fois dans l'Ouest~Once Upon a Time in the West|Il était une fois dans l'Ouest~Ennio Morricone|1968
@@ -2318,7 +2318,7 @@ Test Drive|Dragons~How to Train Your Dragon|2010
 Forbidden Friendship|Dragons~How to Train Your Dragon|2010
 Merry-Go-Round of Life|Le Château ambulant~Howl's Moving Castle|2004
 One Summer's Day~Le Voyage de Chihiro|Le Voyage de Chihiro~Spirited Away|2001
-My Neighbor Totoro~Totoro|Mon voisin Totoro~Totoro|1988
+Mon voisin Totoro~My Neighbor Totoro|Mon voisin Totoro~Totoro|1988
 Path of the Wind|Mon voisin Totoro~Totoro|1988
 Princess Mononoke Theme|Princesse Mononoké~Mononoke|1997
 Shrek Fairytale|Shrek|2001
