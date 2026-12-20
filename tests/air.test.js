@@ -121,8 +121,31 @@ assert.deepStrictEqual(J('Si', 'Zaz', 'sia'), { t: false, a: false });
   assert.strictEqual(x.b, 1); assert.ok(x.yt);
   assert.deepStrictEqual(A.judge(x, 'bardock'), { t: false, a: false });
   assert.deepStrictEqual(A.judge(x, x.a), { t: false, a: false });
-  assert.deepStrictEqual(A.judge(x, 'bardock ' + x.a.toLowerCase()), { t: true, a: true });
+  assert.deepStrictEqual(A.judge(x, 'bardock str'), { t: false, a: false }, 'sans la transformation : refusé');
+  assert.deepStrictEqual(A.judge(x, 'super saiyan bardock str'), { t: true, a: true });
+  assert.deepStrictEqual(A.judge(x, 'ssj bardock pui'), { t: true, a: true });
+  const duo = C.get(ids.find(id => /^Gohan & Piccolo/.test(C.get(id).t)));
+  assert.deepStrictEqual(A.judge(duo, 'gohan ' + duo.a), { t: false, a: false }, 'un seul des deux');
+  assert.deepStrictEqual(A.judge(duo, 'piccolo et gohan ' + duo.a), { t: true, a: true });
+  const s3 = C.get(ids.find(id => /^Super Saiyan 3 Goku - /.test(C.get(id).t)));
+  assert.deepStrictEqual(A.judge(s3, 'ssj3 goku ' + s3.a), { t: true, a: true });
+  assert.deepStrictEqual(A.judge(s3, 'super saiyan goku ' + s3.a), { t: false, a: false });
   const s = mk(2); A.setSettings(s, { cats: ['dok'], n: 10 }); A.start(s, C, 0, rnd);
   assert.ok(s.game.list.every(y => y.yt && y.b === 1));
+}
+// artistes invités : un point de plus chacun
+{
+  const id = C.ids(['i10']).find(i => C.get(i).t === 'Get Lucky'), x = C.get(id);
+  assert.deepStrictEqual(x.ft, ['Pharrell Williams', 'Nile Rodgers']);
+  assert.deepStrictEqual(A.judge(x, 'get lucky daft punk pharrell'), { t: true, a: true, f0: true, f1: false });
+  const s = mk(2); s.settings.cats = ['i10']; A.start(s, C, 0, rnd);
+  s.game.list[0] = Object.assign({}, x, { k: id }); s.game.list[0].c = 'i10';
+  A.setTrack(s, 0, { u: 'x' }, 0); const T0 = s.game.t0; A.buzz(s, s.players[0].id, T0 + 1000);
+  A.guess(s, s.players[0].id, 'get lucky pharrell williams', T0 + 1500);
+  assert.strictEqual(s.game.phase, 'play');
+  A.buzz(s, s.players[1].id, T0 + 3000); A.guess(s, s.players[1].id, 'daft punk et nile rodgers', T0 + 3500);
+  assert.strictEqual(s.game.phase, 'reveal', 'tout trouvé → réponse');
+  assert.strictEqual(s.game.gain[s.players[0].id], 2); assert.strictEqual(s.game.gain[s.players[1].id], 2);
+  A.fix(s, 1, 'f1', false); assert.strictEqual(s.game.gain[s.players[1].id], 1);
 }
 console.log('air : tous les tests passent');

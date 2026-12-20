@@ -57,7 +57,8 @@
     const st = s.settings = Object.assign({}, DEF, s.settings);
     if (!pl) { st.pl = null; st.src = 'base'; return s; }
     const tr = (pl.tr || []).filter(x => x && x.t && x.a && (!x.yt || /^[\w-]{11}$/.test(x.yt))).slice(0, 300)
-      .map(x => x.yt ? { yt: x.yt, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) } : { dz: x.dz, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) });
+      .map(x => { const o = x.yt ? { yt: x.yt, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) } : { dz: x.dz, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) };
+        if (Array.isArray(x.ft) && x.ft.length) o.ft = x.ft.slice(0, 4).map(f => String(f).slice(0, 40)); return o; });
     if (tr.length < 3) throw uerr('Cette playlist n’a pas assez de morceaux jouables.');
     st.pl = { id: pl.id, nom: String(pl.nom || 'Playlist').slice(0, 60), tr };
     if (pl.yt) st.pl.yt = true; // playlist YouTube (sinon Deezer)
@@ -73,7 +74,7 @@
     const st = Object.assign({}, DEF, s.settings);
     let pool;
     if (st.src === 'pl' && st.pl) pool = st.pl.tr.map(x => Object.assign({ k: x.yt ? 'yt' + x.yt : 'dz' + x.dz }, x));
-    else pool = bank.ids(st.cats).map(id => { const x = bank.get(id); const o = { k: id, t: x.t, ta: x.ta, a: x.a, aa: x.aa, y: x.y, c: x.c }; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
+    else pool = bank.ids(st.cats).map(id => { const x = bank.get(id); const o = { k: id, t: x.t, ta: x.ta, a: x.a, aa: x.aa, y: x.y, c: x.c }; if (x.ft) o.ft = x.ft; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
     if (!pool.length) throw uerr('Aucune chanson à jouer.');
     // jamais deux fois la même chanson (même titre et artiste) dans une salle, tant qu'il en reste
     const key = x => norm(x.t) + '|' + norm(x.a);
@@ -82,7 +83,7 @@
     let fresh = uniq.filter(x => !used.has(x.k));
     const extra = (st.cats || []).includes('jeu') ? 20 : 6; // chansons de réserve si un extrait est introuvable (musiques de jeux : plus souvent absentes de Deezer)
     if (fresh.length < st.n + extra) { const ks = new Set(uniq.map(x => x.k)); s.used = (s.used || []).filter(k => !ks.has(k)); fresh = uniq.slice(); }
-    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
+    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa', 'ft'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
     s.players.forEach(p => { p.score = 0; p.ok = 0; });
     s.parties = (s.parties || 0) + 1;
     s.game = { n: s.parties, mode: st.mode, dur: st.dur, auto: st.auto, son: st.son, total: Math.min(st.n, list.length), list, i: 0, done: 0, phase: 'load', since: now, fails: 0 };
@@ -122,7 +123,9 @@
   function finders(g, f) { const ids = []; (g.tries || []).forEach(x => { if (x[f] && !ids.includes(x.id)) ids.push(x.id); }); return ids; }
   const found = (g, f) => finders(g, f)[0] || null;
   const hasFound = (g, id, f) => (g.tries || []).some(x => x.id === id && x[f]);
-  const complete = (g, id) => hasFound(g, id, 't') && hasFound(g, id, 'a');
+  // champs à trouver : titre, artiste, puis un par artiste invité (f0, f1…)
+  const fields = song => ['t', 'a'].concat(((song && song.ft) || []).map((_, i) => 'f' + i));
+  const complete = (g, id) => fields(g.list && g.list[g.i]).every(f => hasFound(g, id, f));
   const allDone = s => s.players.length > 0 && s.players.every(p => complete(s.game, p.id));
 
   function buzz(s, id, now) {
@@ -148,11 +151,12 @@
     if (g.mode === 'buzzer') {
       if (!g.buzz || g.buzz.id !== id) throw uerr('Buzze d’abord !');
       const m = text ? judge(song, text) : { t: false, a: false };
-      const tr = { id, x: text, at: now, t: m.t && !found(g, 't'), a: m.a && !found(g, 'a') };
+      const fs = fields(song), tr = { id, x: text, at: now };
+      fs.forEach(f => { tr[f] = !!m[f] && !found(g, f); });
       g.tries.push(tr);
       g.buzz = null;
-      if (!tr.t && !tr.a) g.out.push(id);
-      if (found(g, 't') && found(g, 'a')) return reveal(s, now);
+      if (!fs.some(f => tr[f])) g.out.push(id);
+      if (fs.every(f => found(g, f))) return reveal(s, now);
       if (s.players.every(p => g.out.includes(p.id))) return reveal(s, now);
       resumePlay(g, now);
       if (g.pos >= g.dur * 1000 - 300) return reveal(s, now);
@@ -163,8 +167,9 @@
     if (now > g.end + 1500) throw uerr('Trop tard !');
     if (complete(g, id)) return s;
     if (g.tries.filter(x => x.id === id).length >= MAXTRY) throw uerr('Plus d’essais pour cette chanson.');
-    const m = judge(song, text);
-    g.tries.push({ id, x: text, at: now, t: m.t && !hasFound(g, id, 't'), a: m.a && !hasFound(g, id, 'a') });
+    const m = judge(song, text), tr = { id, x: text, at: now };
+    fields(song).forEach(f => { tr[f] = !!m[f] && !hasFound(g, id, f); });
+    g.tries.push(tr);
     if (allDone(s)) reveal(s, now);
     return s;
   }
@@ -172,8 +177,12 @@
   function gains(g) {
     const out = {};
     const add = (id, n) => { out[id] = (out[id] || 0) + n; };
-    ['t', 'a'].forEach(f => {
+    fields(g.list && g.list[g.i]).forEach(f => {
       const ids = finders(g, f);
+      if (f[0] === 'f') { // artiste invité : 1 point (au premier en buzzer, à chacun en écrit)
+        if (g.mode === 'buzzer') { if (ids[0]) add(ids[0], 1); } else ids.forEach(id => add(id, 1));
+        return;
+      }
       if (g.mode === 'buzzer') { if (ids[0]) add(ids[0], PTS.buzz); }
       else ids.forEach((id, r) => add(id, PTS.ecrit[Math.min(r, PTS.ecrit.length - 1)]));
     });
@@ -205,7 +214,7 @@
   // l'hôte corrige un essai mal jugé (pendant la réponse) : f = 't' ou 'a'
   function fix(s, k, f, ok) {
     const g = s.game, tr = g && g.tries && g.tries[k];
-    if (!g || g.phase !== 'reveal' || !tr || !['t', 'a'].includes(f)) return s;
+    if (!g || g.phase !== 'reveal' || !tr || !fields(g.list[g.i]).includes(f)) return s;
     tr[f] = !!ok; tr.fix = true;
     applyGains(s);
     return s;
@@ -290,6 +299,9 @@
     String(a).split(/\s*(?:,|&|\bet\b|\band\b|\bx\b|\bfeat\.?|\bft\.?|\bvs\.?)\s*/i).forEach(p => { const m = norm(p); if (m.length >= 3) out.add(m); });
     return [...out];
   }
+  const abbr = x => String(x).replace(/\bss ?j ?(\d)\b/g, 'super saiyan $1').replace(/\bss ?j\b/g, 'super saiyan')
+    .replace(/\bssbe\b/g, 'super saiyan blue evolved').replace(/\b(ssb|ssgss|ss blue)\b/g, 'super saiyan blue').replace(/\bssg\b/g, 'super saiyan god')
+    .replace(/\bui\b/g, 'ultra instinct').replace(/\b(lr|ur)\b/g, ' ').replace(/\s+/g, ' ').trim();
   function judge(song, text) {
     const words = norm(text).split(' ').filter(Boolean);
     if (!words.length) return { t: false, a: false };
@@ -300,14 +312,27 @@
     [song.a].concat(song.aa || []).forEach(a => { const w = norm(a).split(' '); if (w.length === 2 && w[1].length >= 5 && !arts.includes(w[1])) arts.push(w[1]); });
     let t = titles.some(x => within(x, words));
     let a = arts.some(x => within(x, words));
+    if (song.b) {
+      // carte à trouver en entier (Dokkan) : nom complet avec la transformation, et chaque personnage de la carte.
+      // Abréviations acceptées des deux côtés : SSJ3 = Super Saiyan 3, SSB = Super Saiyan Blue, UI = Ultra Instinct…
+      const ws = abbr(words.join(' ')).split(' ').filter(Boolean);
+      const name = (song.ta && song.ta[0]) || song.t;
+      const parts = String(name).split(/\s*(?:&|\+|➜|\/)\s*/).map(x => abbr(norm(x))).filter(Boolean);
+      // les chiffres (Super Saiyan 2, 3, 4…) doivent être exacts : pas de faute tolérée dessus
+      const nums = x => (x.match(/\d+/g) || []).join(' ');
+      t = parts.length > 0 && parts.every(x => within(x, ws) && (!nums(x) || ws.join(' ').includes(nums(x))));
+      a = arts.some(x => within(x, ws));
+    }
     // catégorie « il faut les deux » (ex. personnage + type) : rien n'est validé sans les deux
     if (song.b && !(t && a)) return { t: false, a: false };
-    // un titre court (1 mot) ne doit pas être trouvé « par hasard » dans l'artiste tapé, et inversement
-    return { t, a };
+    const out = { t, a };
+    // invité : nom complet, ou prénom / nom seul s'il fait au moins 5 lettres (« Pharrell », « Rodgers »)
+    (song.ft || []).forEach((f, i) => { const fo = artistForms(f); const w = norm(f).split(' '); if (w.length === 2) w.forEach(x => { if (x.length >= 5) fo.push(x); }); out['f' + i] = fo.some(x => within(x, words)); });
+    return out;
   }
   const matches = (target, text) => within(norm(target), norm(text).split(' ').filter(Boolean));
 
-  const Air = { PTS, PREP, ANS_MS, AUTO_MS, MODES, DEF, MAXTRY, newRoom, join, rename, removePlayer, setSettings, setPlaylist, player, nameOf, start, current, setTrack, dropTrack, posAt, buzz, guess, reveal, fix, next, pause, skip, toLobby, due, tick, ranking, gains, found, finders, hasFound, complete, allDone, judge, norm, matches };
+  const Air = { fields, PTS, PREP, ANS_MS, AUTO_MS, MODES, DEF, MAXTRY, newRoom, join, rename, removePlayer, setSettings, setPlaylist, player, nameOf, start, current, setTrack, dropTrack, posAt, buzz, guess, reveal, fix, next, pause, skip, toLobby, due, tick, ranking, gains, found, finders, hasFound, complete, allDone, judge, norm, matches };
   root.Air = Air;
   if (typeof module !== 'undefined') module.exports = Air;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -228,7 +228,7 @@
         ${ui.ytBusy ? '<p class="mut small" id="ytp" style="margin:8px 0 0">Lecture de la playlist…</p>' : ''}`;
     } else {
       src += `<label>Catégories</label><div class="chips"><button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Tout mélanger</button>${C.CATS.map(c => `<button class="chip ${cats.includes(c.k) ? 'on' : ''}" data-a="cat" data-v="${c.k}">${c.e} ${esc(c.nom)}</button>`).join('')}</div>
-        <p class="small" style="margin:12px 0 0">${C.ids(cats).length} chansons</p>${C.CATS.filter(c => c.b && cats.includes(c.k)).map(c => `<p class="mut small" style="margin:6px 0 0">${c.e} ${esc(c.nom)} : il faut le ${c.lt.toLowerCase()} ET le ${c.la.toLowerCase()} dans la même réponse${c.k === 'dok' ? ' (ex. « Bardock STR », types AGL, TEQ, INT, STR, PHY)' : ''}. La musique vient de YouTube.</p>`).join('')}`;
+        <p class="small" style="margin:12px 0 0">${C.ids(cats).length} chansons</p>${C.CATS.filter(c => c.b && cats.includes(c.k)).map(c => `<p class="mut small" style="margin:6px 0 0">${c.e} ${esc(c.nom)} : il faut le ${c.lt.toLowerCase()} ET le ${c.la.toLowerCase()} dans la même réponse${c.k === 'dok' ? ' (ex. « Bardock STR » ou « Bardock PUI » ; types AGL/AGI, TEQ/TEC, INT, STR/PUI, PHY/END)' : ''}. La musique vient de YouTube.</p>`).join('')}`;
     }
     src += '</div>';
     return `<div class="panel"><div class="kicker">Mode de jeu</div>
@@ -285,19 +285,24 @@
   function slots(g, mine) {
     const sl = (f, label) => {
       const by = mine ? (A.hasFound(g, myId, f) ? myId : null) : A.found(g, f);
-      const song = A.current(S), val = f === 't' ? song.t : song.a;
+      const song = A.current(S), val = fval(song, f);
       return `<div class="slot ${by ? 'on' : ''}"><span class="mut small">${label}</span><b>${by ? esc(val) : '?'}</b>${by && !mine ? `<span class="small">${nm(by)}</span>` : ''}</div>`;
     };
-    const L = lab(A.current(S));
-    return `<div class="slots">${sl('t', L.t)}${sl('a', L.a)}</div>`;
+    const song = A.current(S);
+    return `<div class="slots">${A.fields(song).map(f => sl(f, flab(song, f))).join('')}</div>`;
   }
 
   // libellés des deux réponses (Titre/Artiste, ou ceux de la catégorie : Personnage/Type…)
   function lab(song) { const c = song && song.c && C.cat(song.c); return { t: (c && c.lt) || 'Titre', a: (c && c.la) || 'Artiste', both: !!(song && song.b) }; }
+  // libellé et valeur d'un champ : t, a, ou f0/f1… (artistes invités, « feat. »)
+  function flab(song, f) { const L = lab(song), n = ((song && song.ft) || []).length; return f === 't' ? L.t : f === 'a' ? L.a : 'Invité' + (n > 1 ? ' ' + (+f.slice(1) + 1) : '') + ' (+1)'; }
+  const fval = (song, f) => f === 't' ? song.t : f === 'a' ? song.a : (song.ft || [])[+f.slice(1)] || '';
+  const tags = (x, song) => { const fs = A.fields(song).filter(f => x[f]); return fs.length ? fs.map(f => `<span class="tagok">${flab(song, f).replace(' (+1)', '').toLowerCase()} ✓</span>`).join('') : '<span style="color:var(--ko)">✗</span>'; };
+  const artistLine = song => esc(song.a) + ((song.ft || []).length ? ' <span class="mut">ft.</span> ' + song.ft.map(esc).join(', ') : '');
 
   function myTries(g) {
-    const ts = g.tries.filter(x => x.id === myId), L = lab(A.current(S));
-    return ts.length ? `<ul class="tries">${ts.slice().reverse().map(x => `<li><span class="grow">${esc(x.x)}</span>${x.t ? `<span class="tagok">${L.t.toLowerCase()} ✓</span>` : ''}${x.a ? `<span class="tagok">${L.a.toLowerCase()} ✓</span>` : ''}${!x.t && !x.a ? '<span style="color:var(--ko)">✗</span>' : ''}</li>`).join('')}</ul>` : '';
+    const ts = g.tries.filter(x => x.id === myId), song = A.current(S);
+    return ts.length ? `<ul class="tries">${ts.slice().reverse().map(x => `<li><span class="grow">${esc(x.x)}</span>${tags(x, song)}</li>`).join('')}</ul>` : '';
   }
 
   function answerBox(ph) {
@@ -369,13 +374,13 @@
 
   function revealView(g) {
     const song = A.current(S), gain = g.gain[myId] || 0;
-    let h = `<div class="reveal pop">${g.img ? `<img src="${esc(g.img)}" alt="">` : '<div class="noimg">♪</div>'}<div><div class="rt">${esc(song.t)}</div><div class="ra">${esc(song.a)}${song.y ? ` <span class="mut">· ${song.y}</span>` : ''}</div></div></div>`;
+    let h = `<div class="reveal pop">${g.img ? `<img src="${esc(g.img)}" alt="">` : '<div class="noimg">♪</div>'}<div><div class="rt">${esc(song.t)}</div><div class="ra">${artistLine(song)}${song.y ? ` <span class="mut">· ${song.y}</span>` : ''}</div></div></div>`;
     h += `<div class="banner ${gain > 0 ? 'ok' : ''}" style="padding:12px"><b>${gain > 0 ? 'Bien joué ! ' + pts(gain) : g.tries.some(x => x.id === myId) ? 'Pas de point cette fois' : 'Tu n’as rien tenté'}</b></div>`;
     if (g.tries.length) {
       const L = lab(song);
       h += `<div class="kicker" style="margin-top:12px">Les réponses</div><ul class="list tl">${g.tries.map((x, k) => `<li>${av(x.id, A.nameOf(S, x.id))}<span class="grow">${nm(x.id)} <span class="mut">· ${esc(x.x || '(rien)')}</span></span>
-        ${isHost() ? `<button class="btn-small tg ${x.t ? 'on' : ''}" data-a="fix" data-k="${k}" data-f="t" data-v="${x.t ? 0 : 1}">${L.t} ${x.t ? '✓' : '✗'}</button><button class="btn-small tg ${x.a ? 'on' : ''}" data-a="fix" data-k="${k}" data-f="a" data-v="${x.a ? 0 : 1}">${L.a} ${x.a ? '✓' : '✗'}</button>`
-          : `${x.t ? `<span class="tagok">${L.t.toLowerCase()} ✓</span>` : ''}${x.a ? `<span class="tagok">${L.a.toLowerCase()} ✓</span>` : ''}${!x.t && !x.a ? '<span style="color:var(--ko)">✗</span>' : ''}`}</li>`).join('')}</ul>
+        ${isHost() ? A.fields(song).map(f => `<button class="btn-small tg ${x[f] ? 'on' : ''}" data-a="fix" data-k="${k}" data-f="${f}" data-v="${x[f] ? 0 : 1}">${esc(flab(song, f).replace(' (+1)', ''))} ${x[f] ? '✓' : '✗'}</button>`).join('')
+          : tags(x, song)}</li>`).join('')}</ul>
         ${isHost() ? `<p class="mut small" style="margin:6px 0 0">Touche « ${L.t} » ou « ${L.a} » pour corriger une réponse mal jugée.</p>` : ''}`;
     }
     h += nextBar(g);
@@ -399,6 +404,7 @@
       <p>Un joueur crée la partie, les autres la rejoignent avec le code ou le QR code. Ouvrez l’<b>écran TV</b> (menu ⋯) sur une télé ou un ordinateur avec du son, et touchez « Activer le son » : c’est là que passent les extraits. Pas de télé ? Choisissez « Le son passe par le téléphone de l’hôte ».</p>
       <p><b>Mode buzzer.</b> Un extrait de ${A.DEF.dur} secondes passe. Le premier qui buzze coupe la musique et a ${A.ANS_MS / 1000} secondes pour écrire le titre, l’artiste, ou les deux. Titre juste : ${A.PTS.buzz} pt ; artiste juste : ${A.PTS.buzz} pt. Ce qui est trouvé s’affiche pour tout le monde, et la musique reprend pour trouver le reste. Une réponse sans rien de bon (ou pas de réponse) : tu ne peux plus buzzer sur cette chanson.</p>
       <p><b>Tout le monde écrit.</b> Pas de buzzer : chacun tape ses idées pendant l’extrait, autant d’essais qu’il veut. Pour le titre comme pour l’artiste, le 1er qui trouve marque ${A.PTS.ecrit[0]} pts, le 2e ${A.PTS.ecrit[1]}, les suivants ${A.PTS.ecrit[2]}.</p>
+      <p><b>Artistes invités.</b> Quand une chanson a des invités (« feat. »), chacun trouvé rapporte 1 point de plus (au premier qui le trouve en mode buzzer, à chacun en mode écrit).</p>
       <p><b>Correction.</b> Les accents, majuscules, « le/la/the » et petites fautes sont pardonnés ; pour un chanteur, le nom de famille suffit (« Hallyday »). Pour les dessins animés et les films, l’« artiste » est le film. L’hôte peut corriger un jugement à la main après chaque chanson.</p>
       <p><b>Les chansons.</b> ${C.ids().length} tubes répartis en ${C.CATS.length} catégories, ou n’importe quelle playlist publique Deezer ou YouTube (dans les réglages). Les extraits viennent de Deezer (ou d’iTunes), ou des vidéos YouTube pour une playlist YouTube : il faut une connexion internet.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
