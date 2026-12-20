@@ -228,7 +228,7 @@
         ${ui.ytBusy ? '<p class="mut small" id="ytp" style="margin:8px 0 0">Lecture de la playlist…</p>' : ''}`;
     } else {
       src += `<label>Catégories</label><div class="chips"><button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Tout mélanger</button>${C.CATS.map(c => `<button class="chip ${cats.includes(c.k) ? 'on' : ''}" data-a="cat" data-v="${c.k}">${c.e} ${esc(c.nom)}</button>`).join('')}</div>
-        <p class="small" style="margin:12px 0 0">${C.ids(cats).length} chansons</p>`;
+        <p class="small" style="margin:12px 0 0">${C.ids(cats).length} chansons</p>${C.CATS.filter(c => c.b && cats.includes(c.k)).map(c => `<p class="mut small" style="margin:6px 0 0">${c.e} ${esc(c.nom)} : il faut le ${c.lt.toLowerCase()} ET le ${c.la.toLowerCase()} dans la même réponse${c.k === 'dok' ? ' (ex. « Bardock STR », types AGL, TEQ, INT, STR, PHY)' : ''}. La musique vient de YouTube.</p>`).join('')}`;
     }
     src += '</div>';
     return `<div class="panel"><div class="kicker">Mode de jeu</div>
@@ -288,12 +288,16 @@
       const song = A.current(S), val = f === 't' ? song.t : song.a;
       return `<div class="slot ${by ? 'on' : ''}"><span class="mut small">${label}</span><b>${by ? esc(val) : '?'}</b>${by && !mine ? `<span class="small">${nm(by)}</span>` : ''}</div>`;
     };
-    return `<div class="slots">${sl('t', 'Titre')}${sl('a', 'Artiste')}</div>`;
+    const L = lab(A.current(S));
+    return `<div class="slots">${sl('t', L.t)}${sl('a', L.a)}</div>`;
   }
 
+  // libellés des deux réponses (Titre/Artiste, ou ceux de la catégorie : Personnage/Type…)
+  function lab(song) { const c = song && song.c && C.cat(song.c); return { t: (c && c.lt) || 'Titre', a: (c && c.la) || 'Artiste', both: !!(song && song.b) }; }
+
   function myTries(g) {
-    const ts = g.tries.filter(x => x.id === myId);
-    return ts.length ? `<ul class="tries">${ts.slice().reverse().map(x => `<li><span class="grow">${esc(x.x)}</span>${x.t ? '<span class="tagok">titre ✓</span>' : ''}${x.a ? '<span class="tagok">artiste ✓</span>' : ''}${!x.t && !x.a ? '<span style="color:var(--ko)">✗</span>' : ''}</li>`).join('')}</ul>` : '';
+    const ts = g.tries.filter(x => x.id === myId), L = lab(A.current(S));
+    return ts.length ? `<ul class="tries">${ts.slice().reverse().map(x => `<li><span class="grow">${esc(x.x)}</span>${x.t ? `<span class="tagok">${L.t.toLowerCase()} ✓</span>` : ''}${x.a ? `<span class="tagok">${L.a.toLowerCase()} ✓</span>` : ''}${!x.t && !x.a ? '<span style="color:var(--ko)">✗</span>' : ''}</li>`).join('')}</ul>` : '';
   }
 
   function answerBox(ph) {
@@ -334,7 +338,7 @@
     if (g.mode === 'buzzer') {
       let h = slots(g);
       if (g.buzz) {
-        if (g.buzz.id === myId) return h + `<div class="banner pop"><div class="big">À toi !</div><p style="margin:6px 0 0">Titre, artiste, ou les deux</p></div>${timer(g.buzz.until, A.ANS_MS)}${answerBox('ex. Hey Jude des Beatles')}`;
+        if (g.buzz.id === myId) return h + `<div class="banner pop"><div class="big">À toi !</div><p style="margin:6px 0 0">${(L => L.both ? L.t + ' ET ' + L.a.toLowerCase() + ' (les deux pour valider)' : L.t + ', ' + L.a.toLowerCase() + ', ou les deux')(lab(A.current(S)))}</p></div>${timer(g.buzz.until, A.ANS_MS)}${answerBox(lab(A.current(S)).both ? 'ex. ' + lab(A.current(S)).t.toLowerCase() + ' + ' + lab(A.current(S)).a.toLowerCase() : 'ex. Hey Jude des Beatles')}`;
         return h + `${timer(g.buzz.until, A.ANS_MS)}<div class="banner pop"><div class="mut small">Ça a buzzé !</div><div class="big">${nm(g.buzz.id)}</div><p class="mut" style="margin:6px 0 0">écrit sa réponse…</p></div>`;
       }
       const last = g.tries[g.tries.length - 1];
@@ -350,7 +354,7 @@
     const n = S.players.length, nDone = S.players.filter(p => A.complete(g, p.id)).length;
     let h = prog + slots(g, true);
     if (A.complete(g, myId)) h += `<div class="banner ok pop"><div class="big">Tout trouvé !</div><p style="margin:6px 0 0">Attends les autres…</p></div>`;
-    else h += answerBox('Titre, artiste… autant d’essais que tu veux');
+    else { const L = lab(A.current(S)); h += answerBox(L.both ? L.t + ' + ' + L.a.toLowerCase() + ' (les deux)… autant d’essais que tu veux' : L.t + ', ' + L.a.toLowerCase() + '… autant d’essais que tu veux'); }
     h += myTries(g);
     h += `<p class="mut small" style="text-align:center;margin-top:10px">${nDone}/${n} ont tout trouvé</p>`;
     return h;
@@ -368,10 +372,11 @@
     let h = `<div class="reveal pop">${g.img ? `<img src="${esc(g.img)}" alt="">` : '<div class="noimg">♪</div>'}<div><div class="rt">${esc(song.t)}</div><div class="ra">${esc(song.a)}${song.y ? ` <span class="mut">· ${song.y}</span>` : ''}</div></div></div>`;
     h += `<div class="banner ${gain > 0 ? 'ok' : ''}" style="padding:12px"><b>${gain > 0 ? 'Bien joué ! ' + pts(gain) : g.tries.some(x => x.id === myId) ? 'Pas de point cette fois' : 'Tu n’as rien tenté'}</b></div>`;
     if (g.tries.length) {
+      const L = lab(song);
       h += `<div class="kicker" style="margin-top:12px">Les réponses</div><ul class="list tl">${g.tries.map((x, k) => `<li>${av(x.id, A.nameOf(S, x.id))}<span class="grow">${nm(x.id)} <span class="mut">· ${esc(x.x || '(rien)')}</span></span>
-        ${isHost() ? `<button class="btn-small tg ${x.t ? 'on' : ''}" data-a="fix" data-k="${k}" data-f="t" data-v="${x.t ? 0 : 1}">Titre ${x.t ? '✓' : '✗'}</button><button class="btn-small tg ${x.a ? 'on' : ''}" data-a="fix" data-k="${k}" data-f="a" data-v="${x.a ? 0 : 1}">Artiste ${x.a ? '✓' : '✗'}</button>`
-          : `${x.t ? '<span class="tagok">titre ✓</span>' : ''}${x.a ? '<span class="tagok">artiste ✓</span>' : ''}${!x.t && !x.a ? '<span style="color:var(--ko)">✗</span>' : ''}`}</li>`).join('')}</ul>
-        ${isHost() ? '<p class="mut small" style="margin:6px 0 0">Touche « Titre » ou « Artiste » pour corriger une réponse mal jugée.</p>' : ''}`;
+        ${isHost() ? `<button class="btn-small tg ${x.t ? 'on' : ''}" data-a="fix" data-k="${k}" data-f="t" data-v="${x.t ? 0 : 1}">${L.t} ${x.t ? '✓' : '✗'}</button><button class="btn-small tg ${x.a ? 'on' : ''}" data-a="fix" data-k="${k}" data-f="a" data-v="${x.a ? 0 : 1}">${L.a} ${x.a ? '✓' : '✗'}</button>`
+          : `${x.t ? `<span class="tagok">${L.t.toLowerCase()} ✓</span>` : ''}${x.a ? `<span class="tagok">${L.a.toLowerCase()} ✓</span>` : ''}${!x.t && !x.a ? '<span style="color:var(--ko)">✗</span>' : ''}`}</li>`).join('')}</ul>
+        ${isHost() ? `<p class="mut small" style="margin:6px 0 0">Touche « ${L.t} » ou « ${L.a} » pour corriger une réponse mal jugée.</p>` : ''}`;
     }
     h += nextBar(g);
     h += `<h2>Classement</h2>${scoreList({ rank: true, gain: true })}`;

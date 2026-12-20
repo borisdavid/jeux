@@ -73,7 +73,7 @@
     const st = Object.assign({}, DEF, s.settings);
     let pool;
     if (st.src === 'pl' && st.pl) pool = st.pl.tr.map(x => Object.assign({ k: x.yt ? 'yt' + x.yt : 'dz' + x.dz }, x));
-    else pool = bank.ids(st.cats).map(id => { const x = bank.get(id); return { k: id, t: x.t, ta: x.ta, a: x.a, aa: x.aa, y: x.y, c: x.c }; });
+    else pool = bank.ids(st.cats).map(id => { const x = bank.get(id); const o = { k: id, t: x.t, ta: x.ta, a: x.a, aa: x.aa, y: x.y, c: x.c }; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
     if (!pool.length) throw uerr('Aucune chanson à jouer.');
     // jamais deux fois la même chanson (même titre et artiste) dans une salle, tant qu'il en reste
     const key = x => norm(x.t) + '|' + norm(x.a);
@@ -82,7 +82,7 @@
     let fresh = uniq.filter(x => !used.has(x.k));
     const extra = (st.cats || []).includes('jeu') ? 20 : 6; // chansons de réserve si un extrait est introuvable (musiques de jeux : plus souvent absentes de Deezer)
     if (fresh.length < st.n + extra) { const ks = new Set(uniq.map(x => x.k)); s.used = (s.used || []).filter(k => !ks.has(k)); fresh = uniq.slice(); }
-    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; return o; });
+    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
     s.players.forEach(p => { p.score = 0; p.ok = 0; });
     s.parties = (s.parties || 0) + 1;
     s.game = { n: s.parties, mode: st.mode, dur: st.dur, auto: st.auto, son: st.son, total: Math.min(st.n, list.length), list, i: 0, done: 0, phase: 'load', since: now, fails: 0 };
@@ -300,6 +300,8 @@
     [song.a].concat(song.aa || []).forEach(a => { const w = norm(a).split(' '); if (w.length === 2 && w[1].length >= 5 && !arts.includes(w[1])) arts.push(w[1]); });
     let t = titles.some(x => within(x, words));
     let a = arts.some(x => within(x, words));
+    // catégorie « il faut les deux » (ex. personnage + type) : rien n'est validé sans les deux
+    if (song.b && !(t && a)) return { t: false, a: false };
     // un titre court (1 mot) ne doit pas être trouvé « par hasard » dans l'artiste tapé, et inversement
     return { t, a };
   }

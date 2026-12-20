@@ -6,11 +6,11 @@ let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return see
 const mk = n => { const s = A.newRoom('ABCD', 'p0', 'Alice', 0); for (let i = 1; i < n; i++) A.join(s, 'p' + i, 'Joueur' + i); return s; };
 const info = { u: 'https://x/a.mp3', img: 'https://x/a.jpg' };
 
-// banque : 15 catégories, champs remplis, pas de doublon dans une catégorie
-assert.ok(C.ids().length >= 450 && C.CATS.length === 15);
+// banque : 16 catégories, champs remplis, pas de doublon dans une catégorie
+assert.ok(C.ids().length >= 450 && C.CATS.length === 16);
 for (const c of C.CATS) {
   const seen = new Set();
-  for (const id of C.ids([c.k])) { const x = C.get(id); assert.ok(x.t && x.a && x.y > 1900 && x.y < 2030, id); const k = A.norm(x.t); assert.ok(!seen.has(k), 'doublon ' + id); seen.add(k); }
+  for (const id of C.ids([c.k])) { const x = C.get(id); assert.ok(x.t && x.a && (c.solo ? !x.y || x.y > 1900 : x.y > 1900 && x.y < 2030), id); if (c.solo) assert.ok(/^[\w-]{11}$/.test(x.yt || ''), 'yt ' + id); const k = A.norm(x.t); assert.ok(!seen.has(k), 'doublon ' + id); seen.add(k); }
 }
 
 // correction tolérante
@@ -112,5 +112,17 @@ assert.deepStrictEqual(J('Si', 'Zaz', 'sia'), { t: false, a: false });
   A.setSettings(s, { n: 10 }); A.start(s, C, 0, rnd);
   assert.ok(s.game.list.every(x => /^abcdefghij/.test(x.yt) && x.k === 'yt' + x.yt));
   A.setTrack(s, 0, { u: 'yt:' + s.game.list[0].yt }, 1000); assert.strictEqual(s.game.phase, 'play');
+}
+// Dokkan : catégorie à part, il faut le personnage ET le type
+{
+  assert.ok(!C.ids().some(id => id.startsWith('dok.')), 'dok hors de « Tout mélanger »');
+  const ids = C.ids(['dok']); assert.ok(ids.length > 300);
+  const x = C.get(ids.find(id => /Bardock/.test(C.get(id).t)));
+  assert.strictEqual(x.b, 1); assert.ok(x.yt);
+  assert.deepStrictEqual(A.judge(x, 'bardock'), { t: false, a: false });
+  assert.deepStrictEqual(A.judge(x, x.a), { t: false, a: false });
+  assert.deepStrictEqual(A.judge(x, 'bardock ' + x.a.toLowerCase()), { t: true, a: true });
+  const s = mk(2); A.setSettings(s, { cats: ['dok'], n: 10 }); A.start(s, C, 0, rnd);
+  assert.ok(s.game.list.every(y => y.yt && y.b === 1));
 }
 console.log('air : tous les tests passent');
