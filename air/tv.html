@@ -175,7 +175,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     if (g.phase === 'play') {
       if (t < g.t0 && g.pos === 0) return h + `<div class="count" data-until="${g.t0}" data-span="1">${Math.ceil((g.t0 - t) / 1000)}</div>`;
       const sl = f => { const by = g.mode === 'buzzer' ? A.found(g, f) : null; const n = g.mode === 'ecrit' ? A.finders(g, f).length : 0;
-        return `<div class="slot ${by ? 'on pop' : ''}"><div class="l">${f === 't' ? 'Titre' : 'Artiste'}</div><b>${by ? esc(f === 't' ? song.t : song.a) : '?'}</b>${by ? `<div class="by">trouvé par ${nm(by)}</div>` : n ? `<div class="by mut">${n} l’${n > 1 ? 'ont' : 'a'} trouvé</div>` : ''}</div>`; };
+        return `<div class="slot ${by ? 'on pop' : ''}"><div class="l">${f === 't' ? ((cat && cat.lt) || 'Titre') : ((cat && cat.la) || 'Artiste')}</div><b>${by ? esc(f === 't' ? song.t : song.a) : '?'}</b>${by ? `<div class="by">trouvé par ${nm(by)}</div>` : n ? `<div class="by mut">${n} l’${n > 1 ? 'ont' : 'a'} trouvé</div>` : ''}</div>`; };
       let mid;
       if (g.buzz) mid = `<div class="mut" style="font-size:3vmin">Ça a buzzé !</div><div class="q pop" style="font-size:9vmin;margin:1vmin 0">${nm(g.buzz.id)}</div><div class="mut" style="font-size:2.8vmin">écrit sa réponse…</div>${timer(g.buzz.until, A.ANS_MS)}`;
       else {
@@ -189,7 +189,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     // réponse
     const tries = g.tries.filter(x => x.t || x.a);
     return h + `<div class="stage pop">${g.img ? `<img class="cover" src="${esc(g.img)}" alt="">` : '<div class="disc spin"></div>'}<div style="min-width:0"><div class="rt">${esc(song.t)}</div><div class="ra">${esc(song.a)}${song.y ? ` <span class="mut">· ${song.y}</span>` : ''}</div>
-      <div class="tries">${tries.map(x => `<div class="p">${av(x.id)}<span>${nm(x.id)}</span><b style="color:var(--ok)">${x.t && x.a ? 'titre + artiste' : x.t ? 'titre' : 'artiste'}</b></div>`).join('') || '<span class="mut" style="font-size:3vmin">Personne n’a trouvé !</span>'}</div>
+      <div class="tries">${tries.map(x => `<div class="p">${av(x.id)}<span>${nm(x.id)}</span><b style="color:var(--ok)">${(lt => x.t && x.a ? lt[0] + ' + ' + lt[1] : x.t ? lt[0] : lt[1])([((cat && cat.lt) || 'titre').toLowerCase(), ((cat && cat.la) || 'artiste').toLowerCase()])}</b></div>`).join('') || '<span class="mut" style="font-size:3vmin">Personne n’a trouvé !</span>'}</div>
       ${g.nextAt ? `<p class="mut" style="font-size:2.4vmin;margin:3vmin 0 0">${g.done >= g.total ? 'Classement final' : 'Chanson suivante'} dans <b data-until="${g.nextAt}" data-span="1">${Math.ceil((g.nextAt - now()) / 1000)}</b> s</p>` : `<p class="mut" style="font-size:2.4vmin;margin:3vmin 0 0">En attente de l’hôte…</p>`}</div></div>`;
   }
 

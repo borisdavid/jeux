@@ -2433,21 +2433,397 @@ Happy Days Theme|Happy Days|1974
 Where Everybody Knows Your Name|Cheers|1982
 Seinfeld Theme|Seinfeld|1989
 Miami Vice Theme|Deux flics à Miami~Miami Vice|1984
+` },
+    // Dokkan Battle : thèmes des personnages (playlist YouTube de Boris), joués depuis YouTube.
+    // « titre » = le personnage (variantes : nom sans la transformation), « artiste » = le type. Il faut les deux.
+    // solo : pas dans « Tout mélanger ». Ligne : Personnage (moment)~variantes|TYPE||id vidéo YouTube
+    { k: 'dok', nom: 'Dokkan Battle OST', e: '🐉', solo: true, b: 1, lt: 'Personnage', la: 'Type', l: `
+Super Saiyan Bardock - Active Skill~Super Saiyan Bardock~Bardock|STR||JmGp5zxdqag
+Super Saiyan Bardock - Intro~Super Saiyan Bardock~Bardock|STR||HonYVrD4PSY
+Tapion - Active Skill~Tapion|PHY||71DjEEKm4jM
+Tapion - Intro~Tapion|PHY||wMzRm5S5DUU
+Chiaotzu & Captain Ginyu - Active Skill~Chiaotzu & Captain Ginyu~Captain Ginyu~Chiaotzu|STR||0gcFwh7bBNs
+Trunks - Finish Skill~Trunks|AGL||L8bR161fsVI
+SSJ Trunks - Intro & Standby Skill~SSJ Trunks~Trunks|AGL||3PAiyyA9204
+Great Saiyaman 2 - Active Skill~Great Saiyaman 2~Saiyaman 2|TEQ||FPok0f2fToI
+Great Saiyaman 2 - Intro~Great Saiyaman 2~Saiyaman 2|TEQ||qr_DI--VTJk
+Super Saiyan 3 Goku - Active Skill~Super Saiyan 3 Goku~Goku|INT||z5j7fpmpYJ8
+Kid Buu - Active Skill~Kid Buu~Buu|INT||ZG5NL0rhTM8
+Kid Buu - Intro~Kid Buu~Buu|INT||VVpn1vPqb24
+Perfect Cell - Active Skill~Perfect Cell~Cell|TEQ||edngeLcnAIc
+Perfect Cell - Intro~Perfect Cell~Cell|TEQ||4Lttt2Rhqzk
+Super Saiyan Gohan - Active Skill~Super Saiyan Gohan~Gohan|STR||LR0BLY9GAXM
+Super Saiyan Gohan - Intro~Super Saiyan Gohan~Gohan|STR||k_rtqt7ksYA
+Super Saiyan Namek Goku - Active Skill~Super Saiyan Namek Goku~Namek Goku|AGL||wuGu-FD_9pc
+Super Saiyan Namek Goku - Intro~Super Saiyan Namek Goku~Namek Goku|AGL||rY3yTB90bdA
+Final Form Frieza - Active Skill~Final Form Frieza~Frieza|PHY||ueo4-kdnOa0
+Final Form Frieza - Intro~Final Form Frieza~Frieza|PHY||xykcY1yTpzY
+Dr. Arinsu - Intro~Dr. Arinsu|INT||pr9o3aCijZA
+Panzy - Intro~Panzy|STR||deIDo59HbnI
+Super Saiyan 3 Goku (Mini) (DAIMA) - Active Skill - 2~Super Saiyan 3 Goku (Mini) (DAIMA)~Goku~Super Saiyan 3 Goku|PHY||IHhd0UAcujQ
+Super Saiyan 3 Goku (Mini) (DAIMA) - Intro~Super Saiyan 3 Goku (Mini) (DAIMA)~Goku~Super Saiyan 3 Goku|PHY||BbETYl_xsf4
+Cell Max - Active Skill~Cell Max|AGL||S0L05b_GhWU
+Cell Max - Intro~Cell Max|AGL||Ydg4z2kJJvk
+Luud - Active Skill~Luud|INT||LELh-eaAGsQ
+Luud - Intro~Luud|INT||qAWM8tBUsro
+Gohan Beast - Active Skill~Gohan Beast|TEQ||sleuvPfC2lI
+Turles - Active Skill~Turles|TEQ||Iol5cb8Lbsg
+Turles - Intro~Turles|TEQ||4ktCufqYc7A
+Metal Cooler Army - Active Skill~Metal Cooler Army~Cooler Army|TEQ||7drpRKAS_58
+Metal Cooler Army - Intro~Metal Cooler Army~Cooler Army|TEQ||pBakCe5bYaY
+Super Saiyan Namek Goku~Super Saiyan Namek Goku~Namek Goku|TEQ||VHARtRi2Jgk
+Beerus - Active Skill~Beerus|INT||rNY9NDOOzJk
+Beerus - Intro~Beerus|INT||fBCKBmz4y5Q
+Super Saiyan God Goku - Active Skill~Super Saiyan God Goku~Goku|AGL||53hbG1acXUQ
+Super Saiyan God Goku - Intro~Super Saiyan God Goku~Goku|AGL||5Gkwi9LvkRs
+Super Saiyan God Vegeta - Active Skill~Super Saiyan God Vegeta~Vegeta|STR||CF7L3EHaqd0
+Piccolo ➜ Goku - Finish Skill~Piccolo ➜ Goku~Goku~Piccolo|STR||iX6ztIUwzUw
+Piccolo ➜ Goku - Standby Skill~Piccolo ➜ Goku~Goku~Piccolo|STR||7MNWHkNxlN8
+Saibaiman - Intro~Saibaiman|INT||SJ-ZnTvpcvw
+Nappa + Vegeta - Active Skill~Nappa + Vegeta~Nappa~Vegeta|AGL||WwpKH5kunII
+Vegeta + Nappa - Reversible Exchange~Vegeta + Nappa~Nappa~Vegeta|AGL||ynjz-qthQAE
+Yakon - Active Skill~Yakon|STR||g6316_b3tNg
+Dabura - Active Skill~Dabura|TEQ||CCxNJBrqFxU
+Dabura - Intro~Dabura|TEQ||FW5iYJoFrSQ
+Super Saiyan 3 Daima Vegeta - Active Skill~Super Saiyan 3 Daima Vegeta~Vegeta|TEQ||uKPvCanZQ6w
+Super Saiyan 3 Daima Vegeta - Intro~Super Saiyan 3 Daima Vegeta~Vegeta|TEQ||eGout_JnGPw
+Super Saiyan 4 Daima Goku - Active Skill~Super Saiyan 4 Daima Goku~Goku|STR||rN4ODbbs-OQ
+Super Saiyan 4 Daima Goku - Intro~Super Saiyan 4 Daima Goku~Goku|STR||WDAJ7DQy8i8
+11th Anniversary Goku - EX Super Attack~11th Anniversary Goku~Goku|AGL||hcihNcAOB2U
+Gamma 2 + Power Awakening Piccolo - Active Skill~Gamma 2 + Power Awakening Piccolo~Gamma 2~Piccolo~Power Awakening Piccolo|STR||wgK97o0nSyk
+Gamma 1 + Ultimate Gohan - Reversible Exchange~Gamma 1 + Ultimate Gohan~Gamma 1~Gohan~Ultimate Gohan|AGL||pVgPin-8wgE
+Ultimate Gohan + Gamma 1 - Active Skill~Ultimate Gohan + Gamma 1~Gamma 1~Gohan~Ultimate Gohan|AGL||K7aoYE42yaE
+SSJ Future Trunks - Active Skill~SSJ Future Trunks~Trunks|INT||EVu0jndY8dg
+SSJ Future Gohan/SSJ Future Trunks - Revival~SSJ Future Gohan/SSJ Future Trunks~Gohan~SSJ Future Gohan~SSJ Future Trunks~Trunks|INT||OXTcW6y2lwc
+Super Garlic Jr. - Revival~Super Garlic Jr.~Garlic Jr.|AGL||pZpIyiC9VQc
+Super Garlic Jr. - Intro~Super Garlic Jr.~Garlic Jr.|AGL||LSrNAvhMDps
+Android 16 - Active Skill~Android 16|AGL||tEgmMZdOnfg
+Android 16 - Intro~Android 16|AGL||wewha8dCkek
+Giant Gomah - Active Skill~Giant Gomah~Gomah|AGL||KMfowcSZHzE
+Third Eye Gomah - Intro~Third Eye Gomah~Gomah|AGL||QRpVGI0GL8I
+Super Saiyan 4 Daima Mini Goku - Active Skill~Super Saiyan 4 Daima Mini Goku~Goku|TEQ||DU1jO7xAfEU
+Super Saiyan 4 Daima Mini Goku - Intro~Super Saiyan 4 Daima Mini Goku~Goku|TEQ||bKOOuEzmH9w
+Chi-Chi - Intro~Chi-Chi|STR||MW7zFCsK9QA
+Possessed Gohan & Goten - Active Skill~Possessed Gohan & Goten~Gohan~Goten~Possessed Gohan|INT||euKJWSGheRU
+Possessed Gohan & Goten - Intro~Possessed Gohan & Goten~Gohan~Goten~Possessed Gohan|INT||ldSJdjJ_nN4
+Super Baby 2 (Giant Ape) - Active Skill~Super Baby 2 (Giant Ape)~Baby 2~Super Baby 2|STR||QjLRznorwK0
+Super Baby 1 ➜ Super Baby 2 - Active Skill~Super Baby 1 ➜ Super Baby 2~Baby 1~Baby 2~Super Baby 1~Super Baby 2|STR||J2jcKX1pNR0
+Wrathful Broly - Active Skill~Wrathful Broly~Broly|TEQ||-RlNeK_7Rlo
+Wrathful Broly - Intro~Wrathful Broly~Broly|TEQ||EmuyZBgMrYs
+Golden Frieza + Gogeta - Reversible Exchange~Golden Frieza + Gogeta~Frieza~Gogeta~Golden Frieza|TEQ||RQUb3glHQ2I
+Golden Frieza + Gogeta - Active Skill~Golden Frieza + Gogeta~Frieza~Gogeta~Golden Frieza|TEQ||TenopcS0tgk
+Videl - Revival~Videl|AGL||C2W9ry85Yc8
+Trunks & Goten + Gohan - Active Skill~Trunks & Goten + Gohan~Gohan~Goten~Trunks|INT||7-EWgs5bDog
+Gohan + Trunks & Goten Exchange~Gohan + Trunks & Goten Exchange~Gohan~Goten Exchange~Trunks|INT||BJI5i8Nyb5s
+Omega Shenron - Active Skill~Omega Shenron|PHY||jBCWVE26eSg
+Omega Shenron - Intro~Omega Shenron|PHY||Mit4EXCoZH8
+Super Saiyan 4 Gogeta - Active Skill~Super Saiyan 4 Gogeta~Gogeta|AGL||tEHY8BA__pw
+Super Saiyan 4 Gogeta - Intro~Super Saiyan 4 Gogeta~Gogeta|AGL||SqfU7i8icgI
+Nuova Shenron - Active Skill~Nuova Shenron|STR||eMobymu_ttQ
+Tien - Active Skill~Tien|STR||Nol-WDmPg4c
+Tien - Intro~Tien|STR||5d44oV8gAuA
+Mercenary Tao - Active Skill~Mercenary Tao|PHY||rkLnGI7CiZ8
+Mercenary Tao - Intro~Mercenary Tao|PHY||xGgkJax99fM
+SSJ2 Caulifla & SSJ2 Kale - Active Skill~SSJ2 Caulifla & SSJ2 Kale~Caulifla~Kale~SSJ2 Caulifla~SSJ2 Kale|PHY||HlcoVTF-J6Q
+SSJ2 Caulifla & SSJ2 Kale - Reversible Exchange~SSJ2 Caulifla & SSJ2 Kale~Caulifla~Kale~SSJ2 Caulifla~SSJ2 Kale|PHY||QQ2oQMudXfw
+Hit - Active Skill~Hit|INT||IRDyvY1eXXo
+Hit - Intro~Hit|INT||mBiS6OvgS8I
+Super Saiyan Blue Kaioken Goku - Revival~Super Saiyan Blue Kaioken Goku~Kaioken Goku|TEQ||fDpdRXlPnAM
+Super Saiyan Blue Kaioken Goku - Intro~Super Saiyan Blue Kaioken Goku~Kaioken Goku|TEQ||1kySTOy1Gfk
+Pikkon - Active Skill~Pikkon|PHY||omFSNuYI-S8
+Perfect Form Cell - Active Skill & Revival~Perfect Form Cell~Cell|STR||ziXAVBPHCZo
+Perfect Form Cell - Intro~Perfect Form Cell~Cell|STR||Liv0wDc50xA
+Super Saiyan Bardock - Active Skill - 2~Super Saiyan Bardock~Bardock|AGL||aMh_gELrmHE
+Kid Goku - Active Skill~Kid Goku~Goku|AGL||f7KBIl1WJCc
+Kid Goku - Intro~Kid Goku~Goku|AGL||j_FyBGChjsY
+Super Saiyan 3 Vegeta (Mini) (DAIMA) - Active Skill~Super Saiyan 3 Vegeta (Mini) (DAIMA)~Super Saiyan 3 Vegeta~Vegeta|PHY||s55Iy1mGvug
+Super Saiyan 3 Vegeta (Mini) (DAIMA) - Intro~Super Saiyan 3 Vegeta (Mini) (DAIMA)~Super Saiyan 3 Vegeta~Vegeta|PHY||4vcv7-4U718
+Trunks + Goten - Active Skill~Trunks + Goten~Goten~Trunks|PHY||IcOaF_CaqSM
+Demon King Piccolo - Finish Skill 2~Demon King Piccolo|AGL||reVTpBHfWZ4
+Demon King Piccolo - Finish Skill 1~Demon King Piccolo|AGL||VzqedwqFGPk
+Demon King Piccolo - Standby Skill~Demon King Piccolo|AGL||UKsiFZRSqJ8
+Beerus - Intro - 2~Beerus|AGL||dQ9bk4QK9i8
+Goku - Active Skill~Goku|INT||BllgOwZ2zHY
+Angel Final Form Frieza - Active Skill~Angel Final Form Frieza|INT||aKytS12IxSI
+Angel Final Form Frieza - Reversible Exchange~Angel Final Form Frieza|INT||Q8vGKS9BHD8
+Super Saiyan 2 Gohan (Youth) - Active Skill~Super Saiyan 2 Gohan (Youth)~Gohan~Super Saiyan 2 Gohan|PHY||GwJ9wKVyL3E
+Super Saiyan 2 Gohan (Youth) - Intro~Super Saiyan 2 Gohan (Youth)~Gohan~Super Saiyan 2 Gohan|PHY||3l3Y9wuhdsI
+Super Gogeta - Active Skill~Super Gogeta~Gogeta|AGL||dV7h11bXATU
+Super Saiyan Angel Vegeta - Active Skill~Super Saiyan Angel Vegeta~Vegeta|AGL||BCGm0UpycWI
+Super Saiyan Angel Goku - Active Skill~Super Saiyan Angel Goku~Goku|AGL||NI56ojEKyCw
+Super Saiyan Angel Vegeta - Reversible Exchange~Super Saiyan Angel Vegeta~Vegeta|AGL||mtdHVbyMJhc
+Hercule - Active Skill~Hercule|STR||kiuoRkNynEA
+Super Saiyan Blue Evolved Vegeta - Intro~Super Saiyan Blue Evolved Vegeta~Vegeta|STR||_QtX5afrVYE
+Super Saiyan 4 Goku - Active Skill~Super Saiyan 4 Goku~Goku|AGL||InHICV7B4pI
+Super Saiyan 3 Goku - Active Skill - 3~Super Saiyan 3 Goku~Goku|AGL||J-yXWLwucNY
+Super Saiyan Vegito - Active Skill~Super Saiyan Vegito~Vegito|TEQ||AQzJYaGaycc
+Super Saiyan Goku - Active Skill~Super Saiyan Goku~Goku|TEQ||sWJTgDx7Crk
+Super Saiyan Vegeta - Active Skill~Super Saiyan Vegeta~Vegeta|TEQ||81MFSmxEOCA
+Super Saiyan Goku - Reversible Exchange~Super Saiyan Goku~Goku|TEQ||3XCQOyppaFY
+Glorio - Active Skill~Glorio|PHY||ecfE2deT3W0
+Glorio - Intro~Glorio|PHY||uiBhXLa5tdk
+Super Saiyan Daima Mini Goku - Active Skill~Super Saiyan Daima Mini Goku~Goku|INT||dN9T92LuYMg
+Super Saiyan Daima Mini Goku - Intro~Super Saiyan Daima Mini Goku~Goku|INT||CMkt8HImr7I
+Super Saiyan 3 Gotenks - Active Skill~Super Saiyan 3 Gotenks~Gotenks|TEQ||lhZqSEIC6CI
+Anilaza - Active Skill~Anilaza|STR||aYElvmW61oc
+Anilaza - Intro~Anilaza|STR||4kyJDc50oA0
+Majin Buu (Ultimate Gohan) - Active Skill~Majin Buu (Ultimate Gohan)~Majin Buu|TEQ||vBYagcDuUPM
+Final Form Frieza & Final Form Cooler - Active Skill~Final Form Frieza & Final Form Cooler~Cooler~Final Form Cooler~Final Form Frieza~Frieza|PHY||yUcvHPvB9GY
+Lord Slug - Active Skill~Lord Slug|STR||u0MW9vPAtIo
+Lord Slug - Intro~Lord Slug|STR||ZRskS96TbH4
+Grandpa Gohan - Intro~Grandpa Gohan|TEQ||vDma1XuyUZk
+Exchange Piccolo & Gohan - Active Skill~Exchange Piccolo & Gohan~Exchange Piccolo~Gohan~Piccolo|TEQ||ku5DPpB9cdE
+Super Saiyan Bardock - Intro - 2~Super Saiyan Bardock~Bardock|AGL||ldHr1VAkHBQ
+Vegeta - Active Skill~Vegeta|AGL||FlEE6nkdzh4
+Vegeta - Intro~Vegeta|AGL||806LKOLt_cU
+Bio Broly - Active Skill~Bio Broly|PHY||FhBOI498o1U
+Bio Broly - Intro~Bio Broly|PHY||578UxR7rmIk
+Family Kamehameha~Family Kamehameha|STR||9BLrcsbIavM
+Super Saiyan Gohan Teen - Finish Skill 1~Super Saiyan Gohan Teen~Gohan Teen|STR||RHDmUutZeEI
+Super Saiyan Gohan Teen - Standby Skill~Super Saiyan Gohan Teen~Gohan Teen|STR||661WtiqzO-E
+Legendary Super Saiyan Broly - Active Skill~Legendary Super Saiyan Broly~Broly|INT||HUGleTBHT1c
+Legendary Super Saiyan Broly - Revival~Legendary Super Saiyan Broly~Broly|INT||t8exk88OOt4
+Legendary Super Saiyan Broly - Intro~Legendary Super Saiyan Broly~Broly|INT||7EXOR6rvcsY
+Super Saiyan Goku - Finish Skill~Super Saiyan Goku~Goku|PHY||7qOScwhx99o
+Super Saiyan Goku Incomplete - Finish Skill~Super Saiyan Goku Incomplete~Goku Incomplete|PHY||EQvojE8ZRAM
+Goku & Gohan & Trunks - Standby Skill~Goku & Gohan & Trunks~Gohan~Goku~Trunks|PHY||spPc02wKvLU
+Legendary Super Saiyan Broly - Active Skill - 2~Legendary Super Saiyan Broly~Broly|TEQ||EVX9Ai0cWyw
+Broly - Active Skill~Broly|TEQ||QWYuALw8o7w
+Broly - Intro~Broly|TEQ||BgkJRLtu84o
+Master Roshi - Active Skill~Master Roshi|STR||Qw76N-nMy9Y
+Master Roshi - Intro~Master Roshi|STR||Q1W4iWrhI7c
+Full Power Jiren - Finish Skill~Full Power Jiren~Jiren|AGL||52eShLdlhlM
+Jiren - Finish Skill~Jiren|AGL||JFR-B7BB87k
+Jiren - Standby Skill~Jiren|AGL||svGOcs90cAs
+Ultra Instinct Goku - Active Skill~Ultra Instinct Goku~Goku|TEQ||ZGFo4i1P5Cw
+Ultra Instinct Goku - Intro~Ultra Instinct Goku~Goku|TEQ||J77mXKVNHrg
+Cell Max - Active Skill - 2~Cell Max|STR||zL9sR-t9Lr0
+Cell Max - Intro - 2~Cell Max|STR||1OZggCBnODQ
+Super Saiyan 2 Future Trunks - Intro~Super Saiyan 2 Future Trunks~Trunks|AGL||pTmKr4D2syQ
+Ultimate Gohan - Active Skill~Ultimate Gohan~Gohan|AGL||MEQVSJPSJj4
+Ultimate Gohan - Intro~Ultimate Gohan~Gohan|AGL||NarARMQ7Qa0
+Goku & Bulma & Krillin - Active Skill~Goku & Bulma & Krillin~Bulma~Goku~Krillin|TEQ||J-vANc2uX5I
+Goku & Bulma & Krillin - Intro~Goku & Bulma & Krillin~Bulma~Goku~Krillin|TEQ||tGXsIMRHpY0
+Majin Buu (Good) - Revival~Majin Buu (Good)~Majin Buu|INT||D5EYTbqCKT4
+Majin Buu (Good) - Active Skill - 2~Majin Buu (Good)~Majin Buu|INT||W07qUauRbII
+Majin Buu (Good) - Intro~Majin Buu (Good)~Majin Buu|INT||K9f97VLGN_M
+Angel Super Saiyan 3 Goku - Active Skill~Angel Super Saiyan 3 Goku|AGL||hTqlc4lKc24
+Angel Super Saiyan 3 Goku - Intro~Angel Super Saiyan 3 Goku|AGL||WLEjL5Dqsfs
+Ginyu Force - Active Skill~Ginyu Force|INT||eWODWeHeO8s
+Ginyu Force - Intro~Ginyu Force|INT||Fe1VgmebRkA
+God of Destruction Toppo - Active Skill~God of Destruction Toppo|PHY||oBSNO0E5mu0
+Toppo - Active Skill~Toppo|PHY||_a80LJC0vI0
+Toppo - Intro~Toppo|PHY||Eagpwl-LYL4
+Super Saiyan Vegeta - Active Skill - 2~Super Saiyan Vegeta~Vegeta|TEQ||ffRX5gEHlss
+Vegeta - Active Skill - 2~Vegeta|TEQ||wLntnYQgBOg
+1st Form Frieza - Active Skill~1st Form Frieza~Frieza|AGL||B9dM6o0mJdk
+1st Form Frieza - Intro~1st Form Frieza~Frieza|AGL||FDUQTxwwkVE
+Super Saiyan Rose Goku Black - Active Skill~Super Saiyan Rose Goku Black~Goku Black|PHY||3FlD7uMIWU0
+Gamma 1 & Gamma 2 - Finish Skill~Gamma 1 & Gamma 2~Gamma 1~Gamma 2|INT||NcFEW7GIPhM
+Gamma 1 & Gamma 2 - Standby Skill~Gamma 1 & Gamma 2~Gamma 1~Gamma 2|INT||EF3GJCfqKcc
+Gohan Beast - Active Skill - 2~Gohan Beast|STR||oLW0NwWdkrw
+Gohan Beast - Intro~Gohan Beast|STR||4K_DzTAXp8o
+Pajama Beerus - Active Skill~Pajama Beerus|PHY||0aW778_Dc_0
+Full Power Broly - Active Skill~Full Power Broly~Broly|AGL||hfBHBSd3Wx0
+Super Saiyan Broly - Intro~Super Saiyan Broly~Broly|AGL||iOJ4oo6z36U
+Super Saiyan Blue Gogeta - Active Skill~Super Saiyan Blue Gogeta~Gogeta|PHY||qz2w5HBE9uw
+Super Saiyan Gogeta - Active Skill~Super Saiyan Gogeta~Gogeta|PHY||8rqtOjqK6EQ
+Cell & Frieza - Active Skill~Cell & Frieza~Cell~Frieza|PHY||vOEvQyPVcIA
+Cell & Frieza - Intro~Cell & Frieza~Cell~Frieza|PHY||WfJfRVQ8TQY
+Super Saiyan 3 Goku - Finish Skill~Super Saiyan 3 Goku~Goku|STR||V3GLOM3pPWw
+Super Saiyan 3 Goku - Standby Skill~Super Saiyan 3 Goku~Goku|STR||Vlml87hmgo8
+Hirudegarn - Active Skill~Hirudegarn|INT||7RKVcO2xl8k
+Hirudegarn - Intro~Hirudegarn|INT||f7o1yls85Ak
+SSJ Goku, Vegeta & Trunks - Active Skill~SSJ Goku, Vegeta & Trunks~Goku, Vegeta~SSJ Goku, Vegeta~Trunks|INT||Ko9yRfegJeQ
+SSJ Goku, Vegeta & Trunks - Intro~SSJ Goku, Vegeta & Trunks~Goku, Vegeta~SSJ Goku, Vegeta~Trunks|INT||E83lhSGzwaw
+SSJ Broly & SSJ Trunks - Active Skill~SSJ Broly & SSJ Trunks~Broly~SSJ Broly~SSJ Trunks~Trunks|TEQ||J0Zwok2P4zc
+Transformed Android 21 - Active Skill~Transformed Android 21|AGL||Hkt6OYMWUQk
+Good Android 21 - Active Skill~Good Android 21|AGL||jAISkGEn4XE
+Evil Android 21 - Intro~Evil Android 21|PHY||CejzM20_D-Y
+Limit Breaker SSJ4 Vegito - Active Skill~Limit Breaker SSJ4 Vegito~Vegito|AGL||LRhMzRknPpE
+Limit Breaker SSJ4 Vegito - Intro~Limit Breaker SSJ4 Vegito~Vegito|AGL||l4dQZhO7I6U
+Gohan & Piccolo - Revival~Gohan & Piccolo~Gohan~Piccolo|STR||ZUNaVvAiQP4
+Pilaf & Shu & Mai - Intro~Pilaf & Shu & Mai~Mai~Pilaf~Shu|AGL||mhbuitbh3No
+Ribrianne & Kakunsa & Rozie - Active Skill~Ribrianne & Kakunsa & Rozie~Kakunsa~Ribrianne~Rozie|TEQ||Htz4YnzqUzg
+Ribrianne & Kakunsa & Rozie - Intro~Ribrianne & Kakunsa & Rozie~Kakunsa~Ribrianne~Rozie|TEQ||if3KLXtVBMM
+Androids 17 & 18 - Active Skill~Androids 17 & 18~18~Androids 17|INT||iXhOF6K-lXM
+Androids 17 & 18 - Intro~Androids 17 & 18~18~Androids 17|INT||eVb5mcDFysI
+Super Saiyan Future Gohan - Active Skill~Super Saiyan Future Gohan~Gohan|STR||0f8yXtS5x5Q
+Super Saiyan Future Gohan - Intro~Super Saiyan Future Gohan~Gohan|STR||w0JpmCXPNuY
+Super Saiyan Future Trunks - Finish Skill~Super Saiyan Future Trunks~Trunks|PHY||is7Lly4wan4
+Super Saiyan Future Trunks - Standby Skill~Super Saiyan Future Trunks~Trunks|PHY||xgOXloGfSXI
+Super Saiyan Future Trunks - Intro~Super Saiyan Future Trunks~Trunks|PHY||lH9K2vd9FQg
+Future Trunks - Active Skill~Future Trunks~Trunks|INT||y5tHWCs5KOg
+Zamasu - Intro~Zamasu|PHY||j84-NdLkiiA
+Infinite Zamasu - Active Skill~Infinite Zamasu|TEQ||mJIMCXnUuWk
+Fusion Zamasu - Intro~Fusion Zamasu|TEQ||fJPjFFVprBo
+Vegito Blue - Active Skill~Vegito Blue|AGL||Fg8xgeAP7Hw
+Super Saiyan Blue Goku & Vegeta - Active Skill~Super Saiyan Blue Goku & Vegeta~Goku~Super Saiyan Blue Goku~Vegeta|AGL||ggeLtPM2Zco
+Super Saiyan Blue Goku & Vegeta - Intro~Super Saiyan Blue Goku & Vegeta~Goku~Super Saiyan Blue Goku~Vegeta|AGL||EGA4vQd1Cyk
+Super Trunks - Active Skill~Super Trunks~Trunks|TEQ||1ZH7KLwSfzY
+Omega Shenron - Revival~Omega Shenron|AGL||-rZBG4XhYJg
+Omega Shenron - Active Skill - 2~Omega Shenron|AGL||QoYJacK0lZY
+Omega Shenron - Intro - 2~Omega Shenron|AGL||up5agOJNzAQ
+Super Saiyan 4 Goku - Finish Skill~Super Saiyan 4 Goku~Goku|INT||HpWINRsyV9g
+Super Saiyan 4 Goku - Standby Skill~Super Saiyan 4 Goku~Goku|INT||2FtrpOIMokg
+Goku - Active Skill - 2~Goku|INT||rRj8Gie1nU0
+Turles - Active Skill - 2~Turles|PHY||3Z5nqeeAw7M
+Turles - Intro - 2~Turles|PHY||vY8_T30x4r0
+Bulma - Active Skill~Bulma|STR||huTwB1-OnwY
+Bulma - Intro~Bulma|STR||5-p3aJv3jUs
+Piccolo Jr. - Active Skill~Piccolo Jr.|INT||VhsgMEFSZfo
+Piccolo Jr. - Intro~Piccolo Jr.|INT||xLPe9dbC_kk
+Goku - Finish Skill~Goku|TEQ||r064T5ae7Co
+Goku - Standby Skill~Goku|TEQ||ZUJ1RMd9JQY
+Goku - Intro~Goku|TEQ||kjCWjZ85l-0
+Super Buu - Active Skill~Super Buu~Buu|AGL||-cITNMpA1y0
+Super Buu - Intro~Super Buu~Buu|AGL||hyaG7AgU39I
+Super Saiyan 2 Kale - Active Skill~Super Saiyan 2 Kale~Kale|AGL||I6ACZuMDSZ8
+SSJ ➜ SSJ2 Vegeta - Active Skill~SSJ ➜ SSJ2 Vegeta~SSJ~SSJ2 Vegeta~Vegeta|TEQ||CLAtl5UKtfc
+Super Saiyan God Goku - Active Skill - 2~Super Saiyan God Goku~Goku|PHY||dn19OZgqa_I
+Super Saiyan God Goku - Intro - 2~Super Saiyan God Goku~Goku|PHY||fi8WJXICCeo
+Super 17~Super 17~17|STR||GW-SMssuvss
+Gogeta Blue - Active Skill~Gogeta Blue|STR||eTD71wflm8g
+Vegito Blue - Active Skill - 2~Vegito Blue|TEQ||LD3_7OWyfWI
+Kid Gohan - Active Skill~Kid Gohan~Gohan|INT||lSgpxpXBE2I
+Kid Gohan - Intro~Kid Gohan~Gohan|INT||PvqCRJXubyM
+Goku - Active Skill - 3~Goku|AGL||yIZZU7CMob4
+Goku - Intro - 2~Goku|AGL||Z5K8VNjjp-M
+Orange Piccolo - Active Skill~Orange Piccolo|TEQ||zz9PcVLmRSM
+Power Awakening Piccolo - Intro~Power Awakening Piccolo~Piccolo|TEQ||1Sqeniew-To
+Gohan Beast - Active Skill - 3~Gohan Beast|PHY||zgvW4zvyMiE
+Ultimate Gohan - Intro - 2~Ultimate Gohan~Gohan|PHY||qmfjjVFsiqg
+Super Saiyan Goku - Active Skill - 2~Super Saiyan Goku~Goku|STR||GhdhXPzBVyE
+Yamcha - Active Skill~Yamcha|INT||akjVF9oRwWg
+Yamcha - Intro~Yamcha|INT||D4U7zQWZbNM
+Bardock - Active Skill~Bardock|TEQ||h1lIAPxb1As
+Bardock - Intro~Bardock|TEQ||QqHw50LkBoM
+Gamma 2 - Intro~Gamma 2|AGL||yBmAUAo7Wos
+Gamma 1 - Intro~Gamma 1|STR||TkunWKO-5EQ
+Kid Goku - Active Skill - 2~Kid Goku~Goku|PHY||4KnRekY3GmQ
+SSJ Goku - Active Skill~SSJ Goku~Goku|TEQ||hd3jf1xacoY
+SSJ Goku - Revival~SSJ Goku~Goku|TEQ||1raaJ74U3SI
+Tien - Active Skill - 2~Tien|INT||i8zNGAdtM-s
+Dokkan Fest Pan - Active Skill~Dokkan Fest Pan|TEQ||vpV7GX9m7tk
+Merged Zamasu - Active Skill~Merged Zamasu~Zamasu|INT||wOBGH3h_w2U
+Merged Zamasu - Intro~Merged Zamasu~Zamasu|INT||7NjwpY1H-FU
+Vegeta & Trunks - Active Skill~Vegeta & Trunks~Trunks~Vegeta|INT||SZBV2Cvm5oM
+Vegeta & Trunks - Intro~Vegeta & Trunks~Trunks~Vegeta|INT||EtQEXSwAw1I
+Golden Frieza - Active Skill~Golden Frieza~Frieza|AGL||_YCkSea6I8w
+Golden Frieza - Intro~Golden Frieza~Frieza|AGL||LBsFHhNiXqA
+Exchange SSB Goku & Vegeta - Active Skill~Exchange SSB Goku & Vegeta~Exchange SSB Goku~Goku~Vegeta|INT||03gAD3gbvs0
+Exchange SSB Goku & Vegeta - Intro~Exchange SSB Goku & Vegeta~Exchange SSB Goku~Goku~Vegeta|INT||mY2aJ4Ns7KY
+SSJ Goku & Gohan - Active Skill~SSJ Goku & Gohan~Gohan~Goku~SSJ Goku|TEQ||HXLFc6rmQ_c
+Exchange SSJ Goku & SSJ Gohan - Active Skill~Exchange SSJ Goku & SSJ Gohan~Exchange SSJ Goku~Gohan~Goku~SSJ Gohan|STR||4TZmLE0Pqv0
+Transforming Cell - Active Skill~Transforming Cell~Cell|AGL||nXCr3DCpdN8
+Exchange LR Goku & Piccolo - Active Skill~Exchange LR Goku & Piccolo~Exchange LR Goku~Goku~Piccolo|PHY||DazYcn3S0UE
+Raditz - Active Skill~Raditz|PHY||zQfgYCgUWzY
+Majin Vegeta - Active Skill~Majin Vegeta|INT||vmggWC9wttw
+Majin Vegeta - Intro~Majin Vegeta|INT||zhuI-RlRM00
+Captain Ginyu~Captain Ginyu|AGL||HZMGbd1UO_g
+Kid Buu~Kid Buu~Buu|STR||LgOf_XFVtzA
+SSJ2 ➜ SSJ3 Goku~SSJ2 ➜ SSJ3 Goku~Goku~SSJ2~SSJ3 Goku|PHY||rqKzs3Htf8c
+Future Gohan & Trunks~Future Gohan & Trunks~Future Gohan~Gohan~Trunks|AGL||ft_Hf2OQ9kg
+Future Androids 17 & 18~Future Androids 17 & 18~18~Androids 17~Future Androids 17|TEQ||5SMvgoPWc1k
+Saiyan Saga Kaioken Goku~Saiyan Saga Kaioken Goku|PHY||1bkGgCoVOQI
+Transforming Super Saiyan Trunks~Transforming Super Saiyan Trunks~Trunks|AGL||lwR6kQsHYno
+Hit & SSG Goku~Hit & SSG Goku~Hit~SSG Goku|STR||nGket80CclM
+Caulifla & Kale / SSJ2 Kefla~Caulifla & Kale / SSJ2 Kefla~Caulifla~Kale~Kefla~SSJ2 Kefla|TEQ||nqL9YFQIXvw
+Krillin & Gohan~Krillin & Gohan~Gohan~Krillin|AGL||mge7892ZLh0
+Vegeta & Goku~Vegeta & Goku~Goku~Vegeta|INT||_nKN_9WL2aQ
+Full Power Frieza~Full Power Frieza~Frieza|AGL||lCOQx1r19P4
+Super Saiyan Namek Goku - 2~Super Saiyan Namek Goku~Namek Goku|INT||53Fkx9vY9g8
+Super Vegeta~Super Vegeta~Vegeta|STR||5CRU90mOhp4
+Mercenary Tao~Mercenary Tao|STR||KmtvwsB9OSY
+Super Janemba~Super Janemba~Janemba|PHY||BGRAgMKt9jI
+Super Gogeta~Super Gogeta~Gogeta|TEQ||XBWnAPdgXNs
+Goku & Piccolo~Goku & Piccolo~Goku~Piccolo|INT||kUrcGj_9IHA
+Gohan Kid~Gohan Kid|AGL||8Q8RdYGXPJ0
+Super 17 - 2~Super 17~17|TEQ||OvEB-7pF6OY
+Super Saiyan GT Goku~Super Saiyan GT Goku~Goku|PHY||xAKHvj-kgAw
+Super Saiyan GT Vegeta~Super Saiyan GT Vegeta~Vegeta|INT||fgM4h5mbaTE
+Tapion & Minotia~Tapion & Minotia~Minotia~Tapion|STR||hMlZ8sCSGsU
+Videl~Videl|STR||U3ij2rTDwH0
+Legendary Super Saiyan Broly~Legendary Super Saiyan Broly~Broly|INT||tDHptll68w4
+Super Saiyan Blue Evolution Vegeta~Super Saiyan Blue Evolution Vegeta~Evolution Vegeta|INT||sBpD9GxO3DM
+Ultra Instinct Goku~Ultra Instinct Goku~Goku|AGL||emAvCjR2J4c
+Transforming Janemba~Transforming Janemba~Janemba|TEQ||9JvB0K0BBIc
+Pikkon - Active Skill - 2~Pikkon|AGL||vldEz6D6OV4
+Super Saiyan 2 Gohan~Super Saiyan 2 Gohan~Gohan|TEQ||Q7sK3vDJ60M
+Super Saiyan 4 Gogeta~Super Saiyan 4 Gogeta~Gogeta|INT||JGChZDL6SQQ
+Transforming Golden Frieza (Angel)~Transforming Golden Frieza (Angel)~Frieza~Transforming Golden Frieza|PHY||GPlV85tzQMQ
+Super Saiyan 2 Vegeta (Angel)~Super Saiyan 2 Vegeta (Angel)~Super Saiyan 2 Vegeta~Vegeta|PHY||zzzirIPqtbE
+Buuhan~Buuhan|PHY||KpZPjGobtA4
+Super Vegito~Super Vegito~Vegito|STR||8AYlJNELxIw
+Transforming Ultimate Gohan~Transforming Ultimate Gohan~Gohan|TEQ||dB0kR742Ge4
+Transforming Kefla~Transforming Kefla~Kefla|STR||6CLsRP0W4Dk
+Transforming Buu~Transforming Buu~Buu|TEQ||5YLRn1-REiI
+Transforming Gotenks~Transforming Gotenks~Gotenks|INT||rzbWCieEn8A
+Bardock~Bardock|AGL||GvUA2aMjLm0
+Beerus~Beerus|PHY||wNL6aD_ap5s
+Majin Vegeta~Majin Vegeta|TEQ||LA1fyuvACN0
+Super Saiyan 3 Angel Goku~Super Saiyan 3 Angel Goku~Angel Goku|INT||d3NJjYKUcjs
+Super Saiyan Blue Kaioken Goku~Super Saiyan Blue Kaioken Goku~Kaioken Goku|STR||GO8IEewbvUw
+Android 13~Android 13|AGL||iC06GN2jeHs
+Cooler~Cooler|STR||zQ1hTsfCcA4
+Future Gohan~Future Gohan~Gohan|INT||lwQxtszihmc
+Androids~Androids|PHY||1HDFZBm3hmY
+Cell~Cell|INT||YXOTQ1qzwHQ
+Super Saiyan 2 Gohan - 2~Super Saiyan 2 Gohan~Gohan|AGL||_1jd7insG7U
+Piccolo - Active Skill~Piccolo|PHY||krebMFRhBvk
+Broly - Active Skill - 2~Broly|TEQ||E0BGA2TkuEU
+Gohan & Goten~Gohan & Goten~Gohan~Goten|TEQ||ZdQO7y49txQ
+SSJ Namek Goku~SSJ Namek Goku~Namek Goku|STR||SJ73CQQQJ1o
+Transforming Zamasu - Active Skill~Transforming Zamasu~Zamasu|AGL||lPmDVSBlg6k
+Transforming Future Trunks~Transforming Future Trunks~Trunks|TEQ||PqqEuTHiee4
+Hit~Hit|TEQ||9AlGQk-Mkzw
+Transforming Super Saiyan Blue Vegeta Skill~Transforming Super Saiyan Blue Vegeta Skill~Vegeta Skill|PHY||BjpiMok3SOw
+Kid Goku~Kid Goku~Goku|INT||pP2wwPcqFrQ
+Majuub~Majuub|TEQ||JeP1qf0K8tg
+Super Saiyan 4 Vegeta - Active Skill~Super Saiyan 4 Vegeta~Vegeta|STR||oBPN4rDWqKo
+Full Power Broly~Full Power Broly~Broly|PHY||OU_lxQa2ccc
+Gogeta Blue~Gogeta Blue|AGL||-K3aeYCr2yE
+Metal Cooler~Metal Cooler~Cooler|AGL||_bYXEJJvE68
+Transforming Super Buu~Transforming Super Buu~Buu|STR||wrHXYO5WmRE
+Transforming Frieza~Transforming Frieza~Frieza|TEQ||gVDj8pBOPEg
+Transforming Goku~Transforming Goku~Goku|AGL||Q95PWUHsSF4
+Android 17~Android 17|PHY||VKHXXwqfjnM
+SSJ4 Full Power Goku / LR SSJ4 Goku~SSJ4 Full Power Goku / LR SSJ4 Goku~Goku~LR SSJ4 Goku~SSJ4 Full Power Goku|TEQ||CnBIpayMY1w
+Full Power Super Saiyan 4 Goku Field~Full Power Super Saiyan 4 Goku Field~Goku Field|TEQ||RztRgmW2jSA
+Future Gohan - Phase 2~Future Gohan~Gohan|PHY||_DT-CjF8kiA
+Future Gohan - Phase 1~Future Gohan~Gohan|PHY||8V8CIXwv39w
+SSBE Vegeta~SSBE Vegeta~Vegeta|AGL||N3Gd8foI6M8
+Turles~Turles|AGL||oEPOd8pflcI
+Ultra Instinct Goku - 2~Ultra Instinct Goku~Goku|INT||39GxjJvql74
+Super Saiyan Rose Goku Black~Super Saiyan Rose Goku Black~Goku Black|STR||X1va_wbKvLo
+Vegito Blue~Vegito Blue|TEQ||Z-KKis2jF8k
+Tapion (Hirudegarn)~Tapion (Hirudegarn)~Tapion|AGL||joYbeBjx8cM
+Angel Golden Frieza~Angel Golden Frieza|INT||zWflynrS2Cc
+Omega Shenron~Omega Shenron|PHY||O90l6Glne-4
+Super Saiyan 4 Gogeta - 2~Super Saiyan 4 Gogeta~Gogeta|TEQ||tknIlAaVF3I
+Super Saiyan 4 Vegeta~Super Saiyan 4 Vegeta~Vegeta|AGL||HUdf9TglMKQ
+Super Saiyan 4 Goku~Super Saiyan 4 Goku~Goku|STR||KTWoxXaODeY
+Arale~Arale|PHY||Wknfe5bDnX0
+Goku Black~Goku Black|PHY||tnlKSmwdpDo
+Omega Shenron - 2~Omega Shenron|STR||zkQttoMwGHc
 ` }
   ];
   const songs = {};
   for (const c of CATS) {
     c.l.trim().split('\n').forEach((line, i) => {
-      const [t, a, y] = line.split('|');
+      const [t, a, y, yt] = line.split('|');
       const ts = t.split('~'), as = a.split('~');
-      songs[c.k + '.' + i] = { id: c.k + '.' + i, t: ts[0], ta: ts.slice(1), a: as[0], aa: as.slice(1), y: +y || null, c: c.k };
+      const o = songs[c.k + '.' + i] = { id: c.k + '.' + i, t: ts[0], ta: ts.slice(1), a: as[0], aa: as.slice(1), y: +y || null, c: c.k };
+      if (yt) o.yt = yt.trim(); // extrait joué depuis YouTube (identifiant de vidéo)
+      if (c.b) o.b = 1;        // il faut les deux (titre ET artiste) dans la même réponse
     });
     delete c.l;
   }
   const Chansons = {
     CATS,
     get: id => songs[id],
-    ids: cats => Object.keys(songs).filter(id => !cats || !cats.length || cats.includes(songs[id].c)),
+    // sans choix de catégorie : tout sauf les catégories « à part » (solo), à choisir exprès
+    ids: cats => Object.keys(songs).filter(id => (!cats || !cats.length) ? !(CATS.find(c => c.k === songs[id].c) || {}).solo : cats.includes(songs[id].c)),
     cat: k => CATS.find(c => c.k === k)
   };
   root.Chansons = Chansons;
