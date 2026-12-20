@@ -25,6 +25,7 @@ Composition automatique selon le nombre de joueurs (modifiable dans le salon) :
 1. **Mot secret** : chacun touche sa carte pour voir son mot (elle se recache seule après 6 s), puis « J’ai vu mon mot ».
 2. **Indices** : chacun son tour, à voix haute, un mot ou une courte phrase qui évoque son mot sans le dire. Le Fantôme ne commence jamais. L’indice peut aussi être tapé pour l’afficher sur la TV.
    Réglage « Tours d’indices avant chaque vote » (1, 2 ou 3) : avec 2 ou 3, chacun donne autant d’indices avant de voter ; ils s’affichent bout à bout.
+   **Mot inconnu ?** « Proposer de changer de mot » lance un vote sur les téléphones (anonyme, on voit seulement le nombre de oui/non). Si la majorité des joueurs encore en jeu accepte, une nouvelle paire est tirée, chacun garde son rôle et on revoit son mot. En mode un seul téléphone, la table vote à main levée puis touche « Changer de mot ».
 3. **Vote** : chacun vote sur son téléphone. Égalité → on revote entre les ex æquo ; nouvelle égalité → personne ne sort. L’éliminé·e révèle son rôle (mais pas son mot : les mots ne sont dévoilés qu’en fin de manche).
 4. **Dernière chance du Fantôme** : s’il est éliminé, il tape le mot des Initiés. S’il a juste, il gagne seul.
 5. On recommence les indices jusqu’à la victoire d’un camp.

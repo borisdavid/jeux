@@ -112,7 +112,8 @@
   function effects(a, b) {
     if (!a || !b || !b.round) return;
     const ra = a.round || {}, rb = b.round;
-    if (rb.n !== ra.n) { ui.show = false; ui.clue = ''; ui.guess = ''; buzz(80); }
+    if (rb.n !== ra.n || (rb.rew || 0) !== (ra.rew || 0)) { ui.show = false; ui.clue = ''; ui.guess = ''; buzz(80); if (rb.n === ra.n) toast('Nouveau mot ! Les rôles ne changent pas.'); }
+    if (rb.skip && !ra.skip && rb.alive.includes(myId)) buzz([60, 40, 60]);
     if (rb.phase === 'clues' && rb.order[rb.turn] === myId && (ra.phase !== 'clues' || ra.order[ra.turn] !== myId || ra.lap !== rb.lap)) buzz([60, 60, 60]);
     if (rb.phase === 'vote' && ra.phase !== 'vote') buzz(120);
     if (rb.phase === 'guess' && rb.last && rb.last.id === myId && ra.phase !== 'guess') buzz([200, 80, 200]);
@@ -228,6 +229,7 @@
     else if (r.phase !== 'end') h += secretCard(sc);
     if (mine && !isAlive && r.phase !== 'end' && r.phase !== 'guess') h += `<p class="mut small" style="text-align:center;margin-top:-6px">Tu es éliminé·e : regarde la suite sans rien dévoiler.</p>`;
 
+    h += skipBlock(r, isAlive);
     if (r.phase === 'reveal') {
       const n = r.alive.filter(id => r.seen[id]).length;
       h += `<p class="big">Regarde ton mot en secret.</p><p class="mut">Quand tout le monde l’a vu, on passe aux indices.</p>`;
@@ -265,6 +267,16 @@
     if (r.phase === 'result') h += `<button class="btn-main" data-a="nextlap">Nouveau tour d’indices</button>`;
     if (r.phase === 'end') h += endView(r);
     return h;
+  }
+
+  // vote « changer de mot » (mêmes rôles, nouvelle paire)
+  function skipBlock(r, isAlive) {
+    if (!['reveal', 'clues', 'vote', 'result'].includes(r.phase)) return '';
+    if (!r.skip) return isAlive ? `<div style="text-align:right;margin:-6px 0 8px"><button class="btn-small" data-a="skipask" style="background:none;color:var(--gold);min-height:34px;padding:0">Mot inconnu ? Proposer de changer de mot</button></div>` : '';
+    const y = Object.keys(r.skip.yes).length, n = Object.keys(r.skip.no).length, me = r.skip.yes[myId] ? 'yes' : r.skip.no[myId] ? 'no' : '';
+    return `<div class="panel" style="border-color:var(--gold)"><p style="margin:0 0 6px"><b>Changer de mot ?</b> <span class="mut small">Nouvelle paire, mêmes rôles. Il faut la majorité (${Math.floor(r.alive.length / 2) + 1} sur ${r.alive.length}).</span></p>
+      <p class="small mut" style="margin:0 0 10px">${y} oui · ${n} non</p>
+      ${isAlive ? `<div class="row"><button class="${me === 'yes' ? 'btn-main' : 'btn-soft'}" data-a="skipyes" style="flex:1">Oui, changer</button><button class="${me === 'no' ? 'btn-main' : 'btn-soft'}" data-a="skipno" style="flex:1">Non, on garde</button></div>` : ''}</div>`;
   }
 
   function lastClue(id) {
@@ -427,6 +439,9 @@
       case 'closevote': confirmThen('Clore le vote ?', 'On compte les votes déjà faits.', () => commit(s => J.closeVote(s)), 'Clore'); break;
       case 'guess': { const t = ui.guess.trim(); if (!t) return toast('Écris un mot.'); commit(s => J.guess(s, myId, t)); break; }
       case 'skipguess': confirmThen('Le Fantôme abandonne ?', 'À utiliser si le Fantôme n’a plus son téléphone.', () => commit(s => J.guess(s, null, '', true)), 'Passer'); break;
+      case 'skipask': confirmThen('Proposer de changer de mot ?', 'Tout le monde vote. Si la majorité accepte, une nouvelle paire est tirée et chacun garde son rôle.', () => { const fx = FIX; commit(s => J.skipPropose(s, myId, null, fx)); }, 'Proposer'); break;
+      case 'skipyes': { const fx = FIX; commit(s => J.skipVote(s, myId, true, null, fx)); break; }
+      case 'skipno': commit(s => J.skipVote(s, myId, false)); break;
       case 'nextlap': commit(s => J.nextLap(s)); break;
       case 'lobby': commit(s => J.toLobby(s)); break;
       case 'lobbyask': confirmThen('Arrêter la manche ?', 'Personne ne marque de points pour cette manche.', () => commit(s => J.toLobby(s)), 'Arrêter'); break;

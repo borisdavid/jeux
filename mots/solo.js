@@ -115,14 +115,16 @@
       h += `<div class="panel speaker"><p class="big" style="margin:0">À <b>${nm(cur)}</b> de donner un indice</p><p class="mut small">À voix haute : un mot ou une courte phrase qui évoque son mot, sans le dire.</p>
         <button class="btn-main" data-a="snext">Indice donné, au suivant</button></div>`;
       h += `<ul class="list">${r.order.map((id, i) => `<li style="${i === r.turn ? 'font-weight:700' : i > r.turn ? 'opacity:.55' : ''}">${H.av(id, J.nameOf(G, id))}<span class="grow">${nm(id)}</span>${i < r.turn ? '<span class="tag init">✓</span>' : i === r.turn ? '<span class="tag fantome">parle</span>' : ''}</li>`).join('')}</ul>`;
-      h += `<div class="row" style="margin-top:12px"><button class="btn-line btn-small" data-a="stovote">Passer au vote</button><button class="btn-line btn-small" data-a="sagain">Revoir son mot</button></div>`;
+      h += `<div class="row" style="margin-top:12px"><button class="btn-line btn-small" data-a="stovote">Passer au vote</button><button class="btn-line btn-small" data-a="sagain">Revoir son mot</button></div>
+        <button class="btn-line btn-small" data-a="sreword" style="margin-top:8px">Mot inconnu ? Changer de mot (mêmes rôles)</button>`;
       h += outList(r);
     }
 
     if (r.phase === 'vote') {
       h += `<p class="big">Qui fait semblant ?</p><p class="mut">Discutez, votez à main levée, puis touchez le joueur éliminé.</p>`;
       h += r.alive.map(id => `<button class="vote" data-a="spick" data-id="${id}">${H.av(id, J.nameOf(G, id))}<span>${nm(id)}</span></button>`).join('');
-      h += `<div class="row" style="margin-top:6px"><button class="btn-line btn-small" data-a="spick" data-id="">Égalité : personne ne sort</button><button class="btn-line btn-small" data-a="sagain">Revoir son mot</button></div>`;
+      h += `<div class="row" style="margin-top:6px"><button class="btn-line btn-small" data-a="spick" data-id="">Égalité : personne ne sort</button><button class="btn-line btn-small" data-a="sagain">Revoir son mot</button></div>
+        <button class="btn-line btn-small" data-a="sreword" style="margin-top:8px">Mot inconnu ? Changer de mot (mêmes rôles)</button>`;
       h += outList(r);
     }
 
@@ -197,6 +199,7 @@
       case 'spick': { const id = el.dataset.id || null; H.confirmThen(id ? 'Éliminer ' + J.nameOf(G, id) + ' ?' : 'Personne ne sort ?', id ? 'Son rôle sera révélé.' : 'On repart pour un tour d’indices.', () => { D.peek = false; run(g => J.pick(g, id)); }, id ? 'Éliminer' : 'Confirmer'); return true; }
       case 'sguess': { const t = (document.getElementById('sgs') || {}).value || ''; if (!t.trim()) return err('Écris un mot.'); D.peek = false; run(g => J.guess(g, g.round.last.id, t)); return true; }
       case 'sskipguess': H.confirmThen('Le Fantôme passe son tour ?', '', () => { D.peek = false; run(g => J.guess(g, null, '', true)); }, 'Passer'); return true;
+      case 'sreword': H.confirmThen('Changer de mot ?', 'Votez à main levée. Si la majorité est d’accord : nouvelle paire, chacun garde son rôle, et le téléphone refait le tour.', () => { D.peek = false; D.again = null; run(g => J.reword(g, null, H.fix())); }, 'Changer de mot'); return true;
       case 'slap': run(g => J.nextLap(g)); return true;
     }
     return false;

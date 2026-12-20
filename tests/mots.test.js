@@ -122,3 +122,18 @@ assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
   J.nextLap(s); speakAll(s); J.pick(s, t);
   assert.strictEqual(s.round.last.id, t); assert.ok(!('word' in s.round.last)); assert.ok(!('word' in s.round.out[0]));
   console.log('OK : choix direct et mot caché'); }
+// changer de mot : vote à la majorité, mêmes rôles, nouvelle paire
+{ const s = mk(5); J.startRound(s, rnd); J.startClues(s); J.clue(s, s.round.order[0], 'x');
+  const before = roles(s), w0 = J.words(s), [a, b, c, d] = s.round.alive;
+  J.skipPropose(s, a); assert.ok(s.round.skip); J.skipVote(s, b, true);
+  assert.ok(s.round.skip, '2 oui sur 5 : pas encore');
+  J.skipVote(s, c, true);
+  assert.ok(!s.round.skip); assert.strictEqual(s.round.phase, 'reveal'); assert.deepStrictEqual(roles(s), before);
+  const w1 = J.words(s); assert.notStrictEqual(w1.init + w1.sosie, w0.init + w0.sosie);
+  for (const id of s.round.alive) { const x = J.secret(s, id); assert.strictEqual(x.w, x.r === 'init' ? w1.init : x.r === 'sosie' ? w1.sosie : null); }
+  assert.deepStrictEqual(s.round.clues, {});
+  J.skipPropose(s, a); J.skipVote(s, b, false); J.skipVote(s, c, false); assert.ok(s.round.skip); J.skipVote(s, d, false); assert.ok(!s.round.skip, '3 non : vote annulé');
+  // la manche se joue ensuite normalement
+  s.round.alive.forEach(id => J.seen(s, id)); speakAll(s); const t = s.round.alive.find(id => before[id] !== 'init'); voteAll(s, t);
+  if (s.round.phase === 'guess') { J.guess(s, t, J.words(s).init); assert.strictEqual(s.round.winner, 'fantome'); }
+  console.log('OK : changer de mot'); }

@@ -102,6 +102,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
         ${r.phase === 'guess' ? '<p style="font-size:3vmin">Le Fantôme tente de deviner le mot des Initiés…</p>' : ''}${r.guess && r.guess.id === L.id ? `<p style="font-size:3vmin">Proposition : « ${esc(r.guess.text || '—')} », ${r.guess.ok ? 'bonne réponse !' : 'raté.'}</p>` : ''}</div>`;
       h += compo + outList(r);
     }
+    if (r.skip && r.phase !== 'end') h += `<p class="phase" style="color:var(--gold);margin-top:3vmin">Vote « changer de mot » : ${Object.keys(r.skip.yes).length} oui · ${Object.keys(r.skip.no).length} non (majorité : ${Math.floor(r.alive.length / 2) + 1})</p>`;
     if (r.phase === 'end') {
       const W = { init: 'Les Initiés gagnent&nbsp;!', imp: 'Les imposteurs gagnent&nbsp;!', fantome: 'Le Fantôme a deviné&nbsp;!' }, w = r.wordsOpen || {};
       h += `<div class="banner"><div class="big">${W[r.winner]}</div><div class="words"><div><span class="mut">Mot des Initiés</span><b>${esc(w.init)}</b></div><div><span class="mut">Mot des Sosies</span><b>${esc(w.sosie)}</b></div></div></div>`;

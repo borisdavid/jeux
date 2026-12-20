@@ -26,8 +26,10 @@
     try { const d = unb64(t), kb = new TextEncoder().encode('fs:' + k); return JSON.parse(new TextDecoder().decode(d.map((b, i) => b ^ kb[i % kb.length]))); }
     catch (e) { return null; }
   }
-  function secret(s, id) { return s.round && s.round.sec && s.round.sec[id] ? dec(s.round.sec[id], id + s.round.n) : null; }
-  function words(s) { return s.round ? dec(s.round.words, 'mots' + s.round.n + s.code) : null; }
+  // clé de brouillage : numéro de manche (+ nombre de changements de mot)
+  const kk = r => r.n + (r.rew ? '.' + r.rew : '');
+  function secret(s, id) { return s.round && s.round.sec && s.round.sec[id] ? dec(s.round.sec[id], id + kk(s.round)) : null; }
+  function words(s) { return s.round ? dec(s.round.words, 'mots' + kk(s.round) + s.code) : null; }
 
   function newRoom(code, hostId, name, now) {
     return { v: 1, code, hostId, created: now || Date.now(), players: [{ id: hostId, name: clean(name), score: 0 }], settings: { sosies: null, fantome: null, cats: null, tours: 1 }, used: [], round: null, manches: 0 };
@@ -122,12 +124,8 @@
     return fix;
   }
 
-  function startRound(s, rnd, fix) {
-    rnd = rnd || Math.random;
-    const ids = s.players.map(p => p.id);
-    if (ids.length < 3) throw err('Il faut au moins 3 joueurs.');
-    const c = compo(s);
-    // paire de mots pas encore jouée dans cette partie (corrections partagées appliquées)
+  // paire de mots pas encore jouée dans cette partie (corrections partagées appliquées)
+  function choosePair(s, rnd, fix) {
     const cats = s.settings.cats && s.settings.cats.length ? s.settings.cats : null;
     let pool = pairs(fix, cats);
     if (!pool.length) pool = pairs(fix, null);
@@ -138,7 +136,15 @@
     const pair = free[Math.floor(rnd() * free.length)];
     s.used = (s.used || []).concat(hashKey(pair.key));
     const flip = rnd() < 0.5;
-    const w = { init: flip ? pair.b : pair.a, sosie: flip ? pair.a : pair.b, cat: pair.cat, key: pair.key };
+    return { init: flip ? pair.b : pair.a, sosie: flip ? pair.a : pair.b, cat: pair.cat, key: pair.key };
+  }
+
+  function startRound(s, rnd, fix) {
+    rnd = rnd || Math.random;
+    const ids = s.players.map(p => p.id);
+    if (ids.length < 3) throw err('Il faut au moins 3 joueurs.');
+    const c = compo(s);
+    const w = choosePair(s, rnd, fix);
 
     const mix = shuffle(ids.slice(), rnd);
     const roles = {};
@@ -156,6 +162,40 @@
       alive: ids.slice(), order, turn: 0, pass: 1, tours: tours(s), lap: 1, clues: {}, history: [],
       seen: {}, votes: {}, candidates: null, out: [], last: null, guess: null, winner: null, gains: null
     };
+    return s;
+  }
+
+  /* ---------- Changer de mot (mêmes rôles) ----------
+     Un joueur propose, chacun répond oui/non sur son téléphone ; majorité des joueurs en jeu → nouvelle paire. */
+  function reword(s, rnd, fix) {
+    const r = R(s);
+    if (r.phase === 'end') throw err('La manche est terminée.');
+    rnd = rnd || Math.random;
+    const w = choosePair(s, rnd, fix);
+    const roles = {};
+    for (const id in r.sec) roles[id] = (secret(s, id) || {}).r;
+    r.rew = (r.rew || 0) + 1;
+    for (const id in r.sec) r.sec[id] = enc({ r: roles[id], w: roles[id] === 'init' ? w.init : roles[id] === 'sosie' ? w.sosie : null }, id + kk(r));
+    r.words = enc(w, 'mots' + kk(r) + s.code); r.cat = w.cat;
+    r.phase = 'reveal'; r.seen = {}; r.turn = 0; r.pass = 1; r.clues = {}; r.history = []; r.votes = {}; r.candidates = null; r.tie = null; r.last = null; r.skip = null;
+    return s;
+  }
+  function skipPropose(s, id, rnd, fix) {
+    const r = R(s);
+    if (!['reveal', 'clues', 'vote', 'result'].includes(r.phase)) throw err('Pas maintenant.');
+    if (!r.alive.includes(id)) throw err('Tu es éliminé·e.');
+    if (!r.skip) r.skip = { by: id, yes: {}, no: {} };
+    return skipVote(s, id, true, rnd, fix);
+  }
+  function skipVote(s, id, yes, rnd, fix) {
+    const r = R(s);
+    if (!r.skip) throw err('Aucun vote en cours.');
+    if (!r.alive.includes(id)) throw err('Tu es éliminé·e.');
+    delete r.skip.yes[id]; delete r.skip.no[id];
+    (yes ? r.skip.yes : r.skip.no)[id] = true;
+    const n = r.alive.length, y = Object.keys(r.skip.yes).filter(x => r.alive.includes(x)).length, no = Object.keys(r.skip.no).filter(x => r.alive.includes(x)).length;
+    if (y > n / 2) return reword(s, rnd, fix);
+    if (no >= n / 2) r.skip = null;
     return s;
   }
 
@@ -353,6 +393,6 @@
   function toLobby(s) { s.round = null; return s; }
   function resetScores(s) { s.players.forEach(p => { p.score = 0; }); return s; }
 
-  const api = { pick, pairs, keyOf, checkPair, fixEdit, fixDelete, fixRestore, fixAdd, tours, ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
+  const api = { reword, skipPropose, skipVote, pick, pairs, keyOf, checkPair, fixEdit, fixDelete, fixRestore, fixAdd, tours, ROLES, POINTS, err, player, nameOf, newRoom, join, rename, auto, compo, setSettings, startRound, seen, startClues, clue, toVote, vote, closeVote, tally, guess, nextLap, removePlayer, toLobby, resetScores, secret, words, norm, inRound, alive, dec, enc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Jeu = api;
 })(this);
