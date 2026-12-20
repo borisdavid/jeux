@@ -106,10 +106,15 @@
     for (let i = 0; i < 3 && out.length < 300; i++) {
       const r = await dz('playlist/' + id + '/tracks?limit=100&index=' + (i * 100));
       const d = (r && r.data) || [];
-      d.forEach(x => { if (x.readable !== false && x.title) out.push({ dz: x.id, t: cleanTitle(x.title_short || x.title), a: x.artist ? x.artist.name : '?' }); });
+      d.forEach(x => { if (x.readable !== false && x.title) { const o = { dz: x.id, t: cleanTitle(x.title_short || x.title), a: x.artist ? x.artist.name : '?' }; const ft = feats(x.title); if (ft.length) o.ft = ft; out.push(o); } });
       if (d.length < 100) break;
     }
     return out;
+  }
+  // artistes invités lus dans un titre : « Titre (feat. A & B) », « Titre ft. A, B »
+  function feats(t) {
+    const m = String(t || '').match(/[([]\s*(?:feat\.?|ft\.?|featuring|avec)\s+([^)\]]+)/i) || String(t || '').match(/(?:^|\s)(?:feat\.?|ft\.|featuring)\s+([^)\]]+)/i);
+    return m ? m[1].split(/\s*(?:,|&|\bet\b|\band\b|\bx\b)\s*/i).map(x => x.replace(/[-–—].*$/, '').trim()).filter(x => x && x.length < 40).slice(0, 4) : [];
   }
   const cleanTitle = t => String(t).replace(/\s*[([].*?(remaster|version|edit|mix|live|feat|ft\.|bande originale|from|mono|stereo).*?[)\]]/ig, '').replace(/\s+-\s+.*(remaster|version|edit|mix|live).*$/i, '').trim().slice(0, 80);
 
@@ -153,9 +158,13 @@
     let a, t;
     if (parts.length >= 2) { a = parts[0]; t = parts.slice(1).join(' - '); }
     else { t = x; a = String(author || '').replace(/\s*-\s*topic$/i, '').replace(/vevo$/i, '').replace(/\s*(official|officiel)\s*$/i, '').trim(); }
-    // titre sans les invités (« feat. … ») ; les artistes gardés : la correction accepte chacun d'eux
+    // invités : dans le titre (« feat. … ») ou après le premier artiste (« A, B - Titre », « A x B - Titre »)
+    const ft = feats(t).concat(feats(' ft. ' + (String(a).split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?|\bfeaturing)\s*/i).slice(1).join(', ')) ));
     t = String(t).replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '');
-    return { t: cut(t).slice(0, 80) || String(title).slice(0, 80), a: cut(a).slice(0, 60) || '?' };
+    a = String(a).split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?|\bfeaturing)\s*/i)[0];
+    const o = { t: cut(t).slice(0, 80) || String(title).slice(0, 80), a: cut(a).slice(0, 60) || '?' };
+    const fu = [...new Set(ft.map(cut).filter(Boolean))].slice(0, 4); if (fu.length) o.ft = fu;
+    return o;
   }
   // morceaux d'une playlist YouTube publique : identifiants via le lecteur (200 max), titres via les données de chaque vidéo
   async function ytList(link, prog) {
@@ -176,7 +185,7 @@
         p.cueVideoById(ids[i]);
         let d = null;
         for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 75)); if (st.err) break; d = p.getVideoData && p.getVideoData(); if (d && d.video_id === ids[i] && d.title) break; d = null; }
-        if (d && d.title) { const x = ytTitle(d.title, d.author); out.push({ yt: ids[i], t: x.t, a: x.a }); }
+        if (d && d.title) { const x = ytTitle(d.title, d.author); const o = { yt: ids[i], t: x.t, a: x.a }; if (x.ft) o.ft = x.ft; out.push(o); }
       }
       return { id: list, tr: out };
     } finally { try { p.destroy(); p.__box.remove(); } catch (e) {} }
@@ -250,5 +259,5 @@
     return self;
   }
 
-  root.Musique = { find, playlists, playlist, Player, cleanTitle, ytList, ytId, ytTitle };
+  root.Musique = { feats, find, playlists, playlist, Player, cleanTitle, ytList, ytId, ytTitle };
 })(this);
