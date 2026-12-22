@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432">
+  <!-- zone visible garantie : cercle de rayon 132 au centre -->
+  <g transform="translate(216 216) scale(.84) translate(-213 -210)">
+  <g transform="rotate(-16 216 330)"><rect x="118" y="122" width="116" height="166" rx="18" fill="#ff6b57"/>
+    <path d="M176 176c-14-22-42-12-40 10 2 20 26 32 40 50 14-18 38-30 40-50 2-22-26-32-40-10z" fill="#fff3e2"/></g>
+  <g transform="rotate(12 216 330)"><rect x="186" y="118" width="122" height="174" rx="18" fill="#fff3e2"/>
+    <circle cx="224" cy="180" r="11" fill="#2b1c3f"/><circle cx="270" cy="180" r="11" fill="#2b1c3f"/>
+    <path d="M212 212c18 34 52 34 70 0z" fill="#2b1c3f"/>
+    <circle cx="206" cy="139" r="7" fill="#f2c063"/><circle cx="288" cy="271" r="7" fill="#f2c063"/></g>
+  </g>
+</svg>

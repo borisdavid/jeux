@@ -41,6 +41,10 @@ Inviter des joueurs : le bouton « Partager le lien » (ou le QR code) envoie l�
 
 Astuce : sur le téléphone, « Ajouter à l’écran d’accueil » transforme chaque lien en appli.
 
+## Appli Android (APK)
+
+https://borisdavid.github.io/jeux/appli/jeux-de-soiree.apk (lien aussi en bas de la page d’accueil, sur Android). Une seule appli pour tous les jeux ; elle affiche le site, donc les nouveautés arrivent sans la réinstaller. Voir [docs/appli-android.md](docs/appli-android.md).
+
 ## Technique
 
 - Dossiers : `table-poker/` (Tapis), `mots/` (Qui est l’espion ?), `quiz/` (Ça Buzze !), `meninges/` (Méninges), `confidence/` (Dans la Confidence), `pipeau/` (C’est du Pipeau !), `karaoke/` (Au Micro !), `air/` (Air Connu !), `bac/` (Tac au Bac !), `gribouille/` (Gribouille !), `front/` (Sur le Front !), `dame/` (Dame de Pique), `president/` (Président), `ploum/` (Ploum), `pioche/` (Pioche !), `equipe/` (Fine Équipe), `intrigues/` (Intrigues), `gauche-droite/` (Gauche ou Droite ?), `chateau/` (Meurtre au Château de Brume-Verre), `missions/` (Missions secrètes), `blocs/` (Dégringole !), `serpentins/` (Serpentins !), `angle-mort/` (Angle Mort), `petarade/` (Pétarade !), `caboches/` (Caboches !), `golf/` (Trou en Folie !), `putt/` (Putt Perché !), `point-de-vue/` (Point de Vue) ; à la racine, la page d’accueil et les fichiers partagés (`config.js`, `chat.js`, `clavier.js`, Firebase, MQTT, QR code).
