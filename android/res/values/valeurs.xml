@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nom">Jeux de soirée</string>
+  <color name="icone_fond">#2b1c3f</color>
+  <color name="fond">#16131c</color>
+  <style name="Jeux" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/fond</item>
+    <item name="android:statusBarColor">@color/fond</item>
+    <item name="android:navigationBarColor">@color/fond</item>
+    <item name="android:colorAccent">#f2c063</item>
+  </style>
+</resources>

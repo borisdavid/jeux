@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.borisdavid.jeux"
+    android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <!-- demandées seulement au moment où un jeu en a besoin -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <uses-feature android:name="android.hardware.location" android:required="false"/>
+  <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+
+  <queries>
+    <intent><action android:name="android.speech.RecognitionService"/></intent>
+  </queries>
+
+  <application android:label="@string/nom" android:icon="@mipmap/icone" android:theme="@style/Jeux"
+      android:allowBackup="true" android:hardwareAccelerated="true" android:usesCleartextTraffic="false">
+
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <!-- liens d'invitation …/jeux/<jeu>/#CODE -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https" android:host="borisdavid.github.io" android:pathPrefix="/jeux/"/>
+      </intent-filter>
+    </activity>
+
+    <!-- deuxième fenêtre (écran TV) par-dessus la partie, sans la quitter -->
+    <activity android:name=".FenetreActivity" android:exported="false"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"/>
+
+    <provider android:name=".Fichiers" android:authorities="io.github.borisdavid.jeux.fichiers"
+        android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>
