@@ -113,7 +113,7 @@
     if (gb.phase === 'play' && (!ga || ga.n !== gb.n)) { vib([80, 60, 80]); ui.sheet = null; return; }
     if (!ga || ga.n !== gb.n) return;
     if (gb.phase === 'end' && ga.phase === 'play') { vib([100, 60, 100]); ui.sheet = null; ui.open = null; return; }
-    const mine = g => g.claims.filter(c => c.b === myId).length;
+    const mine = g => g.claims.concat(g.acc || []).filter(c => c.b === myId).length;
     if (mine(gb) > mine(ga) || C.news(b, myId, ga.ev).length) vib([60, 50, 60]);
   }
 
@@ -203,6 +203,7 @@
       ${isHost() ? `<div class="panel"><div class="opt-t">Réglages</div>
         <label>Missions en plus des classiques</label><div class="chips">${['fete', 'culot'].map(k => chip(k, !st[k], st[k], F[k][1] + ' ' + F[k][0])).join('')}</div>
         <label>Mission réussie</label><div class="chips">${chip('verif', true, st.verif, 'La cible confirme')}${chip('verif', false, !st.verif, 'Sur l’honneur')}</div>
+        <label>Pour démasquer quelqu’un</label><div class="chips">${chip('liste', false, !st.liste, 'On écrit sa mission')}${chip('liste', true, st.liste, 'Liste de 12 (plus facile)')}</div>
         <label>Fin de la partie</label><div class="chips">${C.FINS.map(v => chip('fin', v, st.fin === v, finLabel(v))).join('')}</div></div>
       <button class="btn-main" data-a="start" ${n >= C.MINP ? '' : 'disabled'}>${n >= C.MINP ? 'Distribuer les missions' : 'Il faut au moins ' + C.MINP + ' joueurs'}</button>`
       : `<p class="mut c">${nm(S.hostId)} distribuera les missions.</p>`}`;
@@ -227,6 +228,8 @@
   }
   function newsLine(h) {
     const q = h.m ? `« ${esc(C.text(S, h.m))} »` : '';
+    if (h.a === myId && h.e === 'bust') return ['🎯', `<b class="g">+${pts(h.p)}. ${nm(h.b)} est démasqué·e !</b> C’était : ${q}`];
+    if (h.a === myId && h.e === 'miss') return ['❌', `<b class="r">Raté, ${signed(h.p)} point.</b> ${nm(h.b)} n’avait pas pour mission : « ${esc(h.x)} »`];
     if (h.e === 'ok') return ['✅', `<b class="g">+${pts(h.p)}.</b> ${h.auto ? 'Mission validée d’office' : nm(h.b) + ' a confirmé'} : ${q}`];
     if (h.e === 'no') return ['🤨', `<b class="r">Pas de point.</b> ${nm(h.b)} ne confirme pas : ${q}`];
     if (h.e === 'bust') return ['🚨', `<b class="r">Démasqué·e par ${nm(h.a)} !</b> ${signed(C.P.caught)} point. C’était : ${q}`];
@@ -237,14 +240,17 @@
     const g = S.game, p = me(), t = now();
     const asks = g.claims.filter(c => c.b === myId), wait = g.claims.filter(c => c.a === myId), nw = C.news(S, myId, seen()).slice(-6).reverse();
     const feed = g.hist.slice().reverse(), shown = ui.all ? feed : feed.slice(0, 6);
-    return `${asks.map(c => `<div class="ask"><b>${nm(c.a)} dit avoir réussi sa mission${c.m.c === myId ? ' sur toi' : ' devant toi'} :</b><q>${esc(C.text(S, c.m))}</q>
+    const acc = C.accs(S), hits = acc.filter(c => c.b === myId), sent = acc.filter(c => c.a === myId);
+    return `${hits.map(c => `<div class="ask"><b>${nm(c.a)} pense avoir trouvé ta mission.</b><p style="margin:6px 0 12px">Tu dois répondre avant de valider ou de changer une mission.</p><button class="btn-red" data-a="judgeask" data-i="${c.i}">Voir et répondre</button></div>`).join('')}
+      ${asks.map(c => `<div class="ask"><b>${nm(c.a)} dit avoir réussi sa mission${c.m.c === myId ? ' sur toi' : ' devant toi'} :</b><q>${esc(C.text(S, c.m))}</q>
         <div class="row"><button class="btn-red" data-a="yes1" data-i="${c.i}">C’est vrai</button><button class="btn-soft" data-a="no1" data-i="${c.i}">Pas du tout</button></div></div>`).join('')}
       ${nw.length ? `<div>${nw.map(h => { const [e, x] = newsLine(h); return `<div class="news"><span class="e">${e}</span><span class="grow">${x}</span></div>`; }).join('')}<button class="linkish" data-a="seen">J’ai vu</button></div>` : ''}
       <h1 style="font-size:34px;margin-top:12px">Tes missions</h1>
       <p class="mut small" style="margin:6px 0 0">Touche une enveloppe à l’abri des regards. Elle se referme toute seule.</p>
       ${C.SLOTS.map((_, i) => folder(p, i)).join('')}
       ${wait.map(c => `<p class="mut small" style="margin:8px 0">⏳ ${nm(c.b)} doit confirmer sur son téléphone : « ${esc(C.text(S, c.m))} ». Sans réponse, c’est validé dans ${mins(c.at + C.CLAIM_MS)} min.</p>`).join('')}
-      <div class="panel"><div class="opt-t">Quelqu’un se comporte bizarrement ?</div><p class="opt-d">Retrouve sa mission dans la liste : ${signed(C.P.bust)} points si tu vois juste, ${signed(C.P.miss)} sinon.</p><button class="btn-main" data-a="accuseask">Démasquer quelqu’un</button></div>
+      ${sent.map(c => `<p class="mut small" style="margin:8px 0">⏳ ${nm(c.b)} doit répondre à ton accusation : « ${esc(c.x)} »</p>`).join('')}
+      <div class="panel"><div class="opt-t">Quelqu’un se comporte bizarrement ?</div><p class="opt-d">${C.cfg(S).liste ? 'Retrouve sa mission dans la liste' : 'Écris ce que tu penses être sa mission'} : ${signed(C.P.bust)} points si tu vois juste, ${signed(C.P.miss)} sinon.</p><button class="btn-main" data-a="accuseask">Démasquer quelqu’un</button></div>
       <h2>Classement</h2>${g.end ? `<p class="mut small" style="margin:-6px 0 4px">Fin de la partie à ${hm(g.end)}.</p>` : ''}${people(true)}
       <h2>Journal de la soirée</h2>
       ${feed.length ? `<ul class="feed">${shown.map(h => `<li><span class="t">${hm(h.t)}</span><span class="grow">${eventLine(h)}</span></li>`).join('')}</ul>${feed.length > 6 ? `<button class="linkish" data-a="all">${ui.all ? 'Réduire' : 'Voir tout le journal'}</button>` : ''}` : '<p class="mut">Rien pour l’instant. Tout le monde a l’air parfaitement normal.</p>'}`;
@@ -253,6 +259,7 @@
   function endView() {
     const g = S.game, rk = C.ranking(S), top = rk.filter(p => p.score === rk[0].score), p = me(), aw = C.awards(S);
     const pos = rk.findIndex(q => q.score === p.score) + 1;
+    const bad = g.hist.filter(h => h.e === 'miss' && h.x);
     const done = id => g.hist.filter(h => h.a === id && h.e === 'ok');
     return `<div class="c" style="margin:14px 0 20px"><p class="mut" style="margin:0 0 6px">Fin de la partie</p><h1 style="font-size:46px">${C.listNames(top.map(q => esc(q.name)))} ${top.length > 1 ? 'gagnent' : 'gagne'} !</h1>
       <p style="margin:12px 0 0">Tu finis ${pos === 1 ? '1er·ère' : pos + 'e'} avec ${pts(p.score)} et ${plural(p.ok || 0, 'mission')} réussie${(p.ok || 0) > 1 ? 's' : ''}.</p></div>
@@ -261,7 +268,8 @@
       <h2>Classement</h2>${people(true)}
       <h2>Les dossiers sont ouverts</h2><p class="mut small" style="margin:-6px 0 0">Ce que chacun a fait… et ce qu’il préparait encore.</p>
       ${rk.map(q => `<div class="panel"><div class="row">${av(q.id, q.name)}<b class="grow">${esc(q.name)}</b><span class="pts">${q.score}</span></div>
-        <ul class="small" style="margin:10px 0 0;padding-left:20px">${done(q.id).map(h => `<li>${esc(C.text(S, h.m))}</li>`).join('')}${(q.ms || []).map(m => `<li class="mut">Pas faite : ${esc(C.text(S, m))}</li>`).join('')}</ul></div>`).join('')}`;
+        <ul class="small" style="margin:10px 0 0;padding-left:20px">${done(q.id).map(h => `<li>${esc(C.text(S, h.m))}</li>`).join('')}${(q.ms || []).map(m => `<li class="mut">Pas faite : ${esc(C.text(S, m))}</li>`).join('')}</ul></div>`).join('')}
+      ${bad.length ? `<h2>Accusations ratées</h2><p class="mut small" style="margin:-6px 0 0">Tout le monde a été honnête ? Vérifiez.</p>${bad.map(h => `<div class="panel small"><b>${nm(h.a)}</b> pensait que ${nm(h.b)} devait : « ${esc(h.x)} »<div class="mut" style="margin-top:8px">Ses missions à ce moment-là :</div><ul class="mut" style="margin:2px 0 0;padding-left:20px">${h.ms.map(m => `<li>${esc(C.text(S, m))}</li>`).join('')}</ul></div>`).join('')}` : ''}`;
   }
 
   const pick = (a, ids, cur) => `<div class="ppl">${ids.map(p => `<button class="${cur === p.id ? 'on' : ''}" data-a="${a}" data-id="${esc(p.id)}">${av(p.id, p.name)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
@@ -274,7 +282,7 @@
       <p>La partie tourne en fond toute la soirée. On garde son téléphone en poche et on le sort de temps en temps.</p>
       <p><b>Tes missions.</b> Tu en as toujours trois : une facile (1 point), une moyenne (2) et une corsée (3). Beaucoup visent une personne tirée au sort. Fais-les sans que ça se voie.</p>
       <p><b>C’est réussi ?</b> Touche « Réussie ! ». La cible (ou un témoin que tu choisis) confirme sur son téléphone, et tu reçois une nouvelle mission. Sans réponse au bout de 10 minutes, c’est validé.</p>
-      <p><b>Démasquer.</b> Quelqu’un est louche ? Choisis-le, puis retrouve sa mission parmi douze : trois sont vraies, neuf sont des leurres. Juste : <b>+2</b> pour toi, <b>−1</b> pour lui, et sa mission est perdue. Faux : <b>−1</b> pour toi. On ne peut accuser la même personne que toutes les 15 minutes.</p>
+      <p><b>Démasquer.</b> Quelqu’un est louche ? ${S && C.cfg(S).liste ? 'Retrouve une de ses missions parmi douze : trois sont vraies, neuf sont des leurres.' : 'Écris ce que tu penses être une de ses trois missions. L’idée suffit, pas besoin des mots exacts. L’accusé répond sur son téléphone, et ses vraies missions sont dévoilées à la fin : inutile de mentir.'} Juste : <b>+2</b> pour toi, <b>−1</b> pour l’autre, qui perd sa mission. Faux : <b>−1</b> pour toi. On ne peut accuser la même personne que toutes les 15 minutes.</p>
       <p><b>Trop difficile ?</b> Tu peux changer une mission toutes les 10 minutes.</p>
       <p><b>Fair-play.</b> On ne ment pas quand on doit confirmer, on ne force personne, et si quelqu’un n’a pas envie, on change de mission.</p></div>
       <button class="btn-soft" data-a="close">Compris</button>`;
@@ -293,10 +301,20 @@
       const B = C.player(S, s.id); if (!B) return `<h2>Cette personne est partie</h2>${cancel}`;
       const w = C.accuseAt(me(), s.id);
       if (w > now()) return `<h2>Tu viens d’accuser ${esc(B.name)}</h2><p class="mut">Nouvelle tentative possible dans ${mins(w)} min.</p>${cancel}`;
+      if (!C.cfg(S).liste) return `<h2>Quelle est la mission de ${esc(B.name)} ?</h2><p class="mut small" style="margin-top:-4px">Précise ce qu’il faut faire et avec qui. L’idée suffit : ${esc(B.name)} dira si c’est l’une de ses trois missions.</p>
+        <textarea id="ax" aria-label="Ce que tu penses être sa mission" maxlength="${C.PERSOLEN}" placeholder="ex. Faire dire « boomerang » à Léa"></textarea>
+        <div class="stack" style="margin-top:12px"><button class="btn-red" data-a="guess">Accuser ${esc(B.name)}</button>${cancel}</div>`;
       const os = C.options(S, s.id), ok = os.some(o => o.o === s.o);
       return `<h2>Quelle est la mission de ${esc(B.name)} ?</h2><p class="mut small" style="margin-top:-4px">Trois sont vraies, les autres sont des leurres.</p>
         <ul class="opts">${os.map(o => `<li><button class="${s.o === o.o ? 'on' : ''}" data-a="opt" data-o="${esc(o.o)}">${esc(o.x)}</button></li>`).join('')}</ul>
         <div class="stick stack"><button class="btn-red" data-a="accuse" ${ok ? '' : 'disabled'}>${ok ? 'Accuser ' + esc(B.name) : 'Choisis une mission'}</button>${cancel}</div>`;
+    }
+    if (s.k === 'judge') {
+      const c = C.accs(S).find(c => c.i === s.i); if (!c) return `<h2>C’est déjà réglé</h2>${cancel}`;
+      return `<h2>${nm(c.a)} pense que ta mission est :</h2><div class="order"><p style="margin:0">${esc(c.x)}</p></div>
+        <p class="mut small">Si l’idée y est, même mal formulée, c’est trouvé. À la fin, tout le monde verra tes vraies missions.</p>
+        <ul class="opts">${me().ms.map(m => `<li><button data-a="judge" data-k="${esc(m.k)}"><b>Trouvé, c’était :</b><br>${esc(C.text(S, m))}</button></li>`).join('')}</ul>
+        <button class="btn-main" data-a="judge" data-k="">Raté, aucune des trois</button>`;
     }
     if (s.k === 'end') return `<h2>Fin de la partie</h2><div class="chips">${C.FINS.map(v => `<button class="chip" data-a="setend" data-v="${v}">${finLabel(v)}</button>`).join('')}</div><div style="margin-top:14px">${cancel}</div>`;
     if (s.k === 'player') {
@@ -388,6 +406,13 @@
         commit((s, t) => C.accuse(s, myId, id, o, t)).then(ok => { if (!ok) return; const win = (me().det || 0) > before; vib(win ? [60, 40, 120] : 250); toast(win ? n + ' est démasqué·e ! +2 points' : 'Raté, ce n’était pas ça. −1 point'); });
         break;
       }
+      case 'guess': {
+        const id = ui.sheet.id, x = val('ax'); if (x.trim().length < 4) return toast('Écris ce que tu penses être sa mission.');
+        show(null); vib(30); commit((s, t) => C.guess(s, myId, id, x, t)).then(ok => { if (ok) toast('Accusation envoyée à ' + C.nameOf(S, id) + '.'); });
+        break;
+      }
+      case 'judgeask': show({ k: 'judge', i: +d.i }); break;
+      case 'judge': { const i = ui.sheet.i, k = d.k; show(null); vib(25); commit((s, t) => C.judge(s, myId, i, k, t)); break; }
       // missions maison
       case 'cible': { const t = document.getElementById('px'), at = t.selectionStart == null ? t.value.length : t.selectionStart; t.focus(); t.setRangeText('{cible}', at, t.selectionEnd == null ? at : t.selectionEnd, 'end'); break; }
       case 'plv': ui.sheet.lv = +d.v; render(); break;
