@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Château de Brume-Verre · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#0d1a1b;--bg2:#142628;--ink:#efe9da;--mut:#9db5ae;--line:rgba(190,225,214,.18);--flame:#f0c36a;--wax:#b8283a;--ok:#8fdcab;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 30% -10%,#24474a 0,var(--bg) 62%) fixed;color:var(--ink);font:2.5vmin/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+.screen{display:grid;grid-template-columns:1fr 62vmin;gap:5vmin;height:100vh;padding:4.5vmin 5vmin}
+.main{display:flex;flex-direction:column;min-height:0;gap:2vmin}
+h1,h2,.fell{font-family:"IM Fell English",Georgia,serif;font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:7.4vmin;line-height:1.02}h2{font-size:4vmin;line-height:1.1}
+.sc{font-family:"IM Fell English SC",Georgia,serif;color:var(--flame);font-size:3vmin}
+.tale{font:italic 3.3vmin/1.42 "IM Fell English",Georgia,serif;margin:0;max-width:52ch}
+.mut{color:var(--mut)}
+.clock{font:400 21vmin/1 "IM Fell English",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;margin:auto 0}
+.clock.late{font-size:11vmin;color:#ff8d8d}.clock.sm{font-size:8vmin;margin:auto 0 0}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:1.6vmin;padding:2vmin 2.6vmin}
+.card p{margin:.6vmin 0;font:italic 2.5vmin/1.35 "IM Fell English",serif;color:var(--mut)}.card b{font-size:3.1vmin;line-height:1.25;display:block}
+.red{background:#4a1620;border-color:var(--wax)}.green{background:#143c28;border-color:#3c8a5d}
+.gal{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4vmin 1vmin;align-content:start;overflow:hidden}
+.gal.few{grid-template-columns:repeat(4,1fr)}
+.gal div{text-align:center;font-size:1.9vmin;line-height:1.12}.gal .pt{width:9.2vmin;margin:0 auto .4vmin;display:block}.gal.few .pt{width:11.5vmin}
+.gal.many{grid-template-columns:repeat(6,1fr);gap:1vmin .8vmin}.gal.many .pt{width:7.4vmin}.gal.many div{font-size:1.65vmin}
+.gal b{display:block;font-weight:800;font-size:2.1vmin}
+.gal .x .pt{filter:grayscale(1) brightness(.45)}.gal .x{color:var(--mut)}.gal .v .pt{opacity:.35}
+.gal em{font-style:normal;font-weight:800;color:#ff8d8d}.gal em.i{color:var(--mut)}
+.join{display:flex;gap:3vmin;align-items:center;margin-top:auto}.join img{width:30vmin;background:#fff;padding:1vmin;border-radius:1vmin;image-rendering:pixelated}.join.sm img{width:13vmin}
+.code{font-weight:800;font-size:7vmin;letter-spacing:.14em;line-height:1}.join.sm .code{font-size:4vmin}
+.hero{display:flex;gap:4vmin;align-items:center}.hero .pt{width:24vmin;flex:none}
+.list{list-style:none;margin:0;padding:0;overflow:hidden}.list li{padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.7vmin}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+#snd{position:fixed;right:2vmin;bottom:2vmin;background:#1c3335;color:var(--mut);border:0;border-radius:3vmin;padding:1vmin 2vmin;font:inherit;font-size:2vmin;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .5s ease-out}@keyframes pop{from{transform:translateY(2vmin);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><p class="tale" id="msg">Connexion…</p></div>
+<button id="snd">Activer le son</button>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="histoire.js"></script>
+<script src="portrait.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.Chateau, H = window.CHATEAU, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now();
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  let S = null, qr = '', room = null, last = '';
+  const nm = id => esc(C.nameOf(S, id));
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  /* --- son : cloche et glas (activés par un clic, exigence des navigateurs) --- */
+  let ac = null; const snd = document.getElementById('snd');
+  snd.onclick = () => { if (ac) { ac.close(); ac = null; snd.textContent = 'Activer le son'; } else { ac = new (window.AudioContext || window.webkitAudioContext)(); snd.textContent = 'Son activé'; bell(330, 0); } };
+  function bell(f, when) {
+    if (!ac) return; const t = ac.currentTime + when;
+    [[1, .22, 3.2], [2.02, .1, 2.2], [2.98, .06, 1.4], [5.1, .03, .7]].forEach(([k, v, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); });
+  }
+  function sounds(a, b) {
+    const ga = a && a.game, gb = b && b.game; if (!gb) return;
+    if (!ga || ga.phase !== gb.phase || ga.act !== gb.act) {
+      if (gb.phase === 'conseil') [0, 1.1, 2.2].forEach(w => bell(220, w)); else if (gb.phase === 'epilogue') [262, 330, 392, 523].forEach((f, i) => bell(f, i * .4)); else bell(262, 0);
+    } else if (Object.keys(gb.dead).length > Object.keys(ga.dead).length) [0, 1.4].forEach(w => bell(131, w));
+    else if (gb.ann && gb.ann.t !== (ga.ann && ga.ann.t)) bell(392, 0);
+  }
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la soirée sur un téléphone.';
+  else room = Sync.open(code, { onState: s => { const old = S; S = s; if (old) sounds(old, s); render(); }, onError: () => { $.innerHTML = '<p class="tale">Problème de connexion.</p>'; last = ''; } });
+
+  const join = sm => `<div class="join ${sm ? 'sm' : ''}">${qr ? `<img src="${qr}" alt="QR code">` : ''}<div><div class="code">${esc(S.code)}</div><div class="mut">${sm ? 'En retard ? Scanne pour entrer.' : 'Scanne pour découvrir ton personnage'}</div></div></div>`;
+  function gallery() {
+    const g = S.game, n = S.players.length;
+    return `<div class="gal ${n <= 16 ? 'few' : n > 20 ? 'many' : ''}">${S.players.map(p => {
+      const c = H.PERSOS[p.c], d = g && g.dead[p.id], wait = g && (g.phase === 'vote' ? !d && !g.votes[p.id] : g.phase === 'fiches' && !g.ready[p.id]);
+      return `<div class="${d ? 'x' : wait ? 'v' : ''}">${portrait(p.c)}<b>${esc(p.name)}</b>${d ? (C.isWolf(g, p.id) ? '<em>Loup-garou</em>' : '<em class="i">Innocent</em>') : esc(short(c.n))}</div>`; }).join('')}</div>`;
+  }
+  const short = n => n.replace(/ (de|d’|Le|la) ?.*$/, '').replace(/^(Mademoiselle|Madame|Docteure?|Professeur|Capitaine|Inspectrice|Colonel|Princesse) /, '');
+  const clue = c => { const x = C.clue(S, c); return `<div class="card pop"><div class="sc">${esc(x.t)}</div><p>${esc(x.x)}</p><b>${esc(x.s)}</b></div>`; };
+  const clock = (g, sm) => { const d = C.span(g); return d ? `<div class="clock ${sm ? 'sm' : ''}" data-until="${g.t0 + d}"></div>` : ''; };
+
+  function main() {
+    const g = S.game;
+    if (!g) return `<div class="sc">Une murder party</div><h1>Meurtre au Château de Brume-Verre</h1><p class="tale">Les invités arrivent. Chacun reçoit un nom, un passé, et de bonnes raisons de mentir.</p>${join()}`;
+    const A = C.alive(S), act = `<div class="sc">Acte ${g.act} sur ${g.acts}</div>`;
+    const ann = g.ann && g.ann.t >= g.t0 && now() - g.ann.t < 180000 ? `<div class="card pop"><div class="sc">Annonce</div><b class="fell" style="font-size:4vmin;font-weight:400">${esc(g.ann.x)}</b></div>` : '';
+    switch (g.phase) {
+      case 'fiches': return `<div class="sc">Prologue</div><h1>Une vente, un verre, un mort</h1><p class="tale" style="font-size:2.9vmin">${esc(H.PROLOGUE)}</p><h2>Lisez votre fiche en secret. ${Object.keys(g.ready).length} prêts sur ${S.players.length}.</h2>${join(true)}`;
+      case 'soiree': {
+        const D = Object.keys(g.dead).filter(id => g.dead[id].act === g.act && g.dead[id].how === 'loup');
+        return `${act}<h1>La soirée continue</h1>${ann || `<p class="tale">${esc(H.NARR.soiree[Math.min(g.act, 5) - 1])}</p>`}${D.map(id => `<div class="card red pop"><b>${nm(id)}, retrouvé·e sans vie.</b></div>`).join('')}${clock(g) || '<div style="margin:auto"></div>'}${join(true)}`; }
+      case 'conseil': {
+        const D = Object.keys(g.dead).filter(id => g.dead[id].act === g.act && g.dead[id].how === 'loup'), V = g.log.filter(l => l.act === g.act).length;
+        return `${act}<h1>Le conseil</h1>${ann}<div class="card ${D.length ? 'red' : 'green'}"><b>${D.length ? 'La meute a dévoré ' + esc(C.et(D.map(id => C.nameOf(S, id)))) + '.' : 'Personne n’est mort pendant cet acte.'}</b>${V ? `<p>${V > 1 ? V + ' larcins et chantages ont eu lieu.' : 'Un larcin ou un chantage a eu lieu.'} Détails sur vos téléphones.</p>` : ''}</div>${g.ind.filter(c => c.act === g.act).map(clue).join('')}${clock(g, true)}`; }
+      case 'vote': return `${act}<h1>Qui enfermer dans la tour ?</h1><p class="tale">${esc(H.NARR.vote)}</p><h2 style="margin:auto 0">${Object.keys(g.votes).length} votes sur ${A.length}</h2>`;
+      case 'verdict': {
+        const R = g.hist[g.hist.length - 1], ids = Object.keys(R.count).sort((a, b) => R.count[b] - R.count[a]);
+        return `${act}${R.out ? `<div class="hero pop">${portrait(C.player(S, R.out).c)}<div><h1>${nm(R.out)}</h1></div></div><div class="card ${R.wolf ? 'green' : 'red'}"><b>${R.wolf ? 'Loup-garou ! La meute perd un croc.' : 'Innocent·e. La meute rit sous cape.'}</b></div>` : `<h1>Personne dans la tour</h1><p class="tale">${R.tie ? 'Égalité des voix : le château n’a pas su choisir.' : 'Aucune voix exprimée.'}</p>`}
+          <ul class="list">${ids.slice(0, 6).map(id => `<li><b>${R.count[id]} voix</b> pour ${nm(id)}</li>`).join('')}</ul>`; }
+      case 'final': return `<div class="sc">Dernière accusation</div><h1>L’aube se lève</h1>${g.outcome ? `<div class="card ${g.outcome.camp === 'invites' ? 'green' : 'red'}"><b>${g.outcome.camp === 'invites' ? 'Toute la meute est hors d’état de nuire. Les invités ont gagné.' : 'Les loups sont aussi nombreux que les invités. La meute a gagné.'}</b></div>` : ''}<p class="tale">${esc(H.NARR.final)}</p><h2 style="margin:auto 0">Répondez sur vos téléphones.</h2>`;
+      default: {
+        const R = g.res, win = R.camp === 'invites', W = C.wolves(S).filter(x => x !== g.poison);
+        return `<div class="sc">Épilogue</div><h1>${win ? 'Le château est sauvé' : 'La meute triomphe'}</h1>
+          <div class="hero pop">${portrait(C.player(S, g.poison).c)}<div><div class="sc">L’Empoisonneur</div><h2>${nm(g.poison)}</h2>${W.length ? `<p class="mut" style="margin:1vmin 0 0">Sa meute : ${esc(C.et(W.map(x => C.nameOf(S, x))))}</p>` : ''}</div></div>
+          <div class="hero pop" style="margin-top:2vmin">${portrait(C.player(S, R.title[0]).c)}<div><div class="sc">${R.title.length > 1 ? 'Les plus fidèles à leur rôle' : 'Le plus fidèle à son rôle'}</div><h2>${esc(C.et(R.title.map(id => C.nameOf(S, id))))}</h2><p class="mut" style="margin:1vmin 0 0">${R.pts[R.title[0]]} points</p></div></div>
+          <ul class="list" style="margin-top:auto">${R.order.filter(id => !R.title.includes(id)).slice(0, 3).map(id => `<li>${nm(id)}, ${R.pts[id]} points</li>`).join('')}</ul>`; }
+    }
+  }
+  function render() {
+    if (!S) { $.className = 'center'; $.innerHTML = '<p class="tale">Soirée introuvable.</p>'; last = ''; return; }
+    const h = `<div class="main">${main()}</div>${gallery()}`.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+    if (h === last) return; last = h; $.className = 'screen'; $.innerHTML = h; clocks();
+  }
+  function clocks() {
+    document.querySelectorAll('[data-until]').forEach(el => { const l = +el.dataset.until - now(); el.textContent = l > 0 ? mmss(l) : 'C’est l’heure'; el.classList.toggle('late', l <= 0); });
+  }
+  let tickAt = 0;
+  setInterval(() => {
+    if (!S || !S.game) return; clocks();
+    // relais : si aucun téléphone ne remet les billets mortels, la TV s'en charge
+    const t = now(); if (room && C.due(S, t - 6000) && t - tickAt > 5000) { tickAt = t; room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (!n.game || !C.deliver(n, now())) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; }); }
+  }, 500);
+  setInterval(render, 15000); // efface les annonces passées
+}
+</script>
+</body>
+</html>
