@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missions secrètes · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@800&family=Courier+Prime:wght@700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#10231b;--bg2:#183127;--card:#234337;--ink:#f3ecdc;--mut:#a3b8ab;--line:rgba(243,236,220,.14);--kraft:#dcb67f;--kink:#2b1d0c;--red:#d8412f;--gold:#f0c566;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.3vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.disp{font-family:"Big Shoulders Stencil",Impact,sans-serif;font-weight:800;line-height:.95}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+.center img{width:14vmin}
+.screen{display:grid;grid-template-columns:1fr 1.15fr 27vmin;gap:4.5vmin;height:100vh;padding:4.5vmin 5vmin}
+.screen>div{min-height:0;display:flex;flex-direction:column}
+.mut{color:var(--mut)}
+h1{font-size:6vmin;margin:0 0 2.4vmin}
+.rank{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:flex;flex-direction:column}
+.rank li{flex:0 1 6.6vmin;min-height:0;display:flex;align-items:center;gap:1.4vmin;border-bottom:1px solid var(--line);font-size:var(--fs,3vmin);line-height:1.1}
+.rank .n{width:4vmin;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.rank li.one{color:var(--gold);font-weight:700}
+.grow{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.feed{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);display:flex;flex-direction:column;gap:1.5vmin}
+.ev{flex:none;background:var(--bg2);border-radius:1.6vmin;padding:1.8vmin 2.2vmin}
+.ev .o{font:700 2.6vmin/1.25 "Courier Prime",monospace;margin-top:.8vmin}
+.ev.first{background:var(--kraft);color:var(--kink)}
+.ev.first .h{font-size:3.4vmin;line-height:1.15}
+.ev.first .o{font-size:3.4vmin}
+.ev.first .pts{color:#8f2116}
+.ev.bust.first{background:var(--red);color:#fff}.ev.bust.first .pts{color:#fff}
+.side{align-items:center;text-align:center}
+.side img.qr{width:100%;background:#fff;border-radius:1.4vmin;padding:1vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:5vmin;letter-spacing:.12em;padding-left:.12em}
+.wait{background:var(--ink);color:#16251e;border-radius:1.6vmin;padding:1.8vmin;margin-top:auto;width:100%}
+.names{display:flex;flex-wrap:wrap;gap:1.4vmin;align-content:flex-start;flex:1;min-height:0;overflow:hidden}
+.names span{background:var(--kraft);color:var(--kink);border-radius:1vmin;padding:1vmin 2vmin;font-size:3.2vmin;font-weight:700}
+.lobby{grid-template-columns:1fr 46vmin}
+.aw{display:grid;grid-template-columns:auto 1fr;gap:1vmin 3vmin;border-bottom:1px solid var(--line);padding:1.8vmin 0;font-size:2.8vmin}
+.aw b{text-align:right;font-size:3.4vmin;line-height:1.1}.aw .v{grid-column:1/-1;text-align:right;color:var(--mut);font-size:2.3vmin;margin-top:-.6vmin}
+#snd{position:fixed;right:1.5vmin;bottom:1.5vmin;background:none;color:var(--mut);border:0;font:inherit;font-size:1.9vmin;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.ev.neu{animation:in .5s cubic-bezier(.2,.9,.3,1)}@keyframes in{from{transform:translateY(-6vmin);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><div><img src="icon.svg" alt=""><h1 class="disp">Missions secrètes</h1><p class="mut" id="msg">Connexion…</p></div></div>
+<button id="snd">Activer le son</button>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="missions.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.MS, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now();
+  const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  let S = null, qr = '', room = null, last = '';
+  const nm = id => esc(C.nameOf(S, id));
+  try { const q = qrcode(0, 'M'); q.addData(location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  /* --- la télé reste allumée toute la soirée --- */
+  let wake = null;
+  async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (room) room.reconnect(); } });
+  keepAwake();
+
+  /* --- son (activé par un clic, exigence des navigateurs) --- */
+  let ac = null;
+  const snd = document.getElementById('snd');
+  snd.onclick = () => { if (ac) { ac.close(); ac = null; snd.textContent = 'Activer le son'; } else { ac = new (window.AudioContext || window.webkitAudioContext)(); snd.textContent = 'Couper le son'; jingle([523, 659]); } };
+  function jingle(fs, type) {
+    if (!ac) return;
+    fs.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .13; o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .28); });
+  }
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le menu de la partie sur un téléphone.';
+  else room = Sync.open(code, { onState: s => { const old = S; S = s; sounds(old, s); render(old); }, onError: () => { const m = document.getElementById('msg'); if (m) m.textContent = 'Problème de connexion.'; } });
+
+  function sounds(a, b) {
+    const ga = a && a.game, gb = b && b.game;
+    if (!a || !gb) return;
+    if (!ga || ga.n !== gb.n) return jingle([392, 392, 587]);
+    if (gb.phase === 'end' && ga.phase !== 'end') return jingle([523, 659, 784, 1047, 784, 1047]);
+    const h = gb.hist[gb.hist.length - 1];
+    if (h && h.i > ga.ev) jingle({ ok: [659, 988], bust: [784, 523, 784, 523], no: [330, 262], miss: [330, 262] }[h.e], h.e === 'bust' ? 'square' : 'triangle');
+  }
+
+  function ev(h, i, fresh) {
+    const a = `<b>${nm(h.a)}</b>`, b = `<b>${nm(h.b)}</b>`;
+    const t = { ok: `${a} a réussi sa mission <span class="pts">+${h.p}</span>`, bust: `${a} a démasqué ${b} <span class="pts">+${h.p}</span>`, no: `${b} ne confirme pas la mission de ${a}`, miss: `${a} a accusé ${b} à tort` }[h.e];
+    return `<div class="ev ${h.e} ${i ? '' : 'first'} ${!i && fresh ? 'neu' : ''}"><div class="h">${t}</div>${h.e === 'ok' || h.e === 'bust' ? `<div class="o">${esc(C.text(S, h.m))}</div>` : ''}</div>`;
+  }
+  function rank() {
+    const rk = C.ranking(S), n = Math.min(rk.length, 24);
+    return `<ul class="rank" style="--fs:${Math.min(3.2, 60 / n).toFixed(2)}vmin">${rk.slice(0, n).map((p, i) => `<li class="${p.score === rk[0].score && p.score > 0 ? 'one' : ''}"><span class="n">${i && rk[i - 1].score === p.score ? '' : i + 1}</span><span class="grow">${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join('')}</ul>`;
+  }
+  const qrBox = t => `${qr ? `<img class="qr" src="${qr}" alt="QR code">` : ''}<div class="code">${esc(S.code)}</div><div class="mut">${t}</div>`;
+
+  function render(old) {
+    if (!S) { const m = document.getElementById('msg'); if (m) m.textContent = 'Partie introuvable.'; return; }
+    const g = S.game; let h, cls = 'screen';
+    if (!g) {
+      cls += ' lobby'; const n = S.players.length;
+      h = `<div><h1 class="disp" style="font-size:11vmin">Missions secrètes</h1><p style="font-size:3.4vmin;margin:0 0 4vmin;max-width:34em">Ce soir, chacun a trois missions à accomplir sans se faire repérer. Scannez, tapez votre prénom, rangez le téléphone.</p>
+        <p class="mut" style="font-size:2.8vmin;margin:0 0 1.6vmin">${n > 1 ? n + ' agents recrutés' : '1 agent recruté'}</p><div class="names">${S.players.map(p => `<span>${esc(p.name)}</span>`).join('')}</div></div>
+        <div class="side">${qrBox('Scanne pour jouer')}</div>`;
+    } else if (g.phase === 'end') {
+      const rk = C.ranking(S), top = rk.filter(p => p.score === rk[0].score);
+      h = `<div><h1 class="disp">Classement final</h1>${rank()}</div>
+        <div style="grid-column:2/4"><p class="mut" style="margin:0 0 1vmin;font-size:3vmin">L’agent de la soirée</p><h1 class="disp" style="font-size:${top.length > 2 ? 7 : 11}vmin;color:var(--gold)">${C.listNames(top.slice(0, 6).map(p => esc(p.name)))}</h1>
+        ${C.awards(S).map(a => `<div class="aw"><span class="mut">${esc(a.t)}</span><b>${a.who.slice(0, 3).map(nm).join(', ')}${a.who.length > 3 ? '…' : ''}</b><span class="v">${esc(a.v)}</span></div>`).join('')}
+        <p class="mut" style="margin-top:auto">Les dossiers de chacun sont ouverts sur vos téléphones.</p></div>`;
+    } else {
+      const hist = g.hist.slice(-8).reverse(), fresh = !!(old && old.game && old.game.n === g.n && g.ev > old.game.ev && hist[0] && hist[0].i > old.game.ev);
+      const w = [...new Set(g.claims.map(c => c.b))];
+      h = `<div><h1 class="disp">Classement</h1>${rank()}</div>
+        <div><h1 class="disp">Journal de la soirée</h1><div class="feed">${hist.map((x, i) => ev(x, i, fresh)).join('') || '<p class="mut" style="font-size:3vmin">Rien pour l’instant. Tout le monde a l’air parfaitement normal.</p>'}</div></div>
+        <div class="side">${qrBox('Tu arrives ? Scanne pour jouer')}${g.end ? `<p style="font-size:2.8vmin;margin:3vmin 0 0">Fin à <b>${hm(g.end)}</b></p>` : ''}
+        ${w.length ? `<div class="wait"><b>${w.slice(0, 4).map(nm).join(', ')}${w.length > 4 ? '…' : ''}</b><br>regarde${w.length > 1 ? 'z vos téléphones' : ' ton téléphone'}, on attend ta confirmation</div>`.replace('z vos téléphones, on attend ta', 'z vos téléphones, on attend votre') : ''}</div>`;
+    }
+    if (h === last && $.className === cls) return;
+    last = h; $.className = cls; $.innerHTML = h;
+  }
+
+  // relais si plus aucun téléphone n'est allumé : validations automatiques et heure de fin
+  let tickAt = 0;
+  setInterval(() => {
+    const t = now();
+    if (room && S && C.due(S, t - 1500) && t - tickAt > 4000) {
+      tickAt = t;
+      room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (!C.tick(n, now())) throw { silent: true }; n.v = cur.v + 1; n.ts = Date.now(); return n; });
+    }
+  }, 1000);
+}
+</script>
+</body>
+</html>
