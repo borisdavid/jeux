@@ -119,11 +119,11 @@ h1{font-size:6vmin;margin:0 0 2.4vmin}
         <p class="mut" style="margin-top:auto">Les dossiers de chacun sont ouverts sur vos téléphones.</p></div>`;
     } else {
       const hist = g.hist.slice(-8).reverse(), fresh = !!(old && old.game && old.game.n === g.n && g.ev > old.game.ev && hist[0] && hist[0].i > old.game.ev);
-      const w = [...new Set(g.claims.map(c => c.b))];
+      const w = [...new Set(g.claims.concat(C.accs(S)).map(c => c.b))];
       h = `<div><h1 class="disp">Classement</h1>${rank()}</div>
         <div><h1 class="disp">Journal de la soirée</h1><div class="feed">${hist.map((x, i) => ev(x, i, fresh)).join('') || '<p class="mut" style="font-size:3vmin">Rien pour l’instant. Tout le monde a l’air parfaitement normal.</p>'}</div></div>
         <div class="side">${qrBox('Tu arrives ? Scanne pour jouer')}${g.end ? `<p style="font-size:2.8vmin;margin:3vmin 0 0">Fin à <b>${hm(g.end)}</b></p>` : ''}
-        ${w.length ? `<div class="wait"><b>${w.slice(0, 4).map(nm).join(', ')}${w.length > 4 ? '…' : ''}</b><br>regarde${w.length > 1 ? 'z vos téléphones' : ' ton téléphone'}, on attend ta confirmation</div>`.replace('z vos téléphones, on attend ta', 'z vos téléphones, on attend votre') : ''}</div>`;
+        ${w.length ? `<div class="wait"><b>${w.slice(0, 4).map(nm).join(', ')}${w.length > 4 ? '…' : ''}</b><br>regarde${w.length > 1 ? 'z vos téléphones' : ' ton téléphone'}, on attend ta réponse</div>`.replace('z vos téléphones, on attend ta', 'z vos téléphones, on attend votre') : ''}</div>`;
     }
     if (h === last && $.className === cls) return;
     last = h; $.className = cls; $.innerHTML = h;

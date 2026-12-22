@@ -9,14 +9,14 @@ De 3 à 40 joueurs, un téléphone chacun. La partie tourne en fond : on arrive,
 
 - **Trois missions** en permanence : facile (1 point), moyenne (2), corsée (3). Environ trois sur quatre visent un joueur ; les cibles sont réparties pour que personne ne soit visé beaucoup plus que les autres. Les missions sont dans des enveloppes qui se referment après 25 s ou quand l’écran s’éteint.
 - **Réussie !** : la cible confirme sur son téléphone ; pour une mission sans cible, le joueur choisit un témoin. Une nouvelle mission arrive aussitôt. Sans réponse en 10 min, c’est validé. Si le témoin dit non : pas de point, mission perdue.
-- **Démasquer** : on choisit une personne, puis sa mission parmi douze (trois vraies, neuf leurres). Juste : +2, et −1 pour l’autre, qui change de mission. Faux : −1. Une même personne ne peut être accusée par le même joueur que toutes les 15 min. Les leurres sont fixés avec la mission : rouvrir la liste n’apprend rien.
+- **Démasquer** : on choisit une personne et on **écrit** ce qu’on pense être l’une de ses trois missions (l’idée suffit). L’accusé répond « trouvé » (en désignant la mission) ou « raté » ; tant qu’il n’a pas répondu, il ne peut ni valider ni changer de mission. À la fin, les accusations ratées sont affichées à côté des vraies missions du moment, pour décourager le mensonge. Juste : +2, et −1 pour l’autre, qui change de mission. Faux : −1. Une même personne ne peut être accusée par le même joueur que toutes les 15 min. Réglage plus facile : choisir dans une liste de douze (trois vraies, neuf leurres). Les leurres sont fixés avec la mission : rouvrir la liste n’apprend rien.
 - **Changer** une mission : une fois toutes les 10 min.
 - **Missions maison** : chacun peut en écrire (salon ou menu ⋯), avec une cible tirée au sort si on veut. Leur auteur ne les reçoit jamais.
 - **Fin** : quand l’hôte le décide, ou à l’heure réglée. Tous les dossiers sont alors ouverts : ce que chacun a fait et ce qu’il préparait.
 
 ## Réglages (hôte)
 
-Missions Nouvel An et Culottées (en plus des classiques), confirmation par la cible ou sur l’honneur, heure de fin (modifiable en cours de partie). En touchant un nom dans la liste, l’hôte peut corriger les points, retirer quelqu’un ou afficher son **lien de reprise** (`?moi=ID#CODE`) s’il a changé de téléphone ou de navigateur.
+Missions Nouvel An et Culottées (en plus des classiques), confirmation par la cible ou sur l’honneur, démasquer à l’écrit (défaut) ou avec la liste, heure de fin (modifiable en cours de partie). En touchant un nom dans la liste, l’hôte peut corriger les points, retirer quelqu’un ou afficher son **lien de reprise** (`?moi=ID#CODE`) s’il a changé de téléphone ou de navigateur.
 
 ## Fichiers
 

@@ -81,6 +81,24 @@ C.accuse(s, A.id, B.id, fake, T0 + 15 * min, rnd); assert.strictEqual(A.score, s
 assert.throws(() => C.accuse(s, 'p9', B.id, 'rien', T0, rnd), /Trop tard/);
 check(s);
 
+// démasquer à l'écrit : l'accusé tranche, ne peut pas se défiler, et tout est gardé pour la fin
+{ const q = C.start(mk(5), T0, null, rnd), [a, b] = q.players;
+  assert.throws(() => C.guess(q, 'p0', 'p1', 'ok', T0), /Écris/);
+  C.guess(q, 'p0', 'p1', 'Faire dire un mot bizarre', T0);
+  assert.throws(() => C.guess(q, 'p0', 'p1', 'autre idée', T0 + 20 * min), /attend encore/);
+  assert.throws(() => C.swap(q, 'p1', 0, b.ms[0].k, T0, rnd), /accusation/);
+  assert.throws(() => C.claim(q, 'p1', 0, b.ms[0].k, 'p2', T0, rnd), /accusation/);
+  const id = C.accs(q)[0].i, was = b.ms[2].k;
+  assert.throws(() => C.judge(q, 'p2', id, '', T0, rnd), /pas à toi/);
+  C.judge(q, 'p1', id, was, T0, rnd);
+  assert.deepStrictEqual([a.score, b.score, a.det, b.gr], [2, -1, 1, 1]); assert.notStrictEqual(b.ms[2].k, was);
+  assert.strictEqual(C.news(q, 'p0', 0).length, 1); assert.strictEqual(C.judge(q, 'p1', id, '', T0, rnd), false);
+  assert.throws(() => C.guess(q, 'p0', 'p1', 'encore toi', T0 + min), /attends/);
+  C.guess(q, 'p2', 'p1', 'Faire danser Alice', T0); C.judge(q, 'p1', C.accs(q)[0].i, '', T0, rnd);
+  const h = q.game.hist[q.game.hist.length - 1]; assert.deepStrictEqual([h.e, h.x, h.ms.length, q.players[2].score], ['miss', 'Faire danser Alice', 3, -1]);
+  C.guess(q, 'p3', 'p1', 'Quelque chose', T0); C.guess(q, 'p4', 'p2', 'Quelque chose', T0);
+  C.removePlayer(q, 'p1', T0, rnd); assert.strictEqual(C.accs(q).length, 1); C.finish(q, T0); assert.strictEqual(C.accs(q).length, 0); check(q); }
+
 // changer de mission
 const k0 = A.ms[0].k; C.swap(s, A.id, 0, k0, T0, rnd); assert.notStrictEqual(A.ms[0].k, k0);
 assert.throws(() => C.swap(s, A.id, 1, A.ms[1].k, T0 + min, rnd), /10 minutes/);

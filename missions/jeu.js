@@ -3,7 +3,8 @@
 
    Le jeu dure toute la soirée, en fond. Chacun a trois missions : une facile, une moyenne, une corsée.
    Mission réussie : la cible (ou un témoin) confirme, on marque 1, 2 ou 3 points et une nouvelle mission arrive.
-   On soupçonne quelqu'un : on choisit sa mission dans une liste où les vraies sont mêlées à des leurres.
+   On soupçonne quelqu'un : on écrit ce qu'on pense être sa mission, et l'accusé dit si c'est trouvé (tout est relu à la fin).
+   Variante « liste » : on choisit sa mission dans une liste où les vraies sont mêlées à des leurres.
    Les leurres sont fixés quand la mission est distribuée : rouvrir la liste n'apprend donc rien. */
 (function (root) {
   const MINP = 3, MAXP = 40, SLOTS = [1, 2, 3], DECOYS = 3;
@@ -13,7 +14,7 @@
   const ACC_MS = 15 * 60000;                         // on n'accuse pas deux fois la même personne avant 15 min
   const KEEP = 250, MAXPERSO = 60, PERSOLEN = 140;
   const LEVELS = { 1: 'Facile', 2: 'Moyenne', 3: 'Corsée' };
-  const DEF = { fete: true, culot: true, verif: true, fin: '' };
+  const DEF = { fete: true, culot: true, verif: true, liste: false, fin: '' };
   const FINS = ['', '23:00', '23:30', '00:00', '01:00', '02:00', '03:00', '04:00'];
 
   const uerr = m => { const e = new Error(m); e.user = true; return e; };
@@ -126,6 +127,7 @@
     if (!playing(s)) return s;
     // plus personne pour confirmer : on fait confiance
     const g = s.game;
+    g.acc = accs(s).filter(c => c.a !== id && c.b !== id);
     g.claims.slice().forEach(c => { if (c.a === id) g.claims = g.claims.filter(x => x !== c); else if (c.b === id) settle(s, c, true, now, true); });
     if (s.players.length < 2) { s.game = null; return s; }
     repair(s, rnd || Math.random);
@@ -134,7 +136,7 @@
   function setSettings(s, patch) {
     const st = s.settings = cfg(s), b = v => v === true || v === 'true';
     for (const k in patch) {
-      if (k === 'fete' || k === 'culot' || k === 'verif') st[k] = b(patch[k]);
+      if (k === 'fete' || k === 'culot' || k === 'verif' || k === 'liste') st[k] = b(patch[k]);
       if (k === 'fin' && FINS.includes(patch[k])) st.fin = patch[k];
     }
     return s;
@@ -167,18 +169,22 @@
     s.parties = (s.parties || 0) + 1;
     s.players.forEach(reset);
     s.gone = {};
-    s.game = { n: s.parties, phase: 'play', at: now, end: end || null, claims: [], hist: [], ev: 0 };
+    s.game = { n: s.parties, phase: 'play', at: now, end: end || null, claims: [], acc: [], hist: [], ev: 0 };
     s.players.forEach(p => dealAll(s, p, rnd || Math.random));
     return s;
   }
   function log(s, now, o) { const g = s.game; g.ev++; g.hist.push(Object.assign({ i: g.ev, t: now }, o)); if (g.hist.length > KEEP) g.hist.shift(); }
   const need = s => { if (!playing(s)) throw uerr('La partie est terminée.'); return s.game; };
+  const accs = s => (s.game && s.game.acc) || [];          // accusations écrites en attente de réponse
+  // on ne se débarrasse pas d'une mission pendant qu'on est accusé
+  const free = (s, id) => { if (accs(s).some(c => c.b === id)) throw uerr('Réponds d’abord à l’accusation.'); };
   const slim = m => m.c ? { k: m.k, c: m.c } : { k: m.k };
 
   // « Mission réussie » : la cible confirme, ou un témoin pour les missions sans cible
   function claim(s, id, i, key, witness, now, rnd) {
     const g = need(s), p = player(s, id), m = p && p.ms[i];
     if (!m || m.k !== key) throw uerr('Cette mission vient de changer.');
+    free(s, id);
     const b = m.c || witness, st = cfg(s);
     if (st.verif && (!b || b === id || !player(s, b))) throw uerr('Choisis un témoin.');
     const c = { i: ++g.ev, a: id, b: b && b !== id && player(s, b) ? b : null, m: slim(m), lv: SLOTS[i], at: now };
@@ -217,11 +223,42 @@
     if (now < accuseAt(A, b)) throw uerr('Tu viens de l’accuser, attends un peu.');
     if (!options(s, b).some(x => x.o === o)) throw uerr('Trop tard : ses missions viennent de changer.');
     A.acc = A.acc || {}; A.acc[b] = now + ACC_MS;
-    const i = B.ms.findIndex(m => optId(m) === o);
-    if (i < 0) { A.score += P.miss; A.par++; log(s, now, { e: 'miss', a, b, p: P.miss }); return s; }
+    verdict(s, A, B, B.ms.findIndex(m => optId(m) === o), now, rnd);
+    return s;
+  }
+  // i = la mission trouvée (−1 : aucune) ; x = ce que l'accusateur avait écrit
+  function verdict(s, A, B, i, now, rnd, x) {
+    const w = x ? { x } : {};
+    if (i < 0) {
+      A.score += P.miss; A.par++;
+      if (x) w.ms = B.ms.map(slim);                        // relu à la fin : on verra si l'accusé a été honnête
+      log(s, now, Object.assign({ e: 'miss', a: A.id, b: B.id, p: P.miss }, w)); return;
+    }
     A.score += P.bust; A.det++; B.score += P.caught; B.gr++;
-    log(s, now, { e: 'bust', a, b, m: slim(B.ms[i]), p: P.bust });
+    log(s, now, Object.assign({ e: 'bust', a: A.id, b: B.id, m: slim(B.ms[i]), p: P.bust }, w));
     deal(s, B, i, rnd || Math.random);
+  }
+  // accusation écrite : l'accusé répondra
+  function guess(s, a, b, x, now) {
+    const g = need(s), A = player(s, a);
+    if (!A || !player(s, b) || a === b) throw uerr('Choisis quelqu’un d’autre.');
+    x = String(x || '').trim().replace(/\s+/g, ' ').slice(0, PERSOLEN);
+    if (x.length < 4) throw uerr('Écris ce que tu penses être sa mission.');
+    if (accs(s).some(c => c.a === a && c.b === b)) throw uerr('Ta dernière accusation attend encore sa réponse.');
+    if (now < accuseAt(A, b)) throw uerr('Tu viens de l’accuser, attends un peu.');
+    A.acc = A.acc || {}; A.acc[b] = now + ACC_MS;
+    g.acc = accs(s).concat({ i: ++g.ev, a, b, x, at: now });
+    return s;
+  }
+  // key = clé de la mission trouvée, ou '' si l'accusateur s'est trompé
+  function judge(s, id, i, key, now, rnd) {
+    const g = need(s), c = accs(s).find(c => c.i === +i);
+    if (!c) return false;
+    if (c.b !== id) throw uerr('Ce n’est pas à toi de répondre.');
+    const B = player(s, id), n = key ? B.ms.findIndex(m => m.k === key) : -1;
+    if (key && n < 0) throw uerr('Cette mission vient de changer.');
+    g.acc = accs(s).filter(x => x !== c);
+    verdict(s, player(s, c.a), B, n, now, rnd, c.x);
     return s;
   }
 
@@ -231,6 +268,7 @@
     need(s);
     const p = player(s, id);
     if (!p || !p.ms[i] || p.ms[i].k !== key) return false;
+    free(s, id);
     if (now < swapAt(p)) throw uerr('Un seul changement toutes les 10 minutes.');
     p.sw = now + SWAP_MS;
     deal(s, p, i, rnd || Math.random);
@@ -251,6 +289,7 @@
   function finish(s, now) {
     if (!playing(s)) return false;
     s.game.claims.slice().forEach(c => settle(s, c, true, now, true));
+    s.game.acc = [];                                       // accusations sans réponse : sans effet
     s.game.phase = 'end'; s.game.endedAt = now;
     return s;
   }
@@ -273,7 +312,7 @@
   // ce qui est arrivé à un joueur par la main des autres, depuis l'évènement n° seen
   function news(s, id, seen) {
     if (!s.game) return [];
-    return s.game.hist.filter(h => h.i > seen && ((h.a === id && (h.e === 'ok' || h.e === 'no')) || (h.b === id && (h.e === 'bust' || h.e === 'miss'))));
+    return s.game.hist.filter(h => h.i > seen && ((h.a === id && (h.e === 'ok' || h.e === 'no' || h.x)) || (h.b === id && (h.e === 'bust' || h.e === 'miss'))));
   }
   function awards(s) {
     const out = [], top = (k, f, t, v) => {
@@ -292,7 +331,7 @@
   // « Léa », « Léa et Tom », « Léa, Tom et Zoé »
   const listNames = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
 
-  const MS = { listNames, MINP, MAXP, SLOTS, P, LEVELS, DEF, FINS, CLAIM_MS, SWAP_MS, ACC_MS, MAXPERSO, PERSOLEN, catalog, lookup, fill, text, newRoom, join, rename: join, removePlayer, setSettings, cfg, ranking, player, nameOf, playing, addPerso, delPerso, start, claim, answer, options, optId, accuse, accuseAt, swap, swapAt, adjust, setEnd, nextAt, finish, toLobby, due, tick, news, awards };
+  const MS = { listNames, MINP, MAXP, SLOTS, P, LEVELS, DEF, FINS, CLAIM_MS, SWAP_MS, ACC_MS, MAXPERSO, PERSOLEN, catalog, lookup, fill, text, newRoom, join, rename: join, removePlayer, setSettings, cfg, ranking, player, nameOf, playing, addPerso, delPerso, start, claim, answer, options, optId, accs, guess, judge, accuse, accuseAt, swap, swapAt, adjust, setEnd, nextAt, finish, toLobby, due, tick, news, awards };
   if (typeof module !== 'undefined') module.exports = MS;
   root.MS = MS;
 })(typeof window !== 'undefined' ? window : globalThis);
