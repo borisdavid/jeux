@@ -58,6 +58,7 @@
     if (!pl) { st.pl = null; st.src = 'base'; return s; }
     const tr = (pl.tr || []).filter(x => x && x.t && x.a && (!x.yt || /^[\w-]{11}$/.test(x.yt))).slice(0, 300)
       .map(x => { const o = x.yt ? { yt: x.yt, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) } : { dz: x.dz, t: String(x.t).slice(0, 80), a: String(x.a).slice(0, 60) };
+        if (x.yt && x.yo) o.yo = String(x.yo).slice(0, 140);
         if (Array.isArray(x.ft) && x.ft.length) o.ft = x.ft.slice(0, 4).map(f => String(f).slice(0, 40)); return o; });
     if (tr.length < 3) throw uerr('Cette playlist n’a pas assez de morceaux jouables.');
     st.pl = { id: pl.id, nom: String(pl.nom || 'Playlist').slice(0, 60), tr };
@@ -74,7 +75,7 @@
     const st = Object.assign({}, DEF, s.settings);
     let pool;
     if (st.src === 'pl' && st.pl) pool = st.pl.tr.map(x => Object.assign({ k: x.yt ? 'yt' + x.yt : 'dz' + x.dz }, x));
-    else pool = bank.ids(st.cats).map(id => { const x = bank.get(id); const o = { k: id, t: x.t, ta: x.ta, a: x.a, aa: x.aa, y: x.y, c: x.c }; if (x.ft) o.ft = x.ft; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
+    else pool = bank.ids(st.cats).map(id => { const x = bank.get(id); const o = { k: id, t: x.t, ta: x.ta, a: x.a, aa: x.aa, y: x.y, c: x.c }; if (x.ft) o.ft = x.ft; if (x.yt) o.yt = x.yt; if (x.yo) o.yo = x.yo; if (x.b) o.b = 1; return o; });
     if (!pool.length) throw uerr('Aucune chanson à jouer.');
     // jamais deux fois la même chanson (même titre et artiste) dans une salle, tant qu'il en reste
     const key = x => norm(x.t) + '|' + norm(x.a);
@@ -83,7 +84,7 @@
     let fresh = uniq.filter(x => !used.has(x.k));
     const extra = (st.cats || []).includes('jeu') ? 20 : 6; // chansons de réserve si un extrait est introuvable (musiques de jeux : plus souvent absentes de Deezer)
     if (fresh.length < st.n + extra) { const ks = new Set(uniq.map(x => x.k)); s.used = (s.used || []).filter(k => !ks.has(k)); fresh = uniq.slice(); }
-    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa', 'ft'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; if (x.b) o.b = 1; return o; });
+    const list = shuffle(fresh, rnd).slice(0, st.n + extra).map(x => { const o = { k: x.k, t: x.t, a: x.a }; ['ta', 'aa', 'ft'].forEach(f => { if (x[f] && x[f].length) o[f] = x[f]; }); if (x.y) o.y = x.y; if (x.c) o.c = x.c; if (x.dz) o.dz = x.dz; if (x.yt) o.yt = x.yt; if (x.yo) o.yo = x.yo; if (x.b) o.b = 1; return fixed(s, o); });
     s.players.forEach(p => { p.score = 0; p.ok = 0; });
     s.parties = (s.parties || 0) + 1;
     s.game = { n: s.parties, mode: st.mode, dur: st.dur, auto: st.auto, son: st.son, total: Math.min(st.n, list.length), list, i: 0, done: 0, phase: 'load', since: now, fails: 0 };
@@ -96,7 +97,8 @@
   function setTrack(s, i, info, now) {
     const g = s.game;
     if (!g || g.phase !== 'load' || g.i !== i || !info || !info.u) return s;
-    Object.assign(g, { phase: 'play', url: String(info.u), img: info.img ? String(info.img) : null, t0: now + PREP, pos: 0, play: true, end: now + PREP + g.dur * 1000,
+    const src = /^https:\/\//.test(info.src || '') ? String(info.src).slice(0, 200) : null;
+    Object.assign(g, { phase: 'play', url: String(info.u), img: info.img ? String(info.img) : null, src, srcn: info.nom ? String(info.nom).slice(0, 160) : null, t0: now + PREP, pos: 0, play: true, end: now + PREP + g.dur * 1000,
       buzz: null, out: [], tries: [], gain: {}, nextAt: null, fails: 0 });
     return s;
   }
@@ -220,12 +222,45 @@
     return s;
   }
 
+  // corrections de l'hôte gardées dans la salle (clé de la chanson → { t, a, ft }), réappliquées aux parties suivantes
+  function fixed(s, o) {
+    const f = s.fixes && s.fixes[o.k];
+    if (!f) return o;
+    if (f.t && f.t !== o.t) { o.t = f.t; o.ta = o.b ? [f.t] : []; }
+    if (f.a && f.a !== o.a) { o.a = f.a; o.aa = []; }
+    if (Array.isArray(f.ft)) { if (f.ft.length) o.ft = f.ft.slice(); else delete o.ft; }
+    return o;
+  }
+  // l'hôte corrige la réponse de la chanson affichée (le site s'est trompé) : on rejuge tous les essais
+  function amend(s, patch, now) {
+    const g = s.game, song = g && g.list[g.i];
+    if (!g || g.phase !== 'reveal' || !song) return s;
+    const t = String(patch.t || '').trim().slice(0, 80), a = String(patch.a || '').trim().slice(0, 60);
+    if (!t || !a) throw uerr('Il faut un titre et un artiste.');
+    const ft = (Array.isArray(patch.ft) ? patch.ft : String(patch.ft || '').split(',')).map(x => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 6);
+    s.fixes = s.fixes || {};
+    s.fixes[song.k] = { t, a, ft };
+    const ks = Object.keys(s.fixes); if (ks.length > 200) delete s.fixes[ks[0]];
+    fixed(s, song);
+    // nouveaux essais jugés dans l'ordre (buzzer : seul le premier qui trouve un élément le marque)
+    const fs = fields(song), done = {};
+    g.tries.forEach(tr => {
+      const m = tr.x ? judge(song, tr.x) : {};
+      ['t', 'a'].concat(Object.keys(tr).filter(k => /^f\d$/.test(k))).forEach(k => { delete tr[k]; });
+      delete tr.fix;
+      fs.forEach(f => { const key = g.mode === 'buzzer' ? f : tr.id + f; tr[f] = !!m[f] && !done[key]; if (tr[f]) done[key] = 1; });
+    });
+    applyGains(s);
+    if (g.auto && now) g.nextAt = now + AUTO_MS;
+    return s;
+  }
+
   function next(s, now) {
     const g = s.game;
     if (!g || g.phase !== 'reveal') return s;
     if (g.done >= g.total || g.i + 1 >= g.list.length) { g.phase = 'end'; g.nextAt = null; g.total = g.done; finish(s); return s; }
     g.i++;
-    Object.assign(g, { phase: 'load', since: now, url: null, img: null, tries: [], gain: {}, buzz: null, out: [], nextAt: null, play: false, pos: 0 });
+    Object.assign(g, { phase: 'load', since: now, url: null, img: null, src: null, srcn: null, tries: [], gain: {}, buzz: null, out: [], nextAt: null, play: false, pos: 0 });
     return s;
   }
   function finish(s) {
@@ -332,7 +367,7 @@
   }
   const matches = (target, text) => within(norm(target), norm(text).split(' ').filter(Boolean));
 
-  const Air = { fields, PTS, PREP, ANS_MS, AUTO_MS, MODES, DEF, MAXTRY, newRoom, join, rename, removePlayer, setSettings, setPlaylist, player, nameOf, start, current, setTrack, dropTrack, posAt, buzz, guess, reveal, fix, next, pause, skip, toLobby, due, tick, ranking, gains, found, finders, hasFound, complete, allDone, judge, norm, matches };
+  const Air = { amend, fields, PTS, PREP, ANS_MS, AUTO_MS, MODES, DEF, MAXTRY, newRoom, join, rename, removePlayer, setSettings, setPlaylist, player, nameOf, start, current, setTrack, dropTrack, posAt, buzz, guess, reveal, fix, next, pause, skip, toLobby, due, tick, ranking, gains, found, finders, hasFound, complete, allDone, judge, norm, matches };
   root.Air = Air;
   if (typeof module !== 'undefined') module.exports = Air;
 })(typeof window !== 'undefined' ? window : globalThis);

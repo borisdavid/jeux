@@ -155,11 +155,14 @@
     stageKey = stage();
     const active = document.activeElement && document.activeElement.id;
     const sel = active && document.activeElement.selectionStart;
+    // ce qui est déjà tapé dans la fenêtre ouverte survit aux mises à jour de la partie
+    const keep = {}; if (ui.sheet) document.querySelectorAll('.sheet input[id]').forEach(el => { keep[el.id] = el.value; });
     if (!code) $app.innerHTML = home();
     else if (!S) $app.innerHTML = `${topbar()}<div class="wrap"><p class="mut" style="text-align:center;margin-top:60px">Connexion à la partie ${esc(code)}…</p></div>`;
     else if (!A.player(S, myId)) $app.innerHTML = topbar() + `<div class="wrap">${joinForm()}</div>`;
     else $app.innerHTML = topbar() + `<div class="wrap">${S.game ? gameView() : lobby()}</div>`;
     if (ui.sheet) $app.insertAdjacentHTML('beforeend', `<div class="sheet-bg" data-a="close"><div class="sheet" data-stop>${sheet()}</div></div>`);
+    for (const id in keep) { const el = document.getElementById(id); if (el && el.closest('.sheet')) el.value = keep[id]; }
     if (active) { const el = document.getElementById(active); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
     // champ de réponse qui apparaît (buzz, début d'extrait) : on y met le curseur, pour taper directement au clavier
     const rp = document.getElementById('rp');
@@ -383,9 +386,19 @@
           : tags(x, song)}</li>`).join('')}</ul>
         ${isHost() ? `<p class="mut small" style="margin:6px 0 0">Touche « ${L.t} » ou « ${L.a} » pour corriger une réponse mal jugée.</p>` : ''}`;
     }
+    h += srcLine(g);
+    if (isHost()) h += `<button class="btn-soft" data-a="amendask" style="width:100%;margin-top:10px">✏️ Corriger la réponse</button>`;
     h += nextBar(g);
     h += `<h2>Classement</h2>${scoreList({ rank: true, gain: true })}`;
     return h;
+  }
+
+  // l'extrait réellement joué (lien YouTube / Deezer / iTunes et son titre d'origine)
+  function srcLine(g) {
+    if (!g.src && !g.srcn) return '';
+    const where = /youtu/.test(g.src || '') ? 'YouTube' : /deezer/.test(g.src || '') ? 'Deezer' : /apple/.test(g.src || '') ? 'iTunes' : '';
+    const t = esc(g.srcn || 'Ouvrir l’extrait');
+    return `<p class="mut small src" style="margin:10px 0 0">Extrait joué${where ? ' (' + where + ')' : ''} : ${g.src ? `<a href="${esc(g.src)}" target="_blank" rel="noopener">${t}</a>` : t}</p>`;
   }
 
   function endView() {
@@ -405,7 +418,7 @@
       <p><b>Mode buzzer.</b> Un extrait de ${A.DEF.dur} secondes passe. Le premier qui buzze coupe la musique et a ${A.ANS_MS / 1000} secondes pour écrire le titre, l’artiste, ou les deux. Titre juste : ${A.PTS.buzz} pt ; artiste juste : ${A.PTS.buzz} pt. Ce qui est trouvé s’affiche pour tout le monde, et la musique reprend pour trouver le reste. Une réponse sans rien de bon (ou pas de réponse) : tu ne peux plus buzzer sur cette chanson.</p>
       <p><b>Tout le monde écrit.</b> Pas de buzzer : chacun tape ses idées pendant l’extrait, autant d’essais qu’il veut. Pour le titre comme pour l’artiste, le 1er qui trouve marque ${A.PTS.ecrit[0]} pts, le 2e ${A.PTS.ecrit[1]}, les suivants ${A.PTS.ecrit[2]}.</p>
       <p><b>Artistes invités.</b> Quand une chanson a des invités (« feat. »), chacun trouvé rapporte 1 point de plus (au premier qui le trouve en mode buzzer, à chacun en mode écrit).</p>
-      <p><b>Correction.</b> Les accents, majuscules, « le/la/the » et petites fautes sont pardonnés ; pour un chanteur, le nom de famille suffit (« Hallyday »). Pour les dessins animés et les films, l’« artiste » est le film. L’hôte peut corriger un jugement à la main après chaque chanson.</p>
+      <p><b>Correction.</b> Les accents, majuscules, « le/la/the » et petites fautes sont pardonnés ; pour un chanteur, le nom de famille suffit (« Hallyday »). Pour les dessins animés et les films, l’« artiste » est le film. L’hôte peut corriger un jugement à la main après chaque chanson, et « Corriger la réponse » si le site s’est trompé de chanson (le lien et le titre de l’extrait joué sont affichés).</p>
       <p><b>Les chansons.</b> ${C.ids().length} tubes répartis en ${C.CATS.length} catégories, ou n’importe quelle playlist publique Deezer ou YouTube (dans les réglages). Les extraits viennent de Deezer (ou d’iTunes), ou des vidéos YouTube pour une playlist YouTube : il faut une connexion internet.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     if (s.k === 'menu') return `<h2>Partie ${esc(code)}</h2><div class="stack">
@@ -418,6 +431,18 @@
       ${S && A.player(S, myId) ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
       <button class="btn-line" data-a="leave">Revenir à l’accueil</button></div>`;
     if (s.k === 'confirm') return `<h2>${esc(s.title)}</h2><p class="mut">${esc(s.text || '')}</p><div class="stack"><button class="btn-main" data-a="yes">${esc(s.ok || 'Confirmer')}</button><button class="btn-line" data-a="close">Annuler</button></div>`;
+    if (s.k === 'amend') {
+      const g = S && S.game, song = g && A.current(S);
+      if (!song || g.phase !== 'reveal') return '<p class="mut">La réponse n’est plus affichée.</p><button class="btn-line" data-a="close" style="width:100%">Fermer</button>';
+      const L = lab(song);
+      return `<h2>Corriger la réponse</h2>
+        <p class="mut small" style="margin:0 0 8px">Mets la bonne réponse : les essais de tout le monde sont rejugés et les points recalculés. La correction est gardée pour les prochaines parties de ce salon.</p>
+        ${g.src || g.srcn ? `<div class="banner" style="padding:10px;text-align:left"><div class="small mut">Extrait joué</div>${g.srcn ? `<div style="word-break:break-word"><b>${esc(g.srcn)}</b></div>` : ''}${g.src ? `<a class="small" href="${esc(g.src)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(g.src)}</a>` : ''}</div>` : ''}
+        <label class="small mut">${esc(L.t)}</label><input id="am-t" maxlength="80" value="${esc(song.b && song.ta && song.ta.length ? song.ta[song.ta.length - 1] : song.t)}">
+        <label class="small mut">${esc(L.a)}</label><input id="am-a" maxlength="60" value="${esc(song.a)}">
+        ${song.b ? '' : `<label class="small mut">Artistes invités (séparés par des virgules, facultatif)</label><input id="am-f" maxlength="200" value="${esc((song.ft || []).join(', '))}">`}
+        <div class="stack" style="margin-top:12px"><button class="btn-main" data-a="amend">Valider la correction</button><button class="btn-line" data-a="close">Annuler</button></div>`;
+    }
     if (s.k === 'rename') return `<h2>Ton prénom</h2><input id="rn" maxlength="18" value="${esc(A.nameOf(S, myId))}"><div class="stack" style="margin-top:12px"><button class="btn-main" data-a="rename">Valider</button><button class="btn-line" data-a="close">Annuler</button></div>`;
     return '';
   }
@@ -481,6 +506,13 @@
       case 'leave': leave(); break;
       case 'quit': confirmThen('Quitter la partie ?', 'Tu seras retiré·e de la liste des joueurs.', () => commit(s => A.removePlayer(s, myId)).then(ok => { if (ok) leave(); }), 'Quitter'); break;
       case 'renameask': ui.sheet = { k: 'rename' }; render(); break;
+      case 'amendask': if (S && S.game) commit(s => A.pause(s)); ui.sheet = { k: 'amend' }; render(); break;
+      case 'amend': {
+        const patch = { t: val('am-t').trim(), a: val('am-a').trim() };
+        if (document.getElementById('am-f')) patch.ft = val('am-f');
+        if (!patch.t || !patch.a) { toast('Il faut un titre et un artiste.'); break; }
+        ui.sheet = null; commit((s, n) => A.amend(s, patch, n)).then(ok => { if (ok) toast('Réponse corrigée'); }); break;
+      }
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => A.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + A.nameOf(S, id) + ' ?', 'Ses points sont perdus.', () => commit(s => A.removePlayer(s, id)), 'Retirer'); break; }
       case 'mode': case 'n': case 'dur': case 'son': { const v = el.dataset.v; commit(s => A.setSettings(s, { [a]: v })); break; }
