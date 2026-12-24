@@ -6,7 +6,9 @@
      queue:  [id…],                                   // ordre de passage des chansons en attente
      now:    null | { id, at, paused, seq },          // chanson à l'écran ; at = heure (serveur) du lancement
      done:   [id…],                                   // déjà chantées, la plus récente à la fin
-     settings: { fair: true, open: true } }           // fair : tour par tour ; open : tout le monde pilote l'écran */
+     settings: { fair: true, open: true, points: false, all: false },  // fair : tour par tour ; open : tout le monde pilote l'écran ;
+                                                      // points : notation au micro ; all : tout le monde chante et est noté
+     scores: { songId: { personId: { name, pts, j, t, p } } } }  // mode points (micro.js) */
 (function (root) {
   const INTRO = 10000; // ms d'annonce « Au micro : … » avant la vidéo
   const MAX_SONGS = 400;
@@ -197,6 +199,45 @@
     if (o.name != null) s.name = clean(o.name, 60) || s.name;
     if (o.fair != null) s.settings.fair = !!o.fair;
     if (o.open != null) s.settings.open = !!o.open;
+    if (o.points != null) s.settings.points = !!o.points;
+    if (o.all != null) s.settings.all = !!o.all;
+  }
+
+  /* ---------- Mode points ---------- */
+  const pct = v => Math.max(0, Math.min(100, Math.round(+v || 0)));
+  function addScore(s, songId, pid, r) {
+    const so = s.songs[songId];
+    if (!so || !s.people[pid]) throw err('Chanson introuvable.');
+    if (!r || !(r.sec >= 5)) return false; // moins de 5 s de chant : pas de note
+    s.scores = s.scores || {};
+    const row = s.scores[songId] = s.scores[songId] || {};
+    const pts = Math.max(0, Math.min(10000, Math.round(+r.pts || 0)));
+    if (row[pid] && row[pid].pts >= pts) return false; // on garde la meilleure note (micro relancé, deux téléphones…)
+    row[pid] = { name: s.people[pid].name, pts, j: pct(r.j), t: pct(r.t), p: pct(r.p) };
+    return true;
+  }
+  // notes d'une chanson, de la meilleure à la moins bonne
+  const songScores = (s, songId) => Object.entries((s.scores || {})[songId] || {}).map(([id, r]) => Object.assign({ id }, r)).sort((a, b) => b.pts - a.pts);
+  // classement de la soirée : meilleure note de chacun (puis total, nombre de chansons notées)
+  function board(s) {
+    const by = {};
+    for (const sid in s.scores || {}) {
+      if (!s.songs[sid]) continue;
+      for (const pid in s.scores[sid]) {
+        const r = s.scores[sid][pid];
+        const b = by[pid] = by[pid] || { id: pid, name: (s.people[pid] || r).name, best: 0, total: 0, n: 0, bestSong: null };
+        b.total += r.pts; b.n++;
+        if (r.pts > b.best) { b.best = r.pts; b.bestSong = sid; }
+      }
+    }
+    return Object.values(by).sort((a, b) => b.best - a.best || b.total - a.total);
+  }
+  // ce téléphone doit-il noter la chanson en cours ? (chanteurs de la chanson, ou tout le monde)
+  function scoresFor(s, so, name) {
+    if (!s.settings.points || !so) return false;
+    if (s.settings.all) return true;
+    const n = norm(name);
+    return !!n && (so.singer + ',' + (so.with || '')).split(/\s*(?:,|&|\+|\/|\bet\b)\s*/).map(norm).includes(n);
   }
   function setHost(s, id, by) {
     if (!isHost(s, by)) throw err('Réservé à l’organisateur.');
@@ -217,7 +258,7 @@
   const label = so => so.title + (so.artist ? ' · ' + so.artist : '');
   const singers = so => so.singer + (so.with ? ' & ' + so.with : '');
 
-  const K = { INTRO, norm, ytId, newRoom, setPerson, isHost, canControl, canEdit, singerKey, rounds, fairIndex, addSong, editSong, removeSong, joinSong, leaveSong, move, reorderFair, next, playNow, postpone, stop, pause, restart, skipIntro, requeue, setSettings, setHost, position, duplicate, searchQuery, label, singers };
+  const K = { INTRO, norm, ytId, newRoom, setPerson, isHost, canControl, canEdit, singerKey, rounds, fairIndex, addSong, editSong, removeSong, joinSong, leaveSong, move, reorderFair, next, playNow, postpone, stop, pause, restart, skipIntro, requeue, setSettings, setHost, addScore, songScores, board, scoresFor, position, duplicate, searchQuery, label, singers };
   if (typeof module !== 'undefined' && module.exports) module.exports = K;
   root.Kar = K;
 })(typeof window !== 'undefined' ? window : globalThis);

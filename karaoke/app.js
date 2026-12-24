@@ -31,6 +31,71 @@
   const sings = (so, name) => { const n = K.norm(name || myName()); return !!n && names(so).includes(n); };
   const mine = so => so.by === myId || sings(so);
 
+  /* ---------- Mode points : le micro du téléphone note la voix (micro.js) ---------- */
+  const Micro = window.Mic && Mic.Micro;
+  const mic = { song: null, seq: 0, last: null };
+  const scoring = () => !!mic.song;
+  function wantScore() {
+    const n = S && S.now, so = n && S.songs[n.id];
+    return !!(so && K.scoresFor(S, so, myName()) && now() - n.at >= K.INTRO);
+  }
+  function micTick() {
+    if (!Micro) return;
+    const n = S && S.now;
+    if (mic.song && (!n || n.id !== mic.song || (n.seq || 0) !== mic.seq || !S.settings.points)) {
+      const sid = mic.song, r = Micro.stop(); mic.song = null; mic.last = null;
+      const restarted = n && n.id === sid;
+      if (r && !restarted && S && S.songs[sid]) {
+        if (r.sec >= 5) commit(st => K.addScore(st, sid, myId, r) === false ? false : undefined).then(ok => ok && toast(`🎤 Ton score : ${fmt(r.pts)} pts · ${Mic.grade(r.pts)}`));
+        else toast('Pas assez de chant capté pour une note.');
+      }
+      render();
+    }
+    if (!mic.song && Micro.ready && wantScore()) {
+      mic.song = n.id; mic.seq = n.seq || 0;
+      Micro.start((note, sc) => { mic.last = note; live(note, sc); });
+      render();
+    }
+    if (mic.song && n) Micro.pause(!!n.paused);
+  }
+  setInterval(micTick, 250);
+  const fmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  // mise à jour en direct sans tout redessiner
+  function live(note, sc) {
+    const el = id => document.getElementById(id);
+    if (!el('mPts')) return;
+    const r = sc.result();
+    el('mNote').textContent = note ? note.name : '…';
+    const nd = el('mNeedle'); nd.classList.toggle('on', !!note); if (note) nd.style.left = (50 + note.dev * 100) + '%';
+    el('mPts').textContent = fmt(r.pts);
+    el('mJ').style.width = r.j + '%'; el('mT').style.width = r.t + '%'; el('mP').style.width = r.p + '%';
+  }
+  function micPanel() {
+    if (!S.settings.points || !Micro) return '';
+    const n = S.now, so = n && S.songs[n.id];
+    const mineNow = so && K.scoresFor(S, so, myName());
+    if (!Micro.ready) {
+      return `<div class="mic"><div class="kicker">Mode points</div><p style="margin:0 0 10px">${S.settings.all ? 'Tout le monde chante et est noté sur son téléphone.' : 'Les chanteurs sont notés au micro de leur téléphone.'} Active ton micro une fois pour la soirée.</p>
+        <button class="btn-soft" data-act="mic">🎤 Activer le micro</button></div>`;
+    }
+    if (!mineNow) return '';
+    if (!scoring()) return `<div class="mic"><div class="kicker">Mode points · micro prêt ✓</div><p class="mut" style="margin:0">La note commence quand la vidéo démarre. Tiens le téléphone près de ta bouche, comme un micro.</p></div>`;
+    return `<div class="mic"><div class="kicker">Mode points · je t’écoute${n.paused ? ' (pause)' : ''}</div>
+      <div class="live"><div class="note" id="mNote">…</div><div class="pts" id="mPts">0</div></div>
+      <div class="tuner"><i id="mNeedle"></i></div>
+      <div class="gauges"><div>Justesse<div class="g"><b id="mJ"></b></div></div><div>Tenue<div class="g"><b id="mT"></b></div></div><div>Présence<div class="g"><b id="mP"></b></div></div></div>
+      <p class="hint" style="margin-bottom:0">Le trait blanc montre si ta note tombe pile (au centre) ou entre deux notes.</p></div>`;
+  }
+  async function enableMic() {
+    try {
+      await Micro.enable();
+      try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
+      toast('Micro activé pour la soirée ✓'); render(); micTick();
+    } catch (e) {
+      toast(/denied|NotAllowed|Permission/i.test(String(e && (e.name || e.message))) ? 'Micro refusé : autorise-le dans les réglages du navigateur.' : (e.message || 'Micro indisponible.'));
+    }
+  }
+
   function toast(msg) {
     document.querySelectorAll('.toast').forEach(t => t.remove());
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
@@ -158,12 +223,17 @@
       <button class="btn-line" data-act="leave">Annuler</button></div>`;
   }
 
+  function rankList() {
+    const b = K.board(S);
+    if (!b.length) return `<div class="empty">Pas encore de score.${S.settings.points ? ' Active ton micro et chante !' : ''}</div>`;
+    return `<div class="kicker" style="margin-top:12px">Classement · meilleure note de chacun</div><ul class="rank">${b.map((r, i) => `<li><span class="pos">${i + 1}</span><span class="grow"><b>${esc(r.name)}</b>${r.id === myId ? ' <span class="mut small">(toi)</span>' : ''}<div class="mut small">${esc(S.songs[r.bestSong] ? S.songs[r.bestSong].title : '')} · ${r.n} chanson${r.n > 1 ? 's' : ''} notée${r.n > 1 ? 's' : ''}</div></span><span class="p">${fmt(r.best)}</span></li>`).join('')}</ul>`;
+  }
   function songRow(so, i) {
     const who = `<b>${esc(so.singer)}</b>${so.with ? ' & ' + esc(so.with) : ''}`;
     return `<li class="${mine(so) ? 'mine' : ''}"><button data-act="song" data-id="${esc(so.id)}">
       <span class="n">${i == null ? '♪' : i + 1}</span>
       <span class="b"><div class="ti">${esc(so.title)}</div><div class="su">${so.artist ? esc(so.artist) + ' · ' : ''}${who}</div></span>
-      ${so.yt ? '<span class="tag yt">▶ vidéo</span>' : '<span class="tag no">sans lien</span>'}
+      ${so.st === 'done' && K.songScores(S, so.id).length ? `<span class="score-tag">🏆 ${fmt(K.songScores(S, so.id)[0].pts)}</span>` : so.yt ? '<span class="tag yt">▶ vidéo</span>' : '<span class="tag no">sans lien</span>'}
     </button></li>`;
   }
 
@@ -183,6 +253,7 @@
     let list;
     if (ui.tab === 'q') list = S.queue.length ? `<ul class="songs">${S.queue.map((id, i) => songRow(S.songs[id], i)).join('')}</ul>` : `<div class="empty">La file est vide. Ajoute la première chanson !</div>`;
     else if (ui.tab === 'me') list = mineList.length ? `<ul class="songs">${mineList.map(so => songRow(so, S.queue.indexOf(so.id))).join('')}</ul>` : `<div class="empty">Tu n’as aucune chanson en attente${myCount ? ' (les tiennes sont déjà passées)' : ''}.</div>`;
+    else if (ui.tab === 'score') list = rankList();
     else list = doneList.length ? `<ul class="songs">${doneList.map(so => songRow(so, null)).join('')}</ul>` : `<div class="empty">Personne n’a encore chanté.</div>`;
 
     const remote = ctl() && (cur || S.queue.length) ? (cur
@@ -205,12 +276,14 @@
           <div class="s">${esc(K.singers(cur))}</div>${cur.artist ? `<div class="mut small">${esc(cur.artist)}</div>` : ''}</div></div>`
         : `<div class="panel" style="text-align:center"><div class="kicker">Écran</div><div class="mut">${S.queue.length ? 'La soirée n’a pas encore commencé.' : 'Rien pour l’instant.'} ${plural(S.queue.length, 'chanson')} dans la file.</div></div>`}
         ${banner ? `<div class="me-banner">${banner}</div>` : ''}
+        ${micPanel()}
         ${remote}
         <button class="btn-main" data-act="add">＋ Ajouter une chanson</button>
         <div class="tabs" role="tablist">
           <button class="${ui.tab === 'q' ? 'on' : ''}" data-act="tab" data-tab="q">À venir (${S.queue.length})</button>
           <button class="${ui.tab === 'me' ? 'on' : ''}" data-act="tab" data-tab="me">À moi (${mineList.length})</button>
           <button class="${ui.tab === 'done' ? 'on' : ''}" data-act="tab" data-tab="done">Chantées (${doneList.length})</button>
+          ${S.settings.points || Object.keys(S.scores || {}).length ? `<button class="${ui.tab === 'score' ? 'on' : ''}" data-act="tab" data-tab="score" aria-label="Classement">🏆</button>` : ''}
         </div>
         ${list}
       </div>`;
@@ -275,6 +348,7 @@
       ${so.artist ? `<div class="mut">${esc(so.artist)}</div>` : ''}
       <p style="margin:10px 0 4px">🎤 <b>${esc(so.singer)}</b>${so.with ? ' avec ' + esc(so.with) : ''}</p>
       <p class="mut small" style="margin:0 0 14px">${status} · ajoutée par ${esc(by)}</p>
+      ${K.songScores(S, so.id).length ? `<ul class="rank" style="margin-bottom:14px">${K.songScores(S, so.id).map((r, i) => `<li><span class="pos">${i + 1}</span><span class="grow"><b>${esc(r.name)}</b><div class="mut small">justesse ${r.j} % · tenue ${r.t} % · présence ${r.p} %</div></span><span class="p">${fmt(r.pts)}</span></li>`).join('')}</ul>` : ''}
       <div class="stack">
         ${!isSinger && pos >= 0 ? (inWith ? '<button class="btn-soft" data-act="unjoin">Je ne chante plus dessus</button>' : '<button class="btn-soft" data-act="joinsong">🙋 Je chante aussi</button>') : ''}
         ${so.yt ? `<a class="btn btn-line" href="${ytUrl(so.yt)}" target="_blank" rel="noopener">Voir la vidéo sur YouTube</a>` : (edit ? '<button class="btn-soft" data-act="edit">＋ Ajouter le lien YouTube</button>' : '')}
@@ -317,6 +391,8 @@
         <div class="row"><input id="mevt" maxlength="60" value="${esc(S.name)}" style="flex:2"><button class="btn-soft" data-act="evtname" style="flex:1">OK</button></div>
         <div class="panel" style="padding:4px 14px">
           <div class="switch"><div class="grow">Tour par tour<small>Une nouvelle chanson passe après celles des gens qui ont moins chanté.</small></div><button class="tog ${S.settings.fair ? 'on' : ''}" data-act="fair" aria-pressed="${S.settings.fair}"></button></div>
+          <div class="switch"><div class="grow">Mode points 🎤<small>Le téléphone écoute la voix et note la justesse et la tenue des notes.</small></div><button class="tog ${S.settings.points ? 'on' : ''}" data-act="points" aria-pressed="${!!S.settings.points}"></button></div>
+          ${S.settings.points ? `<div class="switch"><div class="grow">Tout le monde chante<small>Chacun chante sur son téléphone à chaque chanson et a un score.</small></div><button class="tog ${S.settings.all ? 'on' : ''}" data-act="all" aria-pressed="${!!S.settings.all}"></button></div>` : ''}
           <div class="switch"><div class="grow">Tout le monde pilote<small>Chacun peut passer à la suivante, mettre en pause, réordonner et corriger les chansons des autres.</small></div><button class="tog ${S.settings.open ? 'on' : ''}" data-act="open" aria-pressed="${S.settings.open}"></button></div>
         </div>` : `<p class="hint">${S.settings.open ? 'Tout le monde peut piloter l’écran.' : 'Seul l’organisateur pilote l’écran.'} ${S.settings.fair ? 'Les chansons passent en tour par tour.' : 'Les chansons passent dans l’ordre d’ajout.'}</p>`}
       ${ctl() ? '<div style="margin-top:10px"><button class="btn-line" data-act="refair">Remettre la file en tour par tour</button></div>' : ''}
@@ -464,6 +540,9 @@
         store.set('name', n); commit(s => { K.setPerson(s, myId, n, now()); }).then(ok => ok && toast('Prénom changé ✓')); break;
       }
       case 'evtname': { const n = inputVal('mevt'); commit(s => { K.setSettings(s, { name: n }, myId); }); break; }
+      case 'mic': enableMic(); break;
+      case 'points': commit(s => { K.setSettings(s, { points: !s.settings.points }, myId); }); break;
+      case 'all': commit(s => { K.setSettings(s, { all: !s.settings.all }, myId); }); break;
       case 'fair': commit(s => { K.setSettings(s, { fair: !s.settings.fair }, myId); }); break;
       case 'open': commit(s => { K.setSettings(s, { open: !s.settings.open }, myId); }); break;
       case 'refair': commit(s => { K.reorderFair(s, myId); }).then(ok => ok && toast('File remise en tour par tour ✓')); break;

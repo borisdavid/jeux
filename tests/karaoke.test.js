@@ -91,3 +91,48 @@ assert.throws(() => K.setHost(s, 'h', 'h'), /organisateur/);
 
 assert.strictEqual(K.searchQuery('Toxic', 'Britney Spears'), 'Toxic Britney Spears karaoké');
 console.log('karaoke : ok');
+
+// mode points
+{
+  const s = K.newRoom('ABCDE', 'h', 'Boris', 'Test', 0);
+  K.setPerson(s, 'a', 'Alice', 1);
+  K.addSong(s, { title: 'X', singer: 'Alice & Boris' }, 'a', 1, 'x');
+  K.addSong(s, { title: 'Y', singer: 'Boris' }, 'h', 2, 'y');
+  assert.ok(!K.scoresFor(s, s.songs.x, 'Alice'));
+  assert.throws(() => K.setSettings(s, { points: true }, 'a'), /organisateur/);
+  K.setSettings(s, { points: true }, 'h');
+  assert.ok(K.scoresFor(s, s.songs.x, 'alice') && K.scoresFor(s, s.songs.x, 'Boris') && !K.scoresFor(s, s.songs.x, 'Chloé'));
+  K.setSettings(s, { all: true }, 'h'); assert.ok(K.scoresFor(s, s.songs.x, 'Chloé'));
+  assert.ok(!K.addScore(s, 'x', 'a', { pts: 9000, sec: 2 })); // trop court
+  assert.ok(K.addScore(s, 'x', 'a', { pts: 6000, j: 80, t: 50, p: 100, sec: 60 }));
+  assert.ok(!K.addScore(s, 'x', 'a', { pts: 5000, sec: 60 })); // on garde la meilleure
+  K.addScore(s, 'x', 'h', { pts: 99999, sec: 60 }); assert.strictEqual(s.scores.x.h.pts, 10000);
+  K.addScore(s, 'y', 'h', { pts: 3000, sec: 60 });
+  assert.deepStrictEqual(K.songScores(s, 'x').map(r => r.id), ['h', 'a']);
+  const b = K.board(s);
+  assert.deepStrictEqual(b.map(r => [r.name, r.best, r.total, r.n]), [['Boris', 10000, 13000, 2], ['Alice', 6000, 6000, 1]]);
+  assert.throws(() => K.addScore(s, 'zz', 'a', { pts: 1, sec: 9 }), /introuvable/);
+}
+
+// notation de la voix (micro.js) avec des sons de synthèse
+{
+  const M = require('../karaoke/micro.js');
+  const sr = 48000, N = 2048;
+  let seed = 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  const tone = (f, ph) => { const b = new Float32Array(N); for (let i = 0; i < N; i++) { const t = (ph + i) / sr; b[i] = 0.3 * (Math.sin(2 * Math.PI * f * t) + 0.5 * Math.sin(4 * Math.PI * f * t) + 0.3 * Math.sin(6 * Math.PI * f * t)) + rnd() * 0.03; } return b; };
+  const quiet = () => Float32Array.from({ length: N }, () => rnd() * 0.03);
+  for (const f of [98, 220, 440, 880]) assert.ok(Math.abs(M.detectPitch(tone(f, 0), sr).f - f) < f * 0.01, 'hauteur ' + f);
+  assert.strictEqual(M.noteName(M.midiOf(440)), 'La'); assert.strictEqual(M.noteName(M.midiOf(261.63)), 'Do');
+  const notes = [0, 2, 4, 5, 7, 9, 11, 12].map(x => 220 * 2 ** (x / 12));
+  const run = gen => { const sc = M.Scorer(); for (let k = 0; k < 600; k++) sc.push(M.detectPitch(k % 40 < 34 ? gen(k) : quiet(), sr)); return sc.result(); };
+  const good = run(k => tone(notes[Math.floor(k / 17) % 8], k * 2400));
+  const short = run(k => tone(notes[Math.floor(k / 4) % 8], k * 2400));
+  const off = run(k => tone(notes[Math.floor(k / 17) % 8] * 2 ** (0.4 / 12), k * 2400));
+  const slide = run(k => tone(220 * 2 ** ((k % 100) / 50), k * 2400));
+  assert.ok(good.pts > 9000 && good.j > 90 && good.t > 90, JSON.stringify(good));
+  assert.ok(short.t < 20 && short.pts < good.pts, JSON.stringify(short));
+  assert.ok(off.j < 20 && off.pts < good.pts, JSON.stringify(off));
+  assert.ok(slide.pts < 3000, JSON.stringify(slide));
+  assert.strictEqual(run(() => quiet()).pts, 0);
+}
+console.log('karaoke (points) : ok');

@@ -24,12 +24,28 @@ Une appli pratique pour organiser une soirée karaoké : chacun ajoute ses chans
 - Onglet « Chantées » : l’historique ; « La rechanter » remet une chanson dans la file.
 - Raccourcis clavier sur l’écran TV : espace (pause), N ou → (suivante), V (vidéo seule, sans la colonne de droite).
 
+## Mode points 🎤
+
+À activer par l’organisateur (menu ⋯ › « Mode points »). Le micro du téléphone écoute la voix et donne une note sur 10 000 :
+
+- **Justesse** (60 %) : chaque note chantée tombe-t-elle pile sur une note de la gamme, ou entre deux ?
+- **Tenue** (40 %) : part du chant passée sur des notes tenues et stables (au moins une demi-seconde).
+- **Présence** : la note est multipliée par la part de la chanson où l’on chante vraiment (chanter la moitié du temps suffit pour le maximum).
+
+Il n’y a pas de partition de référence (les vidéos YouTube n’en ont pas) : l’appli ne sait pas si c’est la bonne mélodie, seulement si on chante juste et qu’on tient ses notes. Le bruit ambiant (musique de la télé, conversations) est mesuré entre les phrases et ignoré ; il faut tenir le téléphone près de la bouche, comme un micro.
+
+- Chacun appuie une fois sur « Activer le micro » (le navigateur demande l’autorisation) ; le micro reste prêt toute la soirée tant que la page est ouverte.
+- La note démarre avec la vidéo (après l’annonce), s’arrête en pause, et repart de zéro avec « Au début ». Pendant la chanson, le téléphone affiche la note chantée, un accordeur et le score en direct.
+- À la fin de la chanson, le score est envoyé (moins de 5 s de chant capté : pas de note). La télé affiche les notes de la chanson pendant l’annonce suivante et un **classement** (meilleure note de chacun) ; sur les téléphones, l’onglet 🏆.
+- Option **Tout le monde chante** : à chaque chanson, tous les téléphones notent leur propriétaire, pas seulement les chanteurs inscrits.
+
 ## Réglages (organisateur, menu ⋯)
 
 - **Tour par tour** (activé par défaut) : une nouvelle chanson passe après celles des personnes qui ont moins chanté (en comptant celles déjà chantées), pour que tout le monde passe avant que quelqu’un chante deux fois. Désactivé : ordre d’ajout. « Remettre la file en tour par tour » réordonne toute la file.
 - **Tout le monde pilote** (activé par défaut) : chacun peut utiliser la télécommande, réordonner et corriger les chansons des autres. Désactivé : seul l’organisateur pilote, et chacun ne modifie que ses chansons.
+- **Mode points** et **Tout le monde chante** : voir plus haut.
 - Nom de la soirée, nommer un autre organisateur, supprimer la soirée.
 
 ## Fichiers
 
-`karaoke/index.html` + `karaoke/app.js` (téléphone), `karaoke/tv.html` (écran TV, lecteur YouTube IFrame API), `karaoke/jeu.js` (règles de la file : tour par tour, droits, télécommande, liens YouTube), `karaoke/sync.js` (synchro, clés `rooms/karaoke-CODE`), `tests/karaoke.test.js`.
+`karaoke/index.html` + `karaoke/app.js` (téléphone), `karaoke/tv.html` (écran TV, lecteur YouTube IFrame API), `karaoke/jeu.js` (règles de la file : tour par tour, droits, télécommande, liens YouTube, scores et classement), `karaoke/micro.js` (détection de hauteur par autocorrélation et calcul de la note), `karaoke/sync.js` (synchro, clés `rooms/karaoke-CODE`), `tests/karaoke.test.js`.
