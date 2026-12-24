@@ -148,4 +148,24 @@ assert.deepStrictEqual(J('Si', 'Zaz', 'sia'), { t: false, a: false });
   assert.strictEqual(s.game.gain[s.players[0].id], 2); assert.strictEqual(s.game.gain[s.players[1].id], 2);
   A.fix(s, 1, 'f1', false); assert.strictEqual(s.game.gain[s.players[1].id], 1);
 }
+// l'hôte corrige une réponse fausse du site : essais rejugés, correction gardée pour les parties suivantes
+{
+  const s = mk(2); s.settings.cats = ['i80']; A.start(s, C, 0, rnd);
+  const g = s.game, k = g.list[0].k, [p1, p2] = s.players.map(p => p.id);
+  A.setTrack(s, 0, { u: 'x', src: 'https://www.youtube.com/watch?v=abc', nom: 'Toto - Africa (Official Video)' }, 0);
+  assert.strictEqual(g.src, 'https://www.youtube.com/watch?v=abc'); assert.strictEqual(g.srcn, 'Toto - Africa (Official Video)');
+  A.buzz(s, p1, g.t0 + 1000); A.guess(s, p1, 'africa toto', g.t0 + 1500);
+  if (g.phase === 'play') A.skip(s, g.t0 + 2000);
+  assert.strictEqual(g.phase, 'reveal');
+  assert.throws(() => A.amend(s, { t: '', a: 'x' }, 5000), /titre/);
+  A.amend(s, { t: 'Africa', a: 'Toto', ft: '' }, 5000);
+  assert.strictEqual(A.current(s).t, 'Africa'); assert.strictEqual(g.gain[p1], 2); assert.strictEqual(s.players[0].score, 2);
+  A.amend(s, { t: 'Rosanna', a: 'Toto', ft: 'David Paich' }, 5000);
+  assert.strictEqual(g.gain[p1], 1); assert.strictEqual(s.players[0].score, 1); assert.deepStrictEqual(A.current(s).ft, ['David Paich']);
+  assert.deepStrictEqual(s.fixes[k], { t: 'Rosanna', a: 'Toto', ft: ['David Paich'] });
+  A.toLobby(s); s.settings.n = 40; A.start(s, C, 0, rnd);
+  const again = s.game.list.find(x => x.k === k);
+  if (again) { assert.strictEqual(again.t, 'Rosanna'); assert.deepStrictEqual(again.ft, ['David Paich']); }
+  void p2;
+}
 console.log('air : tous les tests passent');
