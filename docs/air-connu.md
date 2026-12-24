@@ -16,7 +16,7 @@ Si le navigateur a la reconnaissance vocale (Chrome, Android, Safari iPhone réc
 
 ## Correction
 
-Tolérante (`Air.judge`) : accents, majuscules, ponctuation, articles (le/la/les/the…), petites fautes (1 à 3 lettres selon la longueur). La réponse peut contenir le titre et l’artiste dans n’importe quel ordre (« hey jude des beatles »). Pour un artiste : nom complet, chaque membre d’un duo (« Bruno Mars »), ou le nom de famille d’un nom en deux mots (« Hallyday »). Variantes acceptées dans `chansons.js` après `~` (« Libérée, délivrée~Let It Go »). L’hôte peut corriger chaque réponse (boutons Titre ✓/✗, Artiste ✓/✗) pendant l’écran de réponse ; les points sont recalculés.
+Tolérante (`Air.judge`) : accents, majuscules, ponctuation, articles (le/la/les/the…), petites fautes (1 à 3 lettres selon la longueur). La réponse peut contenir le titre et l’artiste dans n’importe quel ordre (« hey jude des beatles »). Pour un artiste : nom complet, chaque membre d’un duo (« Bruno Mars »), ou le nom de famille d’un nom en deux mots (« Hallyday »). Variantes acceptées dans `chansons.js` après `~` (« Libérée, délivrée~Let It Go »). L’hôte peut corriger chaque réponse (boutons Titre ✓/✗, Artiste ✓/✗) pendant l’écran de réponse ; les points sont recalculés. Si c’est la réponse du site qui est fausse (mauvais extrait, mauvais titre), l’hôte touche « ✏️ Corriger la réponse » (Boris, 24/12) : la fenêtre montre l’extrait réellement joué (lien et titre d’origine YouTube, Deezer ou iTunes, `g.src`/`g.srcn`), l’hôte tape le bon titre, artiste et invités, `Air.amend` rejuge tous les essais et la correction est gardée dans la salle (`s.fixes`) pour les parties suivantes. Le lien de l’extrait est aussi affiché à tous sous la réponse.
 
 ## Les chansons
 

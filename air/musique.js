@@ -27,11 +27,13 @@
   const sameArtist = (want, got) => { const a = N(want), b = N(got); return !!a && !!b && (b.includes(a) || a.includes(b)); };
   const sameTitle = (want, got) => { const a = N(want), b = N(got); return !!a && !!b && (b.includes(a) || a.includes(b)); };
 
+  // extrait Deezer → { u, img, src (lien Deezer), nom (« titre — artiste » tel que Deezer le donne) }
+  const dzInfo = x => ({ u: x.preview, img: x.album && (x.album.cover_big || x.album.cover_medium), src: x.id ? 'https://www.deezer.com/track/' + x.id : '', nom: (x.title || '') + (x.artist && x.artist.name ? ' — ' + x.artist.name : '') });
   async function fromDeezer(song) {
-    if (song.yt) return { u: 'yt:' + song.yt, img: 'https://i.ytimg.com/vi/' + song.yt + '/hqdefault.jpg' };
+    if (song.yt) return { u: 'yt:' + song.yt, img: 'https://i.ytimg.com/vi/' + song.yt + '/hqdefault.jpg', src: 'https://www.youtube.com/watch?v=' + song.yt, nom: song.yo || '' };
     if (song.dz) {
       const t = await dz('track/' + song.dz);
-      if (t && t.preview) return { u: t.preview, img: t.album && (t.album.cover_big || t.album.cover_medium) };
+      if (t && t.preview) return dzInfo(t);
     }
     const tries = [
       'search?q=' + encodeURIComponent('artist:"' + song.a + '" track:"' + song.t + '"') + '&limit=10',
@@ -57,16 +59,16 @@
       const okA = x => arts.some(a => sameArtist(a, x.artist && x.artist.name));
       if (fr) {
         const f = list.find(x => okT(x) && frMark(x)) || list.find(x => okT(x) && isFr(x));
-        if (f) return { u: f.preview, img: f.album && (f.album.cover_big || f.album.cover_medium) };
+        if (f) return dzInfo(f);
         spare = spare || list.find(x => okT(x) && okA(x) && !isEn(x)) || list.find(x => okT(x) && !isEn(x)) || null;
         enSpare = enSpare || list.find(okT) || null;
         continue;
       }
       const good = list.find(x => okT(x) && okA(x)) || list.find(okT);
-      if (good) return { u: good.preview, img: good.album && (good.album.cover_big || good.album.cover_medium) };
+      if (good) return dzInfo(good);
     }
     spare = spare || enSpare;
-    if (spare) return { u: spare.preview, img: spare.album && (spare.album.cover_big || spare.album.cover_medium) };
+    if (spare) return dzInfo(spare);
     return null;
   }
   async function fromItunes(song) {
@@ -76,13 +78,13 @@
       const list = (r && r.results || []).filter(x => x.previewUrl);
       const good = list.find(x => tits.some(t => sameTitle(t, x.trackName)) && arts.some(a => sameArtist(a, x.artistName)))
         || list.find(x => tits.some(t => sameTitle(t, x.trackName)));
-      if (good) return { u: good.previewUrl, img: (good.artworkUrl100 || '').replace('100x100', '600x600') };
+      if (good) return { u: good.previewUrl, img: (good.artworkUrl100 || '').replace('100x100', '600x600'), src: good.trackViewUrl || '', nom: (good.trackName || '') + ' — ' + (good.artistName || '') };
     }
     return null;
   }
   const cache = {};
   function find(song) {
-    if (song.yt) return Promise.resolve({ u: 'yt:' + song.yt, img: 'https://i.ytimg.com/vi/' + song.yt + '/hqdefault.jpg' });
+    if (song.yt) return Promise.resolve({ u: 'yt:' + song.yt, img: 'https://i.ytimg.com/vi/' + song.yt + '/hqdefault.jpg', src: 'https://www.youtube.com/watch?v=' + song.yt, nom: song.yo || '' });
     const k = song.dz ? 'dz' + song.dz : song.t + '|' + song.a;
     if (!cache[k]) cache[k] = (async () => {
       try { const r = await fromDeezer(song); if (r) return r; } catch (e) {}
@@ -185,7 +187,7 @@
         p.cueVideoById(ids[i]);
         let d = null;
         for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 75)); if (st.err) break; d = p.getVideoData && p.getVideoData(); if (d && d.video_id === ids[i] && d.title) break; d = null; }
-        if (d && d.title) { const x = ytTitle(d.title, d.author); const o = { yt: ids[i], t: x.t, a: x.a }; if (x.ft) o.ft = x.ft; out.push(o); }
+        if (d && d.title) { const x = ytTitle(d.title, d.author); const o = { yt: ids[i], t: x.t, a: x.a, yo: String(d.title).slice(0, 140) }; if (x.ft) o.ft = x.ft; out.push(o); }
       }
       return { id: list, tr: out };
     } finally { try { p.destroy(); p.__box.remove(); } catch (e) {} }
