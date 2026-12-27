@@ -1,0 +1,495 @@
+/* Listen Hit — interface téléphone : préparation et pilotage (animateur), réponses (équipes).
+   État synchronisé par sync.js (Firebase, sinon MQTT). */
+{
+  const H = window.Hit, N = window.Sons, fmt = Atelier.fmt;
+  const qs = new URLSearchParams(location.search);
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const PFX = 'listenhit.' + (qs.get('id') ? qs.get('id') + '.' : ''); // ?id= sépare aussi la mémoire (tests à plusieurs onglets)
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(PFX + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const rnd = n => Array.from({ length: n }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
+  let myId = qs.get('id') || store.get('id', null);
+  if (!myId) { myId = rnd(12); store.set('id', myId); }
+  if (window.Chat) Chat.me(myId);
+
+  let S = null, room = null, code = null, connected = false, pendingCreate = null, pendingName = null, orga = qs.get('orga');
+  let ui = { sheet: null, tab: 'm', edit: null, rp: '', hide: false, busy: false };
+  const $app = document.getElementById('app'), dock = document.getElementById('dock');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now(), clone = o => JSON.parse(JSON.stringify(o));
+  const host = () => !!S && H.isHost(S, myId);
+  const me = () => S && H.player(S, myId);
+  const mine = () => { const p = me(); return p && p.team && H.team(S, p.team); };
+  const s_ = n => n > 1 ? 's' : '';
+  const pts = n => n + ' pt' + s_(n);
+  const tn = t => `<span class="t"><i style="background:${t.c}"></i>${esc(t.name)}</span>`;
+  const player = N.Player({ box: document.getElementById('ytin'), controls: true });
+
+  function toast(msg) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+  window.lhToast = toast;
+  const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  /* ---------- Synchronisation ---------- */
+  function onState(s) {
+    if (!s || !s.code) {
+      if (S) { forget(code); toast('Ce Listen Hit a été supprimé.'); leave(); return; }
+      if (pendingCreate) { const c = pendingCreate; pendingCreate = null; room.set(c); return; }
+      toast('Partie introuvable : vérifie le code.'); leave(); return;
+    }
+    if (pendingCreate) {
+      if (s.key !== pendingCreate.key) { const c = pendingCreate; pendingCreate = null; createRoom(c.players[0].name); return; }
+      pendingCreate = null;
+    }
+    const old = S; S = s;
+    effects(old, S);
+    if (orga) { const k = orga; orga = null; if (!host()) { commit(st => H.addHost(st, myId, k, store.get('name', ''))).then(ok => { if (ok) toast('Tu es animateur de ce Listen Hit.'); }); return; } }
+    if (pendingName && !me()) { const n = pendingName; pendingName = null; commit(st => H.join(st, myId, n)).then(ok => { if (!ok) render(); }); return; }
+    pendingName = null;
+    if (me()) remember();
+    render();
+  }
+  function commit(fn) {
+    if (!S || !room) return Promise.resolve(false);
+    return room.commit(cur => {
+      const next = clone(cur);
+      if (fn(next, now()) === false) throw { silent: true };
+      next.v = cur.v + 1; next.ts = Date.now(); return next;
+    }).then(r => {
+      if (!r.ok) { if (r.error && !r.error.silent) toast(r.error.user ? r.error.message : 'Pas enregistré : vérifie ta connexion et réessaie.'); return false; }
+      render(); return true;
+    });
+  }
+  const list = () => store.get('list', []);
+  function remember() {
+    const o = { c: code, nom: S.nom, h: host() ? 1 : 0, n: S.rounds.length }, l = list();
+    if (l[0] && JSON.stringify(l[0]) === JSON.stringify(o)) return;
+    store.set('list', [o].concat(l.filter(x => x.c !== code)).slice(0, 20));
+  }
+  function forget(c) { store.set('list', list().filter(x => x.c !== c)); }
+
+  function createRoom(name) { const c = rnd(5); enterRoom(c, null, H.newRoom(c, rnd(16), myId, name, Date.now())); }
+  function pageUrl(params) { const q = new URLSearchParams(location.search); q.delete('orga'); for (const k in params || {}) { if (params[k] == null) q.delete(k); else q.set(k, params[k]); } const s = q.toString(); return location.pathname + (s ? '?' + s : ''); }
+  function enterRoom(c, asName, create) {
+    if (room) room.close();
+    code = c; S = null; pendingName = asName || null; pendingCreate = create || null; connected = false; ui = { sheet: null, tab: 'm', edit: null, rp: '', hide: false, busy: false };
+    history.replaceState(null, '', pageUrl() + '#' + c);
+    room = Sync.open(c, {
+      onState, onConn: on => { connected = on; const d = document.querySelector('.dot'); if (d) d.classList.toggle('on', on); },
+      onError: e => { toast(/permission/i.test(String(e && (e.code || e.message))) ? 'Accès refusé par la base de données.' : 'Problème de connexion au serveur.'); leave(); }
+    });
+    render(); keepAwake();
+  }
+  function leave() {
+    if (room) { room.close(); room = null; }
+    Atelier.close(true); player.stop();
+    S = null; code = null; connected = false; ui.sheet = null; ui.edit = null; pendingCreate = null;
+    history.replaceState(null, '', pageUrl()); render();
+  }
+  let wake = null;
+  async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && code) { keepAwake(); if (room) room.reconnect(); } });
+
+  function effects(a, b) {
+    const ga = a && a.game, gb = b && b.game, t = mine();
+    if (!gb || !ga) { if (gb) ui.rp = ''; return; }
+    if (ga.phase !== gb.phase || ga.step !== gb.step) {
+      if (gb.phase === 'step') ui.rp = '';
+      if (gb.phase === 'point' && t) { const x = H.hist(b).acts[gb.step][t.id]; vib(x && x.ok ? [70, 50, 70, 50, 140] : 40); }
+      if (gb.phase === 'judge' && host()) vib(80);
+      window.scrollTo(0, 0);
+    }
+  }
+
+  /* ---------- Son et chrono ---------- */
+  const soundHere = () => { const g = S && S.game; if (!g) return false; const m = S.settings.son; return m === 'tous' ? true : m === 'hote' && g.by === myId; };
+  const curX = () => { const g = S && S.game, r = g && H.cur(S); return r && g.au ? r.ex[g.au.j] : null; };
+  let stageKey = '', tickAt = 0;
+  function stage() {
+    const g = S && S.game; if (!g) return '';
+    const t = now(), x = curX();
+    return [g.n, g.r, g.phase, g.step, g.au ? g.au.n + (t < g.au.t0 ? 'a' : t < g.au.t0 + x.dur * 1000 ? 'b' : 'c') : '', player.ok, player.error, player.blocked].join('|');
+  }
+  setInterval(() => {
+    const g = S && S.game, t = now();
+    const here = soundHere() && g.phase !== 'end';
+    if (here) {
+      const x = curX(); player.sync(g.au, x, t, room, S.settings.son === 'tous');
+      const r = H.cur(S), nx = r && (g.phase === 'intro' ? r.ex[0] : g.phase === 'point' ? r.ex[g.step + 1] : null); if (nx) player.prep(nx, room);
+    } else player.stop();
+    const x = here && host() && curX(); dock.classList.toggle('off', !(x && x.k === 'yt') || Atelier.isOpen);
+    if (!g) return;
+    const k = stage(); if (k !== stageKey) { render(); return; }
+    ticks(t);
+    if (H.due(S, host() ? t + 1400 : t - 2500) && Date.now() - tickAt > 2500) { tickAt = Date.now(); const n = g.n, r = g.r, st = g.step; commit(s => s.game && s.game.n === n && s.game.r === r && s.game.step === st && s.game.phase === 'step' && now() > s.game.end ? H.close(s, now()) : false); }
+  }, 200);
+  function ticks(t) {
+    document.querySelectorAll('[data-until]').forEach(el => {
+      const left = Math.max(0, +el.dataset.until - t);
+      if (el.tagName === 'I') { el.style.width = Math.min(100, 100 * left / +el.dataset.span) + '%'; el.parentNode.classList.toggle('low', left < 10000); }
+      else { el.textContent = clock(left); el.classList.toggle('low', left < 10000); }
+    });
+  }
+  const clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  /* ---------- Écrans ---------- */
+  function render() {
+    stageKey = stage();
+    document.body.classList.toggle('nochat', Atelier.isOpen || (host() && !S.game)); // la bulle de discussion gênerait la préparation
+    const f = document.activeElement, active = f && f.id && $app.contains(f) ? f.id : null, sel = active && f.selectionStart;
+    const keep = {}; if (ui.sheet) document.querySelectorAll('.sheet input[id],.sheet textarea[id]').forEach(el => { keep[el.id] = el.value; });
+    const sc = document.querySelector('.sheet'), scr = sc && sc.scrollTop;
+    let h;
+    if (!code) h = home();
+    else if (!S) h = topbar() + `<div class="wrap"><p class="mut mid" style="margin-top:60px">Connexion à la partie ${esc(code)}…</p></div>`;
+    else if (!me()) h = topbar() + `<div class="wrap">${joinForm()}</div>`;
+    else h = topbar() + `<div class="wrap">${S.game ? (host() ? hostGame() : teamGame()) : host() ? (ui.edit ? editor() : prep()) : lobby()}</div>`;
+    if (ui.sheet) h += `<div class="sheet-bg" data-a="close"><div class="sheet" role="dialog">${sheet()}</div></div>`;
+    $app.innerHTML = h;
+    for (const id in keep) { const el = document.getElementById(id); if (el && el.closest('.sheet')) el.value = keep[id]; }
+    if (scr) { const e = document.querySelector('.sheet'); if (e) e.scrollTop = scr; }
+    if (active) { const el = document.getElementById(active); if (el) { el.focus({ preventScroll: true }); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
+    const q = document.getElementById('qrimg'); if (q) try { const c = qrcode(0, 'M'); c.addData(joinUrl()); c.make(); q.src = c.createDataURL(6, 2); } catch (e) { q.classList.add('hidden'); }
+    ticks(now());
+  }
+  function topbar() {
+    const t = S && S.game && mine();
+    return `<div class="top"><button class="code" data-a="share" aria-label="Partager la partie, code ${esc(code)}"><span class="dot ${connected ? 'on' : ''}"></span>${esc(code)}</button><span class="grow"></span>
+      ${t ? `<span class="tag">${pts(H.score(S, t.id))}</span>` : host() ? '<span class="tag y">Animateur</span>' : ''}
+      <button class="ico" data-a="rules" aria-label="Règles">?</button><button class="ico" data-a="menu" aria-label="Menu">⋯</button></div>`;
+  }
+  const stair = '<div class="stair" aria-hidden="true"><i style="height:100%"></i><i style="height:76%"></i><i style="height:52%"></i><i style="height:34px"></i></div>';
+  function home() {
+    const name = store.get('name', ''), h = (location.hash || '').replace('#', '').toUpperCase(), inv = /^[A-Z0-9]{4,6}$/.test(h) ? h : '';
+    const l = list();
+    return `<div class="wrap${inv ? ' inv' : ''}"><div class="hero">${stair}<h1>Listen<br>Hit</h1><p>Quatre extraits, un thème caché. Plus vite ton équipe le trouve, plus elle marque.</p></div>
+      ${inv ? `<div class="panel invite"><div class="mut">Tu es invité·e à rejoindre la partie</div><div class="bigcode">${esc(inv)}</div>
+        <label for="nm">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille" data-enter="join"><input id="jc" type="hidden" value="${esc(inv)}">
+        <button class="btn-main" data-a="join" style="margin-top:14px">Rejoindre la partie</button></div>
+      <button class="linkish" data-a="create">Pas invité·e ? Préparer un nouveau Listen Hit</button>` : `
+      ${l.length ? `<div class="panel"><div class="opt-t">Mes Listen Hit</div><ul class="list">${l.map(x => `<li><button class="btn-soft" data-a="open" data-c="${esc(x.c)}" style="justify-content:flex-start;text-align:left"><span class="grow">${esc(x.nom)}</span><small class="mut">${x.h ? x.n + ' manche' + s_(x.n) : 'joueur'}</small></button></li>`).join('')}</ul></div>` : ''}
+      <div class="panel"><label for="nm" style="margin-top:0">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille"></div>
+      <div class="panel"><div class="opt-t">Rejoindre des amis</div><p class="opt-d">Entre le code de la partie, ou ouvre le lien reçu.</p><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" placeholder="ABCDE" aria-label="Code de la partie" style="text-transform:uppercase;letter-spacing:.14em;font-weight:800"><button class="btn-dark fit" data-a="join">Rejoindre</button></div></div>
+      <div class="panel"><div class="opt-t">Animer</div><p class="opt-d">Prépare tes manches tranquillement, des jours à l’avance si tu veux. Elles restent là jusqu’à la soirée.</p><button class="btn-main" data-a="create">Préparer un Listen Hit</button></div>`}
+      <button class="btn-line" data-a="rules">Comment on joue ?</button></div>`;
+  }
+  function joinForm() {
+    return `<div class="panel" style="margin-top:20px"><h2 style="margin-top:0">${esc(S.nom)}</h2><label for="jn">Ton prénom</label><input id="jn" maxlength="18" value="${esc(store.get('name', ''))}" placeholder="ex. Camille"><button class="btn-main" data-a="joinname" style="margin-top:14px">Entrer</button></div>`;
+  }
+
+  /* ---------- Animateur : préparation ---------- */
+  function prep() {
+    const tab = (k, l) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</button>`, ok = H.playable(S).length;
+    let h = `<h2 style="margin:8px 0 10px;font-size:26px">${esc(S.nom)}</h2><div class="tabs">${tab('m', 'Manches (' + S.rounds.length + ')')}${tab('e', 'Équipes (' + S.teams.length + ')')}${tab('r', 'Réglages')}</div>`;
+    if (ui.tab === 'm') h += S.rounds.map((r, i) => {
+      const m = H.missing(r);
+      return `<div class="rcard ${r.off ? 'off' : ''}"><div class="row"><span class="tag">${i + 1}</span><button class="th grow" data-a="edit" data-id="${r.id}">${esc(r.theme || 'Thème à trouver')}</button><button class="ico" data-a="rmenu" data-id="${r.id}" aria-label="Options de la manche ${i + 1}">⋯</button></div>
+        <div class="minis">${r.ex.map(x => x ? `<span>${esc(x.t || x.a)}</span>` : '<span class="no">vide</span>').join('')}</div>
+        <div class="small">${r.off ? 'Mise de côté : elle ne sera pas jouée.' : m.length ? `<b style="color:var(--r)">Il manque ${m.join(' et ')}.</b>` : '<b style="color:var(--g)">Prête</b>' + (r.clue ? '' : ' <span class="mut">(sans indice de départ)</span>')}</div></div>`;
+    }).join('') + (S.rounds.length ? '' : `<div class="panel"><div class="opt-t">Ta première manche</div><p class="opt-d">Choisis un thème, puis quatre extraits qui y mènent : chanson, mème, reportage, bruitage… Mets le plus dur en premier.</p></div>`) +
+      `<div class="stack"><button class="${S.rounds.length ? 'btn-dark' : 'btn-main'}" data-a="newround">Ajouter une manche</button><button class="btn-line" data-a="ideas">Piocher dans les manches toutes prêtes</button></div>`;
+    if (ui.tab === 'e') h += `<div class="panel mid"><div class="mut">Les joueurs scannent ou tapent le code</div><img class="qr" id="qrimg" alt="QR code pour rejoindre"><div class="bigcode">${esc(code)}</div><button class="btn-soft" data-a="share">Partager le lien</button></div>${teams(true)}`;
+    if (ui.tab === 'r') h += settings();
+    const why = !ok ? 'Il faut au moins une manche complète.' : !S.teams.length ? 'Ajoute au moins une équipe.' : '';
+    h += `<div class="foot"><button class="btn-main" data-a="start" ${ok && S.teams.length ? '' : 'disabled'}>Lancer la partie${ok ? ' (' + ok + ' manche' + s_(ok) + ')' : ''}</button>${why ? `<p class="mut small mid" style="margin:6px 0 0">${why}</p>` : ''}</div>`;
+    return h;
+  }
+  function settings() {
+    const st = S.settings, chip = (k, v, l) => `<button class="chip ${st[k] === v ? 'on' : ''}" data-a="set" data-k="${k}" data-v="${v}">${l}</button>`;
+    return `<div class="panel"><label for="nom" style="margin-top:0">Nom de la soirée</label><input id="nom" maxlength="40" value="${esc(S.nom)}">
+      <label>Temps de discussion après chaque extrait</label><div class="chips">${H.TALKS.map(v => chip('talk', v, v < 60 ? v + ' s' : v % 60 ? '1 min 30' : v / 60 + ' min')).join('')}</div>
+      <label>Le son sort</label><div class="chips">${chip('son', 'hote', 'de mon téléphone')}${chip('son', 'tv', 'de l’écran TV')}${chip('son', 'tous', 'de tous les téléphones')}</div>
+      <p class="mut small" style="margin:8px 0 0">${{ hote: 'Branche une enceinte sur l’appareil qui lance la partie.', tv: 'Ouvre l’écran TV et touche « Activer le son » avant de commencer.', tous: 'Pour jouer à distance : chacun entend les extraits chez soi.' }[st.son]}</p></div>
+      <div class="stack"><button class="btn-soft" data-a="tv">Ouvrir l’écran TV</button><button class="btn-soft" data-a="orgalink">Lien d’animateur (autre appareil ou co-animateur)</button><button class="btn-line" data-a="delask">Supprimer ce Listen Hit</button></div>`;
+  }
+  function teams(edit) {
+    const free = S.players.filter(p => !p.team && !H.isHost(S, p.id));
+    return `<h2>Les équipes</h2>${S.teams.map(t => { const m = H.members(S, t.id), in_ = me().team === t.id;
+      return `<div class="panel" style="margin:0 0 10px"><div class="row">${tn(t).replace('class="t"', 'class="t grow" style="font-size:18px"')}
+        ${edit ? `<button class="ico" data-a="tmenu" data-id="${t.id}" aria-label="Modifier ${esc(t.name)}">⋯</button>` : in_ ? '<span class="tag g">Ton équipe</span>' : `<button class="btn-dark sm" data-a="jointeam" data-id="${t.id}">Rejoindre</button>`}</div>
+        <div class="mut">${m.length ? m.map(p => esc(p.name)).join(', ') : edit ? 'Sans téléphone : tu répondras pour elle.' : 'Personne pour l’instant'}</div></div>`; }).join('')}
+      ${free.length ? `<p class="mut">Sans équipe : ${free.map(p => esc(p.name)).join(', ')}</p>` : ''}
+      <button class="btn-line" data-a="newteam">Créer une équipe</button>`;
+  }
+  function editor() {
+    const r = ui.edit, i = S.rounds.findIndex(x => x.id === r.id);
+    return `<div class="row" style="margin:4px 0"><button class="ico" data-a="editdone" aria-label="Retour aux manches">←</button><h2 style="margin:0">${i >= 0 ? 'Manche ' + (i + 1) : 'Nouvelle manche'}</h2></div>
+      <label for="eth">Thème caché</label><input id="eth" maxlength="80" autocomplete="off" value="${esc(r.theme)}" placeholder="ex. La pluie">
+      <label for="ecl">Indice donné au début</label><textarea id="ecl" maxlength="160" placeholder="ex. Prévoyez de quoi vous couvrir.">${esc(r.clue)}</textarea>
+      <label for="eal">Autres réponses acceptées (facultatif)</label><input id="eal" maxlength="200" autocomplete="off" value="${esc(r.alt)}" placeholder="ex. averse, orage">
+      <h2>Les quatre extraits</h2><p class="mut small" style="margin:-4px 0 12px">Du plus dur au plus facile : le premier rapporte 4 points, le dernier 1.</p>
+      ${r.ex.map((x, k) => `<div class="slot"><b class="p${4 - k}">${4 - k}</b>${x ? `<button class="go" data-a="ex" data-i="${k}"><b>${esc(x.t || x.a)}</b><span>${esc([x.t ? x.a : '', { yt: 'YouTube', dz: 'Deezer', it: 'iTunes', f: 'Fichier' }[x.k] + (x.k === 'yt' ? ' à ' + fmt(x.start) : ''), String(x.dur).replace('.', ',') + ' s'].filter(Boolean).join(' · '))}</span></button>` : `<button class="go no" data-a="ex" data-i="${k}">Ajouter un extrait</button>`}
+        <div class="mv"><button data-a="exup" data-i="${k}" ${k ? '' : 'disabled'} aria-label="Monter l’extrait">▲</button><button data-a="exdown" data-i="${k}" ${k < 3 ? '' : 'disabled'} aria-label="Descendre l’extrait">▼</button></div></div>`).join('')}
+      <div class="foot"><button class="btn-main" data-a="editdone">C’est bon</button></div>`;
+  }
+  // enregistre la manche en cours d'écriture (à chaque changement)
+  let saveT = 0;
+  function saveEdit() { clearTimeout(saveT); saveT = 0; const r = ui.edit && clone(ui.edit); if (!r || (!r.theme && !r.clue && !r.alt && !r.ex.some(Boolean))) return Promise.resolve(true); return commit(s => H.saveRound(s, r)); }
+  function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveEdit, 1200); }
+  const blank = () => ({ id: 'r' + rnd(8), theme: '', alt: '', clue: '', ex: [null, null, null, null] });
+  // les sons importés qui ne servent plus sont effacés de la base
+  function dropSound(x) { if (x && x.k === 'f' && room && !(S && S.rounds.some(r => r.ex.some(y => y && y.ref === x.ref)))) room.pub(x.ref, null); }
+  function openEx(i) {
+    const r = ui.edit, old = r.ex[i];
+    dock.classList.add('off'); document.body.classList.add('nochat');
+    Atelier.open({ x: old, slot: i, room, close: render, save: async (x, son) => {
+      if (son) { const ok = await room.pub(x.ref, son); if (!ok) { toast('Le son n’a pas pu être envoyé. Vérifie ta connexion et réessaie.'); return false; } }
+      r.ex[i] = x; const ok = await saveEdit();
+      if (!ok) { r.ex[i] = old; return false; }
+      if (old && old.ref !== x.ref) dropSound(old);
+      render(); return true;
+    } });
+  }
+  async function addIdea(i) {
+    const d = window.Idees[i], r = blank(); r.theme = d.theme; r.alt = d.alt; r.clue = d.clue;
+    ui.sheet = { k: 'wait', text: 'Recherche des quatre chansons…' }; render();
+    const norm = x => String(x).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+    r.ex = await Promise.all(d.ex.map(async e => {
+      const [t, a] = e.split('|');
+      try { const l = await N.search(a + ' ' + t), x = l.find(y => norm(y.t).includes(norm(t).slice(0, 12)) && norm(y.a).includes(norm(a).slice(0, 6))) || l.find(y => norm(y.t).includes(norm(t).slice(0, 12))); return x ? { k: x.k, ref: x.ref, start: 0, dur: 20, t, a, img: x.img } : null; } catch (er) { return null; }
+    }));
+    const n = r.ex.filter(Boolean).length; ui.sheet = null;
+    if (!n) { toast('Les chansons sont introuvables pour l’instant. Vérifie ta connexion.'); render(); return; }
+    if (await commit(s => H.saveRound(s, r))) toast(n === 4 ? 'Manche « ' + r.theme + ' » ajoutée' : 'Manche ajoutée, ' + (4 - n) + ' extrait' + s_(4 - n) + ' à compléter');
+  }
+
+  /* ---------- Salon côté joueur ---------- */
+  function lobby() {
+    return `<h2 style="margin:8px 0 4px;font-size:28px">${esc(S.nom)}</h2><p class="mut" style="margin:0">${mine() ? 'L’animateur va bientôt lancer la partie.' : 'Choisis ton équipe, ou crées-en une.'}</p>${teams(false)}`;
+  }
+
+  /* ---------- Partie : morceaux communs ---------- */
+  function steps() {
+    const g = S.game, t = now(), x = curX(), on = g.au && t < g.au.t0 + x.dur * 1000 && t >= g.au.t0;
+    return `<div class="steps" aria-label="Extrait ${g.step + 1} sur 4">${H.PTS.map((p, i) => { const now_ = g.phase !== 'intro' && i === g.step; return `<div class="${now_ ? 'now p' + p + (on ? ' playing' : '') : i < g.step ? 'past' : ''}">${p}</div>`; }).join('')}</div>`;
+  }
+  // chrono : l'extrait passe, puis discussion
+  function timer() {
+    const g = S.game, t = now(), x = curX(); if (g.phase !== 'step') return '';
+    if (g.au && t < g.au.t0) return '<div class="clock"><b>Prêts ?</b><span>L’extrait arrive…</span></div>';
+    const talk = S.settings.talk * 1000;
+    if (x && t < g.au.t0 + x.dur * 1000) return '<div class="clock"><b style="min-width:0">Écoutez…</b><span class="mut">puis ' + (talk >= 60000 ? clock(talk) : talk / 1000 + ' s') + ' pour discuter</span></div>';
+    return `<div class="clock"><div class="bar"><i data-until="${g.end}" data-span="${talk}"></i></div><b data-until="${g.end}">${clock(Math.max(0, g.end - t))}</b></div>`;
+  }
+  const clue = () => { const r = H.cur(S); return r.clue ? `<div class="clue"><small>Indice de départ</small><p>${esc(r.clue)}</p></div>` : ''; };
+  const ref = x => `<b>${esc(x.t || x.a)}</b>${x.t && x.a ? `<span>${esc(x.a)}</span>` : ''}`;
+  function ranking() {
+    const rk = H.ranking(S), g = S.game, h = H.hist(S);
+    return `<ul class="list">${rk.map((x, i) => `<li><span class="score mut" style="width:28px">${H.rank(rk, i)}</span><span class="grow">${tn(x.t)}</span>${g.phase === 'reveal' && h.pts[x.t.id] ? `<b style="color:var(--g)">+${h.pts[x.t.id]}</b>` : ''}<span class="score">${x.n}</span></li>`).join('')}</ul>`;
+  }
+  function soundBits() {
+    if (!soundHere()) return S.settings.son === 'tv' && host() ? '<p class="mut small mid">Le son sort de l’écran TV.</p>' : '';
+    let h = '';
+    if (!player.ok) h += '<button class="btn-dark" data-a="unlock" style="margin:10px 0">🔊 Activer le son ici</button>';
+    if (player.error) h += `<p class="warn">${esc(player.error)}${host() && curX() && curX().k === 'yt' ? ` <a href="https://www.youtube.com/watch?v=${esc(curX().ref)}&t=${Math.floor(curX().start)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a>` : ''}</p>`;
+    else if (player.blocked && host()) h += `<p class="warn">Le son ne démarre pas. ${curX() && curX().k === 'yt' ? 'Touche la vidéo en bas de l’écran.' : 'Touche « Réécouter ».'}</p>`;
+    return h + `<div class="vol"><button class="ico" data-a="mute" aria-label="${player.muted ? 'Remettre' : 'Couper'} le son">${player.muted ? '🔇' : '🔊'}</button><input id="vol" type="range" min="0" max="100" step="5" value="${Math.round(player.volume * 100)}" aria-label="Volume"></div>`;
+  }
+
+  /* ---------- Animateur : pilotage ---------- */
+  function hostGame() {
+    const g = S.game, r = H.cur(S), h = H.hist(S);
+    if (g.phase === 'end') return endView();
+    const last = g.r + 1 >= g.order.length, a = h.acts[g.step];
+    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length}</div></div>
+      <div class="theme"><div class="grow"><small>${g.phase === 'reveal' ? 'Thème révélé' : 'Thème, pour toi seul'}</small><div class="disp">${ui.hide && g.phase !== 'reveal' ? '• • • • •' : esc(r.theme)}</div></div>${g.phase === 'reveal' ? '' : `<button class="sm" data-a="hide">${ui.hide ? 'Voir' : 'Cacher'}</button>`}</div>`;
+    if (g.phase !== 'reveal') out += steps();
+    const btn = l => `<button class="btn-main" data-a="next" data-st="${g.r + g.phase + g.step}">${l}</button>`;
+    let main = '';
+    if (g.phase === 'intro') { out += clue() + `<p>${r.clue ? 'L’indice de départ est affiché chez tout le monde. Lis-le à voix haute.' : 'Pas d’indice de départ pour cette manche.'}</p>`; main = btn('Lancer l’extrait 1'); }
+    if (g.phase === 'step') {
+      out += timer() + exLine(g.step);
+      out += `<h2>Les équipes</h2><ul class="list">${S.teams.map(t => { const f = H.foundAt(h, t.id), x = a[t.id];
+        return `<li><span class="grow">${tn(t)}<br><span class="mut small">${f >= 0 ? 'A trouvé à l’extrait ' + (f + 1) : !x ? 'Discute…' : x.k === 'p' ? 'Propose « ' + esc(x.x) + ' »' : x.k === 'i' ? 'A reçu l’indice : ' + esc([r.ex[g.step].t, r.ex[g.step].a].filter(Boolean).join(', ')) : 'Passe'}</span></span>${f >= 0 ? '<span class="tag g">Trouvé</span>' : x ? `<button class="sm" data-a="undo" data-id="${t.id}">Annuler</button>` : `<button class="sm" data-a="for" data-id="${t.id}">Répondre pour elle</button>`}</li>`; }).join('')}</ul>
+        <div class="row" style="margin-top:12px"><button class="btn-soft sm grow" data-a="time" data-v="30">+ 30 s</button><button class="btn-soft sm grow" data-a="replay" data-i="${g.step}">Réécouter</button>${g.au ? '<button class="btn-soft sm grow" data-a="silence">Couper</button>' : ''}</div>`;
+      main = btn('Terminer la discussion');
+    }
+    if (g.phase === 'judge') {
+      out += `<h2>Valide les réponses</h2>${H.props(S).map(x => `<div class="panel" style="margin:0 0 10px">${tn(x.team)}<div class="said">${esc(x.x)}</div><div class="verdict"><button class="ok ${x.ok ? 'on' : ''}" data-a="judge" data-id="${x.team.id}" data-v="1" aria-pressed="${!!x.ok}">Juste, +${H.PTS[g.step]}</button><button class="ko ${x.ok ? '' : 'on'}" data-a="judge" data-id="${x.team.id}" data-v="0" aria-pressed="${!x.ok}">Faux</button></div></div>`).join('')}
+        <p class="mut small">Les réponses proches du thème sont déjà cochées « Juste ». C’est toi qui décides.</p>`;
+      main = btn('Annoncer le résultat');
+    }
+    if (g.phase === 'point') {
+      const ok = S.teams.filter(t => a[t.id] && a[t.id].ok), left = H.searching(S);
+      out += `<div class="banner ${ok.length ? 'ok' : ''}"><div class="big">${ok.length ? ok.map(t => esc(t.name)).join(', ') : 'Personne n’a trouvé'}</div><p>${ok.length ? (ok.length > 1 ? 'marquent ' : 'marque ') + pts(H.PTS[g.step]) + (ok.length > 1 ? ' chacune' : '') : g.step < 3 ? 'On passe à la suite.' : 'C’était le dernier extrait.'}</p></div>`;
+      const fin = g.step >= 3 || !left.length;
+      if (!fin) out += `<p class="mut">Encore en course : ${left.map(t => esc(t.name)).join(', ')}.</p>` + exLine(g.step + 1, 'Prochain extrait');
+      main = btn(fin ? 'Révéler le thème' : 'Lancer l’extrait ' + (g.step + 2));
+    }
+    if (g.phase === 'reveal') {
+      out += exList(true) + `<h2>Les points de la manche</h2><ul class="list">${S.teams.map(t => `<li><span class="grow">${tn(t)}<br><span class="mut small">${tries(h, t.id)}</span></span><span class="pp">${[0, 1, 2, 3, 4].map(n => `<button class="${(h.pts[t.id] || 0) === n ? 'on' : ''}" data-a="pts" data-id="${t.id}" data-v="${n}" aria-label="${pts(n)} pour ${esc(t.name)}">${n}</button>`).join('')}</span></li>`).join('')}</ul><h2>Classement</h2>${ranking()}`;
+      main = btn(last ? 'Voir le classement final' : 'Manche suivante');
+    }
+    out += soundBits() + `<div class="foot">${main}${['step', 'point', 'judge'].includes(g.phase) && !(g.phase === 'point' && (g.step >= 3 || !H.searching(S).length)) ? '<button class="linkish" data-a="revealask">Révéler le thème tout de suite</button>' : ''}</div>`;
+    return out;
+  }
+  function exLine(i, l) { const x = H.cur(S).ex[i]; return `<div class="hint"><span class="mut small">${l || 'Extrait ' + (i + 1)}, pour toi seul</span>${ui.hide ? '<b>• • •</b>' : ref(x)}</div>`; }
+  function exList(play) {
+    return `<h2>Les quatre extraits</h2><ul class="list">${H.cur(S).ex.map((x, i) => `<li><span class="tag">${i + 1}</span><span class="grow"><b>${esc(x.t || x.a)}</b>${x.t && x.a ? `<br><span class="mut small">${esc(x.a)}</span>` : ''}</span>${play ? `<button class="sm" data-a="replay" data-i="${i}">Écouter</button>` : ''}</li>`).join('')}</ul>`;
+  }
+  const tries = (h, id) => h.acts.map((a, i) => a[id] && (a[id].k === 'p' ? `${i + 1} : « ${esc(a[id].x)} »` : a[id].k === 'i' ? `${i + 1} : indice` : '')).filter(Boolean).join(' · ') || 'Aucune réponse';
+
+  /* ---------- Équipe ---------- */
+  function teamGame() {
+    const g = S.game, t = mine(), r = H.cur(S), h = H.hist(S);
+    if (g.phase === 'end') return endView();
+    if (!t) return `<p style="margin-top:16px"><b>La partie est lancée.</b> Choisis ton équipe pour jouer.</p>${teams(false)}`;
+    const a = h.acts[g.step][t.id], f = H.foundAt(h, t.id), hs = H.hints(h, t.id);
+    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length}</div>${tn(t)}</div>`;
+    if (g.phase === 'reveal') {
+      const p = h.pts[t.id] || 0;
+      return out + `<div class="rev pop"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div><div class="banner ${p ? 'ok' : ''}"><div class="big">${p ? '+ ' + pts(p) : 'Pas de point'}</div><p>${p ? 'Bien entendu !' : 'La prochaine sera la bonne.'}</p></div>${exList()}<h2>Classement</h2>${ranking()}${soundBits()}`;
+    }
+    out += steps() + clue();
+    const hints = hs.map(i => `<div class="hint pop"><span class="mut small">Votre indice, extrait ${i + 1}</span>${ref(r.ex[i])}</div>`).join('');
+    const old = h.acts.map((x, i) => (i < g.step || g.phase === 'point') && x[t.id] && x[t.id].k === 'p' && !x[t.id].ok ? x[t.id].x : null).filter(Boolean);
+    if (g.phase === 'intro') out += '<div class="banner"><div class="big">Tendez l’oreille</div><p>L’animateur va lancer le premier extrait.</p></div>';
+    else if (f >= 0 && (f < g.step || g.phase === 'point')) out += `<div class="banner ok pop"><div class="big">Trouvé !</div><p>+ ${pts(H.PTS[f])}. Gardez le thème pour vous.</p></div>`;
+    else if (g.phase === 'step') {
+      out += timer() + hints;
+      if (a) out += `<div class="banner"><div class="big">${a.k === 'p' ? '« ' + esc(a.x) + ' »' : a.k === 'i' ? 'Indice reçu' : 'Vous passez'}</div><p>${a.k === 'p' ? 'Réponse envoyée. L’animateur la validera à la fin du temps.' : a.k === 'i' ? 'Vous pourrez proposer un thème au prochain extrait.' : 'On attend les autres équipes.'}</p></div>`;
+      else if (now() >= g.t1 - 200) out += `<label for="rp">Le thème, d’après vous</label><input id="rp" maxlength="90" autocomplete="off" value="${esc(ui.rp)}" placeholder="Votre proposition" data-enter="propask"><button class="btn-main" data-a="propask" style="margin-top:10px">Proposer (${pts(H.PTS[g.step])} si c’est juste)</button>
+          <div class="or">ou, à la place</div><button class="btn-soft" data-a="hintask">Demander l’indice : titre et auteur</button><button class="linkish" data-a="pass">Passer cet extrait</button>`;
+    }
+    else if (g.phase === 'judge') out += hints + `<div class="banner"><div class="big">L’animateur délibère</div>${a && a.k === 'p' ? `<p>Votre réponse : « ${esc(a.x)} »</p>` : ''}</div>`;
+    else out += (a && a.k === 'p' ? `<div class="banner ko pop"><div class="big">Raté</div><p>Ce n’est pas « ${esc(a.x)} ».</p></div>` : '<div class="banner"><div class="big">Suite au prochain extrait</div></div>') + hints;
+    if (old.length) out += `<p class="mut small">Déjà tenté : ${old.map(x => '« ' + esc(x) + ' »').join(', ')}</p>`;
+    return out + soundBits();
+  }
+  function endView() {
+    const rk = H.ranking(S), top = rk.filter(x => x.n === (rk[0] || {}).n), g = S.game;
+    return `<div class="rev pop" style="margin-top:8px"><div>${top.length > 1 ? 'Égalité en tête' : 'Victoire de l’équipe'}</div><div class="disp">${top.map(x => esc(x.t.name)).join(', ')}</div></div>${ranking()}
+      <h2>Les thèmes</h2><ul class="list">${g.order.map((id, i) => { const r = H.round(S, id); return r && g.hist[i] ? `<li><span class="tag">${i + 1}</span><span class="grow">${esc(r.theme)}</span></li>` : ''; }).join('')}</ul>
+      ${host() ? '<button class="btn-main" data-a="stop" style="margin-top:16px">Retour à la préparation</button>' : '<p class="mut mid">Merci d’avoir joué !</p>'}`;
+  }
+
+  /* ---------- Fenêtres ---------- */
+  function sheet() {
+    const s = ui.sheet, x = '<button class="btn-line" data-a="close">Annuler</button>';
+    if (s.k === 'wait') return `<h2>${esc(s.text)}</h2>`;
+    if (s.k === 'rules') return `<h2>Comment on joue</h2><div class="rules">
+      <p><b>Le but.</b> Chaque manche cache un thème. Quatre extraits y mènent : chansons, mèmes, reportages, bruitages… Trouvez ce qui les relie.</p>
+      <p><b>Le déroulé.</b> L’animateur donne un indice de départ, puis lance le premier extrait. Les équipes ont ensuite ${S ? clock(S.settings.talk * 1000) : '1:00'} pour discuter.</p>
+      <p><b>À chaque extrait, un seul choix par équipe :</b> proposer un thème, ou demander l’indice, c’est-à-dire le titre et l’auteur de l’extrait. L’indice n’est montré qu’à l’équipe qui l’a demandé.</p>
+      <p><b>Les points.</b> Thème trouvé au 1er extrait : 4 points, au 2e : 3, au 3e : 2, au 4e : 1. Plusieurs équipes peuvent trouver. Une mauvaise réponse ne coûte rien, on retente à l’extrait suivant.</p>
+      <p><b>L’animateur</b> prépare les manches, lance les extraits, valide les réponses et peut corriger les points. Il ne joue pas. Une équipe sans téléphone peut répondre à voix haute : l’animateur saisit pour elle.</p></div><button class="btn-soft" data-a="close">Compris</button>`;
+    if (s.k === 'menu') return `<h2>${esc(S ? S.nom : code)}</h2><div class="stack"><button class="btn-soft" data-a="share">Partager le lien de la partie</button><button class="btn-soft" data-a="tv">Ouvrir l’écran TV</button>
+      ${me() ? '<button class="btn-soft" data-a="renameask">Changer de prénom</button>' : ''}${me() && !host() && mine() ? '<button class="btn-soft" data-a="leaveteam">Changer d’équipe</button>' : ''}
+      ${host() && S.game ? '<button class="btn-soft" data-a="stopask">Arrêter la partie</button>' : ''}${me() && !host() ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
+      <button class="btn-line" data-a="leave">Revenir à l’accueil</button></div>`;
+    if (s.k === 'confirm') return `<h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><div class="stack"><button class="btn-main" data-a="yes">${esc(s.ok)}</button>${x}</div>`;
+    if (s.k === 'ask') return `<h2>${esc(s.title)}</h2><input id="ask" maxlength="${s.max || 22}" value="${esc(s.val || '')}" placeholder="${esc(s.ph || '')}" aria-label="${esc(s.title)}" data-enter="askok"><div class="stack" style="margin-top:12px"><button class="btn-main" data-a="askok">Valider</button>${x}</div>`;
+    if (s.k === 'ideas') return `<h2>Manches toutes prêtes</h2><p class="mut">Touche un thème pour l’ajouter, tu pourras tout modifier ensuite.</p><div class="stack">${window.Idees.map((d, i) => { const has = S.rounds.some(r => r.theme === d.theme); return `<button class="btn-soft" data-a="idea" data-i="${i}" ${has ? 'disabled' : ''} style="justify-content:space-between"><span>${esc(d.theme)}</span><small>${has ? 'ajoutée' : '4 chansons'}</small></button>`; }).join('')}<button class="btn-line" data-a="close">Fermer</button></div>`;
+    if (s.k === 'rmenu') { const r = H.round(S, s.id); if (!r) return x; return `<h2>${esc(r.theme || 'Manche sans thème')}</h2><div class="stack"><button class="btn-soft" data-a="edit" data-id="${r.id}">Modifier</button><div class="row"><button class="btn-soft" data-a="rup" data-id="${r.id}">Monter</button><button class="btn-soft" data-a="rdown" data-id="${r.id}">Descendre</button></div><button class="btn-soft" data-a="roff" data-id="${r.id}">${r.off ? 'Remettre dans la partie' : 'Mettre de côté'}</button><button class="btn-soft" data-a="rdel" data-id="${r.id}">Supprimer</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
+    if (s.k === 'tmenu') { const t = H.team(S, s.id); if (!t) return x; return `<h2>${esc(t.name)}</h2><div class="stack"><button class="btn-soft" data-a="tname" data-id="${t.id}">Renommer</button>${H.members(S, t.id).map(p => `<button class="btn-soft" data-a="kick" data-id="${p.id}">Retirer ${esc(p.name)}</button>`).join('')}<button class="btn-soft" data-a="tdel" data-id="${t.id}">Supprimer l’équipe</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
+    if (s.k === 'for') { const t = H.team(S, s.id); return `<h2>${esc(t.name)}</h2><label for="forx">Leur proposition</label><input id="forx" maxlength="90" autocomplete="off" data-enter="forp"><div class="stack" style="margin-top:12px"><button class="btn-main" data-a="forp">Enregistrer la proposition</button><button class="btn-soft" data-a="fori">Donner l’indice à cette équipe</button><button class="btn-soft" data-a="forn">Elle passe</button>${x}</div>`; }
+    return x;
+  }
+
+  /* ---------- Partage ---------- */
+  const joinUrl = () => location.origin + pageUrl({ id: null }) + '#' + code;
+  const tvUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'tv.html' + pageUrl().replace(/^[^?]*/, '') + '#' + code;
+  async function sharing(title, text, url) {
+    try { if (navigator.share) { await navigator.share({ title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Lien copié'); } catch (e) { toast(url); }
+  }
+  function confirmThen(title, text, ok, fn) { ui.sheet = { k: 'confirm', title, text, ok }; ui.fn = fn; render(); }
+  function ask(title, val, ph, fn, max) { ui.sheet = { k: 'ask', title, val, ph, max }; ui.fn = fn; render(); const i = document.getElementById('ask'); if (i) { i.focus(); i.select(); } }
+
+  /* ---------- Actions ---------- */
+  $app.addEventListener('input', e => {
+    const t = e.target, r = ui.edit;
+    if (t.id === 'rp') ui.rp = t.value;
+    if (t.id === 'vol') player.setVolume(t.value / 100);
+    if (r && { eth: 1, ecl: 1, eal: 1 }[t.id]) { r[{ eth: 'theme', ecl: 'clue', eal: 'alt' }[t.id]] = t.value; saveSoon(); }
+  });
+  $app.addEventListener('change', e => { if (e.target.id === 'nom') { const v = e.target.value; commit(s => H.setSettings(s, { nom: v })); } });
+  $app.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname' }[e.target.id];
+    if (m) { e.preventDefault(); act(m, e.target); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet && !Atelier.isOpen && ui.sheet.k !== 'wait') { ui.sheet = null; render(); } });
+  $app.addEventListener('pointerdown', () => { if (S && S.settings && (S.settings.son === 'tous' || (S.settings.son === 'hote' && host()))) player.unlock(); });
+  $app.addEventListener('click', e => {
+    const el = e.target.closest('[data-a]'); if (!el) return;
+    if (el.classList.contains('sheet-bg') && (e.target !== el || ui.sheet.k === 'wait')) return;
+    act(el.dataset.a, el);
+  });
+  function act(a, el) {
+    const val = id => ((document.getElementById(id) || {}).value || '').trim(), d = (el && el.dataset) || {}, sh = ui.sheet;
+    const shut = fn => { ui.sheet = null; return commit(fn).then(() => render()); };
+    const team = () => mine() && mine().id;
+    switch (a) {
+      case 'create': { const n = val('nm'); if (!n) return toast('Entre d’abord ton prénom.'); store.set('name', n); createRoom(n); break; }
+      case 'join': { const c = val('jc').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('Entre le code de la partie (5 caractères).'); const n = val('nm'); if (n) store.set('name', n); enterRoom(c, n || null); break; }
+      case 'open': enterRoom(d.c, null); break;
+      case 'joinname': { const n = val('jn'); if (!n) return toast('Entre ton prénom.'); store.set('name', n); commit(s => H.join(s, myId, n)); break; }
+      case 'share': ui.sheet = null; render(); sharing('Listen Hit', 'Rejoins « ' + (S ? S.nom : code) + ' »', joinUrl()); break;
+      case 'orgalink': sharing('Lien d’animateur', 'Lien d’animateur de « ' + S.nom + ' » (il montre les réponses, ne le donne pas aux joueurs)', location.origin + pageUrl({ id: null, orga: S.key }) + '#' + code); break;
+      case 'tv': ui.sheet = null; window.open(tvUrl(), '_blank'); render(); break;
+      case 'rules': case 'menu': case 'ideas': ui.sheet = { k: a }; render(); break;
+      case 'close': ui.sheet = null; render(); break;
+      case 'yes': { const f = ui.fn; ui.sheet = null; ui.fn = null; render(); if (f) f(); break; }
+      case 'askok': { const v = val('ask'), f = ui.fn; ui.sheet = null; ui.fn = null; render(); if (f) f(v); break; }
+      case 'leave': saveEdit(); leave(); break;
+      case 'quit': confirmThen('Quitter la partie ?', 'Tu pourras revenir avec le même lien.', 'Quitter', () => commit(s => H.removePlayer(s, myId)).then(ok => { if (ok) { forget(code); leave(); } })); break;
+      case 'renameask': ask('Ton prénom', H.nameOf(S, myId), '', n => { if (n) { store.set('name', n); commit(s => H.join(s, myId, n)); } }, 18); break;
+      // préparation
+      case 'tab': ui.tab = d.v; render(); window.scrollTo(0, 0); break;
+      case 'set': commit(s => H.setSettings(s, { [d.k]: d.v })); break;
+      case 'newround': ui.edit = blank(); render(); window.scrollTo(0, 0); break;
+      case 'edit': { ui.sheet = null; const r = H.round(S, d.id); if (r) { ui.edit = clone(r); while (ui.edit.ex.length < 4) ui.edit.ex.push(null); render(); window.scrollTo(0, 0); } break; }
+      case 'editdone': saveEdit().then(ok => { if (ok) { ui.edit = null; render(); } }); break;
+      case 'ex': openEx(+d.i); break;
+      case 'exup': case 'exdown': { const i = +d.i, j = i + (a === 'exup' ? -1 : 1), x = ui.edit.ex; [x[i], x[j]] = [x[j], x[i]]; render(); saveEdit(); break; }
+      case 'rmenu': case 'tmenu': case 'for': ui.sheet = { k: a, id: d.id }; render(); break;
+      case 'rup': commit(s => H.moveRound(s, d.id, -1)); break;
+      case 'rdown': commit(s => H.moveRound(s, d.id, 1)); break;
+      case 'roff': shut(s => H.toggleRound(s, d.id)); break;
+      case 'rdel': { const r = H.round(S, d.id); confirmThen('Supprimer cette manche ?', 'Le thème et ses extraits seront perdus.', 'Supprimer', () => commit(s => H.removeRound(s, r.id)).then(ok => { if (ok) r.ex.forEach(dropSound); })); break; }
+      case 'idea': addIdea(+d.i); break;
+      case 'delask': confirmThen('Supprimer ce Listen Hit ?', 'Toutes ses manches seront perdues, pour tout le monde.', 'Tout supprimer', () => { S.rounds.forEach(r => r.ex.forEach(x => { if (x && x.k === 'f') room.pub(x.ref, null); })); const c = code; room.remove(); forget(c); if (code) leave(); }); break;
+      // équipes
+      case 'newteam': ask('Nom de l’équipe', '', H.NOMS.find(n => !S.teams.some(t => t.name === n)) || '', n => { const id = 't' + rnd(6); commit(s => { H.addTeam(s, id, n); H.setTeam(s, myId, id); }); }); break;
+      case 'jointeam': commit(s => H.setTeam(s, myId, d.id)); break;
+      case 'leaveteam': shut(s => H.setTeam(s, myId, null)); break;
+      case 'tname': ask('Nom de l’équipe', H.team(S, d.id).name, '', n => commit(s => H.renameTeam(s, d.id, n))); break;
+      case 'kick': shut(s => H.removePlayer(s, d.id)); break;
+      case 'tdel': shut(s => H.removeTeam(s, d.id)); break;
+      // partie : animateur
+      case 'start': if (S.settings.son !== 'tv') player.unlock(); commit((s, n) => H.start(s, n, myId)); break;
+      case 'next': { const st = d.st; commit((s, n) => { const g = s.game; if (!g || g.r + g.phase + g.step !== st) return false; H.next(s, n); }); break; }
+      case 'hide': ui.hide = !ui.hide; render(); break;
+      case 'time': commit((s, n) => H.addTime(s, +d.v, n)); break;
+      case 'replay': commit((s, n) => H.replay(s, +d.i, n)); break;
+      case 'silence': commit(s => H.silence(s)); break;
+      case 'undo': commit(s => H.undo(s, d.id)); break;
+      case 'forp': { const v = val('forx'); if (!v) return toast('Écris leur proposition.'); shut((s, n) => H.act(s, sh.id, 'p', v, myId, n)); break; }
+      case 'fori': shut((s, n) => H.act(s, sh.id, 'i', '', myId, n)); break;
+      case 'forn': shut((s, n) => H.act(s, sh.id, 'x', '', myId, n)); break;
+      case 'judge': commit(s => H.judge(s, d.id, d.v === '1')); break;
+      case 'pts': commit(s => H.setPts(s, d.id, d.v)); break;
+      case 'revealask': confirmThen('Révéler le thème ?', 'Les extraits restants ne seront pas joués.', 'Révéler', () => commit((s, n) => H.reveal(s, n))); break;
+      case 'stopask': confirmThen('Arrêter la partie ?', 'Les scores seront perdus, tes manches sont gardées.', 'Arrêter', () => commit(s => H.stop(s))); break;
+      case 'stop': commit(s => H.stop(s)); break;
+      case 'unlock': player.unlock(); render(); break;
+      case 'mute': player.mute(); render(); break;
+      // partie : équipe
+      case 'propask': { const v = ui.rp.trim(); if (!v) return toast('Écris votre proposition.'); confirmThen('Proposer « ' + v + ' » ?', 'C’est la réponse de toute l’équipe pour cet extrait. Vous n’aurez pas l’indice.', 'Envoyer', () => commit((s, n) => H.act(s, team(), 'p', v, myId, n)).then(ok => { if (ok) { ui.rp = ''; render(); } })); break; }
+      case 'hintask': confirmThen('Demander l’indice ?', 'Vous verrez le titre et l’auteur de cet extrait, mais vous ne pourrez pas proposer de thème avant le prochain.', 'Voir l’indice', () => commit((s, n) => H.act(s, team(), 'i', '', myId, n))); break;
+      case 'pass': confirmThen('Passer cet extrait ?', 'Ton équipe ne propose rien et ne prend pas l’indice.', 'Passer', () => commit((s, n) => H.act(s, team(), 'x', '', myId, n))); break;
+    }
+  }
+
+  // démarrage : lien #CODE (et ?orga=CLÉ pour un animateur)
+  const h = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (h.length >= 4 && h.length <= 6 && (orga || store.get('name', '') || list().some(x => x.c === h))) enterRoom(h, orga ? null : store.get('name', '') || null);
+  else render();
+  window.__lh = { get state() { return S; }, myId, player, get room() { return room; } };
+}

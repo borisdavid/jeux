@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listen Hit · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f3e9d2;--card:#fbf5e6;--soft:#e7dabb;--ink:#211a14;--mut:#6f5f48;--line:#d9caa6;--r:#cf3820;--y:#f2b134;--g:#1f7a74;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmin/1.35 Figtree,system-ui,sans-serif;overflow:hidden}
+.disp,h1{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.screen{display:grid;grid-template-columns:1fr 38vmin;gap:5vmin;height:100vh;padding:4.5vmin 5vmin}
+.main{display:flex;flex-direction:column;min-height:0}
+.side{display:flex;flex-direction:column;gap:2vmin;min-height:0}
+.mut{color:var(--mut)}
+.brand{font:400 4.6vmin/1 "Dela Gothic One",sans-serif;display:flex;align-items:center;gap:1.4vmin}.brand img{width:6.4vmin;height:6.4vmin}
+.join{background:var(--card);border-radius:2.4vmin;padding:1.8vmin;text-align:center}.join img{width:72%;background:#fff;border-radius:1.2vmin;padding:.8vmin;image-rendering:pixelated}.join b{display:block;font:400 4.4vmin/1.2 "Dela Gothic One",sans-serif;letter-spacing:.1em}
+.play .join img{width:46%}
+.rk{list-style:none;margin:0;padding:0}.rk li{display:flex;align-items:center;gap:1.2vmin;padding:1.1vmin 0;border-bottom:1px solid var(--line);font-size:2.7vmin;font-weight:800}
+.rk .g{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .n{font:400 3.4vmin/1 "Dela Gothic One",sans-serif}
+.sq{width:2.4vmin;height:2.4vmin;border-radius:.7vmin;flex:none}
+.kick{font-weight:800;color:var(--r);font-size:3vmin}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:2vmin;flex:1;min-height:0;max-height:44vmin;margin:2vmin 0 3vmin}
+.steps div{border-radius:2.6vmin;display:grid;place-items:center;font:400 11vmin/1 "Dela Gothic One",sans-serif;color:var(--mut);background:var(--soft);position:relative}
+.steps div:nth-child(1){height:100%}.steps div:nth-child(2){height:80%}.steps div:nth-child(3){height:60%}.steps div:nth-child(4){height:42%}
+.steps .past{opacity:.55}.steps .now{color:#fff}
+.p4{background:var(--r)!important}.p3{background:var(--y)!important;color:var(--ink)!important}.p2{background:var(--g)!important}.p1{background:var(--ink)!important}
+.steps .playing::after{content:"";position:absolute;inset:-1vmin;border:.7vmin solid var(--ink);border-radius:3.4vmin;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.12}}
+.clue{background:var(--y);border-radius:2.6vmin;padding:2vmin 3vmin;font:400 4vmin/1.2 "Dela Gothic One",sans-serif}
+.clue.big{font-size:8vmin;padding:5vmin;margin:auto 0}
+.clock{display:flex;align-items:center;gap:3vmin;margin-top:3vmin}.clock b{font:400 11vmin/1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.clock .low{color:var(--r)}
+.bar{flex:1;height:3vmin;border-radius:1.5vmin;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--g);transition:width .25s linear}.bar.low i{background:var(--r)}
+.teams{display:flex;flex-wrap:wrap;gap:1.4vmin;margin-top:3vmin}
+.tm{display:flex;align-items:center;gap:1.2vmin;background:var(--card);border-radius:1.6vmin;padding:1.2vmin 2vmin;font-weight:800;font-size:2.8vmin}.tm.done{background:var(--ink);color:var(--bg)}.tm.ok{background:var(--g);color:#fff}
+.tm small{font-weight:600}
+.card{border-radius:3.4vmin;padding:5vmin;margin:auto 0;background:var(--card)}.card.ok{background:var(--g);color:#fff}.card .disp{font-size:9vmin}.card p{margin:1.4vmin 0 0;font-size:3.6vmin}
+.rev{background:var(--r);color:#fff;border-radius:3.4vmin;padding:4vmin 5vmin}.rev .disp{font-size:11vmin;overflow-wrap:anywhere}
+.exs{display:grid;grid-template-columns:repeat(4,1fr);gap:2vmin;margin-top:auto}.exs div{background:var(--card);border-radius:2.2vmin;padding:2.2vmin;font-size:2.5vmin;min-height:22vmin;overflow-wrap:anywhere}.exs b{display:block;font-size:3vmin;line-height:1.15;margin:1vmin 0 .6vmin}.exs i{display:grid;place-items:center;width:5vmin;height:5vmin;border-radius:1.2vmin;color:#fff;font:400 2.6vmin/1 "Dela Gothic One",sans-serif}
+.exs .on{outline:.7vmin solid var(--ink)}
+.stair{display:flex;align-items:flex-end;gap:1.4vmin;height:15vmin;margin-bottom:4vmin}.stair i{width:7vmin;border-radius:3.5vmin}
+.lob h1{font-size:15vmin}
+#yt{position:absolute;left:-9999px;top:0;width:480px;height:270px}
+#err{position:fixed;left:50%;bottom:3vmin;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:1.6vmin 3vmin;border-radius:2vmin;font-weight:600;z-index:10}
+#start{position:fixed;inset:0;z-index:30;background:rgba(33,26,20,.82);display:grid;place-items:center;cursor:pointer}
+#start button{font:400 5vmin/1 "Dela Gothic One",sans-serif;background:var(--r);color:#fff;border:0;border-radius:3vmin;padding:3.4vmin 6vmin;cursor:pointer}
+#vb{position:fixed;right:2vmin;bottom:2vmin;display:flex;align-items:center;gap:1vmin;font-size:1.9vmin;color:var(--mut);opacity:.7;z-index:9}#vb input{width:16vmin;accent-color:var(--r)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
+@media (prefers-reduced-motion:reduce){.steps .playing::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="tv"><div style="display:grid;place-items:center;height:100vh" id="msg">Connexion…</div></div>
+<div id="yt"></div><div id="err" class="hidden"></div>
+<div id="vb" class="hidden"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" step="5"></div>
+<div id="start" class="hidden"><button>Activer le son</button></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="jeu.js"></script>
+<script src="sons.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const H = window.Hit, $ = document.getElementById('tv'), E = i => document.getElementById(i);
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now(), clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const player = Sons.Player({ box: E('yt') });
+  const q = new URLSearchParams(location.search); q.delete('id'); q.delete('orga');
+  const url = location.origin + location.pathname.replace(/tv\.html$/, '') + (q.toString() ? '?' + q : '') + '#' + code;
+  let S = null, room = null, qr = '', key = '';
+  try { const c = qrcode(0, 'M'); c.addData(url); c.make(); qr = c.createDataURL(8, 2); } catch (e) {}
+  E('start').onclick = () => { player.unlock(); shell(); };
+  E('vol').value = Math.round(player.volume * 100); E('vol').oninput = e => player.setVolume(e.target.value / 100);
+  addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; const d = { ArrowUp: .1, ArrowDown: -.1 }[e.key]; if (d) { player.setVolume(player.volume + d); E('vol').value = Math.round(player.volume * 100); } });
+
+  if (!code) E('msg').textContent = 'Ouvre cette page depuis le menu de la partie.';
+  else room = Sync.open(code, { onState: s => { S = s && s.code ? s : null; if (!S) { $.innerHTML = '<div style="display:grid;place-items:center;height:100vh">Partie introuvable.</div>'; return; } render(); }, onError: () => { const m = E('msg'); if (m) m.textContent = 'Problème de connexion au serveur.'; } });
+
+  const here = () => S && S.settings.son !== 'hote';
+  function shell() { E('start').classList.toggle('hidden', !here() || player.ok); E('vb').classList.toggle('hidden', !here() || !player.ok); }
+  const sq = t => `<span class="sq" style="background:${t.c}"></span>`;
+  function side() {
+    const g = S.game, rk = H.ranking(S), h = g && H.hist(S);
+    return `<div class="side ${g ? 'play' : ''}"><div class="brand"><img src="icon.svg" alt="">Listen Hit</div><div class="join">${qr ? `<img src="${qr}" alt="">` : ''}<b>${esc(code)}</b></div>
+      ${g ? `<ul class="rk">${rk.slice(0, 12).map((x, i) => `<li><span class="mut">${H.rank(rk, i)}</span>${sq(x.t)}<span class="g">${esc(x.t.name)}</span>${g.phase === 'reveal' && h.pts[x.t.id] ? `<span style="color:var(--g)">+${h.pts[x.t.id]}</span>` : ''}<span class="n">${x.n}</span></li>`).join('')}</ul>` : ''}</div>`;
+  }
+  function lobby() {
+    return `<div class="main lob"><div style="margin:auto 0"><div class="stair">${['100%', '76%', '52%', '7vmin'].map((x, i) => `<i class="p${4 - i}" style="height:${x}"></i>`).join('')}</div><h1>${esc(S.nom)}</h1><p style="font-size:3.8vmin">Scannez le code pour choisir votre équipe.</p></div>
+      <div class="teams">${S.teams.map(t => `<div class="tm">${sq(t)}${esc(t.name)} <small class="mut">${H.members(S, t.id).map(p => esc(p.name)).join(', ')}</small></div>`).join('')}</div></div>`;
+  }
+  function game() {
+    const g = S.game, r = H.cur(S), h = H.hist(S), t = now();
+    if (g.phase === 'end') { const rk = H.ranking(S), top = rk.filter(x => x.n === (rk[0] || {}).n); return `<div class="main"><div class="card pop" style="background:var(--r);color:#fff"><p style="margin:0 0 1.4vmin">${top.length > 1 ? 'Égalité en tête' : 'Victoire de l’équipe'}</p><div class="disp" style="font-size:12vmin">${top.map(x => esc(x.t.name)).join(', ')}</div><p>${rk.length ? rk[0].n + ' point' + (rk[0].n > 1 ? 's' : '') : ''}</p></div></div>`; }
+    const k = `<div class="kick">Manche ${g.r + 1} sur ${g.order.length}</div>`, clue = b => r.clue ? `<div class="clue ${b ? 'big pop' : ''}">${esc(r.clue)}</div>` : '';
+    if (g.phase === 'intro') return `<div class="main">${k}${clue(true) || '<div class="card"><div class="disp">Tendez l’oreille</div></div>'}<p class="mut" style="margin:0">Quatre extraits, un thème caché.</p></div>`;
+    if (g.phase === 'reveal') return `<div class="main">${k}<div class="rev pop" style="margin-top:2vmin"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div><div class="exs">${r.ex.map((x, i) => `<div class="${g.au && g.au.j === i && t < g.au.t0 + x.dur * 1000 ? 'on' : ''}"><i class="p${4 - i}">${i + 1}</i><b>${esc(x.t || x.a)}</b>${x.t ? esc(x.a) : ''}</div>`).join('')}</div></div>`;
+    const a = h.acts[g.step], x = g.au && r.ex[g.au.j], on = x && t >= g.au.t0 && t < g.au.t0 + x.dur * 1000;
+    let b = '';
+    if (g.phase === 'step') {
+      b = g.au && t < g.au.t0 ? '<div class="clock"><b>Prêts ?</b></div>' : on ? '<div class="clock"><b>Écoutez…</b></div>' : `<div class="clock"><b data-until="${g.end}">${clock(Math.max(0, g.end - t))}</b><div class="bar"><i data-until="${g.end}" data-span="${S.settings.talk * 1000}"></i></div></div>`;
+      b += `<div class="teams">${S.teams.map(z => { const f = H.foundAt(h, z.id) >= 0; return `<div class="tm ${f ? 'ok' : a[z.id] ? 'done' : ''}">${sq(z)}${esc(z.name)} <small>${f ? 'a trouvé' : a[z.id] ? { p: 'a répondu', i: 'a pris l’indice', x: 'passe' }[a[z.id].k] : 'discute'}</small></div>`; }).join('')}</div>`;
+    }
+    if (g.phase === 'judge') b = '<div class="clock"><b>L’animateur délibère</b></div>';
+    if (g.phase === 'point') { const ok = S.teams.filter(z => a[z.id] && a[z.id].ok), p = H.PTS[g.step]; b = `<div class="card pop ${ok.length ? 'ok' : ''}" style="margin:2vmin 0 0;padding:3.4vmin 4vmin"><div class="disp" style="font-size:6.4vmin">${ok.length ? ok.map(z => esc(z.name)).join(', ') : 'Personne n’a trouvé'}</div><p>${ok.length ? '+ ' + p + ' point' + (p > 1 ? 's' : '') : g.step < 3 ? 'Extrait suivant…' : 'C’était le dernier extrait.'}</p></div>`; }
+    return `<div class="main">${k}<div class="steps">${H.PTS.map((p, i) => `<div class="${i === g.step ? 'now p' + p + (on ? ' playing' : '') : i < g.step ? 'past' : ''}">${p}</div>`).join('')}</div>${clue()}${b}</div>`;
+  }
+  function stage() { const g = S.game; if (!g) return ''; const t = now(), r = H.cur(S), x = g.au && r && r.ex[g.au.j]; return g.r + g.phase + g.step + (x ? g.au.n + (t < g.au.t0 ? 'a' : t < g.au.t0 + x.dur * 1000 ? 'b' : 'c') : ''); }
+  function render() { key = stage(); $.innerHTML = `<div class="screen">${S.game ? game() : lobby()}${side()}</div>`; shell(); }
+  setInterval(() => {
+    if (!S) return;
+    const g = S.game, t = now(), er = E('err');
+    if (g && here() && g.phase !== 'end') {
+      const r = H.cur(S); player.sync(g.au, g.au && r.ex[g.au.j], t, room, S.settings.son === 'tous');
+      const nx = g.phase === 'intro' ? r.ex[0] : g.phase === 'point' ? r.ex[g.step + 1] : null; if (nx) player.prep(nx, room);
+    } else player.stop();
+    const m = player.error || (player.blocked ? 'Le son ne démarre pas : l’animateur peut toucher « Réécouter ».' : ''); er.textContent = m; er.classList.toggle('hidden', !m);
+    if (!g) return;
+    if (stage() !== key) render();
+    document.querySelectorAll('[data-until]').forEach(el => { const l = Math.max(0, +el.dataset.until - t); if (el.tagName === 'I') { el.style.width = Math.min(100, 100 * l / +el.dataset.span) + '%'; el.parentNode.classList.toggle('low', l < 10000); } else { el.textContent = clock(l); el.classList.toggle('low', l < 10000); } });
+  }, 200);
+  window.__lh = { player, get state() { return S; } };
+}
+</script>
+</body>
+</html>

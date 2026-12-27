@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Listen Hit · le thème caché en quatre extraits</title>
+<meta name="description" content="Prépare tes manches à l’avance : un thème caché, quatre extraits sonores. Les équipes discutent, proposent ou demandent un indice.">
+<meta name="theme-color" content="#f3e9d2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOIX : un animateur de jeu radio, vif et complice.
+   IDÉE : l'escalier 4-3-2-1, quatre barres qui descendent, une par extrait : plus on attend, moins ça rapporte.
+   COULEURS : pochette de disque des années 70, papier crème, encre brune, tomate, moutarde, pétrole. */
+:root{--bg:#f3e9d2;--card:#fbf5e6;--soft:#e7dabb;--ink:#211a14;--mut:#6f5f48;--line:#d9caa6;--r:#cf3820;--y:#f2b134;--g:#1f7a74;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+button,input,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:0 16px;font-weight:800;background:var(--soft);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.btn-main{background:var(--r);color:#fff;width:100%;font-size:18px;min-height:56px}
+.btn-dark{background:var(--ink);color:var(--bg);width:100%}
+.btn-soft{background:var(--soft);width:100%}
+.btn-line{background:none;border:2px solid var(--line);width:100%}
+.fit{width:auto!important;flex:none;min-height:50px;font-size:16px}
+.sm{min-height:44px;padding:0 12px;font-size:14px;width:auto}
+input,textarea{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0 14px;font-size:17px}
+textarea{padding:12px 14px;min-height:76px;resize:vertical;line-height:1.35}
+input::placeholder,textarea::placeholder{color:#8d7c60}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+h1,h2,.disp{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.05}
+h1{font-size:54px;margin:0}
+h2{font-size:22px;margin:26px 0 10px}
+.mut{color:var(--mut)}.small{font-size:14px}.mid{text-align:center}
+.warn{background:#ffe1a6;border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto}
+.code{letter-spacing:.14em;font-size:20px;background:none;padding:0 4px;min-height:44px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--r);flex:none}.dot.on{background:var(--g)}
+.grow{flex:1}
+.ico{width:46px;min-height:46px;padding:0;font-size:20px;flex:none}
+.hero{padding:calc(env(safe-area-inset-top) + 34px) 0 10px}
+.hero h1{font-size:clamp(56px,18vw,92px);letter-spacing:-.02em}
+.hero p{margin:14px 0 0;font-size:18px;max-width:30ch}
+.stair{display:flex;align-items:flex-end;gap:8px;height:74px;margin-bottom:18px}
+.stair i{flex:none;width:34px;border-radius:17px;background:var(--r)}.stair i:nth-child(2){background:var(--y)}.stair i:nth-child(3){background:var(--g)}.stair i:nth-child(4){background:var(--ink)}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.stack>*+*{margin-top:10px}
+.list{list-style:none;margin:0;padding:0}
+.list>li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list>li:last-child{border-bottom:0}
+.kicker{font-weight:800;font-size:15px;color:var(--r);margin:0 0 4px}
+.tag{font-size:13px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.tag.g{background:var(--g);color:#fff}.tag.y{background:var(--y)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;border-radius:22px;padding:0 15px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg)}
+.three .chip{flex:1;padding:0 6px}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin:6px 0 14px}
+.tabs button{flex:1;background:none;min-height:44px;padding:0 6px;font-size:15px}.tabs .on{background:var(--ink);color:var(--bg)}
+.or{text-align:center;color:var(--mut);font-size:15px;margin:12px 0}
+.linkish{background:none;color:var(--mut);text-decoration:underline;font-weight:600;font-size:15px;width:100%;min-height:44px}
+.invite{text-align:center}.invite label{text-align:left}.bigcode{font:400 46px/1.1 "Dela Gothic One",sans-serif;letter-spacing:.12em;margin:4px 0}
+.inv .hero p{display:none}
+.opt-t{font-weight:800;font-size:18px}.opt-d{margin:2px 0 12px;color:var(--mut);font-size:15px}
+.qr{display:block;margin:8px auto;width:200px;height:200px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:80;max-width:90vw;width:max-content}
+.sheet-bg{position:fixed;inset:0;background:rgba(33,26,20,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}
+.sheet h2{margin-top:4px}.rules p{margin:10px 0}
+.hidden{display:none!important}
+.t{display:inline-flex;align-items:center;gap:8px;font-weight:800}.t i{width:16px;height:16px;border-radius:5px;flex:none}
+/* cartes de manche */
+.rcard{background:var(--card);border-radius:18px;padding:14px;margin:0 0 12px}
+.rcard.off{opacity:.6}
+.rcard .th{font:400 20px/1.15 "Dela Gothic One",sans-serif;background:none;padding:0;min-height:44px;width:100%;justify-content:flex-start;text-align:left}
+.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.minis span{border-radius:10px;padding:7px 8px;font-size:12px;line-height:1.25;height:50px;overflow:hidden;background:var(--soft);overflow-wrap:anywhere}
+.minis .no{border:2px dashed var(--line);background:none;color:var(--mut)}
+/* emplacements d'extraits */
+.slot{display:flex;align-items:stretch;gap:10px;margin:0 0 10px}
+.slot>b{font:400 24px/1 "Dela Gothic One",sans-serif;width:46px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.p4{background:var(--r)!important}.p3{background:var(--y)!important;color:var(--ink)!important}.p2{background:var(--g)!important}.p1{background:var(--ink)!important}
+.nochat #jc-btn{display:none!important}
+.slot .go{flex:1;justify-content:flex-start;text-align:left;min-height:62px;background:var(--card);font-weight:600;flex-direction:column;align-items:flex-start;gap:0;padding:9px 14px}
+.slot .go.no{border:2px dashed var(--line);background:none;justify-content:center;font-weight:800}
+.slot .go span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--mut)}
+.slot .go b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv{display:grid;gap:4px;flex:none}.mv button{min-height:29px;width:44px;padding:0;font-size:14px;border-radius:8px}
+/* partie */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:8px;height:104px;margin:10px 0 14px}
+.steps div{border-radius:12px;display:grid;place-items:center;font:400 26px/1 "Dela Gothic One",sans-serif;color:var(--mut);background:var(--soft);position:relative}
+.steps div:nth-child(1){height:100%}.steps div:nth-child(2){height:80%}.steps div:nth-child(3){height:62%}.steps div:nth-child(4){height:46%}
+.steps .past{opacity:.6}.steps .now{color:#fff}
+.steps .now.playing::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:3px solid currentColor;color:var(--ink);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.15}}
+.clue{background:var(--y);border-radius:18px;padding:16px;margin:0 0 14px}
+.clue p{margin:0;font:400 22px/1.2 "Dela Gothic One",sans-serif}.clue small{font-weight:800;font-size:14px}
+.clock{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.clock b{font:400 34px/1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;min-width:84px;text-align:right}
+.clock .low{color:var(--r)}
+.bar{flex:1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--g);transition:width .25s linear}.bar.low i{background:var(--r)}
+.banner{border-radius:18px;padding:18px 16px;margin:0 0 14px;background:var(--card);text-align:center}
+.banner .big{font:400 28px/1.1 "Dela Gothic One",sans-serif}
+.banner.ok{background:var(--g);color:#fff}.banner.ko{background:var(--ink);color:var(--bg)}
+.banner p{margin:6px 0 0}
+.hint{background:var(--card);border-left:0;border-radius:14px;padding:12px 14px;margin:0 0 10px}.hint b{display:block;font-size:18px}
+.theme{background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.theme .disp{font-size:24px}.theme small{color:#d9caa6}
+.theme button{background:#3a3027;color:var(--bg)}
+.rev{background:var(--r);color:#fff;border-radius:20px;padding:22px 18px;margin:0 0 14px}.rev .disp{font-size:38px;overflow-wrap:anywhere}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.verdict .ok.on{background:var(--g);color:#fff}.verdict .ko.on{background:var(--ink);color:var(--bg)}
+.said{font-size:21px;font-weight:800;overflow-wrap:anywhere}
+.pp{display:flex;gap:4px}.pp button{min-width:40px;min-height:44px;padding:0}.pp .on{background:var(--ink);color:var(--bg)}
+.score{font:400 22px/1 "Dela Gothic One",sans-serif}
+.foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 22%);padding:22px 0 calc(env(safe-area-inset-bottom) + 12px);margin-top:8px;z-index:4}
+.vol{display:flex;align-items:center;gap:8px;margin:10px 0}.vol input{flex:1;accent-color:var(--r);min-height:40px;border:0;background:none;padding:0}
+#dock{max-width:568px;margin:0 auto;padding:0 16px}#dock .in{aspect-ratio:16/9;max-height:230px;border-radius:14px;overflow:hidden;background:#000;margin:0 auto}
+#dock.off{position:absolute;left:-9999px;top:0;width:320px}
+/* atelier */
+#ed{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
+.ed-top{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;max-width:600px;width:100%;margin:0 auto}
+.ed-top b{flex:1;font:400 19px/1.1 "Dela Gothic One",sans-serif}
+.ed-in{max-width:600px;width:100%;margin:0 auto;padding:6px 16px 20px;flex:1}
+.ed-foot{position:sticky;bottom:0;background:var(--bg);padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);max-width:600px;width:100%;margin:0 auto}
+.ytbox{aspect-ratio:16/9;max-height:38dvh;margin:0 auto;border-radius:14px;overflow:hidden;background:#000}
+.ytbox iframe,#dock iframe{display:block;width:100%;height:100%;border:0}
+.song{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px}.song img,.noimg,.res img{width:52px;height:52px;border-radius:8px;flex:none;object-fit:cover}.noimg{display:grid;place-items:center;background:var(--soft);font-size:24px}
+.song b,.song small{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+.btn-mark{flex-direction:column;gap:0;min-height:56px;background:var(--y)}.btn-mark small{font-weight:600}
+#edmap,#edbar{display:block;width:100%;touch-action:none;cursor:grab}#edmap{height:22px;margin-bottom:6px}#edbar{height:92px;border-radius:10px 10px 0 0}
+.ed-in .mid{margin:4px 0 10px}
+.nudge{display:flex;gap:6px;align-items:center}.nudge button{padding:0 4px;flex:1;min-height:46px;font-size:15px}.nudge span{flex:1.5;text-align:center;line-height:1.1}.nudge small{display:block;color:var(--mut);font-size:13px}.nudge b{font:400 20px/1.2 "Dela Gothic One",sans-serif}
+.dur{margin:10px 0;gap:6px}.dur .chip{flex:1;padding:0 4px;font-size:15px}
+.ed-ref{margin-top:22px}.ed-ref .mut{margin:0}
+.drop{border:2px dashed var(--mut);border-radius:16px;padding:26px 18px;text-align:center;cursor:pointer;color:var(--ink);margin-top:16px}.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.drop b{display:block;font-size:19px;font-weight:800}.drop span{color:var(--mut)}.drop:focus-within{outline:3px solid var(--g)}
+.res li{padding:0}.res button{background:none;width:100%;justify-content:flex-start;text-align:left;padding:8px 0;gap:12px;border-radius:0}.res b,.res small{display:block}.res small{font-weight:400;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
+@media (prefers-reduced-motion:reduce){.steps .now.playing::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dock" class="off"><p class="mut small mid" style="margin:0 0 6px">La vidéo n’est visible que sur ton écran.</p><div class="in" id="ytin"></div></div>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="../clavier.js"></script>
+<script src="jeu.js"></script>
+<script src="sons.js"></script>
+<script src="idees.js"></script>
+<script src="atelier.js"></script>
+<script src="../qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+/* Listen Hit — règles (fonctions pures sur l'état de la salle, testées par tests/listen-hit.test.js).
+   Chaque fonction modifie l'état reçu (une copie, faite par l'appelant dans une transaction).
+   Heures (now, t0, end…) = heure du serveur, commune à tous les appareils.
+   La salle se prépare à l'avance : rounds = les manches (thème caché, indice de départ, 4 extraits).
+   Une manche : « intro » (indice de départ) → « step » (extrait puis discussion) → « judge » (l'animateur
+   juge les propositions) → « point » (qui a trouvé) → extrait suivant… → « reveal » (thème) → manche suivante. */
+(function (root) {
+  const PTS = [4, 3, 2, 1];     // thème trouvé au 1er, 2e, 3e, 4e extrait
+  const PREP = 2500;            // « Prêts ? » avant l'extrait
+  const MAXR = 40, MAXT = 20, MAXP = 60;
+  const DEF = { talk: 60, son: 'hote' };
+  const TALKS = [30, 60, 90, 120, 180];
+  const COLORS = ['#e5432b', '#1f7a74', '#e39a12', '#5b4bb5', '#c2407f', '#3f8f3a', '#2b6cb0', '#8a5a2b', '#59636e', '#b3261e'];
+  const NOMS = ['Les Tympans', 'Les Platines', 'Les Refrains', 'Les Fausses Notes', 'Les Vinyles', 'Les Larsens', 'Les Décibels', 'Les Cassettes', 'Les Métronomes', 'Les Couplets'];
+
+  const uerr = m => { const e = new Error(m); e.user = true; return e; };
+  const cut = (x, n) => String(x == null ? '' : x).trim().replace(/\s+/g, ' ').slice(0, n);
+  const player = (s, id) => s.players.find(p => p.id === id);
+  const team = (s, id) => s.teams.find(t => t.id === id);
+  const round = (s, id) => s.rounds.find(r => r.id === id);
+  const isHost = (s, id) => (s.hosts || []).includes(id);
+  const nameOf = (s, id) => (player(s, id) || {}).name || '?';
+  const members = (s, tid) => s.players.filter(p => p.team === tid);
+
+  function newRoom(code, key, id, name, now) {
+    const n = cut(name, 18) || 'Animateur';
+    return { code, key, v: 1, ts: now || 0, nom: 'Listen Hit de ' + n, hosts: [id], players: [{ id, name: n, team: null }], teams: [], rounds: [], settings: Object.assign({}, DEF), game: null, parties: 0 };
+  }
+
+  /* ---------- Joueurs et équipes ---------- */
+  function join(s, id, name) {
+    const n = cut(name, 18) || 'Joueur', p = player(s, id);
+    if (s.players.some(x => x.id !== id && x.name.toLowerCase() === n.toLowerCase())) throw uerr('Ce prénom est déjà pris.');
+    if (p) { p.name = n; return s; }
+    if (s.players.length >= MAXP) throw uerr('La partie est complète.');
+    s.players.push({ id, name: n, team: null });
+    return s;
+  }
+  // lien d'animateur (sauvegarde ou co-animateur)
+  function addHost(s, id, key, name) {
+    if (!key || key !== s.key) throw uerr('Ce lien d’animateur n’est plus valable.');
+    if (!player(s, id)) {
+      const base = cut(name, 15) || 'Animateur'; let n = base, i = 2;
+      while (s.players.some(x => x.name.toLowerCase() === n.toLowerCase())) n = base + ' ' + i++;
+      s.players.push({ id, name: n, team: null });
+    }
+    player(s, id).team = null;
+    if (!s.hosts.includes(id)) s.hosts.push(id);
+    return s;
+  }
+  function removePlayer(s, id) {
+    if (isHost(s, id) && s.hosts.length < 2) throw uerr('Il faut garder un animateur.');
+    s.players = s.players.filter(p => p.id !== id); s.hosts = s.hosts.filter(h => h !== id);
+    return s;
+  }
+  function addTeam(s, tid, name) {
+    if (s.teams.length >= MAXT) throw uerr('Il y a déjà ' + MAXT + ' équipes.');
+    const free = NOMS.find(x => !s.teams.some(t => t.name === x));
+    const n = cut(name, 22) || free || 'Équipe ' + (s.teams.length + 1);
+    if (s.teams.some(t => t.name.toLowerCase() === n.toLowerCase())) throw uerr('Ce nom d’équipe est déjà pris.');
+    const c = COLORS.find(x => !s.teams.some(t => t.c === x)) || COLORS[s.teams.length % COLORS.length];
+    s.teams.push({ id: tid, name: n, c });
+    return s;
+  }
+  function renameTeam(s, tid, name) {
+    const t = team(s, tid), n = cut(name, 22);
+    if (!t || !n) return s;
+    if (s.teams.some(x => x.id !== tid && x.name.toLowerCase() === n.toLowerCase())) throw uerr('Ce nom d’équipe est déjà pris.');
+    t.name = n; return s;
+  }
+  function removeTeam(s, tid) {
+    s.teams = s.teams.filter(t => t.id !== tid);
+    s.players.forEach(p => { if (p.team === tid) p.team = null; });
+    return s;
+  }
+  function setTeam(s, id, tid) {
+    const p = player(s, id);
+    if (!p || isHost(s, id) || (tid && !team(s, tid))) return s;
+    p.team = tid || null; return s;
+  }
+
+  /* ---------- Préparation ---------- */
+  function cleanEx(x) {
+    if (!x || !['yt', 'dz', 'it', 'f'].includes(x.k) || !x.ref) return null;
+    if (x.k === 'yt' && !/^[\w-]{11}$/.test(x.ref)) return null;
+    const o = { k: x.k, ref: String(x.ref).slice(0, 400), start: Math.max(0, Math.round((+x.start || 0) * 10) / 10), dur: Math.min(90, Math.max(2, Math.round((+x.dur || 20) * 10) / 10)), t: cut(x.t, 90), a: cut(x.a, 70) };
+    if (/^https:\/\//.test(x.img || '')) o.img = String(x.img).slice(0, 300);
+    return o;
+  }
+  function locked(s) { if (s.game && s.game.phase !== 'end') throw uerr('Une partie est en cours : arrête-la pour modifier les manches.'); }
+  function saveRound(s, r) {
+    locked(s);
+    const o = { id: String(r.id), theme: cut(r.theme, 80), alt: cut(r.alt, 200), clue: cut(r.clue, 160), ex: [0, 1, 2, 3].map(i => cleanEx(r.ex && r.ex[i])) };
+    const i = s.rounds.findIndex(x => x.id === o.id);
+    if (i >= 0) { if (s.rounds[i].off) o.off = true; s.rounds[i] = o; }
+    else { if (s.rounds.length >= MAXR) throw uerr('Maximum ' + MAXR + ' manches.'); s.rounds.push(o); }
+    return s;
+  }
+  function removeRound(s, id) { locked(s); s.rounds = s.rounds.filter(r => r.id !== id); return s; }
+  function moveRound(s, id, d) {
+    locked(s);
+    const i = s.rounds.findIndex(r => r.id === id), j = i + d;
+    if (i < 0 || j < 0 || j >= s.rounds.length) return s;
+    [s.rounds[i], s.rounds[j]] = [s.rounds[j], s.rounds[i]]; return s;
+  }
+  function toggleRound(s, id) { locked(s); const r = round(s, id); if (r) { if (r.off) delete r.off; else r.off = true; } return s; }
+  // ce qui manque à une manche pour être jouable
+  function missing(r) {
+    const m = [];
+    if (!r.theme) m.push('le thème');
+    const n = r.ex.filter(x => !x).length;
+    if (n) m.push(n + ' extrait' + (n > 1 ? 's' : ''));
+    return m;
+  }
+  const ready = r => !missing(r).length;
+  const playable = s => s.rounds.filter(r => ready(r) && !r.off);
+  function setSettings(s, p) {
+    const st = s.settings = Object.assign({}, DEF, s.settings);
+    if (TALKS.includes(+p.talk)) st.talk = +p.talk;
+    if (['hote', 'tv', 'tous'].includes(p.son)) st.son = p.son;
+    if (p.nom != null && cut(p.nom, 40)) s.nom = cut(p.nom, 40);
+    return s;
+  }
+
+  /* ---------- Partie ---------- */
+  function start(s, now, by) {
+    const rs = playable(s);
+    if (!rs.length) throw uerr('Il faut au moins une manche complète.');
+    if (!s.teams.length) throw uerr('Il faut au moins une équipe.');
+    s.parties = (s.parties || 0) + 1;
+    s.game = { n: s.parties, order: rs.map(r => r.id), r: 0, hist: [], since: now, by: by || s.hosts[0] }; // by : l'animateur dont le téléphone joue le son
+    enter(s, 0, now);
+    return s;
+  }
+  function enter(s, r, now) {
+    const g = s.game;
+    Object.assign(g, { r, phase: 'intro', step: 0, au: null, end: null, since: now });
+    g.hist[r] = { acts: [{}, {}, {}, {}], pts: {} };
+  }
+  const cur = s => s.game && round(s, s.game.order[s.game.r]);
+  const hist = s => s.game && s.game.hist[s.game.r];
+  // équipe → numéro de l'extrait où elle a trouvé (0 à 3), sinon -1
+  const foundAt = (h, tid) => h.acts.findIndex(a => a[tid] && a[tid].ok);
+  const searching = s => s.teams.filter(t => foundAt(hist(s), t.id) < 0);
+  // indices « auteur + titre » déjà obtenus par une équipe dans la manche : numéros d'extraits
+  const hints = (h, tid) => h.acts.map((a, i) => a[tid] && a[tid].k === 'i' ? i : -1).filter(i => i >= 0);
+
+  function launch(s, step, now) {
+    const g = s.game, x = cur(s).ex[step];
+    g.phase = 'step'; g.step = step;
+    sound(g, step, now);
+    g.t1 = g.au.t0;
+    g.end = g.au.t0 + x.dur * 1000 + (s.settings.talk || DEF.talk) * 1000;
+    return s;
+  }
+  function sound(g, j, now) { g.pn = (g.pn || 0) + 1; g.au = { n: g.pn, j, t0: now + PREP }; }
+  // bouton principal de l'animateur
+  function next(s, now) {
+    const g = s.game; if (!g) return s;
+    if (g.phase === 'intro') return launch(s, 0, now);
+    if (g.phase === 'step') return close(s, now);
+    if (g.phase === 'judge') return settle(s, now);
+    if (g.phase === 'point') { if (g.step >= 3 || !searching(s).length) return reveal(s, now); return launch(s, g.step + 1, now); }
+    if (g.phase === 'reveal') {
+      if (g.r + 1 >= g.order.length) { g.phase = 'end'; g.au = null; return s; }
+      enter(s, g.r + 1, now); return s;
+    }
+    return s;
+  }
+  // réécouter un extrait déjà passé (ou n'importe lequel une fois le thème révélé)
+  function replay(s, j, now) {
+    const g = s.game; if (!g || !['step', 'judge', 'point', 'reveal'].includes(g.phase)) return s;
+    if (j < 0 || j > 3 || (g.phase !== 'reveal' && j > g.step)) return s;
+    sound(g, j, now);
+    if (g.phase === 'step') g.end = Math.max(g.end, g.au.t0 + cur(s).ex[j].dur * 1000 + 5000);
+    return s;
+  }
+  function silence(s) { if (s.game) s.game.au = null; return s; }
+  function addTime(s, sec, now) { const g = s.game; if (g && g.phase === 'step') g.end = Math.max(now, g.end) + sec * 1000; return s; }
+
+  // choix d'une équipe pour l'extrait en cours : 'p' proposition, 'i' indice (auteur + titre), 'x' passe
+  function act(s, tid, k, text, by, now) {
+    const g = s.game, h = hist(s);
+    if (!g || g.phase !== 'step' || now > g.end + 1500) throw uerr('Trop tard !');
+    if (now < g.t1 - 300) throw uerr('Écoutez d’abord l’extrait !');
+    if (!team(s, tid)) throw uerr('Choisis d’abord une équipe.');
+    if (!isHost(s, by) && (player(s, by) || {}).team !== tid) throw uerr('Ce n’est pas ton équipe.');
+    if (foundAt(h, tid) >= 0) throw uerr('Vous avez déjà trouvé le thème.');
+    if (h.acts[g.step][tid]) throw uerr('Ton équipe a déjà joué pour cet extrait.');
+    const a = { k, by, at: now };
+    if (k === 'p') { a.x = cut(text, 90); if (!a.x) throw uerr('Écris votre proposition.'); a.ok = null; }
+    else if (k !== 'i' && k !== 'x') return s;
+    h.acts[g.step][tid] = a;
+    if (searching(s).every(t => h.acts[g.step][t.id])) close(s, now);
+    return s;
+  }
+  // l'animateur annule le choix d'une équipe (erreur de saisie)
+  function undo(s, tid) { const g = s.game; if (g && g.phase === 'step') delete hist(s).acts[g.step][tid]; return s; }
+
+  const props = s => { const a = hist(s).acts[s.game.step]; return s.teams.filter(t => a[t.id] && a[t.id].k === 'p').map(t => Object.assign({ team: t }, a[t.id])); };
+  function close(s, now) {
+    const g = s.game; if (!g || g.phase !== 'step') return s;
+    g.end = null; g.au = null;
+    if (props(s).length) {
+      g.phase = 'judge';
+      // pré-jugement : une proposition qui ressemble au thème est cochée juste, l'animateur décide
+      const r = cur(s), a = hist(s).acts[g.step];
+      s.teams.forEach(t => { const x = a[t.id]; if (x && x.k === 'p') x.ok = matches(r, x.x); });
+    } else { g.phase = 'point'; }
+    return s;
+  }
+  function judge(s, tid, ok) { const g = s.game; if (g && g.phase === 'judge') { const a = hist(s).acts[g.step][tid]; if (a && a.k === 'p') a.ok = !!ok; } return s; }
+  function settle(s) {
+    const g = s.game, h = hist(s);
+    s.teams.forEach(t => { const a = h.acts[g.step][t.id]; if (a && a.ok) h.pts[t.id] = PTS[g.step]; });
+    g.phase = 'point'; return s;
+  }
+  function reveal(s, now) {
+    const g = s.game; if (!g || g.phase === 'reveal' || g.phase === 'end') return s;
+    if (g.phase === 'step') close(s, now);
+    if (g.phase === 'judge') settle(s);
+    g.phase = 'reveal'; g.end = null; g.au = null; return s;
+  }
+  // correction des points d'une manche par l'animateur
+  function setPts(s, tid, n) { const g = s.game; if (g && g.phase === 'reveal') { n = +n; if (n > 0 && n <= 4) hist(s).pts[tid] = n; else delete hist(s).pts[tid]; } return s; }
+  function stop(s) { s.game = null; return s; }
+  function due(s, now) { const g = s.game; return !!g && g.phase === 'step' && now > g.end + 1600; }
+  function tick(s, now) { if (!due(s, now)) return false; close(s, now); return true; }
+
+  const score = (s, tid) => s.game ? s.game.hist.reduce((n, h) => n + ((h && h.pts[tid]) || 0), 0) : 0;
+  const ranking = s => s.teams.map(t => ({ t, n: score(s, t.id) })).sort((a, b) => b.n - a.n);
+  // rang avec ex aequo
+  const rank = (rk, i) => rk.findIndex(x => x.n === rk[i].n) + 1;
+
+  /* ---------- Ressemblance entre une proposition et le thème ---------- */
+  const STOP = /^(le|la|les|l|un|une|des|du|de|d|the|a|an|et|en|sur|qui|que|avec|dans|au|aux|chansons?|musiques?|titres?|theme|cest|c|est|ca|parle|parlent)$/;
+  function words(x) {
+    return String(x == null ? '' : x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+      .replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(w => w && !STOP.test(w)).map(w => w.length > 3 ? w.replace(/[sx]$/, '') : w);
+  }
+  function lev(a, b) {
+    let d = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(d[j] + 1, n[j - 1] + 1, d[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); d = n; }
+    return d[b.length];
+  }
+  const near = (a, b) => a === b || (a.length > 4 && b.length > 4 && lev(a, b) <= (a.length > 8 ? 2 : 1));
+  function matches(r, text) {
+    const w = words(text); if (!w.length) return false;
+    return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
+  }
+
+  const Hit = { PTS, PREP, DEF, TALKS, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
+  root.Hit = Hit;
+  if (typeof module !== 'undefined') module.exports = Hit;
+})(typeof window !== 'undefined' ? window : globalThis);
