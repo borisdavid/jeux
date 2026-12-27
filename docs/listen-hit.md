@@ -19,7 +19,7 @@ Celui qui crée la partie. Il ne joue pas. Il prépare les manches, lance les ex
 - « Lien d’animateur » (`?orga=CLÉ#CODE`) : pour préparer sur un autre appareil, ou à deux. À ne pas donner aux joueurs.
 - Sauvegarde : tout est enregistré en ligne sans date d’expiration. Réglages › « Télécharger mes manches » en fait une copie (`.json`, sons importés compris) ; « Ajouter les manches d’un fichier », ou « Reprendre depuis un fichier » à l’accueil, la recharge. Pas d’export depuis l’appli Android (la WebView n’enregistre pas ce type de fichier).
 - Une manche est jouable avec un thème et quatre extraits ; on peut la mettre de côté. Pas de modification pendant une partie.
-- Difficulté facultative par manche (`lvl` : 1 facile, 2 moyen, 3 difficile, 4 expert, 5 manche bonus), affichée à l’animateur, aux équipes et sur la TV. Elle ne change pas les points.
+- Difficulté facultative par manche (`lvl` : 1 facile, 2 moyen, 3 difficile, 4 expert, 5 manche bonus, 6 manche tuto), affichée à l’animateur, aux équipes et sur la TV. Il ne change pas les points, sauf la manche tuto qui n’en rapporte aucun.
 - 10 manches toutes prêtes (`idees.js`), chansons cherchées au moment de l’ajout.
 
 ## Choisir un extrait (`atelier.js`)

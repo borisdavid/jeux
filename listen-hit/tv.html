@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
 .rk .g{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .n{font:400 3.4vmin/1 "Dela Gothic One",sans-serif}
 .sq{width:2.4vmin;height:2.4vmin;border-radius:.7vmin;flex:none}
 .kick{font-weight:800;color:var(--r);font-size:3vmin}
-.lv{display:inline-block;font-size:2.4vmin;border-radius:3vmin;padding:.3vmin 1.8vmin;margin-left:1.2vmin;color:#fff}.l1{background:var(--g)}.l2{background:var(--y);color:var(--ink)}.l3{background:var(--r)}.l4{background:var(--ink)}.l5{background:#5b4bb5}
+.lv{display:inline-block;font-size:2.4vmin;border-radius:3vmin;padding:.3vmin 1.8vmin;margin-left:1.2vmin;color:#fff}.l1{background:var(--g)}.l2{background:var(--y);color:var(--ink)}.l3{background:var(--r)}.l4{background:var(--ink)}.l5{background:#5b4bb5}.l6{background:#2b6cb0}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:2vmin;flex:1;min-height:0;max-height:44vmin;margin:2vmin 0 3vmin}
 .steps div{border-radius:2.6vmin;display:grid;place-items:center;font:400 11vmin/1 "Dela Gothic One",sans-serif;color:var(--mut);background:var(--soft);position:relative}
 .steps div:nth-child(1){height:100%}.steps div:nth-child(2){height:80%}.steps div:nth-child(3){height:60%}.steps div:nth-child(4){height:42%}
@@ -99,7 +99,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
     const g = S.game, r = H.cur(S), h = H.hist(S), t = now();
     if (g.phase === 'end') { const rk = H.ranking(S), top = rk.filter(x => x.n === (rk[0] || {}).n); return `<div class="main"><div class="card pop" style="background:var(--r);color:#fff"><p style="margin:0 0 1.4vmin">${top.length > 1 ? 'Égalité en tête' : 'Victoire de l’équipe'}</p><div class="disp" style="font-size:12vmin">${top.map(x => esc(x.t.name)).join(', ')}</div><p>${rk.length ? rk[0].n + ' point' + (rk[0].n > 1 ? 's' : '') : ''}</p></div></div>`; }
     const k = `<div class="kick">Manche ${g.r + 1} sur ${g.order.length}${r.lvl ? ` <span class="lv l${r.lvl}">${H.LEVELS[r.lvl]}</span>` : ''}</div>`, clue = b => r.clue ? `<div class="clue ${b ? 'big pop' : ''}">${esc(r.clue)}</div>` : '';
-    if (g.phase === 'intro') return `<div class="main">${k}${clue(true) || '<div class="card"><div class="disp">Tendez l’oreille</div></div>'}<p class="mut" style="margin:0">Quatre extraits, un thème caché.</p></div>`;
+    if (g.phase === 'intro') return `<div class="main">${k}${clue(true) || '<div class="card"><div class="disp">Tendez l’oreille</div></div>'}<p class="mut" style="margin:0">${H.tuto(S) ? 'Manche d’essai : elle ne rapporte pas de points.' : 'Quatre extraits, un thème caché.'}</p></div>`;
     if (g.phase === 'reveal') return `<div class="main">${k}<div class="rev pop" style="margin-top:2vmin"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div><div class="exs">${r.ex.map((x, i) => `<div class="${g.au && g.au.j === i && t < g.au.t0 + x.dur * 1000 ? 'on' : ''}"><i class="p${4 - i}">${i + 1}</i><b>${esc(x.t || x.a)}</b>${x.t ? esc(x.a) : ''}</div>`).join('')}</div></div>`;
     const a = h.acts[g.step], x = g.au && r.ex[g.au.j], on = x && t >= g.au.t0 && t < g.au.t0 + x.dur * 1000;
     let b = '';
@@ -108,7 +108,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
       b += `<div class="teams">${S.teams.map(z => { const f = H.foundAt(h, z.id) >= 0; return `<div class="tm ${f ? 'ok' : a[z.id] ? 'done' : ''}">${sq(z)}${esc(z.name)} <small>${f ? 'a trouvé' : a[z.id] ? { p: 'a répondu', i: 'a pris l’indice', x: 'passe' }[a[z.id].k] : 'discute'}</small></div>`; }).join('')}</div>`;
     }
     if (g.phase === 'judge') b = '<div class="clock"><b>L’animateur délibère</b></div>';
-    if (g.phase === 'point') { const ok = S.teams.filter(z => a[z.id] && a[z.id].ok), p = H.PTS[g.step]; b = `<div class="card pop ${ok.length ? 'ok' : ''}" style="margin:2vmin 0 0;padding:3.4vmin 4vmin"><div class="disp" style="font-size:6.4vmin">${ok.length ? ok.map(z => esc(z.name)).join(', ') : 'Personne n’a trouvé'}</div><p>${ok.length ? '+ ' + p + ' point' + (p > 1 ? 's' : '') : g.step < 3 ? 'Extrait suivant…' : 'C’était le dernier extrait.'}</p></div>`; }
+    if (g.phase === 'point') { const ok = S.teams.filter(z => a[z.id] && a[z.id].ok), p = H.PTS[g.step]; b = `<div class="card pop ${ok.length ? 'ok' : ''}" style="margin:2vmin 0 0;padding:3.4vmin 4vmin"><div class="disp" style="font-size:6.4vmin">${ok.length ? ok.map(z => esc(z.name)).join(', ') : 'Personne n’a trouvé'}</div><p>${ok.length && H.tuto(S) ? 'Manche tuto : pas de points.' : ok.length ? '+ ' + p + ' point' + (p > 1 ? 's' : '') : g.step < 3 ? 'Extrait suivant…' : 'C’était le dernier extrait.'}</p></div>`; }
     return `<div class="main">${k}<div class="steps">${H.PTS.map((p, i) => `<div class="${i === g.step ? 'now p' + p + (on ? ' playing' : '') : i < g.step ? 'past' : ''}">${p}</div>`).join('')}</div>${clue()}${b}</div>`;
   }
   function stage() { const g = S.game; if (!g) return ''; const t = now(), r = H.cur(S), x = g.au && r && r.ex[g.au.j]; return g.r + g.phase + g.step + (x ? g.au.n + (t < g.au.t0 ? 'a' : t < g.au.t0 + x.dur * 1000 ? 'b' : 'c') : ''); }

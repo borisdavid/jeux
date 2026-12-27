@@ -225,7 +225,7 @@
       <label for="eth">Thème caché</label><input id="eth" maxlength="80" autocomplete="off" value="${esc(r.theme)}" placeholder="ex. La pluie">
       <label for="ecl">Indice donné au début</label><textarea id="ecl" maxlength="160" placeholder="ex. Prévoyez de quoi vous couvrir.">${esc(r.clue)}</textarea>
       <label for="eal">Autres réponses acceptées (facultatif)</label><input id="eal" maxlength="200" autocomplete="off" value="${esc(r.alt)}" placeholder="ex. averse, orage">
-      <label id="lvl">Niveau de la manche (facultatif)</label><div class="chips" role="group" aria-labelledby="lvl">${[1, 2, 3, 4, 5].map(n => `<button class="chip ${r.lvl === n ? 'on' : ''}" data-a="lvl" data-v="${n}" aria-pressed="${r.lvl === n}">${H.LEVELS[n]}</button>`).join('')}</div>
+      <label id="lvl">Niveau de la manche (facultatif)</label><div class="chips" role="group" aria-labelledby="lvl">${[6, 1, 2, 3, 4, 5].map(n => `<button class="chip ${r.lvl === n ? 'on' : ''}" data-a="lvl" data-v="${n}" aria-pressed="${r.lvl === n}">${H.LEVELS[n]}</button>`).join('')}</div>${r.lvl === 6 ? '<p class="mut small" style="margin:8px 0 0">Pour apprendre les règles : cette manche ne rapporte aucun point. Mets-la en premier.</p>' : ''}
       <h2>Les quatre extraits</h2><p class="mut small" style="margin:-4px 0 12px">Du plus dur au plus facile : le premier rapporte 4 points, le dernier 1.</p>
       ${r.ex.map((x, k) => `<div class="slot"><b class="p${4 - k}">${4 - k}</b>${x ? `<button class="go" data-a="ex" data-i="${k}"><b>${esc(x.t || x.a)}</b><span>${esc([x.t ? x.a : '', { yt: 'YouTube', dz: 'Deezer', it: 'iTunes', f: 'Fichier' }[x.k] + (x.k === 'yt' ? ' à ' + fmt(x.start) : ''), String(x.dur).replace('.', ',') + ' s'].filter(Boolean).join(' · '))}</span></button>` : `<button class="go no" data-a="ex" data-i="${k}">Ajouter un extrait</button>`}
         <div class="mv"><button data-a="exup" data-i="${k}" ${k ? '' : 'disabled'} aria-label="Monter l’extrait">▲</button><button data-a="exdown" data-i="${k}" ${k < 3 ? '' : 'disabled'} aria-label="Descendre l’extrait">▼</button></div></div>`).join('')}
@@ -345,19 +345,19 @@
       main = btn('Terminer la discussion');
     }
     if (g.phase === 'judge') {
-      out += `<h2>Valide les réponses</h2>${H.props(S).map(x => `<div class="panel" style="margin:0 0 10px">${tn(x.team)}<div class="said">${esc(x.x)}</div><div class="verdict"><button class="ok ${x.ok ? 'on' : ''}" data-a="judge" data-id="${x.team.id}" data-v="1" aria-pressed="${!!x.ok}">Juste, +${H.PTS[g.step]}</button><button class="ko ${x.ok ? '' : 'on'}" data-a="judge" data-id="${x.team.id}" data-v="0" aria-pressed="${!x.ok}">Faux</button></div></div>`).join('')}
+      out += `<h2>Valide les réponses</h2>${H.props(S).map(x => `<div class="panel" style="margin:0 0 10px">${tn(x.team)}<div class="said">${esc(x.x)}</div><div class="verdict"><button class="ok ${x.ok ? 'on' : ''}" data-a="judge" data-id="${x.team.id}" data-v="1" aria-pressed="${!!x.ok}">Juste${H.tuto(S) ? '' : ', +' + H.PTS[g.step]}</button><button class="ko ${x.ok ? '' : 'on'}" data-a="judge" data-id="${x.team.id}" data-v="0" aria-pressed="${!x.ok}">Faux</button></div></div>`).join('')}
         <p class="mut small">Les réponses proches du thème sont déjà cochées « Juste ». C’est toi qui décides.</p>`;
       main = btn('Annoncer le résultat');
     }
     if (g.phase === 'point') {
       const ok = S.teams.filter(t => a[t.id] && a[t.id].ok), left = H.searching(S);
-      out += `<div class="banner ${ok.length ? 'ok' : ''}"><div class="big">${ok.length ? ok.map(t => esc(t.name)).join(', ') : 'Personne n’a trouvé'}</div><p>${ok.length ? (ok.length > 1 ? 'marquent ' : 'marque ') + pts(H.PTS[g.step]) + (ok.length > 1 ? ' chacune' : '') : g.step < 3 ? 'On passe à la suite.' : 'C’était le dernier extrait.'}</p></div>`;
+      out += `<div class="banner ${ok.length ? 'ok' : ''}"><div class="big">${ok.length ? ok.map(t => esc(t.name)).join(', ') : 'Personne n’a trouvé'}</div><p>${ok.length && H.tuto(S) ? (ok.length > 1 ? 'ont' : 'a') + ' trouvé. Manche tuto : pas de points.' : ok.length ? (ok.length > 1 ? 'marquent ' : 'marque ') + pts(H.PTS[g.step]) + (ok.length > 1 ? ' chacune' : '') : g.step < 3 ? 'On passe à la suite.' : 'C’était le dernier extrait.'}</p></div>`;
       const fin = g.step >= 3 || !left.length;
       if (!fin) out += `<p class="mut">Encore en course : ${left.map(t => esc(t.name)).join(', ')}.</p>` + exLine(g.step + 1, 'Prochain extrait');
       main = btn(fin ? 'Révéler le thème' : 'Lancer l’extrait ' + (g.step + 2));
     }
     if (g.phase === 'reveal') {
-      out += exList(true) + `<h2>Les points de la manche</h2><ul class="list">${S.teams.map(t => `<li><span class="grow">${tn(t)}<br><span class="mut small">${tries(h, t.id)}</span></span><span class="pp">${[0, 1, 2, 3, 4].map(n => `<button class="${(h.pts[t.id] || 0) === n ? 'on' : ''}" data-a="pts" data-id="${t.id}" data-v="${n}" aria-label="${pts(n)} pour ${esc(t.name)}">${n}</button>`).join('')}</span></li>`).join('')}</ul><h2>Classement</h2>${ranking()}`;
+      out += exList(true) + (H.tuto(S) ? '<p class="mut">Manche tuto : aucun point n’est compté.</p>' : `<h2>Les points de la manche</h2><ul class="list">${S.teams.map(t => `<li><span class="grow">${tn(t)}<br><span class="mut small">${tries(h, t.id)}</span></span><span class="pp">${[0, 1, 2, 3, 4].map(n => `<button class="${(h.pts[t.id] || 0) === n ? 'on' : ''}" data-a="pts" data-id="${t.id}" data-v="${n}" aria-label="${pts(n)} pour ${esc(t.name)}">${n}</button>`).join('')}</span></li>`).join('')}</ul>`) + `<h2>Classement</h2>${ranking()}`;
       main = btn(last ? 'Voir le classement final' : 'Manche suivante');
     }
     out += soundBits() + `<div class="foot">${main}${['step', 'point', 'judge'].includes(g.phase) && !(g.phase === 'point' && (g.step >= 3 || !H.searching(S).length)) ? '<button class="linkish" data-a="revealask">Révéler le thème tout de suite</button>' : ''}</div>`;
@@ -378,17 +378,17 @@
     let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length} ${lvl(r)}</div>${tn(t)}</div>`;
     if (g.phase === 'reveal') {
       const p = h.pts[t.id] || 0;
-      return out + `<div class="rev pop"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div><div class="banner ${p ? 'ok' : ''}"><div class="big">${p ? '+ ' + pts(p) : 'Pas de point'}</div><p>${p ? 'Bien entendu !' : 'La prochaine sera la bonne.'}</p></div>${exList()}<h2>Classement</h2>${ranking()}${soundBits()}`;
+      return out + `<div class="rev pop"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div>${H.tuto(S) ? `<div class="banner ${f >= 0 ? 'ok' : ''}"><div class="big">${f >= 0 ? 'Trouvé !' : 'Raté'}</div><p>Manche tuto : elle ne compte pas.</p></div>` : `<div class="banner ${p ? 'ok' : ''}"><div class="big">${p ? '+ ' + pts(p) : 'Pas de point'}</div><p>${p ? 'Bien entendu !' : 'La prochaine sera la bonne.'}</p></div>`}${exList()}<h2>Classement</h2>${ranking()}${soundBits()}`;
     }
     out += steps() + clue();
     const hints = hs.map(i => `<div class="hint pop"><span class="mut small">Votre indice, extrait ${i + 1}</span>${ref(r.ex[i])}</div>`).join('');
     const old = h.acts.map((x, i) => (i < g.step || g.phase === 'point') && x[t.id] && x[t.id].k === 'p' && !x[t.id].ok ? x[t.id].x : null).filter(Boolean);
     if (g.phase === 'intro') out += '<div class="banner"><div class="big">Tendez l’oreille</div><p>L’animateur va lancer le premier extrait.</p></div>';
-    else if (f >= 0 && (f < g.step || g.phase === 'point')) out += `<div class="banner ok pop"><div class="big">Trouvé !</div><p>+ ${pts(H.PTS[f])}. Gardez le thème pour vous.</p></div>`;
+    else if (f >= 0 && (f < g.step || g.phase === 'point')) out += `<div class="banner ok pop"><div class="big">Trouvé !</div><p>${H.tuto(S) ? 'Manche tuto, sans points' : '+ ' + pts(H.PTS[f])}. Gardez le thème pour vous.</p></div>`;
     else if (g.phase === 'step') {
       out += timer() + hints;
       if (a) out += `<div class="banner"><div class="big">${a.k === 'p' ? '« ' + esc(a.x) + ' »' : a.k === 'i' ? 'Indice reçu' : 'Vous passez'}</div><p>${a.k === 'p' ? 'Réponse envoyée. L’animateur la validera à la fin du temps.' : a.k === 'i' ? 'Vous pourrez proposer un thème au prochain extrait.' : 'On attend les autres équipes.'}</p></div>`;
-      else if (now() >= g.t1 - 200) out += `<label for="rp">Le thème, d’après vous</label><input id="rp" maxlength="90" autocomplete="off" value="${esc(ui.rp)}" placeholder="Votre proposition" data-enter="propask"><button class="btn-main" data-a="propask" style="margin-top:10px">Proposer (${pts(H.PTS[g.step])} si c’est juste)</button>
+      else if (now() >= g.t1 - 200) out += `<label for="rp">Le thème, d’après vous</label><input id="rp" maxlength="90" autocomplete="off" value="${esc(ui.rp)}" placeholder="Votre proposition" data-enter="propask"><button class="btn-main" data-a="propask" style="margin-top:10px">Proposer${H.tuto(S) ? '' : ' (' + pts(H.PTS[g.step]) + ' si c’est juste)'}</button>
           <div class="or">ou, à la place</div><button class="btn-soft" data-a="hintask">Demander l’indice : titre et auteur</button><button class="linkish" data-a="pass">Passer cet extrait</button>`;
     }
     else if (g.phase === 'judge') out += hints + `<div class="banner"><div class="big">L’animateur délibère</div>${a && a.k === 'p' ? `<p>Votre réponse : « ${esc(a.x)} »</p>` : ''}</div>`;

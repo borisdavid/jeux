@@ -9,7 +9,8 @@
   const PREP = 2500;            // « Prêts ? » avant l'extrait
   const MAXR = 40, MAXT = 20, MAXP = 60;
   const DEF = { talk: 60, son: 'hote' };
-  const LEVELS = ['', 'Facile', 'Moyen', 'Difficile', 'Expert', 'Manche bonus']; // round.lvl : 0 (non indiqué) à 5
+  const LEVELS = ['', 'Facile', 'Moyen', 'Difficile', 'Expert', 'Manche bonus', 'Manche tuto']; // round.lvl : 0 (non indiqué) à 6
+  const TUTO = 6; // manche d'essai : elle se joue normalement mais ne rapporte rien
   const TALKS = [30, 60, 90, 120, 180];
   const COLORS = ['#e5432b', '#1f7a74', '#e39a12', '#5b4bb5', '#c2407f', '#3f8f3a', '#2b6cb0', '#8a5a2b', '#59636e', '#b3261e'];
   const NOMS = ['Les Tympans', 'Les Platines', 'Les Refrains', 'Les Fausses Notes', 'Les Vinyles', 'Les Larsens', 'Les Décibels', 'Les Cassettes', 'Les Métronomes', 'Les Couplets'];
@@ -90,7 +91,7 @@
     if (/^https:\/\//.test(x.img || '')) o.img = String(x.img).slice(0, 300);
     return o;
   }
-  const level = x => [1, 2, 3, 4, 5].includes(+x) ? +x : 0;
+  const level = x => [1, 2, 3, 4, 5, 6].includes(+x) ? +x : 0;
   function locked(s) { if (s.game && s.game.phase !== 'end') throw uerr('Une partie est en cours : arrête-la pour modifier les manches.'); }
   function saveRound(s, r) {
     locked(s);
@@ -167,6 +168,8 @@
     g.hist[r] = { acts: [{}, {}, {}, {}], pts: {} };
   }
   const cur = s => s.game && round(s, s.game.order[s.game.r]);
+  const tuto = s => !!cur(s) && cur(s).lvl === TUTO;
+  const worth = (s, step) => tuto(s) ? 0 : PTS[step]; // ce que rapporte l'extrait
   const hist = s => s.game && s.game.hist[s.game.r];
   // équipe → numéro de l'extrait où elle a trouvé (0 à 3), sinon -1
   const foundAt = (h, tid) => h.acts.findIndex(a => a[tid] && a[tid].ok);
@@ -241,7 +244,7 @@
   function judge(s, tid, ok) { const g = s.game; if (g && g.phase === 'judge') { const a = hist(s).acts[g.step][tid]; if (a && a.k === 'p') a.ok = !!ok; } return s; }
   function settle(s) {
     const g = s.game, h = hist(s);
-    s.teams.forEach(t => { const a = h.acts[g.step][t.id]; if (a && a.ok) h.pts[t.id] = PTS[g.step]; });
+    s.teams.forEach(t => { const a = h.acts[g.step][t.id]; if (a && a.ok && worth(s, g.step)) h.pts[t.id] = worth(s, g.step); });
     g.phase = 'point'; return s;
   }
   function reveal(s, now) {
@@ -251,7 +254,7 @@
     g.phase = 'reveal'; g.end = null; g.au = null; return s;
   }
   // correction des points d'une manche par l'animateur
-  function setPts(s, tid, n) { const g = s.game; if (g && g.phase === 'reveal') { n = +n; if (n > 0 && n <= 4) hist(s).pts[tid] = n; else delete hist(s).pts[tid]; } return s; }
+  function setPts(s, tid, n) { const g = s.game; if (g && g.phase === 'reveal' && !tuto(s)) { n = +n; if (n > 0 && n <= 4) hist(s).pts[tid] = n; else delete hist(s).pts[tid]; } return s; }
   function stop(s) { s.game = null; return s; }
   function due(s, now) { const g = s.game; return !!g && g.phase === 'step' && now > g.end + 1600; }
   function tick(s, now) { if (!due(s, now)) return false; close(s, now); return true; }
@@ -278,7 +281,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);

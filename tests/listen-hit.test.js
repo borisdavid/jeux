@@ -49,6 +49,14 @@ H.act(s, 't1', 'p', 'couleur', 'a', 3.1e5); H.act(s, 't2', 'p', 'Couleurs !', 'b
 assert.ok(H.score(s, 't1') === 7 && H.score(s, 't2') === 6, 'plusieurs équipes au même extrait'); H.next(s, 3.3e5); assert.strictEqual(g.phase, 'reveal');
 H.next(s, 3.4e5); assert.strictEqual(g.phase, 'end'); assert.strictEqual(H.ranking(s)[0].t.id, 't1');
 assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
+// manche tuto : jouée normalement, sans points
+{
+  const a = mk(); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 6 })); H.start(a, 0, 'h'); H.next(a, 0);
+  H.act(a, 't1', 'p', 'pluie', 'a', 5000); H.act(a, 't2', 'p', 'averse', 'b', 5000); H.next(a, 6000);
+  assert.ok(H.foundAt(H.hist(a), 't1') === 0 && H.score(a, 't1') === 0); H.next(a, 7000); assert.strictEqual(a.game.phase, 'reveal');
+  H.setPts(a, 't1', 4); assert.strictEqual(H.score(a, 't1'), 0); H.next(a, 8000); H.next(a, 8000);
+  H.act(a, 't1', 'p', 'couleurs', 'a', 13000); H.act(a, 't2', 'x', '', 'b', 13000); H.next(a, 14000); assert.strictEqual(H.score(a, 't1'), 4, 'la manche suivante compte');
+}
 // sauvegarde dans un fichier
 {
   const a = mk(), so = { r: 32000, n: 8, b: 'AAAAAAA=' }; let k = 0; const uid = () => 'neuf' + (++k);
