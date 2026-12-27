@@ -233,7 +233,17 @@
   }
   // enregistre la manche en cours d'écriture (à chaque changement)
   let saveT = 0;
-  function saveEdit() { clearTimeout(saveT); saveT = 0; const r = ui.edit && clone(ui.edit); if (!r || (!r.theme && !r.clue && !r.alt && !r.ex.some(Boolean))) return Promise.resolve(true); return commit(s => H.saveRound(s, r)); }
+  function saveEdit() { clearTimeout(saveT); saveT = 0; const r = ui.edit && clone(ui.edit); if (!r || (!r.theme && !r.clue && !r.alt && !r.ex.some(Boolean))) return Promise.resolve(true); 
+    const base = ui.base && ui.base.id === r.id ? ui.base : null;
+    return commit(s => H.saveRound(s, H.mergeRound(base, r, H.round(s, r.id)))).then(ok => {
+      const e = ui.edit, n = ok && S && H.round(S, r.id);
+      if (n && e && e.id === r.id) { // reprend ce que les autres ont changé, sans toucher à ce qui a été tapé entre-temps
+        const m = H.mergeRound(r, e, clone(n)); ['theme', 'alt', 'clue', 'lvl'].forEach(k => { if (m[k] == null) delete e[k]; else e[k] = m[k]; }); e.ex = m.ex;
+        ui.base = clone(n); render();
+      }
+      return ok;
+    });
+  }
   function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveEdit, 1200); }
   const blank = () => ({ id: 'r' + rnd(8), theme: '', alt: '', clue: '', ex: [null, null, null, null] });
   // les sons importés qui ne servent plus sont effacés de la base
@@ -478,8 +488,8 @@
       // préparation
       case 'tab': ui.tab = d.v; render(); window.scrollTo(0, 0); break;
       case 'set': commit(s => H.setSettings(s, { [d.k]: d.v })); break;
-      case 'newround': ui.edit = blank(); render(); window.scrollTo(0, 0); break;
-      case 'edit': { ui.sheet = null; const r = H.round(S, d.id); if (r) { ui.edit = clone(r); while (ui.edit.ex.length < 4) ui.edit.ex.push(null); render(); window.scrollTo(0, 0); } break; }
+      case 'newround': ui.edit = blank(); ui.base = null; render(); window.scrollTo(0, 0); break;
+      case 'edit': { ui.sheet = null; const r = H.round(S, d.id); if (r) { ui.edit = clone(r); ui.base = clone(r); while (ui.edit.ex.length < 4) ui.edit.ex.push(null); render(); window.scrollTo(0, 0); } break; }
       case 'editdone': saveEdit().then(ok => { if (ok) { ui.edit = null; render(); } }); break;
       case 'lvl': { const n = +d.v; if (ui.edit.lvl === n) delete ui.edit.lvl; else ui.edit.lvl = n; render(); saveEdit(); break; }
       case 'ex': openEx(+d.i); break;
