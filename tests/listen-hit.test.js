@@ -49,6 +49,17 @@ H.act(s, 't1', 'p', 'couleur', 'a', 3.1e5); H.act(s, 't2', 'p', 'Couleurs !', 'b
 assert.ok(H.score(s, 't1') === 7 && H.score(s, 't2') === 6, 'plusieurs équipes au même extrait'); H.next(s, 3.3e5); assert.strictEqual(g.phase, 'reveal');
 H.next(s, 3.4e5); assert.strictEqual(g.phase, 'end'); assert.strictEqual(H.ranking(s)[0].t.id, 't1');
 assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
+// sauvegarde dans un fichier
+{
+  const a = mk(), so = { r: 32000, n: 8, b: 'AAAAAAA=' }; let k = 0; const uid = () => 'neuf' + (++k);
+  a.rounds[0].ex[1] = { k: 'f', ref: 's-abcdef', start: 0, dur: 5, t: 'Son', a: '' }; a.rounds[0].ex[2] = { k: 'f', ref: 's-perdu', start: 0, dur: 5, t: 'Perdu', a: '' }; a.rounds[1].off = true;
+  const f = H.fromFile(JSON.parse(JSON.stringify(H.toFile(a, { 's-abcdef': so }))), uid), x1 = f.rounds[0].ex[1];
+  assert.ok(f.nom === a.nom && f.rounds.length === 2 && f.rounds[1].off && f.rounds[0].id !== 'r1');
+  assert.deepStrictEqual(f.sons[x1.ref], so); assert.strictEqual(f.rounds[0].ex[2], null, 'son absent du fichier : à refaire'); assert.deepStrictEqual(f.rounds[0].ex[0], a.rounds[0].ex[0]);
+  const b = H.newRoom('ZZZZZ', 'K', 'h', 'B', 0); H.addRounds(b, f.rounds); assert.strictEqual(H.playable(b).length, 0); assert.strictEqual(b.rounds[0].theme, 'La pluie');
+  for (const bad of [null, {}, { app: 'autre', rounds: [] }]) assert.throws(() => H.fromFile(bad, uid), /sauvegarde/);
+  assert.throws(() => H.addRounds(b, Array(40).fill(f.rounds[0])));
+}
 // ressemblance
 for (const [t, a, ok] of [['La pluie', 'pluies', 1], ['La pluie', 'orage', 1], ['Les jours de la semaine', 'jour semaine', 1], ['Le téléphone', 'telefone', 1], ['Le feu', 'jeu', 0], ['L’espace', 'l’espace', 1], ['La pluie', '', 0]]) assert.strictEqual(H.matches({ theme: t, alt: 'averse, orage' }, a), !!ok, t + ' / ' + a);
 // liens YouTube
@@ -61,4 +72,11 @@ const r = 44100, f = Float32Array.from({ length: r * 3 }, (_, i) => .5 * Math.si
 const p = N.pack([f, f], r, 1, 1.5), u = N.unpack(p); assert.strictEqual(u.length, 48000); let er = 0, si = 0;
 for (let i = 200; i < u.length; i++) { const q = f[Math.round(r + i * r / 32000)] * .92 / .5 * 32767; er += (u[i] - q) ** 2; si += q * q; }
 assert.ok(10 * Math.log10(si / er) > 20, 'rapport signal/bruit');
-console.log('Listen Hit : tous les tests passent.');
+// sons longs : morceaux sous la limite de la base (400 000 caractères)
+(async () => {
+  const base = {}, room = { pub: async (c, o) => { if (o && JSON.stringify(o).length >= 400000) return false; if (o) base[c] = o; else delete base[c]; return true; }, sub: (c, f) => { setTimeout(() => f(base[c] || null)); return () => {}; } };
+  const son = { r: 32000, n: 1280000, b: Array.from({ length: 853334 }, (_, i) => String.fromCharCode(65 + i % 26)).join('') };
+  assert.ok(await N.publish(room, 's-long', son)); assert.strictEqual(Object.keys(base).length, 3);
+  assert.deepStrictEqual(await N.fetchSon(room, 's-long'), son); N.drop(room, 's-long'); await 0; assert.strictEqual(Object.keys(base).length, 0);
+  console.log('Listen Hit : tous les tests passent.');
+})();

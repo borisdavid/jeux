@@ -53,6 +53,7 @@
     pendingName = null;
     if (me()) remember();
     render();
+    if (incoming && host()) { const o = incoming; incoming = null; load(o, true); }
   }
   function commit(fn) {
     if (!S || !room) return Promise.resolve(false);
@@ -175,7 +176,7 @@
       ${l.length ? `<div class="panel"><div class="opt-t">Mes Listen Hit</div><ul class="list">${l.map(x => `<li><button class="btn-soft" data-a="open" data-c="${esc(x.c)}" style="justify-content:flex-start;text-align:left"><span class="grow">${esc(x.nom)}</span><small class="mut">${x.h ? x.n + ' manche' + s_(x.n) : 'joueur'}</small></button></li>`).join('')}</ul></div>` : ''}
       <div class="panel"><label for="nm" style="margin-top:0">Ton prénom</label><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(name)}" placeholder="ex. Camille"></div>
       <div class="panel"><div class="opt-t">Rejoindre des amis</div><p class="opt-d">Entre le code de la partie, ou ouvre le lien reçu.</p><div class="row"><input id="jc" maxlength="6" autocapitalize="characters" placeholder="ABCDE" aria-label="Code de la partie" style="text-transform:uppercase;letter-spacing:.14em;font-weight:800"><button class="btn-dark fit" data-a="join">Rejoindre</button></div></div>
-      <div class="panel"><div class="opt-t">Animer</div><p class="opt-d">Prépare tes manches tranquillement, des jours à l’avance si tu veux. Elles restent là jusqu’à la soirée.</p><button class="btn-main" data-a="create">Préparer un Listen Hit</button></div>`}
+      <div class="panel"><div class="opt-t">Animer</div><p class="opt-d">Prépare tes manches tranquillement, des jours à l’avance si tu veux. Elles restent là jusqu’à la soirée.</p><button class="btn-main" data-a="create">Préparer un Listen Hit</button><label class="linkish filebtn">Reprendre depuis un fichier<input type="file" id="imp" accept=".json,application/json"></label></div>`}
       <button class="btn-line" data-a="rules">Comment on joue ?</button></div>`;
   }
   function joinForm() {
@@ -205,6 +206,7 @@
       <label>Temps de discussion après chaque extrait</label><div class="chips">${H.TALKS.map(v => chip('talk', v, v < 60 ? v + ' s' : v % 60 ? '1 min 30' : v / 60 + ' min')).join('')}</div>
       <label>Le son sort</label><div class="chips">${chip('son', 'hote', 'de mon téléphone')}${chip('son', 'tv', 'de l’écran TV')}${chip('son', 'tous', 'de tous les téléphones')}</div>
       <p class="mut small" style="margin:8px 0 0">${{ hote: 'Branche une enceinte sur l’appareil qui lance la partie.', tv: 'Ouvre l’écran TV et touche « Activer le son » avant de commencer.', tous: 'Pour jouer à distance : chacun entend les extraits chez soi.' }[st.son]}</p></div>
+      <div class="panel"><div class="opt-t">Sauvegarde</div><p class="opt-d">Tes manches sont enregistrées en ligne au fur et à mesure. Télécharge en plus un fichier pour en garder une copie chez toi, sons importés compris.</p><div class="stack"><button class="btn-dark" data-a="export" ${S.rounds.length ? '' : 'disabled'}>Télécharger mes manches</button><label class="btn btn-soft filebtn">Ajouter les manches d’un fichier<input type="file" id="imp" accept=".json,application/json"></label></div></div>
       <div class="stack"><button class="btn-soft" data-a="tv">Ouvrir l’écran TV</button><button class="btn-soft" data-a="orgalink">Lien d’animateur (autre appareil ou co-animateur)</button><button class="btn-line" data-a="delask">Supprimer ce Listen Hit</button></div>`;
   }
   function teams(edit) {
@@ -233,12 +235,12 @@
   function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveEdit, 1200); }
   const blank = () => ({ id: 'r' + rnd(8), theme: '', alt: '', clue: '', ex: [null, null, null, null] });
   // les sons importés qui ne servent plus sont effacés de la base
-  function dropSound(x) { if (x && x.k === 'f' && room && !(S && S.rounds.some(r => r.ex.some(y => y && y.ref === x.ref)))) room.pub(x.ref, null); }
+  function dropSound(x) { if (x && x.k === 'f' && room && !(S && S.rounds.some(r => r.ex.some(y => y && y.ref === x.ref)))) N.drop(room, x.ref); }
   function openEx(i) {
     const r = ui.edit, old = r.ex[i];
     dock.classList.add('off'); document.body.classList.add('nochat');
     Atelier.open({ x: old, slot: i, room, close: render, save: async (x, son) => {
-      if (son) { const ok = await room.pub(x.ref, son); if (!ok) { toast('Le son n’a pas pu être envoyé. Vérifie ta connexion et réessaie.'); return false; } }
+      if (son) { const ok = await N.publish(room, x.ref, son); if (!ok) { toast('Le son n’a pas pu être envoyé. Vérifie ta connexion et réessaie.'); return false; } }
       r.ex[i] = x; const ok = await saveEdit();
       if (!ok) { r.ex[i] = old; return false; }
       if (old && old.ref !== x.ref) dropSound(old);
@@ -256,6 +258,37 @@
     const n = r.ex.filter(Boolean).length; ui.sheet = null;
     if (!n) { toast('Les chansons sont introuvables pour l’instant. Vérifie ta connexion.'); render(); return; }
     if (await commit(s => H.saveRound(s, r))) toast(n === 4 ? 'Manche « ' + r.theme + ' » ajoutée' : 'Manche ajoutée, ' + (4 - n) + ' extrait' + s_(4 - n) + ' à compléter');
+  }
+
+  /* ---------- Sauvegarde dans un fichier ---------- */
+  let incoming = null; // sauvegarde à charger dès que la nouvelle salle est créée
+  async function exportFile() {
+    if (window.AppliJeux) { toast('L’appli Android ne sait pas enregistrer ce fichier : ouvre le site dans Chrome.'); return; }
+    const refs = [...new Set(S.rounds.flatMap(r => r.ex).filter(x => x && x.k === 'f').map(x => x.ref))], sons = {}, st = clone(S);
+    ui.sheet = { k: 'wait', text: 'Préparation du fichier…' }; render();
+    const lost = (await Promise.all(refs.map(r => N.fetchSon(room, r).then(o => { sons[r] = o; return 0; }, () => 1)))).reduce((a, b) => a + b, 0);
+    ui.sheet = null; render();
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(H.toFile(st, sons))], { type: 'application/json' })), d = new Date();
+    a.href = u; a.download = (st.nom.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'listen-hit') + '-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    toast(lost ? 'Fichier enregistré, mais ' + lost + ' son' + s_(lost) + ' importé' + s_(lost) + ' introuvable' + s_(lost) : 'Fichier enregistré dans tes téléchargements');
+  }
+  async function readFile(f) {
+    if (!f) return;
+    let o; try { o = H.fromFile(JSON.parse(await f.text()), () => rnd(10).toLowerCase()); } catch (e) { toast(e.user ? e.message : 'Ce fichier n’est pas une sauvegarde Listen Hit.'); return; }
+    if (S && host()) return load(o, false);
+    const n = (document.getElementById('nm') || {}).value || store.get('name', '');
+    if (!n.trim()) return toast('Entre d’abord ton prénom.');
+    store.set('name', n.trim()); incoming = o; createRoom(n.trim());
+  }
+  async function load(o, all) {
+    ui.sheet = { k: 'wait', text: 'Chargement des manches…' }; render();
+    const refs = Object.keys(o.sons), ok = await Promise.all(refs.map(r => N.publish(room, r, o.sons[r])));
+    ui.sheet = null;
+    if (ok.includes(false)) { refs.forEach(r => N.drop(room, r)); toast('Les sons n’ont pas pu être envoyés. Vérifie ta connexion et réessaie.'); render(); return; }
+    const done = await commit(s => { H.addRounds(s, o.rounds); if (all) H.setSettings(s, Object.assign({}, o.settings, { nom: o.nom })); });
+    if (done) toast(o.rounds.length + ' manche' + s_(o.rounds.length) + ' chargée' + s_(o.rounds.length)); else refs.forEach(r => N.drop(room, r));
+    ui.tab = 'm'; render();
   }
 
   /* ---------- Salon côté joueur ---------- */
@@ -408,7 +441,7 @@
     if (t.id === 'vol') player.setVolume(t.value / 100);
     if (r && { eth: 1, ecl: 1, eal: 1 }[t.id]) { r[{ eth: 'theme', ecl: 'clue', eal: 'alt' }[t.id]] = t.value; saveSoon(); }
   });
-  $app.addEventListener('change', e => { if (e.target.id === 'nom') { const v = e.target.value; commit(s => H.setSettings(s, { nom: v })); } });
+  $app.addEventListener('change', e => { if (e.target.id === 'imp') { const f = e.target.files[0]; e.target.value = ''; readFile(f); return; } if (e.target.id === 'nom') { const v = e.target.value; commit(s => H.setSettings(s, { nom: v })); } });
   $app.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
     const m = e.target.dataset.enter || { nm: 'create', jc: 'join', jn: 'joinname' }[e.target.id];
@@ -454,7 +487,8 @@
       case 'roff': shut(s => H.toggleRound(s, d.id)); break;
       case 'rdel': { const r = H.round(S, d.id); confirmThen('Supprimer cette manche ?', 'Le thème et ses extraits seront perdus.', 'Supprimer', () => commit(s => H.removeRound(s, r.id)).then(ok => { if (ok) r.ex.forEach(dropSound); })); break; }
       case 'idea': addIdea(+d.i); break;
-      case 'delask': confirmThen('Supprimer ce Listen Hit ?', 'Toutes ses manches seront perdues, pour tout le monde.', 'Tout supprimer', () => { S.rounds.forEach(r => r.ex.forEach(x => { if (x && x.k === 'f') room.pub(x.ref, null); })); const c = code; room.remove(); forget(c); if (code) leave(); }); break;
+      case 'export': exportFile(); break;
+      case 'delask': confirmThen('Supprimer ce Listen Hit ?', 'Toutes ses manches seront perdues, pour tout le monde.', 'Tout supprimer', () => { S.rounds.forEach(r => r.ex.forEach(x => { if (x && x.k === 'f') N.drop(room, x.ref); })); const c = code; room.remove(); forget(c); if (code) leave(); }); break;
       // équipes
       case 'newteam': ask('Nom de l’équipe', '', H.NOMS.find(n => !S.teams.some(t => t.name === n)) || '', n => { const id = 't' + rnd(6); commit(s => { H.addTeam(s, id, n); H.setTeam(s, myId, id); }); }); break;
       case 'jointeam': commit(s => H.setTeam(s, myId, d.id)); break;

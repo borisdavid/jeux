@@ -83,6 +83,8 @@
   function cleanEx(x) {
     if (!x || !['yt', 'dz', 'it', 'f'].includes(x.k) || !x.ref) return null;
     if (x.k === 'yt' && !/^[\w-]{11}$/.test(x.ref)) return null;
+    if (x.k === 'it' && !/^https:\/\//.test(x.ref)) return null;
+    if (x.k === 'f' && !/^s-[\w]{4,20}$/.test(x.ref)) return null;
     const o = { k: x.k, ref: String(x.ref).slice(0, 400), start: Math.max(0, Math.round((+x.start || 0) * 10) / 10), dur: Math.min(90, Math.max(2, Math.round((+x.dur || 20) * 10) / 10)), t: cut(x.t, 90), a: cut(x.a, 70) };
     if (/^https:\/\//.test(x.img || '')) o.img = String(x.img).slice(0, 300);
     return o;
@@ -120,6 +122,29 @@
     if (['hote', 'tv', 'tous'].includes(p.son)) st.son = p.son;
     if (p.nom != null && cut(p.nom, 40)) s.nom = cut(p.nom, 40);
     return s;
+  }
+
+  /* ---------- Sauvegarde dans un fichier ---------- */
+  function toFile(s, sons) { return { app: 'listen-hit', v: 1, nom: s.nom, settings: s.settings, rounds: s.rounds, sons: sons || {} }; }
+  // contenu d'un fichier → { nom, settings, rounds, sons } nettoyés, avec de nouveaux identifiants (uid() en donne un)
+  function fromFile(o, uid) {
+    if (!o || o.app !== 'listen-hit' || !Array.isArray(o.rounds)) throw uerr('Ce fichier n’est pas une sauvegarde Listen Hit.');
+    const sons = {};
+    const rounds = o.rounds.slice(0, MAXR).map(r => {
+      const n = { id: 'r' + uid(), theme: cut(r && r.theme, 80), alt: cut(r && r.alt, 200), clue: cut(r && r.clue, 160), ex: [0, 1, 2, 3].map(i => cleanEx(r && r.ex && r.ex[i])) };
+      if (r && r.off) n.off = true;
+      n.ex = n.ex.map(x => {
+        if (!x || x.k !== 'f') return x;
+        const b = o.sons && o.sons[x.ref]; if (!b || typeof b.b !== 'string' || !(b.r >= 8000 && b.r <= 48000) || !(b.n > 0 && b.n <= b.b.length * 2)) return null;
+        x.ref = 's-' + uid(); sons[x.ref] = { r: b.r, n: b.n, b: b.b }; return x;
+      });
+      return n;
+    });
+    return { nom: cut(o.nom, 40), settings: o.settings || {}, rounds, sons };
+  }
+  function addRounds(s, rounds) {
+    locked(s); if (s.rounds.length + rounds.length > MAXR) throw uerr('Cela ferait plus de ' + MAXR + ' manches.');
+    s.rounds = s.rounds.concat(rounds); return s;
   }
 
   /* ---------- Partie ---------- */
@@ -249,7 +274,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -17,6 +17,7 @@ Celui qui crée la partie. Il ne joue pas. Il prépare les manches, lance les ex
 
 - La salle (code à 5 caractères) sert de sauvegarde : on prépare des jours avant, et « Mes Listen Hit » à l’accueil y ramène. Elle reste jusqu’à « Supprimer ce Listen Hit ».
 - « Lien d’animateur » (`?orga=CLÉ#CODE`) : pour préparer sur un autre appareil, ou à deux. À ne pas donner aux joueurs.
+- Sauvegarde : tout est enregistré en ligne sans date d’expiration. Réglages › « Télécharger mes manches » en fait une copie (`.json`, sons importés compris) ; « Ajouter les manches d’un fichier », ou « Reprendre depuis un fichier » à l’accueil, la recharge. Pas d’export depuis l’appli Android (la WebView n’enregistre pas ce type de fichier).
 - Une manche est jouable avec un thème et quatre extraits ; on peut la mettre de côté. Pas de modification pendant une partie.
 - 10 manches toutes prêtes (`idees.js`), chansons cherchées au moment de l’ajout.
 
@@ -24,7 +25,7 @@ Celui qui crée la partie. Il ne joue pas. Il prépare les manches, lance les ex
 
 - **YouTube** : coller le lien (le « t= » du lien est repris) ou ouvrir une recherche YouTube. Puis découper : « Début ici » / « Fin ici » pendant la lecture, zone rouge à faire glisser, réglage à 0,2 s, durée de 2 à 90 s, écoute immédiate. Titre et auteur sont préremplis depuis la vidéo.
 - **Chanson** : recherche Deezer, sinon iTunes (extraits de 30 s).
-- **Fichier** du téléphone (son, note vocale, vidéo) : seul le passage découpé est gardé (40 s au plus), en mono 32 kHz compressé (IMA ADPCM, environ 21 ko/s en base64) dans `rooms/lh-CODE-c-s-ID`.
+- **Fichier** du téléphone (son, note vocale, vidéo) : seul le passage découpé est gardé (40 s au plus), en mono 32 kHz compressé (IMA ADPCM, environ 21 ko/s en base64) dans `rooms/lh-CODE-c-s-ID`, puis `-1`, `-2`… : les règles Firebase refusent plus de 400 000 caractères par entrée, donc un son est rangé en morceaux de 380 000 (`Sons.publish`, `Sons.fetchSon`).
 
 ## Le son
 
