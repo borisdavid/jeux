@@ -102,6 +102,14 @@
     else { if (s.rounds.length >= MAXR) throw uerr('Maximum ' + MAXR + ' manches.'); s.rounds.push(o); }
     return s;
   }
+  // édition à plusieurs (co-animateur, autre onglet) : on n'écrit que ce qui a changé depuis l'ouverture (base)
+  function mergeRound(base, edit, cur) {
+    if (!base || !cur) return edit;
+    const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null), o = Object.assign({}, cur);
+    ['theme', 'alt', 'clue', 'lvl'].forEach(k => { if (!same(edit[k], base[k])) o[k] = edit[k]; });
+    o.ex = [0, 1, 2, 3].map(i => same(edit.ex[i], base.ex[i]) ? cur.ex[i] : edit.ex[i]);
+    return o;
+  }
   function removeRound(s, id) { locked(s); s.rounds = s.rounds.filter(r => r.id !== id); return s; }
   function moveRound(s, id, d) {
     locked(s);
@@ -281,7 +289,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);

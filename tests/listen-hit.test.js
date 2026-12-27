@@ -49,6 +49,15 @@ H.act(s, 't1', 'p', 'couleur', 'a', 3.1e5); H.act(s, 't2', 'p', 'Couleurs !', 'b
 assert.ok(H.score(s, 't1') === 7 && H.score(s, 't2') === 6, 'plusieurs équipes au même extrait'); H.next(s, 3.3e5); assert.strictEqual(g.phase, 'reveal');
 H.next(s, 3.4e5); assert.strictEqual(g.phase, 'end'); assert.strictEqual(H.ranking(s)[0].t.id, 't1');
 assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
+// deux animateurs sur la même manche : chacun ne change que ce qu'il a touché
+{
+  const a = mk(), base = JSON.parse(JSON.stringify(a.rounds[0])), ed = JSON.parse(JSON.stringify(base));
+  a.rounds[0].lvl = 6; a.rounds[0].ex[3].t = 'Autre'; ed.theme = 'La mer'; ed.ex[0] = null;
+  H.saveRound(a, H.mergeRound(base, ed, a.rounds[0])); const r = a.rounds[0];
+  assert.ok(r.lvl === 6 && r.theme === 'La mer' && r.ex[0] === null && r.ex[3].t === 'Autre');
+  const b2 = JSON.parse(JSON.stringify(r)), e2 = JSON.parse(JSON.stringify(r)); delete e2.lvl;
+  H.saveRound(a, H.mergeRound(b2, e2, a.rounds[0])); assert.ok(!a.rounds[0].lvl, 'on peut toujours enlever le niveau');
+}
 // manche tuto : jouée normalement, sans points
 {
   const a = mk(); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 6 })); H.start(a, 0, 'h'); H.next(a, 0);
