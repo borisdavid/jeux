@@ -280,7 +280,7 @@
     return s;
   }
   // l'animateur annule le choix d'une équipe (erreur de saisie)
-  function undo(s, tid) { const g = s.game; if (g && g.phase === 'step') delete hist(s).acts[g.step][tid]; return s; }
+  function undo(s, tid) { const g = s.game; if (g && g.phase === 'step' && hist(s).acts[g.step][tid]) { delete hist(s).acts[g.step][tid]; delete hist(s).pts[tid]; } return s; }
 
   const props = s => { const a = hist(s).acts[s.game.step]; return s.teams.filter(t => a[t.id] && a[t.id].k === 'p').map(t => Object.assign({ team: t }, a[t.id])); };
   function close(s, now) {
@@ -294,18 +294,22 @@
     } else { g.phase = 'point'; }
     return s;
   }
-  // avis de l'animateur : pendant le chrono il est gardé de côté (v) et les équipes n'en savent rien avant le résultat
+  // avis de l'animateur : donné pendant le chrono (v), il est montré tout de suite à l'équipe et ses points sont comptés
   function judge(s, tid, ok) {
     const g = s.game, a = g && ['step', 'judge'].includes(g.phase) && hist(s).acts[g.step][tid];
-    if (a && a.k === 'p') { if (g.phase === 'step') a.v = a.v === !!ok ? null : !!ok; else a.ok = !!ok; }
+    if (a && a.k === 'p') {
+      if (g.phase === 'step') { a.v = a.v === !!ok ? null : !!ok; award(s, tid, a.v); }
+      else a.ok = !!ok;
+    }
     return s;
   }
+  function award(s, tid, ok) { const h = hist(s), n = worth(s, s.game.step); if (ok && n) h.pts[tid] = n; else delete h.pts[tid]; }
   const judged = s => { const p = props(s); return p.length > 0 && p.every(x => x.v != null); };
   // l'animateur arrête la discussion : s'il a déjà tout jugé, on passe directement au résultat
   function finish(s, now) { const all = judged(s); close(s, now); return all ? settle(s) : s; }
   function settle(s) {
     const g = s.game, h = hist(s);
-    s.teams.forEach(t => { const a = h.acts[g.step][t.id]; if (a && a.ok && worth(s, g.step)) h.pts[t.id] = worth(s, g.step); });
+    s.teams.forEach(t => { const a = h.acts[g.step][t.id]; if (a && a.k === 'p') award(s, t.id, a.ok); });
     g.phase = 'point'; return s;
   }
   function reveal(s, now) {

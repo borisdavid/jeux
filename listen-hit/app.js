@@ -101,6 +101,9 @@
     const ga = a && a.game, gb = b && b.game, t = mine();
     if (a && t && !gb && (H.player(a, myId) || {}).team !== t.id) { toast('Tu es dans l’équipe « ' + t.name + ' ».'); vib([40, 40, 80]); }
     if (ga && gb && t && ga.n === gb.n) { const k = H.bonus(b, t.id) - H.bonus(a, t.id); if (k > 0) { toast('+ ' + num(k) + ' point' + (k >= 2 ? 's' : '') + ' bonus pour ton équipe !'); vib([40, 40, 80]); } }
+    if (ga && gb && t && gb.phase === 'step' && ga.n === gb.n && ga.r === gb.r && ga.step === gb.step) { // verdict donné pendant le chrono
+      const v = g => (g.hist[g.r].acts[g.step][t.id] || {}).v, k = v(gb); if (k != null && k !== v(ga)) vib(k ? [70, 50, 70, 50, 140] : 200);
+    }
     if (!gb || !ga) { if (gb) ui.rp = ''; return; }
     if (ga.phase !== gb.phase || ga.step !== gb.step) {
       if (gb.phase === 'step') ui.rp = '';
@@ -378,7 +381,7 @@
       const seek = H.searching(S).length, all = H.searching(S).every(t => a[t.id]); // le chrono va au bout : c'est l'animateur qui passe à la suite
       if (!seek) out += '<p class="mid" style="margin:14px 0 0"><b>Tout le monde a déjà trouvé.</b> Pas de chrono : passe à la suite quand tu veux.</p>';
       else if (all) out += '<p class="mid" style="margin:14px 0 0"><b>Toutes les équipes ont joué.</b> Passe à la suite quand tu veux.</p>';
-      if (H.props(S).length) out += '<p class="mut small mid" style="margin:10px 0 0">Tu peux déjà valider les réponses : les équipes ne verront le résultat qu’à l’annonce.</p>';
+      if (H.props(S).length) out += '<p class="mut small mid" style="margin:10px 0 0">Dès que tu valides, l’équipe voit le résultat sur son téléphone.</p>';
       main = btn(!seek ? (g.step < 3 ? 'Lancer l’extrait ' + (g.step + 2) : 'Révéler le thème') : H.judged(S) ? (all ? 'Annoncer le résultat' : 'Terminer et annoncer le résultat') : !all ? 'Terminer la discussion' : H.props(S).length ? 'Valider les réponses' : 'Passer à la suite');
     }
     if (g.phase === 'judge') {
@@ -426,7 +429,9 @@
     else if (f >= 0 && (f < g.step || g.phase === 'point')) out += `<div class="banner ok pop"><div class="big">Trouvé !</div><p>${H.tuto(S) ? 'Manche tuto, sans points' : '+ ' + pts(H.PTS[f])}. Gardez le thème pour vous.</p></div>`;
     else if (g.phase === 'step') {
       out += timer() + hints;
-      if (a) out += `<div class="banner"><div class="big">${a.k === 'p' ? '« ' + esc(a.x) + ' »' : a.k === 'i' ? 'Indice reçu' : 'Vous passez'}</div><p>${a.k === 'p' ? 'Réponse envoyée. L’animateur la validera à la fin du temps.' : a.k === 'i' ? 'Vous pourrez proposer un thème au prochain extrait.' : 'On attend les autres équipes.'}</p></div>`;
+      if (a && a.v === true) out += `<div class="banner ok pop"><div class="big">Trouvé !</div><p>${H.tuto(S) ? 'Manche tuto, sans points' : '+ ' + pts(H.PTS[g.step])}. Gardez le thème pour vous.</p></div>`;
+      else if (a && a.v === false) out += `<div class="banner ko pop"><div class="big">Raté</div><p>Ce n’est pas « ${esc(a.x)} ». ${g.step < 3 ? 'Nouvelle chance au prochain extrait.' : 'C’était le dernier extrait.'}</p></div>`;
+      else if (a) out += `<div class="banner"><div class="big">${a.k === 'p' ? '« ' + esc(a.x) + ' »' : a.k === 'i' ? 'Indice reçu' : 'Vous passez'}</div><p>${a.k === 'p' ? 'Réponse envoyée. L’animateur va la valider.' : a.k === 'i' ? 'Vous pourrez proposer un thème au prochain extrait.' : 'On attend les autres équipes.'}</p></div>`;
       else if (now() >= g.t1 - 200) out += `<label for="rp">Le thème, d’après vous</label><input id="rp" maxlength="90" autocomplete="off" value="${esc(ui.rp)}" placeholder="Votre proposition" data-enter="propask"><button class="btn-main" data-a="propask" style="margin-top:10px">Proposer${H.tuto(S) ? '' : ' (' + pts(H.PTS[g.step]) + ' si c’est juste)'}</button>
           <div class="or">ou, à la place</div><button class="btn-soft" data-a="hintask">Demander l’indice : titre et auteur</button><button class="linkish" data-a="pass">Passer cet extrait</button>`;
     }
