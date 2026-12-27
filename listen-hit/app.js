@@ -25,6 +25,7 @@
   const s_ = n => n > 1 ? 's' : '';
   const pts = n => n + ' pt' + s_(n);
   const tn = t => `<span class="t"><i style="background:${t.c}"></i>${esc(t.name)}</span>`;
+  const lvl = r => r && r.lvl ? `<span class="tag l${r.lvl}">${H.LEVELS[r.lvl]}</span>` : '';
   const player = N.Player({ box: document.getElementById('ytin'), controls: true });
 
   function toast(msg) {
@@ -191,7 +192,7 @@
       const m = H.missing(r);
       return `<div class="rcard ${r.off ? 'off' : ''}"><div class="row"><span class="tag">${i + 1}</span><button class="th grow" data-a="edit" data-id="${r.id}">${esc(r.theme || 'Thème à trouver')}</button><button class="ico" data-a="rmenu" data-id="${r.id}" aria-label="Options de la manche ${i + 1}">⋯</button></div>
         <div class="minis">${r.ex.map(x => x ? `<span>${esc(x.t || x.a)}</span>` : '<span class="no">vide</span>').join('')}</div>
-        <div class="small">${r.off ? 'Mise de côté : elle ne sera pas jouée.' : m.length ? `<b style="color:var(--r)">Il manque ${m.join(' et ')}.</b>` : '<b style="color:var(--g)">Prête</b>' + (r.clue ? '' : ' <span class="mut">(sans indice de départ)</span>')}</div></div>`;
+        <div class="small">${r.lvl ? lvl(r) + ' ' : ''}${r.off ? 'Mise de côté : elle ne sera pas jouée.' : m.length ? `<b style="color:var(--r)">Il manque ${m.join(' et ')}.</b>` : '<b style="color:var(--g)">Prête</b>' + (r.clue ? '' : ' <span class="mut">(sans indice de départ)</span>')}</div></div>`;
     }).join('') + (S.rounds.length ? '' : `<div class="panel"><div class="opt-t">Ta première manche</div><p class="opt-d">Choisis un thème, puis quatre extraits qui y mènent : chanson, mème, reportage, bruitage… Mets le plus dur en premier.</p></div>`) +
       `<div class="stack"><button class="${S.rounds.length ? 'btn-dark' : 'btn-main'}" data-a="newround">Ajouter une manche</button><button class="btn-line" data-a="ideas">Piocher dans les manches toutes prêtes</button></div>`;
     if (ui.tab === 'e') h += `<div class="panel mid"><div class="mut">Les joueurs scannent ou tapent le code</div><img class="qr" id="qrimg" alt="QR code pour rejoindre"><div class="bigcode">${esc(code)}</div><button class="btn-soft" data-a="share">Partager le lien</button></div>${teams(true)}`;
@@ -224,6 +225,7 @@
       <label for="eth">Thème caché</label><input id="eth" maxlength="80" autocomplete="off" value="${esc(r.theme)}" placeholder="ex. La pluie">
       <label for="ecl">Indice donné au début</label><textarea id="ecl" maxlength="160" placeholder="ex. Prévoyez de quoi vous couvrir.">${esc(r.clue)}</textarea>
       <label for="eal">Autres réponses acceptées (facultatif)</label><input id="eal" maxlength="200" autocomplete="off" value="${esc(r.alt)}" placeholder="ex. averse, orage">
+      <label id="lvl">Niveau de la manche (facultatif)</label><div class="chips" role="group" aria-labelledby="lvl">${[1, 2, 3, 4, 5].map(n => `<button class="chip ${r.lvl === n ? 'on' : ''}" data-a="lvl" data-v="${n}" aria-pressed="${r.lvl === n}">${H.LEVELS[n]}</button>`).join('')}</div>
       <h2>Les quatre extraits</h2><p class="mut small" style="margin:-4px 0 12px">Du plus dur au plus facile : le premier rapporte 4 points, le dernier 1.</p>
       ${r.ex.map((x, k) => `<div class="slot"><b class="p${4 - k}">${4 - k}</b>${x ? `<button class="go" data-a="ex" data-i="${k}"><b>${esc(x.t || x.a)}</b><span>${esc([x.t ? x.a : '', { yt: 'YouTube', dz: 'Deezer', it: 'iTunes', f: 'Fichier' }[x.k] + (x.k === 'yt' ? ' à ' + fmt(x.start) : ''), String(x.dur).replace('.', ',') + ' s'].filter(Boolean).join(' · '))}</span></button>` : `<button class="go no" data-a="ex" data-i="${k}">Ajouter un extrait</button>`}
         <div class="mv"><button data-a="exup" data-i="${k}" ${k ? '' : 'disabled'} aria-label="Monter l’extrait">▲</button><button data-a="exdown" data-i="${k}" ${k < 3 ? '' : 'disabled'} aria-label="Descendre l’extrait">▼</button></div></div>`).join('')}
@@ -329,7 +331,7 @@
     const g = S.game, r = H.cur(S), h = H.hist(S);
     if (g.phase === 'end') return endView();
     const last = g.r + 1 >= g.order.length, a = h.acts[g.step];
-    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length}</div></div>
+    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length} ${lvl(r)}</div></div>
       <div class="theme"><div class="grow"><small>${g.phase === 'reveal' ? 'Thème révélé' : 'Thème, pour toi seul'}</small><div class="disp">${ui.hide && g.phase !== 'reveal' ? '• • • • •' : esc(r.theme)}</div></div>${g.phase === 'reveal' ? '' : `<button class="sm" data-a="hide">${ui.hide ? 'Voir' : 'Cacher'}</button>`}</div>`;
     if (g.phase !== 'reveal') out += steps();
     const btn = l => `<button class="btn-main" data-a="next" data-st="${g.r + g.phase + g.step}">${l}</button>`;
@@ -373,7 +375,7 @@
     if (g.phase === 'end') return endView();
     if (!t) return `<p style="margin-top:16px"><b>La partie est lancée.</b> Choisis ton équipe pour jouer.</p>${teams(false)}`;
     const a = h.acts[g.step][t.id], f = H.foundAt(h, t.id), hs = H.hints(h, t.id);
-    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length}</div>${tn(t)}</div>`;
+    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length} ${lvl(r)}</div>${tn(t)}</div>`;
     if (g.phase === 'reveal') {
       const p = h.pts[t.id] || 0;
       return out + `<div class="rev pop"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div><div class="banner ${p ? 'ok' : ''}"><div class="big">${p ? '+ ' + pts(p) : 'Pas de point'}</div><p>${p ? 'Bien entendu !' : 'La prochaine sera la bonne.'}</p></div>${exList()}<h2>Classement</h2>${ranking()}${soundBits()}`;
@@ -479,6 +481,7 @@
       case 'newround': ui.edit = blank(); render(); window.scrollTo(0, 0); break;
       case 'edit': { ui.sheet = null; const r = H.round(S, d.id); if (r) { ui.edit = clone(r); while (ui.edit.ex.length < 4) ui.edit.ex.push(null); render(); window.scrollTo(0, 0); } break; }
       case 'editdone': saveEdit().then(ok => { if (ok) { ui.edit = null; render(); } }); break;
+      case 'lvl': { const n = +d.v; if (ui.edit.lvl === n) delete ui.edit.lvl; else ui.edit.lvl = n; render(); saveEdit(); break; }
       case 'ex': openEx(+d.i); break;
       case 'exup': case 'exdown': { const i = +d.i, j = i + (a === 'exup' ? -1 : 1), x = ui.edit.ex; [x[i], x[j]] = [x[j], x[i]]; render(); saveEdit(); break; }
       case 'rmenu': case 'tmenu': case 'for': ui.sheet = { k: a, id: d.id }; render(); break;

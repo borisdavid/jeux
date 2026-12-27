@@ -52,9 +52,9 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
 // sauvegarde dans un fichier
 {
   const a = mk(), so = { r: 32000, n: 8, b: 'AAAAAAA=' }; let k = 0; const uid = () => 'neuf' + (++k);
-  a.rounds[0].ex[1] = { k: 'f', ref: 's-abcdef', start: 0, dur: 5, t: 'Son', a: '' }; a.rounds[0].ex[2] = { k: 'f', ref: 's-perdu', start: 0, dur: 5, t: 'Perdu', a: '' }; a.rounds[1].off = true;
+  a.rounds[0].ex[1] = { k: 'f', ref: 's-abcdef', start: 0, dur: 5, t: 'Son', a: '' }; a.rounds[0].ex[2] = { k: 'f', ref: 's-perdu', start: 0, dur: 5, t: 'Perdu', a: '' }; a.rounds[1].off = true; H.saveRound(a, Object.assign({}, a.rounds[1], { lvl: '5' })); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 9 })); assert.ok(a.rounds[1].lvl === 5 && !('lvl' in a.rounds[0]));
   const f = H.fromFile(JSON.parse(JSON.stringify(H.toFile(a, { 's-abcdef': so }))), uid), x1 = f.rounds[0].ex[1];
-  assert.ok(f.nom === a.nom && f.rounds.length === 2 && f.rounds[1].off && f.rounds[0].id !== 'r1');
+  assert.ok(f.nom === a.nom && f.rounds.length === 2 && f.rounds[1].off && f.rounds[1].lvl === 5 && f.rounds[0].id !== 'r1');
   assert.deepStrictEqual(f.sons[x1.ref], so); assert.strictEqual(f.rounds[0].ex[2], null, 'son absent du fichier : à refaire'); assert.deepStrictEqual(f.rounds[0].ex[0], a.rounds[0].ex[0]);
   const b = H.newRoom('ZZZZZ', 'K', 'h', 'B', 0); H.addRounds(b, f.rounds); assert.strictEqual(H.playable(b).length, 0); assert.strictEqual(b.rounds[0].theme, 'La pluie');
   for (const bad of [null, {}, { app: 'autre', rounds: [] }]) assert.throws(() => H.fromFile(bad, uid), /sauvegarde/);

@@ -9,6 +9,7 @@
   const PREP = 2500;            // « Prêts ? » avant l'extrait
   const MAXR = 40, MAXT = 20, MAXP = 60;
   const DEF = { talk: 60, son: 'hote' };
+  const LEVELS = ['', 'Facile', 'Moyen', 'Difficile', 'Expert', 'Manche bonus']; // round.lvl : 0 (non indiqué) à 5
   const TALKS = [30, 60, 90, 120, 180];
   const COLORS = ['#e5432b', '#1f7a74', '#e39a12', '#5b4bb5', '#c2407f', '#3f8f3a', '#2b6cb0', '#8a5a2b', '#59636e', '#b3261e'];
   const NOMS = ['Les Tympans', 'Les Platines', 'Les Refrains', 'Les Fausses Notes', 'Les Vinyles', 'Les Larsens', 'Les Décibels', 'Les Cassettes', 'Les Métronomes', 'Les Couplets'];
@@ -89,10 +90,12 @@
     if (/^https:\/\//.test(x.img || '')) o.img = String(x.img).slice(0, 300);
     return o;
   }
+  const level = x => [1, 2, 3, 4, 5].includes(+x) ? +x : 0;
   function locked(s) { if (s.game && s.game.phase !== 'end') throw uerr('Une partie est en cours : arrête-la pour modifier les manches.'); }
   function saveRound(s, r) {
     locked(s);
     const o = { id: String(r.id), theme: cut(r.theme, 80), alt: cut(r.alt, 200), clue: cut(r.clue, 160), ex: [0, 1, 2, 3].map(i => cleanEx(r.ex && r.ex[i])) };
+    if (level(r.lvl)) o.lvl = level(r.lvl);
     const i = s.rounds.findIndex(x => x.id === o.id);
     if (i >= 0) { if (s.rounds[i].off) o.off = true; s.rounds[i] = o; }
     else { if (s.rounds.length >= MAXR) throw uerr('Maximum ' + MAXR + ' manches.'); s.rounds.push(o); }
@@ -133,6 +136,7 @@
     const rounds = o.rounds.slice(0, MAXR).map(r => {
       const n = { id: 'r' + uid(), theme: cut(r && r.theme, 80), alt: cut(r && r.alt, 200), clue: cut(r && r.clue, 160), ex: [0, 1, 2, 3].map(i => cleanEx(r && r.ex && r.ex[i])) };
       if (r && r.off) n.off = true;
+      if (r && level(r.lvl)) n.lvl = level(r.lvl);
       n.ex = n.ex.map(x => {
         if (!x || x.k !== 'f') return x;
         const b = o.sons && o.sons[x.ref]; if (!b || typeof b.b !== 'string' || !(b.r >= 8000 && b.r <= 48000) || !(b.n > 0 && b.n <= b.b.length * 2)) return null;
@@ -274,7 +278,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, NOMS, newRoom, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);
