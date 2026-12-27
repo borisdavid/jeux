@@ -37,3 +37,7 @@ Réglage « Le son sort » : du téléphone de l’animateur (celui qui lance la
 `jeu.js` (règles, objet `Hit`), `sons.js` (recherche, YouTube, compression, lecteur), `atelier.js` (découpe, hors du rendu de l’appli), `app.js`, `tv.html`, `sync.js`. Phases : intro → step → judge → point → … → reveal → end. Tests : `node tests/listen-hit.test.js`.
 
 Limite acceptée, comme dans les autres jeux : les thèmes sont dans l’état partagé, un joueur bricoleur pourrait les lire avec les outils de développement.
+
+## Mise à jour des pages ouvertes
+
+`index.html` porte une version (empreinte des fichiers du jeu). Une page ouverte la compare chaque minute à celle en ligne et se recharge seule si rien n'est en cours, ou propose de recharger pendant l'écriture d'une manche. Après chaque modification : `node tests/listen-hit.test.js --version` (le test échoue sinon).

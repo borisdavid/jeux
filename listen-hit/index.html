@@ -6,6 +6,7 @@
 <title>Listen Hit · le thème caché en quatre extraits</title>
 <meta name="description" content="Prépare tes manches à l’avance : un thème caché, quatre extraits sonores. Les équipes discutent, proposent ou demandent un indice.">
 <meta name="theme-color" content="#f3e9d2">
+<meta name="version" content="0da3ab3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -70,6 +71,7 @@ h2{font-size:22px;margin:26px 0 10px}
 .inv .hero p{display:none}
 .opt-t{font-weight:800;font-size:18px}.opt-d{margin:2px 0 12px;color:var(--mut);font-size:15px}
 .qr{display:block;margin:8px auto;width:200px;height:200px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.maj{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);max-width:520px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:14px;font-weight:600;z-index:70}.maj button{width:auto;min-height:44px;padding:0 16px;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:80;max-width:90vw;width:max-content}
 .sheet-bg{position:fixed;inset:0;background:rgba(33,26,20,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}
@@ -152,14 +154,14 @@ h2{font-size:22px;margin:26px 0 10px}
 <div id="app"></div>
 <div id="dock" class="off"><p class="mut small mid" style="margin:0 0 6px">La vidéo n’est visible que sur ton écran.</p><div class="in" id="ytin"></div></div>
 <script src="../config.js"></script>
-<script src="sync.js"></script>
+<script src="sync.js?v=0da3ab3f"></script>
 <script src="../chat.js"></script>
 <script src="../clavier.js"></script>
-<script src="jeu.js"></script>
-<script src="sons.js"></script>
-<script src="idees.js"></script>
-<script src="atelier.js"></script>
+<script src="jeu.js?v=0da3ab3f"></script>
+<script src="sons.js?v=0da3ab3f"></script>
+<script src="idees.js?v=0da3ab3f"></script>
+<script src="atelier.js?v=0da3ab3f"></script>
 <script src="../qrcode.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=0da3ab3f"></script>
 </body>
 </html>
