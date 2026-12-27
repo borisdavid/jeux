@@ -117,6 +117,23 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
   H.judge(a, 't2', false); const c = JSON.parse(JSON.stringify(a)); H.tick(c, g.end + 2000); assert.strictEqual(c.game.phase, 'judge', 'à la fin du chrono, l’animateur garde la main');
   H.next(a, 7000); assert.ok(g.phase === 'point' && H.score(a, 't1') === 4 && H.score(a, 't2') === 0); H.back(a, 8000); assert.ok(g.phase === 'step' && H.judged(a) && H.score(a, 't1') === 0);
 }
+// bonus décimaux
+{
+  const a = mk(); H.start(a, 0, 'h'); H.addBonus(a, 't1', .5); H.addBonus(a, 't1', .25); for (let i = 0; i < 3; i++) H.addBonus(a, 't2', .1);
+  assert.ok(H.score(a, 't1') === .75 && H.score(a, 't2') === .3 && H.num(.75) === '0,75' && H.num(4) === '4'); H.addBonus(a, 't1', -2); assert.strictEqual(H.score(a, 't1'), 0);
+}
+// pause et reprise, des jours plus tard
+{
+  const J = 3 * 864e5, a = mk(); H.start(a, 0, 'h'); H.next(a, 0); H.act(a, 't1', 'p', 'pluie', 'a', 5000); H.addBonus(a, 't2', .5);
+  const g0 = JSON.parse(JSON.stringify(a.game)), t = g0.au.t0 + 5000; H.pause(a, t); assert.ok(!a.game && a.paused && !H.due(a, J));
+  assert.throws(() => H.draw(a, 2), /pause/); assert.throws(() => H.removeRound(a, 'r1'), /jouée/);
+  H.saveRound(a, rd('r3', 'Le feu')); H.removeRound(a, 'r2');
+  const b = JSON.parse(JSON.stringify(a)); H.resume(a, J, 'h'); const g = a.game;
+  assert.ok(!a.paused && g.phase === 'step' && g.au.t0 > J && g.t1 === g.au.t0 && g.end === g.au.t0 + 20000 + 60000, 'extrait interrompu : il repart du début');
+  assert.ok(g.order.join() === 'r1,r3' && H.score(a, 't2') === .5 && H.hist(a).acts[0].t1.x === 'pluie'); H.next(a, J + 1); H.back(a, J + 2); assert.strictEqual(g.phase, 'step');
+  b.paused.at = g0.end - 10000; H.resume(b, J, 'h'); assert.ok(!b.game.au && b.game.end === J + 30000, 'au moins 30 s à la reprise');
+  H.pause(b, J); H.start(b, J, 'h'); assert.ok(!b.paused && b.game.r === 0);
+}
 // manche tuto : jouée normalement, sans points
 {
   const a = mk(); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 6 })); H.start(a, 0, 'h'); H.next(a, 0);

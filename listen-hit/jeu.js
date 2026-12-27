@@ -100,6 +100,7 @@
   function draw(s, n, rnd) {
     rnd = rnd || Math.random;
     if (s.game) throw uerr('Une partie est en cours.');
+    if (s.paused) throw uerr('Une partie est en pause : reprends-la ou abandonne-la d’abord.');
     const g = guests(s); n = Math.floor(+n);
     if (!(n >= 2 && n <= MAXT)) throw uerr('Il faut au moins deux équipes.');
     if (g.length < n) throw uerr('Il n’y a pas assez de joueurs pour ' + n + ' équipes.');
@@ -147,7 +148,11 @@
     o.ex = [0, 1, 2, 3].map(i => same(edit.ex[i], base.ex[i]) ? cur.ex[i] : edit.ex[i]);
     return o;
   }
-  function removeRound(s, id) { locked(s); s.rounds = s.rounds.filter(r => r.id !== id); return s; }
+  function removeRound(s, id) {
+    locked(s);
+    const p = s.paused; if (p && p.order.slice(0, p.r + 1).includes(id)) throw uerr('Cette manche a déjà été jouée dans la partie en pause.');
+    s.rounds = s.rounds.filter(r => r.id !== id); return s;
+  }
   function moveRound(s, id, d) {
     locked(s);
     const i = s.rounds.findIndex(r => r.id === id), j = i + d;
@@ -203,7 +208,7 @@
     const rs = playable(s);
     if (!rs.length) throw uerr('Il faut au moins une manche complète.');
     if (!s.teams.length) throw uerr('Il faut au moins une équipe.');
-    s.parties = (s.parties || 0) + 1;
+    s.parties = (s.parties || 0) + 1; delete s.paused;
     s.game = { n: s.parties, order: rs.map(r => r.id), r: 0, hist: [], since: now, by: by || s.hosts[0] }; // by : l'animateur dont le téléphone joue le son
     enter(s, 0, now);
     return s;
@@ -313,6 +318,34 @@
   function setPts(s, tid, n) { const g = s.game; if (g && g.phase === 'reveal' && !tuto(s)) { n = +n; if (n > 0 && n <= 4) hist(s).pts[tid] = n; else delete hist(s).pts[tid]; } return s; }
   function stop(s) { s.game = null; return s; }
 
+  /* ---------- Partie en pause ----------
+     s.paused : la partie entière, mise de côté dans la salle. On peut la reprendre des jours plus tard ; entre-temps, les manches à venir restent modifiables. */
+  function pause(s, now) {
+    const g = s.game; if (!g || g.phase === 'end') return s;
+    s.paused = Object.assign({}, g, { at: now, board: false }); s.game = null; return s;
+  }
+  function resume(s, now, by) {
+    const p = s.paused; if (!p || s.game) return s;
+    const id = p.order[p.r], r = round(s, id);
+    if (!s.teams.length) throw uerr('Il faut au moins une équipe.');
+    if (!r || !ready(r)) throw uerr('La manche en cours est incomplète : termine-la avant de reprendre.');
+    const done = p.order.slice(0, p.r + 1), g = Object.assign({}, p), d = now - p.at;
+    delete g.at; delete s.paused; s.game = g;
+    g.order = done.concat(playable(s).map(x => x.id).filter(x => !done.includes(x))); // manches ajoutées, retirées ou déplacées pendant la pause
+    g.undo = (g.undo || []).filter(u => u.r === g.r); g.by = by || g.by;
+    if (g.phase === 'step') {
+      const j = g.au && g.au.j, x = g.au && r.ex[j], cutOff = x && p.at < g.au.t0 + x.dur * 1000, first = cutOff && j === g.step && g.au.t0 === g.t1;
+      g.t1 += d; g.end += d; g.au = null;
+      if (cutOff) { // extrait interrompu : il repart du début
+        sound(g, j, now); const fin = g.au.t0 + x.dur * 1000;
+        if (first) { g.t1 = g.au.t0; g.end = fin + (s.settings.talk || DEF.talk) * 1000; } else g.end = Math.max(g.end, fin + 5000);
+      }
+      g.end = Math.max(g.end, now + 30000);
+    } else g.au = null;
+    return s;
+  }
+  function dropPaused(s) { delete s.paused; return s; }
+
   /* ---------- Annuler la dernière étape ----------
      g.undo : jusqu'à 10 photos de la manche en cours, prises juste avant chaque changement d'étape (animateur ou fin du chrono). */
   const photo = (g, now) => JSON.parse(JSON.stringify({ at: now, r: g.r, phase: g.phase, step: g.step, au: g.au || null, end: g.end || null, t1: g.t1 || null, h: g.hist[g.r] }));
@@ -337,13 +370,14 @@
   // classement en cours : caché aux joueurs et à la télé tant que l'animateur ne l'affiche pas
   function setBoard(s, on) { if (s.game) s.game.board = !!on; return s; }
   // points bonus donnés par l'animateur, à tout moment, en plus des points des manches (jamais sous zéro)
+  const round2 = n => Math.round(n * 100) / 100, num = n => String(round2(n)).replace('.', ','); // bonus décimaux : 0,5
   const bonus = (s, tid) => (s.game && s.game.bonus && s.game.bonus[tid]) || 0;
   function addBonus(s, tid, d) {
     const g = s.game; if (!g || !team(s, tid)) return s;
-    g.bonus = Object.assign({}, g.bonus, { [tid]: Math.min(99, Math.max(0, bonus(s, tid) + Math.round(+d || 0))) });
+    g.bonus = Object.assign({}, g.bonus, { [tid]: round2(Math.min(99, Math.max(0, bonus(s, tid) + (+d || 0)))) });
     return s;
   }
-  const score = (s, tid) => s.game ? s.game.hist.reduce((n, h) => n + ((h && h.pts[tid]) || 0), 0) + bonus(s, tid) : 0;
+  const score = (s, tid) => s.game ? round2(s.game.hist.reduce((n, h) => n + ((h && h.pts[tid]) || 0), 0) + bonus(s, tid)) : 0;
   const ranking = s => s.teams.map(t => ({ t, n: score(s, t.id) })).sort((a, b) => b.n - a.n);
   // rang avec ex aequo
   const rank = (rk, i) => rk.findIndex(x => x.n === rk[i].n) + 1;
@@ -365,7 +399,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next: undoable(next), more: undoable(more), back, canBack, replay, silence, addTime, act, undo, props, close: undoable(close), judge, judged, reveal: undoable(reveal), setPts, stop, due, tick, setBoard, bonus, addBonus, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next: undoable(next), more: undoable(more), back, canBack, replay, silence, addTime, act, undo, props, close: undoable(close), judge, judged, reveal: undoable(reveal), setPts, stop, due, tick, setBoard, bonus, addBonus, num, pause, resume, dropPaused, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);
