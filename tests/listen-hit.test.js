@@ -89,6 +89,34 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
   H.next(a, 8000); assert.ok(g.phase === 'step' && g.step === 2); H.next(a, 9000); H.next(a, 9500); assert.strictEqual(g.phase, 'reveal');
   assert.ok(H.score(a, 't1') === 4 && H.score(a, 't2') === 4);
 }
+// classement caché par défaut, points bonus à tout moment
+{
+  const a = mk(); H.addBonus(a, 't1', 1); assert.strictEqual(H.score(a, 't1'), 0, 'pas de bonus hors partie');
+  H.start(a, 0, 'h'); assert.ok(!a.game.board); H.setBoard(a, true); H.addBonus(a, 't2', 1); H.addBonus(a, 't2', '1'); H.addBonus(a, 't1', -1);
+  assert.ok(a.game.board && H.score(a, 't2') === 2 && H.score(a, 't1') === 0 && H.ranking(a)[0].t.id === 't2');
+  H.next(a, 0); assert.ok(!a.game.board && H.bonus(a, 't2') === 2, 'le classement se referme, le bonus reste'); H.addBonus(a, 't2', -1); assert.strictEqual(H.score(a, 't2'), 1);
+}
+// annuler la dernière étape
+{
+  const a = mk(); H.start(a, 0, 'h'); const g = a.game; assert.ok(!H.canBack(a)); H.next(a, 0);
+  const end = g.end, t0 = g.au.t0; H.act(a, 't1', 'p', 'pluie', 'a', 5000); H.next(a, 6000); assert.strictEqual(g.phase, 'judge');
+  H.back(a, 9000); assert.ok(g.phase === 'step' && g.end === end + 3000 && g.au.t0 === t0 + 3000 && H.hist(a).acts[0].t1.x === 'pluie', 'le chrono, l’extrait et les réponses reviennent');
+  H.next(a, 10000); H.next(a, 11000); assert.strictEqual(H.score(a, 't1'), 4); H.addBonus(a, 't2', 1); H.back(a, 12000);
+  assert.ok(g.phase === 'judge' && H.score(a, 't1') === 0 && H.score(a, 't2') === 1, 'les points repartent, le bonus reste');
+  H.next(a, 13000); H.reveal(a, 14000); H.back(a, 15000); assert.ok(g.phase === 'point'); H.reveal(a, 15000); H.setPts(a, 't2', 2);
+  H.next(a, 16000); assert.strictEqual(g.r, 1); H.back(a, 17000); assert.ok(g.r === 0 && g.phase === 'reveal' && g.hist.length === 1 && H.score(a, 't2') === 3);
+  H.next(a, 18000); H.next(a, 18000); H.tick(a, g.end + 2000); assert.strictEqual(g.phase, 'point'); H.back(a, 5e5); assert.ok(g.phase === 'step' && g.end === 530000, 'après la fin du temps : 30 s de plus');
+  H.reveal(a, 5e5); H.next(a, 5e5); assert.strictEqual(g.phase, 'end'); H.back(a, 5e5); assert.strictEqual(g.phase, 'reveal'); assert.ok(g.undo.length <= 10 && JSON.stringify(a).length < 20000);
+}
+// réponses validées pendant le chrono : rien ne change pour les équipes avant l'annonce
+{
+  const a = mk(); H.start(a, 0, 'h'); const g = a.game; H.next(a, 0); H.act(a, 't1', 'p', 'parapluies', 'a', 5000);
+  H.judge(a, 't1', true); assert.ok(H.judged(a) && H.foundAt(H.hist(a), 't1') < 0 && H.searching(a).length === 2 && H.score(a, 't1') === 0);
+  H.judge(a, 't1', true); assert.ok(!H.judged(a), 'retoucher enlève l’avis'); H.judge(a, 't1', true); H.act(a, 't2', 'p', 'pluie', 'b', 6000); assert.ok(!H.judged(a));
+  const b = JSON.parse(JSON.stringify(a)); H.next(b, 7000); assert.ok(b.game.phase === 'judge' && H.props(b).every(x => x.ok), 'il en reste une : écran de validation, avis gardé');
+  H.judge(a, 't2', false); const c = JSON.parse(JSON.stringify(a)); H.tick(c, g.end + 2000); assert.strictEqual(c.game.phase, 'judge', 'à la fin du chrono, l’animateur garde la main');
+  H.next(a, 7000); assert.ok(g.phase === 'point' && H.score(a, 't1') === 4 && H.score(a, 't2') === 0); H.back(a, 8000); assert.ok(g.phase === 'step' && H.judged(a) && H.score(a, 't1') === 0);
+}
 // manche tuto : jouée normalement, sans points
 {
   const a = mk(); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 6 })); H.start(a, 0, 'h'); H.next(a, 0);

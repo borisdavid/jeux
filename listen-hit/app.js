@@ -100,6 +100,7 @@
   function effects(a, b) {
     const ga = a && a.game, gb = b && b.game, t = mine();
     if (a && t && !gb && (H.player(a, myId) || {}).team !== t.id) { toast('Tu es dans l’équipe « ' + t.name + ' ».'); vib([40, 40, 80]); }
+    if (ga && gb && t && ga.n === gb.n) { const k = H.bonus(b, t.id) - H.bonus(a, t.id); if (k > 0) { toast('+ ' + k + ' point' + s_(k) + ' bonus pour ton équipe !'); vib([40, 40, 80]); } }
     if (!gb || !ga) { if (gb) ui.rp = ''; return; }
     if (ga.phase !== gb.phase || ga.step !== gb.step) {
       if (gb.phase === 'step') ui.rp = '';
@@ -143,7 +144,7 @@
   /* ---------- Écrans ---------- */
   function render() {
     stageKey = stage();
-    document.body.classList.toggle('nochat', Atelier.isOpen || (host() && !S.game)); // la bulle de discussion gênerait la préparation
+    document.body.classList.toggle('nochat', Atelier.isOpen || !!ui.sheet || (host() && !S.game)); // la bulle de discussion gênerait la préparation
     const f = document.activeElement, active = f && f.id && $app.contains(f) ? f.id : null, sel = active && f.selectionStart;
     const keep = {}; if (ui.sheet) document.querySelectorAll('.sheet input[id],.sheet textarea[id]').forEach(el => { keep[el.id] = el.value; });
     const sc = document.querySelector('.sheet'), scr = sc && sc.scrollTop;
@@ -340,10 +341,14 @@
   }
   const clue = () => { const r = H.cur(S); return r.clue ? `<div class="clue"><small>Indice de départ</small><p>${esc(r.clue)}</p></div>` : ''; };
   const ref = x => `<b>${esc(x.t || x.a)}</b>${x.t && x.a ? `<span>${esc(x.a)}</span>` : ''}`;
-  function ranking() {
+  function ranking(edit) {
     const rk = H.ranking(S), g = S.game, h = H.hist(S);
-    return `<ul class="list">${rk.map((x, i) => `<li><span class="score mut" style="width:28px">${H.rank(rk, i)}</span><span class="grow">${tn(x.t)}</span>${g.phase === 'reveal' && h.pts[x.t.id] ? `<b style="color:var(--g)">+${h.pts[x.t.id]}</b>` : ''}<span class="score">${x.n}</span></li>`).join('')}</ul>`;
+    return `<ul class="list">${rk.map((x, i) => { const b = H.bonus(S, x.t.id); return `<li><span class="score mut" style="width:28px">${H.rank(rk, i)}</span><span class="grow">${tn(x.t)}${b ? `<br><span class="mut small">dont ${b} bonus</span>` : ''}</span>${g.phase === 'reveal' && h.pts[x.t.id] && !edit ? `<b style="color:var(--g)">+${h.pts[x.t.id]}</b>` : ''}${edit ? `<span class="pp"><button data-a="bonus" data-id="${x.t.id}" data-v="-1" ${b ? '' : 'disabled'} aria-label="Retirer un point bonus à ${esc(x.t.name)}">−1</button><button data-a="bonus" data-id="${x.t.id}" data-v="1" aria-label="Donner un point bonus à ${esc(x.t.name)}">+1</button></span>` : ''}<span class="score" ${edit ? 'style="min-width:30px;text-align:right"' : ''}>${x.n}</span></li>`; }).join('')}</ul>`;
   }
+  const undoBtn = () => H.canBack(S) ? '<button class="sm" data-a="back">↩ Annuler</button>' : '';
+  const board = () => S.game.board ? `<div class="panel pop"><h2 style="margin:0 0 4px">Classement</h2>${ranking()}</div>` : '';
+  // animateur : classement pour lui seul, affichage à tous, points bonus
+  const scoreBar = () => `<div class="row" style="margin-top:14px"><button class="btn-soft sm grow" data-a="scores">Scores et bonus</button><button class="${S.game.board ? 'btn-dark' : 'btn-soft'} sm grow" data-a="board" data-v="${S.game.board ? 0 : 1}">${S.game.board ? 'Cacher le classement' : 'Afficher le classement'}</button></div>`;
   function soundBits() {
     if (!soundHere()) return S.settings.son === 'tv' && host() ? '<p class="mut small mid">Le son sort de l’écran TV.</p>' : '';
     let h = '';
@@ -358,7 +363,7 @@
     const g = S.game, r = H.cur(S), h = H.hist(S);
     if (g.phase === 'end') return endView();
     const last = g.r + 1 >= g.order.length, a = h.acts[g.step];
-    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length} ${lvl(r)}</div></div>
+    let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length} ${lvl(r)}</div>${undoBtn()}</div>
       <div class="theme"><div class="grow"><small>${g.phase === 'reveal' ? 'Thème révélé' : 'Thème, pour toi seul'}</small><div class="disp">${ui.hide && g.phase !== 'reveal' ? '• • • • •' : esc(r.theme)}</div></div>${g.phase === 'reveal' ? '' : `<button class="sm" data-a="hide">${ui.hide ? 'Voir' : 'Cacher'}</button>`}</div>`;
     if (g.phase !== 'reveal') out += steps();
     const btn = l => `<button class="btn-main" data-a="next" data-st="${g.r + g.phase + g.step}">${l}</button>`;
@@ -367,12 +372,13 @@
     if (g.phase === 'step') {
       out += timer() + exLine(g.step);
       out += `<h2>Les équipes</h2><ul class="list">${S.teams.map(t => { const f = H.foundAt(h, t.id), x = a[t.id];
-        return `<li><span class="grow">${tn(t)}<br><span class="mut small">${f >= 0 ? 'A trouvé à l’extrait ' + (f + 1) : !x ? 'Discute…' : x.k === 'p' ? 'Propose « ' + esc(x.x) + ' »' : x.k === 'i' ? 'A reçu l’indice : ' + esc([r.ex[g.step].t, r.ex[g.step].a].filter(Boolean).join(', ')) : 'Passe'}</span></span>${f >= 0 ? '<span class="tag g">Trouvé</span>' : x ? `<button class="sm" data-a="undo" data-id="${t.id}">Annuler</button>` : `<button class="sm" data-a="for" data-id="${t.id}">Répondre pour elle</button>`}</li>`; }).join('')}</ul>
+        return `<li style="flex-wrap:wrap"><span class="grow">${tn(t)}<br><span class="mut small">${f >= 0 ? 'A trouvé à l’extrait ' + (f + 1) : !x ? 'Discute…' : x.k === 'p' ? 'Propose <b class="prop">« ' + esc(x.x) + ' »</b>' : x.k === 'i' ? 'A reçu l’indice : ' + esc([r.ex[g.step].t, r.ex[g.step].a].filter(Boolean).join(', ')) : 'Passe'}</span></span>${f >= 0 ? '<span class="tag g">Trouvé</span>' : x ? `<button class="sm" data-a="undo" data-id="${t.id}">Effacer</button>` : `<button class="sm" data-a="for" data-id="${t.id}">Répondre pour elle</button>`}${x && x.k === 'p' && f < 0 ? `<div class="verdict live"><button class="ok ${x.v === true ? 'on' : ''}" data-a="judge" data-id="${t.id}" data-v="1" aria-pressed="${x.v === true}">Juste</button><button class="ko ${x.v === false ? 'on' : ''}" data-a="judge" data-id="${t.id}" data-v="0" aria-pressed="${x.v === false}">Faux</button></div>` : ''}</li>`; }).join('')}</ul>
         <div class="row" style="margin-top:12px">${H.searching(S).length ? '<button class="btn-soft sm grow" data-a="time" data-v="30">+ 30 s</button>' : ''}<button class="btn-soft sm grow" data-a="replay" data-i="${g.step}">Réécouter</button>${g.au ? '<button class="btn-soft sm grow" data-a="silence">Couper</button>' : ''}</div>`;
       const seek = H.searching(S).length, all = H.searching(S).every(t => a[t.id]); // le chrono va au bout : c'est l'animateur qui passe à la suite
       if (!seek) out += '<p class="mid" style="margin:14px 0 0"><b>Tout le monde a déjà trouvé.</b> Pas de chrono : passe à la suite quand tu veux.</p>';
       else if (all) out += '<p class="mid" style="margin:14px 0 0"><b>Toutes les équipes ont joué.</b> Passe à la suite quand tu veux.</p>';
-      main = btn(!seek ? (g.step < 3 ? 'Lancer l’extrait ' + (g.step + 2) : 'Révéler le thème') : !all ? 'Terminer la discussion' : H.props(S).length ? 'Valider les réponses' : 'Passer à la suite');
+      if (H.props(S).length) out += '<p class="mut small mid" style="margin:10px 0 0">Tu peux déjà valider les réponses : les équipes ne verront le résultat qu’à l’annonce.</p>';
+      main = btn(!seek ? (g.step < 3 ? 'Lancer l’extrait ' + (g.step + 2) : 'Révéler le thème') : H.judged(S) ? (all ? 'Annoncer le résultat' : 'Terminer et annoncer le résultat') : !all ? 'Terminer la discussion' : H.props(S).length ? 'Valider les réponses' : 'Passer à la suite');
     }
     if (g.phase === 'judge') {
       out += `<h2>Valide les réponses</h2>${H.props(S).map(x => `<div class="panel" style="margin:0 0 10px">${tn(x.team)}<div class="said">${esc(x.x)}</div><div class="verdict"><button class="ok ${x.ok ? 'on' : ''}" data-a="judge" data-id="${x.team.id}" data-v="1" aria-pressed="${!!x.ok}">Juste${H.tuto(S) ? '' : ', +' + H.PTS[g.step]}</button><button class="ko ${x.ok ? '' : 'on'}" data-a="judge" data-id="${x.team.id}" data-v="0" aria-pressed="${!x.ok}">Faux</button></div></div>`).join('')}
@@ -388,10 +394,10 @@
       main = btn(fin ? 'Révéler le thème' : 'Lancer l’extrait ' + (g.step + 2));
     }
     if (g.phase === 'reveal') {
-      out += exList(true) + (H.tuto(S) ? '<p class="mut">Manche tuto : aucun point n’est compté.</p>' : `<h2>Les points de la manche</h2><ul class="list">${S.teams.map(t => `<li><span class="grow">${tn(t)}<br><span class="mut small">${tries(h, t.id)}</span></span><span class="pp">${[0, 1, 2, 3, 4].map(n => `<button class="${(h.pts[t.id] || 0) === n ? 'on' : ''}" data-a="pts" data-id="${t.id}" data-v="${n}" aria-label="${pts(n)} pour ${esc(t.name)}">${n}</button>`).join('')}</span></li>`).join('')}</ul>`) + `<h2>Classement</h2>${ranking()}`;
+      out += exList(true) + (H.tuto(S) ? '<p class="mut">Manche tuto : aucun point n’est compté.</p>' : `<h2>Les points de la manche</h2><ul class="list">${S.teams.map(t => `<li><span class="grow">${tn(t)}<br><span class="mut small">${tries(h, t.id)}</span></span><span class="pp">${[0, 1, 2, 3, 4].map(n => `<button class="${(h.pts[t.id] || 0) === n ? 'on' : ''}" data-a="pts" data-id="${t.id}" data-v="${n}" aria-label="${pts(n)} pour ${esc(t.name)}">${n}</button>`).join('')}</span></li>`).join('')}</ul>`);
       main = btn(last ? 'Voir le classement final' : 'Manche suivante');
     }
-    out += soundBits() + `<div class="foot">${main}${['step', 'point', 'judge'].includes(g.phase) && !(g.phase === 'point' && (g.step >= 3 || !H.searching(S).length)) ? '<button class="linkish" data-a="revealask">Révéler le thème tout de suite</button>' : ''}</div>`;
+    out += scoreBar() + soundBits() + `<div class="foot">${main}${['step', 'point', 'judge'].includes(g.phase) && !(g.phase === 'point' && (g.step >= 3 || !H.searching(S).length)) ? '<button class="linkish" data-a="revealask">Révéler le thème tout de suite</button>' : ''}</div>`;
     return out;
   }
   function exLine(i, l) { const x = H.cur(S).ex[i]; return `<div class="hint"><span class="mut small">${l || 'Extrait ' + (i + 1)}, pour toi seul</span>${ui.hide ? '<b>• • •</b>' : ref(x)}</div>`; }
@@ -410,9 +416,9 @@
     let out = `<div class="row" style="margin:4px 0 8px"><div class="kicker grow" style="margin:0">Manche ${g.r + 1} sur ${g.order.length} ${lvl(r)}</div>${tn(t)}</div>`;
     if (g.phase === 'reveal') {
       const p = h.pts[t.id] || 0;
-      return out + `<div class="rev pop"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div>${H.tuto(S) ? `<div class="banner ${f >= 0 ? 'ok' : ''}"><div class="big">${f >= 0 ? 'Trouvé !' : 'Raté'}</div><p>Manche tuto : elle ne compte pas.</p></div>` : `<div class="banner ${p ? 'ok' : ''}"><div class="big">${p ? '+ ' + pts(p) : 'Pas de point'}</div><p>${p ? 'Bien entendu !' : 'La prochaine sera la bonne.'}</p></div>`}${exList()}<h2>Classement</h2>${ranking()}${soundBits()}`;
+      return out + `<div class="rev pop"><div>Le thème était</div><div class="disp">${esc(r.theme)}</div></div>${H.tuto(S) ? `<div class="banner ${f >= 0 ? 'ok' : ''}"><div class="big">${f >= 0 ? 'Trouvé !' : 'Raté'}</div><p>Manche tuto : elle ne compte pas.</p></div>` : `<div class="banner ${p ? 'ok' : ''}"><div class="big">${p ? '+ ' + pts(p) : 'Pas de point'}</div><p>${p ? 'Bien entendu !' : 'La prochaine sera la bonne.'}</p></div>`}${board()}${exList()}${soundBits()}`;
     }
-    out += steps() + clue();
+    out += board() + steps() + clue();
     const hints = hs.map(i => `<div class="hint pop"><span class="mut small">Votre indice, extrait ${i + 1}</span>${ref(r.ex[i])}</div>`).join('');
     const old = h.acts.map((x, i) => (i < g.step || g.phase === 'point') && x[t.id] && x[t.id].k === 'p' && !x[t.id].ok ? x[t.id].x : null).filter(Boolean);
     if (g.phase === 'intro') out += '<div class="banner"><div class="big">Tendez l’oreille</div><p>L’animateur va lancer le premier extrait.</p></div>';
@@ -432,7 +438,7 @@
     const rk = H.ranking(S), top = rk.filter(x => x.n === (rk[0] || {}).n), g = S.game;
     return `<div class="rev pop" style="margin-top:8px"><div>${top.length > 1 ? 'Égalité en tête' : 'Victoire de l’équipe'}</div><div class="disp">${top.map(x => esc(x.t.name)).join(', ')}</div></div>${ranking()}
       <h2>Les thèmes</h2><ul class="list">${g.order.map((id, i) => { const r = H.round(S, id); return r && g.hist[i] ? `<li><span class="tag">${i + 1}</span><span class="grow">${esc(r.theme)}</span></li>` : ''; }).join('')}</ul>
-      ${host() ? '<button class="btn-main" data-a="stop" style="margin-top:16px">Retour à la préparation</button>' : '<p class="mut mid">Merci d’avoir joué !</p>'}`;
+      ${host() ? '<button class="btn-soft" data-a="scores">Corriger avec des points bonus</button>' + (H.canBack(S) ? '<button class="btn-line" data-a="back" style="margin-top:10px">↩ Annuler : revenir à la dernière manche</button>' : '') + '<button class="btn-main" data-a="stop" style="margin-top:16px">Retour à la préparation</button>' : '<p class="mut mid">Merci d’avoir joué !</p>'}`;
   }
 
   /* ---------- Fenêtres ---------- */
@@ -453,6 +459,7 @@
     if (s.k === 'ask') return `<h2>${esc(s.title)}</h2><input id="ask" maxlength="${s.max || 22}" value="${esc(s.val || '')}" placeholder="${esc(s.ph || '')}" aria-label="${esc(s.title)}" data-enter="askok"><div class="stack" style="margin-top:12px"><button class="btn-main" data-a="askok">Valider</button>${x}</div>`;
     if (s.k === 'ideas') return `<h2>Manches toutes prêtes</h2><p class="mut">Touche un thème pour l’ajouter, tu pourras tout modifier ensuite.</p><div class="stack">${window.Idees.map((d, i) => { const has = S.rounds.some(r => r.theme === d.theme); return `<button class="btn-soft" data-a="idea" data-i="${i}" ${has ? 'disabled' : ''} style="justify-content:space-between"><span>${esc(d.theme)}</span><small>${has ? 'ajoutée' : '4 chansons'}</small></button>`; }).join('')}<button class="btn-line" data-a="close">Fermer</button></div>`;
     if (s.k === 'rmenu') { const r = H.round(S, s.id); if (!r) return x; return `<h2>${esc(r.theme || 'Manche sans thème')}</h2><div class="stack"><button class="btn-soft" data-a="edit" data-id="${r.id}">Modifier</button><div class="row"><button class="btn-soft" data-a="rup" data-id="${r.id}">Monter</button><button class="btn-soft" data-a="rdown" data-id="${r.id}">Descendre</button></div><button class="btn-soft" data-a="roff" data-id="${r.id}">${r.off ? 'Remettre dans la partie' : 'Mettre de côté'}</button><button class="btn-soft" data-a="rdel" data-id="${r.id}">Supprimer</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
+    if (s.k === 'scores') return !S.game ? x : `<h2>Scores et bonus</h2><p class="mut" style="margin:0">${S.game.phase === 'end' || S.game.board ? 'Le classement est affiché à tout le monde.' : 'Pour toi seul : les équipes ne voient pas le classement.'}</p>${ranking(true)}<div class="stack" style="margin-top:14px">${S.game.phase === 'end' ? '' : `<button class="btn-dark" data-a="board" data-v="${S.game.board ? 0 : 1}">${S.game.board ? 'Cacher le classement' : 'Afficher le classement à tous'}</button>`}<button class="btn-line" data-a="close">Fermer</button></div>`;
     if (s.k === 'draw') return H.guests(S).length < 2 ? x : drawSheet();
     if (s.k === 'pmenu') { const p = H.player(S, s.id); if (!p) return x; return `<h2>${esc(p.name)}</h2><p class="mut">Dans quelle équipe ?</p><div class="stack">${S.teams.map(t => `<button class="btn-soft" data-a="put" data-id="${p.id}" data-t="${t.id}" ${p.team === t.id ? 'disabled' : ''}>${tn(t)}</button>`).join('')}${p.team ? `<button class="btn-soft" data-a="put" data-id="${p.id}" data-t="">Sans équipe</button>` : ''}<button class="btn-soft" data-a="kick" data-id="${p.id}">Retirer de la partie</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
     if (s.k === 'tmenu') { const t = H.team(S, s.id); if (!t) return x; return `<h2>${esc(t.name)}</h2><div class="stack"><button class="btn-soft" data-a="tname" data-id="${t.id}">Renommer</button>${H.members(S, t.id).map(p => `<button class="btn-soft" data-a="kick" data-id="${p.id}">Retirer ${esc(p.name)}</button>`).join('')}<button class="btn-soft" data-a="tdel" data-id="${t.id}">Supprimer l’équipe</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
@@ -543,6 +550,15 @@
       case 'start': if (S.settings.son !== 'tv') player.unlock(); commit((s, n) => H.start(s, n, myId)); break;
       case 'next': { const st = d.st; commit((s, n) => { const g = s.game; if (!g || g.r + g.phase + g.step !== st) return false; H.next(s, n); }); break; }
       case 'more': { const st = d.st; commit((s, n) => { const g = s.game; if (!g || g.r + g.phase + g.step !== st) return false; H.more(s, n); }); break; }
+      case 'scores': ui.sheet = { k: 'scores' }; render(); break;
+      case 'board': { const on = d.v === '1'; ui.sheet = null; commit(s => H.setBoard(s, on)); break; }
+      case 'bonus': commit(s => H.addBonus(s, d.id, d.v)); break;
+      case 'back': {
+        const g = S.game, n = g.undo && g.undo.length, k = g.r + g.phase + g.step;
+        const go = () => commit((s, t) => { const x = s.game; if (!x || !x.undo || x.undo.length !== n || x.r + x.phase + x.step !== k) return false; H.back(s, t); }).then(ok => { if (ok && S.game) toast('Retour : ' + (S.game.phase === 'intro' ? 'début de la manche ' + (S.game.r + 1) : S.game.phase === 'reveal' ? 'thème de la manche ' + (S.game.r + 1) + ' révélé' : 'extrait ' + (S.game.step + 1)) + '.'); });
+        if (g.phase === 'step' && Object.keys(H.hist(S).acts[g.step]).length) confirmThen('Revenir en arrière ?', 'Les réponses déjà données pour l’extrait ' + (g.step + 1) + ' seront effacées.', 'Revenir', go); else go();
+        break;
+      }
       case 'hide': ui.hide = !ui.hide; render(); break;
       case 'time': commit((s, n) => H.addTime(s, +d.v, n)); break;
       case 'replay': commit((s, n) => H.replay(s, +d.i, n)); break;
