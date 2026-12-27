@@ -237,7 +237,7 @@
     const g = s.game; if (!g) return s;
     g.board = false; // le classement affiché à tous se referme quand la partie avance
     if (g.phase === 'intro') return launch(s, 0, now);
-    if (g.phase === 'step') return searching(s).length ? close(s, now) : g.step >= 3 ? reveal(s, now) : launch(s, g.step + 1, now); // tout le monde a trouvé : on écoute la suite pour expliquer
+    if (g.phase === 'step') return searching(s).length ? finish(s, now) : g.step >= 3 ? reveal(s, now) : launch(s, g.step + 1, now); // tout le monde a trouvé : on écoute la suite pour expliquer
     if (g.phase === 'judge') return settle(s, now);
     if (g.phase === 'point') { if (g.step >= 3 || !searching(s).length) return reveal(s, now); return launch(s, g.step + 1, now); }
     if (g.phase === 'reveal') {
@@ -285,11 +285,19 @@
       g.phase = 'judge';
       // pré-jugement : une proposition qui ressemble au thème est cochée juste, l'animateur décide
       const r = cur(s), a = hist(s).acts[g.step];
-      s.teams.forEach(t => { const x = a[t.id]; if (x && x.k === 'p') x.ok = matches(r, x.x); });
+      s.teams.forEach(t => { const x = a[t.id]; if (x && x.k === 'p') x.ok = x.v != null ? x.v : matches(r, x.x); });
     } else { g.phase = 'point'; }
     return s;
   }
-  function judge(s, tid, ok) { const g = s.game; if (g && g.phase === 'judge') { const a = hist(s).acts[g.step][tid]; if (a && a.k === 'p') a.ok = !!ok; } return s; }
+  // avis de l'animateur : pendant le chrono il est gardé de côté (v) et les équipes n'en savent rien avant le résultat
+  function judge(s, tid, ok) {
+    const g = s.game, a = g && ['step', 'judge'].includes(g.phase) && hist(s).acts[g.step][tid];
+    if (a && a.k === 'p') { if (g.phase === 'step') a.v = a.v === !!ok ? null : !!ok; else a.ok = !!ok; }
+    return s;
+  }
+  const judged = s => { const p = props(s); return p.length > 0 && p.every(x => x.v != null); };
+  // l'animateur arrête la discussion : s'il a déjà tout jugé, on passe directement au résultat
+  function finish(s, now) { const all = judged(s); close(s, now); return all ? settle(s) : s; }
   function settle(s) {
     const g = s.game, h = hist(s);
     s.teams.forEach(t => { const a = h.acts[g.step][t.id]; if (a && a.ok && worth(s, g.step)) h.pts[t.id] = worth(s, g.step); });
@@ -357,7 +365,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next: undoable(next), more: undoable(more), back, canBack, replay, silence, addTime, act, undo, props, close: undoable(close), judge, reveal: undoable(reveal), setPts, stop, due, tick, setBoard, bonus, addBonus, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next: undoable(next), more: undoable(more), back, canBack, replay, silence, addTime, act, undo, props, close: undoable(close), judge, judged, reveal: undoable(reveal), setPts, stop, due, tick, setBoard, bonus, addBonus, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);

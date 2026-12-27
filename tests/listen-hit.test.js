@@ -108,6 +108,15 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
   H.next(a, 18000); H.next(a, 18000); H.tick(a, g.end + 2000); assert.strictEqual(g.phase, 'point'); H.back(a, 5e5); assert.ok(g.phase === 'step' && g.end === 530000, 'après la fin du temps : 30 s de plus');
   H.reveal(a, 5e5); H.next(a, 5e5); assert.strictEqual(g.phase, 'end'); H.back(a, 5e5); assert.strictEqual(g.phase, 'reveal'); assert.ok(g.undo.length <= 10 && JSON.stringify(a).length < 20000);
 }
+// réponses validées pendant le chrono : rien ne change pour les équipes avant l'annonce
+{
+  const a = mk(); H.start(a, 0, 'h'); const g = a.game; H.next(a, 0); H.act(a, 't1', 'p', 'parapluies', 'a', 5000);
+  H.judge(a, 't1', true); assert.ok(H.judged(a) && H.foundAt(H.hist(a), 't1') < 0 && H.searching(a).length === 2 && H.score(a, 't1') === 0);
+  H.judge(a, 't1', true); assert.ok(!H.judged(a), 'retoucher enlève l’avis'); H.judge(a, 't1', true); H.act(a, 't2', 'p', 'pluie', 'b', 6000); assert.ok(!H.judged(a));
+  const b = JSON.parse(JSON.stringify(a)); H.next(b, 7000); assert.ok(b.game.phase === 'judge' && H.props(b).every(x => x.ok), 'il en reste une : écran de validation, avis gardé');
+  H.judge(a, 't2', false); const c = JSON.parse(JSON.stringify(a)); H.tick(c, g.end + 2000); assert.strictEqual(c.game.phase, 'judge', 'à la fin du chrono, l’animateur garde la main');
+  H.next(a, 7000); assert.ok(g.phase === 'point' && H.score(a, 't1') === 4 && H.score(a, 't2') === 0); H.back(a, 8000); assert.ok(g.phase === 'step' && H.judged(a) && H.score(a, 't1') === 0);
+}
 // manche tuto : jouée normalement, sans points
 {
   const a = mk(); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 6 })); H.start(a, 0, 'h'); H.next(a, 0);

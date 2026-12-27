@@ -51,3 +51,4 @@ Limite acceptée, comme dans les autres jeux : les thèmes sont dans l’état p
 - Quand tout le monde a trouvé avant le 4e extrait, « Lancer quand même l’extrait N » (`Hit.more`) continue la diffusion sans chrono ni points. Après la révélation, chaque extrait se réécoute et se coupe.
 - Classement en cours caché aux joueurs et à la télé (`game.board`) : l’animateur l’affiche quand il veut, il se referme à l’étape suivante. Chaque équipe voit seulement son propre total. Points bonus (`game.bonus`) à tout moment dans « Scores et bonus ».
 - « Annuler » (`Hit.back`) revient à l’étape précédente, jusqu’à 10 fois : chrono, extrait, réponses et points reviennent, les bonus ne bougent pas.
+- L’animateur peut marquer une réponse « Juste » ou « Faux » dès qu’elle arrive (`act.v`), chrono en cours. Rien n’est montré aux équipes avant l’annonce ; si tout est jugé, l’écran de validation est sauté.
