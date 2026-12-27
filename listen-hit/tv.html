@@ -44,6 +44,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
 .exs .on{outline:.7vmin solid var(--ink)}
 .stair{display:flex;align-items:flex-end;gap:1.4vmin;height:15vmin;margin-bottom:4vmin}.stair i{width:7vmin;border-radius:3.5vmin}
 .lob h1{font-size:15vmin}
+.tms{display:grid;grid-template-columns:repeat(auto-fit,minmax(36vmin,1fr));gap:1.8vmin;min-height:0;align-content:start}.tms>div,.fr{border:.5vmin solid;border-radius:2.2vmin;background:var(--card);padding:1.6vmin 2vmin}.fr{border:.4vmin dashed var(--mut);background:none;margin-bottom:1.8vmin}
+.tms b,.fr b{display:flex;align-items:center;gap:1.2vmin;font-size:2.9vmin}.wh{display:flex;flex-wrap:wrap;gap:.8vmin;margin-top:1vmin}.wh span{background:var(--soft);border-radius:2.4vmin;padding:.3vmin 1.6vmin;font-weight:600;font-size:2.6vmin}
+.many .wh span{font-size:2.1vmin;padding:.2vmin 1.2vmin}.many .tms b{font-size:2.4vmin}.many .tms>div,.many .fr{padding:1.1vmin 1.5vmin}.many .tms{grid-template-columns:repeat(auto-fit,minmax(30vmin,1fr));gap:1.2vmin}
 #yt{position:absolute;left:-9999px;top:0;width:480px;height:270px}
 #err{position:fixed;left:50%;bottom:3vmin;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:1.6vmin 3vmin;border-radius:2vmin;font-weight:600;z-index:10}
 #start{position:fixed;inset:0;z-index:30;background:rgba(33,26,20,.82);display:grid;place-items:center;cursor:pointer}
@@ -92,8 +95,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
       ${g ? `<ul class="rk">${rk.slice(0, 12).map((x, i) => `<li><span class="mut">${H.rank(rk, i)}</span>${sq(x.t)}<span class="g">${esc(x.t.name)}</span>${g.phase === 'reveal' && h.pts[x.t.id] ? `<span style="color:var(--g)">+${h.pts[x.t.id]}</span>` : ''}<span class="n">${x.n}</span></li>`).join('')}</ul>` : ''}</div>`;
   }
   function lobby() {
-    return `<div class="main lob"><div style="margin:auto 0"><div class="stair">${['100%', '76%', '52%', '7vmin'].map((x, i) => `<i class="p${4 - i}" style="height:${x}"></i>`).join('')}</div><h1>${esc(S.nom)}</h1><p style="font-size:3.8vmin">Scannez le code pour choisir votre équipe.</p></div>
-      <div class="teams">${S.teams.map(t => `<div class="tm">${sq(t)}${esc(t.name)} <small class="mut">${H.members(S, t.id).map(p => esc(p.name)).join(', ')}</small></div>`).join('')}</div></div>`;
+    const all = H.guests(S), free = all.filter(p => !p.team), who = l => l.map(p => `<span>${esc(p.name)}</span>`).join('');
+    if (!all.length && !S.teams.length) return `<div class="main lob"><div style="margin:auto 0"><div class="stair">${['100%', '76%', '52%', '7vmin'].map((x, i) => `<i class="p${4 - i}" style="height:${x}"></i>`).join('')}</div><h1>${esc(S.nom)}</h1><p style="font-size:3.8vmin">Scannez le code pour entrer dans le salon.</p></div></div>`;
+    return `<div class="main lob ${all.length + S.teams.length * 2 > 44 ? 'many' : ''}"><h1 style="font-size:7vmin">${esc(S.nom)}</h1><p style="font-size:3vmin;margin:1vmin 0 2.4vmin">${all.length} joueur${all.length > 1 ? 's' : ''} dans le salon. Scannez le code pour entrer.</p>
+      ${free.length ? `<div class="fr"><b>Pas encore d’équipe</b><div class="wh">${who(free)}</div></div>` : ''}
+      <div class="tms">${S.teams.map(t => { const m = H.members(S, t.id); return `<div style="border-color:${t.c}"><b>${sq(t)}${esc(t.name)}</b><div class="wh">${who(m) || '<em class="mut">Personne pour l’instant</em>'}</div></div>`; }).join('')}</div></div>`;
   }
   function game() {
     const g = S.game, r = H.cur(S), h = H.hist(S), t = now();

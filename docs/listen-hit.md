@@ -41,3 +41,10 @@ Limite acceptée, comme dans les autres jeux : les thèmes sont dans l’état p
 ## Mise à jour des pages ouvertes
 
 `index.html` porte une version (empreinte des fichiers du jeu). Une page ouverte la compare chaque minute à celle en ligne et se recharge seule si rien n'est en cours, ou propose de recharger pendant l'écriture d'une manche. Après chaque modification : `node tests/listen-hit.test.js --version` (le test échoue sinon).
+
+## Salon
+
+- Avant la partie, animateur, joueurs et écran TV voient le même salon : joueurs sans équipe, puis chaque équipe avec ses membres.
+- « Tirer les équipes au hasard » (`Hit.draw`) remélange tout le monde en équipes égales à un joueur près ; les équipes existantes gardent nom et couleur, celles en trop sont supprimées. « Placer au hasard » (`dealFree`, `luck`) ne touche pas aux joueurs déjà placés.
+- `settings.lock` : équipes fixées. Un joueur sans équipe peut encore en choisir une.
+- Quand toutes les équipes ont joué, l’extrait et le chrono continuent : l’animateur passe à la suite quand il veut. À la fin du chrono, les réponses sont bloquées et il valide.
