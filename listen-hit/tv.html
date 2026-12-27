@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
 .play .join img{width:46%}
 .rk{list-style:none;margin:0;padding:0}.rk li{display:flex;align-items:center;gap:1.2vmin;padding:1.1vmin 0;border-bottom:1px solid var(--line);font-size:2.7vmin;font-weight:800}
 .rk .g{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .n{font:400 3.4vmin/1 "Dela Gothic One",sans-serif}
+.bd li{font-size:4vmin;padding:1.6vmin 0;gap:2vmin}.bd .n{font-size:5.4vmin}.bd .sq{width:3.4vmin;height:3.4vmin}.bd.two{columns:2;column-gap:5vmin}.bd.two li{break-inside:avoid;font-size:3.2vmin;padding:1.2vmin 0}.bd.two .n{font-size:4vmin}
 .sq{width:2.4vmin;height:2.4vmin;border-radius:.7vmin;flex:none}
 .kick{font-weight:800;color:var(--r);font-size:3vmin}
 .lv{display:inline-block;font-size:2.4vmin;border-radius:3vmin;padding:.3vmin 1.8vmin;margin-left:1.2vmin;color:#fff}.l1{background:var(--g)}.l2{background:var(--y);color:var(--ink)}.l3{background:var(--r)}.l4{background:var(--ink)}.l5{background:#5b4bb5}.l6{background:#2b6cb0}
@@ -92,7 +93,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
   function side() {
     const g = S.game, rk = H.ranking(S), h = g && H.hist(S);
     return `<div class="side ${g ? 'play' : ''}"><div class="brand"><img src="icon.svg" alt="">Listen Hit</div><div class="join">${qr ? `<img src="${qr}" alt="">` : ''}<b>${esc(code)}</b></div>
-      ${g ? `<ul class="rk">${rk.slice(0, 12).map((x, i) => `<li><span class="mut">${H.rank(rk, i)}</span>${sq(x.t)}<span class="g">${esc(x.t.name)}</span>${g.phase === 'reveal' && h.pts[x.t.id] ? `<span style="color:var(--g)">+${h.pts[x.t.id]}</span>` : ''}<span class="n">${x.n}</span></li>`).join('')}</ul>` : ''}</div>`;
+      ${g && g.phase === 'end' ? `<ul class="rk">${rk.slice(0, 12).map((x, i) => `<li><span class="mut">${H.rank(rk, i)}</span>${sq(x.t)}<span class="g">${esc(x.t.name)}</span>${g.phase === 'reveal' && h.pts[x.t.id] ? `<span style="color:var(--g)">+${h.pts[x.t.id]}</span>` : ''}<span class="n">${x.n}</span></li>`).join('')}</ul>` : ''}</div>`;
   }
   function lobby() {
     const all = H.guests(S), free = all.filter(p => !p.team), who = l => l.map(p => `<span>${esc(p.name)}</span>`).join('');
@@ -101,8 +102,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
       ${free.length ? `<div class="fr"><b>Pas encore d’équipe</b><div class="wh">${who(free)}</div></div>` : ''}
       <div class="tms">${S.teams.map(t => { const m = H.members(S, t.id); return `<div style="border-color:${t.c}"><b>${sq(t)}${esc(t.name)}</b><div class="wh">${who(m) || '<em class="mut">Personne pour l’instant</em>'}</div></div>`; }).join('')}</div></div>`;
   }
+  function board() {
+    const rk = H.ranking(S);
+    return `<div class="main"><h1 style="font-size:9vmin;margin:0 0 3vmin">Classement</h1><ul class="rk bd ${rk.length > 7 ? 'two' : ''}">${rk.map((x, i) => `<li><span class="mut">${H.rank(rk, i)}</span>${sq(x.t)}<span class="g">${esc(x.t.name)}</span><span class="n">${x.n}</span></li>`).join('')}</ul></div>`;
+  }
   function game() {
     const g = S.game, r = H.cur(S), h = H.hist(S), t = now();
+    if (g.board && g.phase !== 'end') return board();
     if (g.phase === 'end') { const rk = H.ranking(S), top = rk.filter(x => x.n === (rk[0] || {}).n); return `<div class="main"><div class="card pop" style="background:var(--r);color:#fff"><p style="margin:0 0 1.4vmin">${top.length > 1 ? 'Égalité en tête' : 'Victoire de l’équipe'}</p><div class="disp" style="font-size:12vmin">${top.map(x => esc(x.t.name)).join(', ')}</div><p>${rk.length ? rk[0].n + ' point' + (rk[0].n > 1 ? 's' : '') : ''}</p></div></div>`; }
     const k = `<div class="kick">Manche ${g.r + 1} sur ${g.order.length}${r.lvl ? ` <span class="lv l${r.lvl}">${H.LEVELS[r.lvl]}</span>` : ''}</div>`, clue = b => r.clue ? `<div class="clue ${b ? 'big pop' : ''}">${esc(r.clue)}</div>` : '';
     if (g.phase === 'intro') return `<div class="main">${k}${clue(true) || '<div class="card"><div class="disp">Tendez l’oreille</div></div>'}<p class="mut" style="margin:0">${H.tuto(S) ? 'Manche d’essai : elle ne rapporte pas de points.' : 'Quatre extraits, un thème caché.'}</p></div>`;
