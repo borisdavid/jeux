@@ -23,7 +23,7 @@
   const me = () => S && H.player(S, myId);
   const mine = () => { const p = me(); return p && p.team && H.team(S, p.team); };
   const s_ = n => n > 1 ? 's' : '';
-  const pts = n => n + ' pt' + s_(n);
+  const num = H.num, pts = n => num(n) + ' pt' + (n >= 2 ? 's' : '');
   const tn = t => `<span class="t"><i style="background:${t.c}"></i>${esc(t.name)}</span>`;
   const lvl = r => r && r.lvl ? `<span class="tag l${r.lvl}">${H.LEVELS[r.lvl]}</span>` : '';
   const player = N.Player({ box: document.getElementById('ytin'), controls: true });
@@ -100,7 +100,7 @@
   function effects(a, b) {
     const ga = a && a.game, gb = b && b.game, t = mine();
     if (a && t && !gb && (H.player(a, myId) || {}).team !== t.id) { toast('Tu es dans l’équipe « ' + t.name + ' ».'); vib([40, 40, 80]); }
-    if (ga && gb && t && ga.n === gb.n) { const k = H.bonus(b, t.id) - H.bonus(a, t.id); if (k > 0) { toast('+ ' + k + ' point' + s_(k) + ' bonus pour ton équipe !'); vib([40, 40, 80]); } }
+    if (ga && gb && t && ga.n === gb.n) { const k = H.bonus(b, t.id) - H.bonus(a, t.id); if (k > 0) { toast('+ ' + num(k) + ' point' + (k >= 2 ? 's' : '') + ' bonus pour ton équipe !'); vib([40, 40, 80]); } }
     if (!gb || !ga) { if (gb) ui.rp = ''; return; }
     if (ga.phase !== gb.phase || ga.step !== gb.step) {
       if (gb.phase === 'step') ui.rp = '';
@@ -190,6 +190,7 @@
   function prep() {
     const tab = (k, l) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</button>`, ok = H.playable(S).length;
     let h = `<h2 style="margin:8px 0 10px;font-size:26px">${esc(S.nom)}</h2><div class="tabs">${tab('m', 'Manches (' + S.rounds.length + ')')}${tab('e', 'Salon (' + H.guests(S).length + ')')}${tab('r', 'Réglages')}</div>`;
+    if (S.paused) h += `<div class="panel" style="border:2px solid var(--g)"><div class="opt-t">Partie en pause</div><p class="opt-d">Manche ${S.paused.r + 1} sur ${S.paused.order.length}, depuis le ${new Date(S.paused.at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Tout est gardé en ligne.</p><div class="stack"><button class="btn-main" data-a="resume">Reprendre la partie</button><button class="linkish" data-a="dropask">Abandonner cette partie</button></div></div>`;
     if (ui.tab === 'm') h += S.rounds.map((r, i) => {
       const m = H.missing(r);
       return `<div class="rcard ${r.off ? 'off' : ''}"><div class="row"><span class="tag">${i + 1}</span><button class="th grow" data-a="edit" data-id="${r.id}">${esc(r.theme || 'Thème à trouver')}</button><button class="ico" data-a="rmenu" data-id="${r.id}" aria-label="Options de la manche ${i + 1}">⋯</button></div>
@@ -201,7 +202,7 @@
     if (ui.tab === 'r') h += settings();
     const wait = H.guests(S).filter(p => !p.team).length;
     const why = !ok ? 'Il faut au moins une manche complète.' : !S.teams.length ? 'Ajoute au moins une équipe.' : wait ? wait + ' joueur' + s_(wait) + ' sans équipe pour l’instant.' : '';
-    h += `<div class="foot"><button class="btn-main" data-a="start" ${ok && S.teams.length ? '' : 'disabled'}>Lancer la partie${ok ? ' (' + ok + ' manche' + s_(ok) + ')' : ''}</button>${why ? `<p class="mut small mid" style="margin:6px 0 0">${why}</p>` : ''}</div>`;
+    h += `<div class="foot"><button class="${S.paused ? 'btn-dark' : 'btn-main'}" data-a="start" ${ok && S.teams.length ? '' : 'disabled'}>${S.paused ? 'Lancer une nouvelle partie' : 'Lancer la partie'}${ok ? ' (' + ok + ' manche' + s_(ok) + ')' : ''}</button>${why ? `<p class="mut small mid" style="margin:6px 0 0">${why}</p>` : ''}</div>`;
     return h;
   }
   function settings() {
@@ -219,7 +220,7 @@
     const who = p => edit ? `<button class="who" data-a="pmenu" data-id="${p.id}">${esc(p.name)}</button>` : `<span class="who ${p.id === myId ? 'me' : ''}">${esc(p.name)}${p.id === myId ? ' (toi)' : ''}</span>`;
     const box = (l, empty) => `<div class="whos">${l.map(who).join('') || `<span class="mut">${empty}</span>`}</div>`;
     return `<h2>${all.length ? all.length + ' joueur' + s_(all.length) + ' dans le salon' : 'Le salon est vide'}</h2>
-      ${edit ? `<div class="stack" style="margin-bottom:14px"><button class="btn-dark" data-a="drawask" ${all.length > 1 && !S.game ? '' : 'disabled'}>Tirer les équipes au hasard</button>${free.length && free.length < all.length && S.teams.length ? `<button class="btn-soft" data-a="dealfree">Placer au hasard ${free.length > 1 ? 'les ' + free.length + ' joueurs' : 'le joueur'} sans équipe</button>` : ''}</div>` : ''}
+      ${edit ? `<div class="stack" style="margin-bottom:14px"><button class="btn-dark" data-a="drawask" ${all.length > 1 && !S.game && !S.paused ? '' : 'disabled'}>Tirer les équipes au hasard</button>${free.length && free.length < all.length && S.teams.length ? `<button class="btn-soft" data-a="dealfree">Placer au hasard ${free.length > 1 ? 'les ' + free.length + ' joueurs' : 'le joueur'} sans équipe</button>` : ''}</div>` : ''}
       ${free.length ? `<div class="panel free"><b>Pas encore d’équipe</b>${box(free, '')}${!edit && !my && S.teams.length ? '<button class="btn-dark" data-a="luck" style="margin-top:12px">Me placer au hasard</button>' : ''}</div>` : ''}
       ${S.teams.map(t => { const m = H.members(S, t.id);
       return `<div class="panel team" style="border-color:${t.c}"><div class="row">${tn(t).replace('class="t"', 'class="t grow" style="font-size:18px"')}<span class="mut small">${m.length || ''}</span>
@@ -322,7 +323,7 @@
 
   /* ---------- Salon côté joueur ---------- */
   function lobby() {
-    return `<h2 style="margin:8px 0 4px;font-size:28px">${esc(S.nom)}</h2><p class="mut" style="margin:0">${mine() ? 'L’animateur va bientôt lancer la partie.' : S.teams.length ? 'Choisis ton équipe, ou crées-en une.' : 'Crée la première équipe, ou attends le tirage au sort de l’animateur.'}</p>${teams(false)}`;
+    return `<h2 style="margin:8px 0 4px;font-size:28px">${esc(S.nom)}</h2><p class="mut" style="margin:0">${S.paused && mine() ? '<b>Partie en pause.</b> Les scores sont gardés, l’animateur la reprendra plus tard.' : mine() ? 'L’animateur va bientôt lancer la partie.' : S.teams.length ? 'Choisis ton équipe, ou crées-en une.' : 'Crée la première équipe, ou attends le tirage au sort de l’animateur.'}</p>${teams(false)}`;
   }
 
   /* ---------- Partie : morceaux communs ---------- */
@@ -343,7 +344,7 @@
   const ref = x => `<b>${esc(x.t || x.a)}</b>${x.t && x.a ? `<span>${esc(x.a)}</span>` : ''}`;
   function ranking(edit) {
     const rk = H.ranking(S), g = S.game, h = H.hist(S);
-    return `<ul class="list">${rk.map((x, i) => { const b = H.bonus(S, x.t.id); return `<li><span class="score mut" style="width:28px">${H.rank(rk, i)}</span><span class="grow">${tn(x.t)}${b ? `<br><span class="mut small">dont ${b} bonus</span>` : ''}</span>${g.phase === 'reveal' && h.pts[x.t.id] && !edit ? `<b style="color:var(--g)">+${h.pts[x.t.id]}</b>` : ''}${edit ? `<span class="pp"><button data-a="bonus" data-id="${x.t.id}" data-v="-1" ${b ? '' : 'disabled'} aria-label="Retirer un point bonus à ${esc(x.t.name)}">−1</button><button data-a="bonus" data-id="${x.t.id}" data-v="1" aria-label="Donner un point bonus à ${esc(x.t.name)}">+1</button></span>` : ''}<span class="score" ${edit ? 'style="min-width:30px;text-align:right"' : ''}>${x.n}</span></li>`; }).join('')}</ul>`;
+    return `<ul class="list">${rk.map((x, i) => { const b = H.bonus(S, x.t.id); return `<li><span class="score mut" style="width:28px">${H.rank(rk, i)}</span><span class="grow">${tn(x.t)}${b ? `<br><span class="mut small">dont ${num(b)} bonus</span>` : ''}</span>${g.phase === 'reveal' && h.pts[x.t.id] && !edit ? `<b style="color:var(--g)">+${h.pts[x.t.id]}</b>` : ''}${edit ? `<span class="pp"><button data-a="bonus" data-id="${x.t.id}" data-v="-1" ${b ? '' : 'disabled'} aria-label="Retirer du bonus à ${esc(x.t.name)}">−</button><button data-a="bonus" data-id="${x.t.id}" data-v="1" aria-label="Donner du bonus à ${esc(x.t.name)}">+</button></span>` : ''}<span class="score" ${edit ? 'style="min-width:44px;text-align:right"' : ''}>${num(x.n)}</span></li>`; }).join('')}</ul>`;
   }
   const undoBtn = () => H.canBack(S) ? '<button class="sm" data-a="back">↩ Annuler</button>' : '';
   const board = () => S.game.board ? `<div class="panel pop"><h2 style="margin:0 0 4px">Classement</h2>${ranking()}</div>` : '';
@@ -453,13 +454,13 @@
       <p><b>L’animateur</b> prépare les manches, lance les extraits, valide les réponses et peut corriger les points. Il ne joue pas. Une équipe sans téléphone peut répondre à voix haute : l’animateur saisit pour elle.</p></div><button class="btn-soft" data-a="close">Compris</button>`;
     if (s.k === 'menu') return `<h2>${esc(S ? S.nom : code)}</h2><div class="stack"><button class="btn-soft" data-a="share">Partager le lien de la partie</button><button class="btn-soft" data-a="tv">Ouvrir l’écran TV</button>
       ${me() ? '<button class="btn-soft" data-a="renameask">Changer de prénom</button>' : ''}${me() && !host() && mine() && !S.settings.lock ? '<button class="btn-soft" data-a="leaveteam">Changer d’équipe</button>' : ''}
-      ${host() && S.game ? '<button class="btn-soft" data-a="stopask">Arrêter la partie</button>' : ''}${me() && !host() ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
+      ${host() && S.game && S.game.phase !== 'end' ? '<button class="btn-soft" data-a="pauseask">Mettre la partie en pause</button>' : ''}${host() && S.game ? '<button class="btn-soft" data-a="stopask">Arrêter la partie</button>' : ''}${me() && !host() ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
       <button class="btn-line" data-a="leave">Revenir à l’accueil</button></div>`;
     if (s.k === 'confirm') return `<h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><div class="stack"><button class="btn-main" data-a="yes">${esc(s.ok)}</button>${x}</div>`;
     if (s.k === 'ask') return `<h2>${esc(s.title)}</h2><input id="ask" maxlength="${s.max || 22}" value="${esc(s.val || '')}" placeholder="${esc(s.ph || '')}" aria-label="${esc(s.title)}" data-enter="askok"><div class="stack" style="margin-top:12px"><button class="btn-main" data-a="askok">Valider</button>${x}</div>`;
     if (s.k === 'ideas') return `<h2>Manches toutes prêtes</h2><p class="mut">Touche un thème pour l’ajouter, tu pourras tout modifier ensuite.</p><div class="stack">${window.Idees.map((d, i) => { const has = S.rounds.some(r => r.theme === d.theme); return `<button class="btn-soft" data-a="idea" data-i="${i}" ${has ? 'disabled' : ''} style="justify-content:space-between"><span>${esc(d.theme)}</span><small>${has ? 'ajoutée' : '4 chansons'}</small></button>`; }).join('')}<button class="btn-line" data-a="close">Fermer</button></div>`;
     if (s.k === 'rmenu') { const r = H.round(S, s.id); if (!r) return x; return `<h2>${esc(r.theme || 'Manche sans thème')}</h2><div class="stack"><button class="btn-soft" data-a="edit" data-id="${r.id}">Modifier</button><div class="row"><button class="btn-soft" data-a="rup" data-id="${r.id}">Monter</button><button class="btn-soft" data-a="rdown" data-id="${r.id}">Descendre</button></div><button class="btn-soft" data-a="roff" data-id="${r.id}">${r.off ? 'Remettre dans la partie' : 'Mettre de côté'}</button><button class="btn-soft" data-a="rdel" data-id="${r.id}">Supprimer</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
-    if (s.k === 'scores') return !S.game ? x : `<h2>Scores et bonus</h2><p class="mut" style="margin:0">${S.game.phase === 'end' || S.game.board ? 'Le classement est affiché à tout le monde.' : 'Pour toi seul : les équipes ne voient pas le classement.'}</p>${ranking(true)}<div class="stack" style="margin-top:14px">${S.game.phase === 'end' ? '' : `<button class="btn-dark" data-a="board" data-v="${S.game.board ? 0 : 1}">${S.game.board ? 'Cacher le classement' : 'Afficher le classement à tous'}</button>`}<button class="btn-line" data-a="close">Fermer</button></div>`;
+    if (s.k === 'scores') return !S.game ? x : `<h2>Scores et bonus</h2><p class="mut" style="margin:0">${S.game.phase === 'end' || S.game.board ? 'Le classement est affiché à tout le monde.' : 'Pour toi seul : les équipes ne voient pas le classement.'}</p><div class="row" style="margin:12px 0 4px"><label for="bv" class="grow" style="margin:0">Points par appui sur − ou +</label><input id="bv" inputmode="decimal" maxlength="5" autocomplete="off" value="1" style="width:86px;text-align:center;font-weight:800"></div><div class="chips">${['0,25', '0,5', '1', '2'].map(v => `<button class="chip" data-a="bv" data-v="${v}">${v}</button>`).join('')}</div>${ranking(true)}<div class="stack" style="margin-top:14px">${S.game.phase === 'end' ? '' : `<button class="btn-dark" data-a="board" data-v="${S.game.board ? 0 : 1}">${S.game.board ? 'Cacher le classement' : 'Afficher le classement à tous'}</button>`}<button class="btn-line" data-a="close">Fermer</button></div>`;
     if (s.k === 'draw') return H.guests(S).length < 2 ? x : drawSheet();
     if (s.k === 'pmenu') { const p = H.player(S, s.id); if (!p) return x; return `<h2>${esc(p.name)}</h2><p class="mut">Dans quelle équipe ?</p><div class="stack">${S.teams.map(t => `<button class="btn-soft" data-a="put" data-id="${p.id}" data-t="${t.id}" ${p.team === t.id ? 'disabled' : ''}>${tn(t)}</button>`).join('')}${p.team ? `<button class="btn-soft" data-a="put" data-id="${p.id}" data-t="">Sans équipe</button>` : ''}<button class="btn-soft" data-a="kick" data-id="${p.id}">Retirer de la partie</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
     if (s.k === 'tmenu') { const t = H.team(S, s.id); if (!t) return x; return `<h2>${esc(t.name)}</h2><div class="stack"><button class="btn-soft" data-a="tname" data-id="${t.id}">Renommer</button>${H.members(S, t.id).map(p => `<button class="btn-soft" data-a="kick" data-id="${p.id}">Retirer ${esc(p.name)}</button>`).join('')}<button class="btn-soft" data-a="tdel" data-id="${t.id}">Supprimer l’équipe</button><button class="btn-line" data-a="close">Fermer</button></div>`; }
@@ -547,12 +548,20 @@
       case 'kick': shut(s => H.removePlayer(s, d.id)); break;
       case 'tdel': shut(s => H.removeTeam(s, d.id)); break;
       // partie : animateur
-      case 'start': if (S.settings.son !== 'tv') player.unlock(); commit((s, n) => H.start(s, n, myId)); break;
+      case 'start': {
+        const go = () => { if (S.settings.son !== 'tv') player.unlock(); commit((s, n) => H.start(s, n, myId)); };
+        if (S.paused) confirmThen('Lancer une nouvelle partie ?', 'La partie en pause sera abandonnée, avec ses scores.', 'Nouvelle partie', go); else go();
+        break;
+      }
       case 'next': { const st = d.st; commit((s, n) => { const g = s.game; if (!g || g.r + g.phase + g.step !== st) return false; H.next(s, n); }); break; }
       case 'more': { const st = d.st; commit((s, n) => { const g = s.game; if (!g || g.r + g.phase + g.step !== st) return false; H.more(s, n); }); break; }
       case 'scores': ui.sheet = { k: 'scores' }; render(); break;
       case 'board': { const on = d.v === '1'; ui.sheet = null; commit(s => H.setBoard(s, on)); break; }
-      case 'bonus': commit(s => H.addBonus(s, d.id, d.v)); break;
+      case 'bv': document.getElementById('bv').value = d.v; break;
+      case 'bonus': { const k = Math.round(parseFloat(val('bv').replace(',', '.')) * 100) / 100; if (!(k > 0 && k <= 99)) return toast('Écris un nombre de points, par exemple 0,5.'); commit(s => H.addBonus(s, d.id, d.v === '1' ? k : -k)); break; }
+      case 'pauseask': confirmThen('Mettre la partie en pause ?', 'Manche, scores et réponses sont gardés. Tu reprendras quand tu veux, même un autre jour.', 'Mettre en pause', () => commit((s, n) => H.pause(s, n)).then(ok => { if (ok) { ui.tab = 'm'; ui.edit = null; render(); toast('Partie en pause.'); } })); break;
+      case 'resume': if (S.settings.son !== 'tv') player.unlock(); commit((s, n) => H.resume(s, n, myId)); break;
+      case 'dropask': confirmThen('Abandonner la partie en pause ?', 'Ses scores seront perdus, tes manches sont gardées.', 'Abandonner', () => commit(s => H.dropPaused(s))); break;
       case 'back': {
         const g = S.game, n = g.undo && g.undo.length, k = g.r + g.phase + g.step;
         const go = () => commit((s, t) => { const x = s.game; if (!x || !x.undo || x.undo.length !== n || x.r + x.phase + x.step !== k) return false; H.back(s, t); }).then(ok => { if (ok && S.game) toast('Retour : ' + (S.game.phase === 'intro' ? 'début de la manche ' + (S.game.r + 1) : S.game.phase === 'reveal' ? 'thème de la manche ' + (S.game.r + 1) + ' révélé' : 'extrait ' + (S.game.step + 1)) + '.'); });
