@@ -48,3 +48,4 @@ Limite acceptée, comme dans les autres jeux : les thèmes sont dans l’état p
 - « Tirer les équipes au hasard » (`Hit.draw`) remélange tout le monde en équipes égales à un joueur près ; les équipes existantes gardent nom et couleur, celles en trop sont supprimées. « Placer au hasard » (`dealFree`, `luck`) ne touche pas aux joueurs déjà placés.
 - `settings.lock` : équipes fixées. Un joueur sans équipe peut encore en choisir une.
 - Quand toutes les équipes ont joué, l’extrait et le chrono continuent : l’animateur passe à la suite quand il veut. À la fin du chrono, les réponses sont bloquées et il valide.
+- Quand tout le monde a trouvé avant le 4e extrait, « Lancer quand même l’extrait N » (`Hit.more`) continue la diffusion sans chrono ni points. Après la révélation, chaque extrait se réécoute et se coupe.

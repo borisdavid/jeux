@@ -81,6 +81,14 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
   const b2 = JSON.parse(JSON.stringify(r)), e2 = JSON.parse(JSON.stringify(r)); delete e2.lvl;
   H.saveRound(a, H.mergeRound(b2, e2, a.rounds[0])); assert.ok(!a.rounds[0].lvl, 'on peut toujours enlever le niveau');
 }
+// tout le monde a trouvé au 1er extrait : l'animateur peut faire écouter la suite, sans chrono ni points
+{
+  const a = mk(); H.start(a, 0, 'h'); const g = a.game; H.next(a, 0);
+  H.act(a, 't1', 'p', 'pluie', 'a', 5000); H.act(a, 't2', 'p', 'averse', 'b', 5000); H.next(a, 5500); H.next(a, 6000); assert.strictEqual(g.phase, 'point');
+  H.more(a, 7000); assert.ok(g.phase === 'step' && g.step === 1 && g.au.j === 1); assert.ok(!H.due(a, 9e9), 'pas de fin automatique');
+  H.next(a, 8000); assert.ok(g.phase === 'step' && g.step === 2); H.next(a, 9000); H.next(a, 9500); assert.strictEqual(g.phase, 'reveal');
+  assert.ok(H.score(a, 't1') === 4 && H.score(a, 't2') === 4);
+}
 // manche tuto : jouée normalement, sans points
 {
   const a = mk(); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 6 })); H.start(a, 0, 'h'); H.next(a, 0);
