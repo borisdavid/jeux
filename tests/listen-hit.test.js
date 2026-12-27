@@ -1,0 +1,64 @@
+// Tests de « Listen Hit » : node tests/listen-hit.test.js
+const H = require('../listen-hit/jeu.js'), N = require('../listen-hit/sons.js'), assert = require('assert');
+const x = (i, k) => ({ k: k || 'yt', ref: 'abcdefghij' + i, start: 12.34, dur: 20, t: 'Titre ' + i, a: 'Auteur ' + i });
+const rd = (id, theme) => ({ id, theme, alt: 'averse; orage', clue: 'Couvrez-vous', ex: [0, 1, 2, 3].map(i => x(i)) });
+const mk = () => {
+  const s = H.newRoom('ABCDE', 'CLE', 'h', 'Boris', 0);
+  H.join(s, 'a', 'Ana'); H.join(s, 'b', 'Bob'); H.join(s, 'c', 'Cyd');
+  H.addTeam(s, 't1', 'Rouges'); H.addTeam(s, 't2', ''); H.setTeam(s, 'a', 't1'); H.setTeam(s, 'b', 't2'); H.setTeam(s, 'c', 't2');
+  H.saveRound(s, rd('r1', 'La pluie')); H.saveRound(s, rd('r2', 'Les couleurs')); return s;
+};
+let s = mk();
+// préparation
+assert.throws(() => H.join(s, 'z', 'ana')); assert.throws(() => H.addTeam(s, 't3', 'rouges'));
+H.setTeam(s, 'h', 't1'); assert.strictEqual(H.player(s, 'h').team, null, 'l’animateur ne joue pas');
+assert.throws(() => H.addHost(s, 'c', 'faux')); assert.throws(() => H.removePlayer(s, 'h'));
+H.addHost(s, 'ordi', 'CLE', 'Boris'); assert.ok(H.isHost(s, 'ordi') && H.nameOf(s, 'ordi') === 'Boris 2');
+assert.strictEqual(s.rounds[0].ex[0].start, 12.3);
+assert.strictEqual(H.cleanEx({ k: 'yt', ref: '"><img>' }), null);
+H.saveRound(s, { id: 'r3', theme: '', ex: [x(1)] }); assert.deepStrictEqual(H.missing(s.rounds[2]), ['le thème', '3 extraits']);
+H.toggleRound(s, 'r2'); assert.strictEqual(H.playable(s).length, 1); H.toggleRound(s, 'r2');
+H.moveRound(s, 'r2', -1); assert.strictEqual(s.rounds[0].id, 'r2'); H.moveRound(s, 'r2', 1);
+// partie
+H.start(s, 1000, 'h'); const g = s.game;
+assert.ok(g.phase === 'intro' && g.order.length === 2); assert.throws(() => H.removeRound(s, 'r1'));
+H.next(s, 1000); assert.strictEqual(g.phase, 'step');
+assert.strictEqual(g.end, 1000 + H.PREP + 20000 + 60000, 'une minute après la fin de l’extrait');
+assert.throws(() => H.act(s, 't1', 'p', 'pluie', 'a', 1500), /Écoutez/);
+assert.throws(() => H.act(s, 't2', 'p', 'pluie', 'a', 9000), /équipe/);
+H.act(s, 't1', 'i', '', 'a', 9000); assert.deepStrictEqual(H.hints(H.hist(s), 't1'), [0]);
+assert.throws(() => H.act(s, 't1', 'p', 'pluie', 'a', 9100), /déjà joué/, 'indice OU proposition');
+H.act(s, 't2', 'p', 'le soleil', 'c', 9200); assert.strictEqual(g.phase, 'judge', 'tout le monde a joué : on juge');
+assert.strictEqual(H.props(s)[0].ok, false);
+H.next(s, 9300); assert.ok(g.phase === 'point' && H.score(s, 't2') === 0);
+H.next(s, 9400); assert.ok(g.phase === 'step' && g.step === 1);
+H.act(s, 't1', 'p', 'les chansons sur la pluie', 'a', 20000);
+assert.ok(!H.due(s, g.end) && H.due(s, g.end + 2000)); H.tick(s, g.end + 2000);
+assert.ok(g.phase === 'judge' && H.props(s)[0].ok, 'pré-coché juste'); H.next(s, 1e5);
+assert.strictEqual(H.score(s, 't1'), 3);
+H.next(s, 1e5); assert.strictEqual(g.step, 2); assert.throws(() => H.act(s, 't1', 'p', 'x', 'a', 1.1e5), /déjà trouvé/);
+H.act(s, 't2', 'x', '', 'b', 1.1e5); assert.strictEqual(g.phase, 'point', 'personne n’a proposé : rien à juger');
+H.next(s, 2e5); H.act(s, 't2', 'p', 'arroser', 'h', 2.1e5); H.judge(s, 't2', true); H.next(s, 2.2e5);
+assert.strictEqual(H.score(s, 't2'), 1, '4e extrait : 1 point, jugé juste par l’animateur');
+H.next(s, 2.3e5); assert.strictEqual(g.phase, 'reveal'); H.setPts(s, 't2', 2); assert.strictEqual(H.score(s, 't2'), 2);
+H.replay(s, 3, 2.4e5); assert.strictEqual(g.au.j, 3);
+H.next(s, 3e5); assert.ok(g.phase === 'intro' && g.r === 1); H.next(s, 3e5);
+H.replay(s, 2, 3.1e5); assert.strictEqual(g.au.j, 0, 'pas d’extrait à venir');
+const e = g.end; H.addTime(s, 30, 3.1e5); assert.strictEqual(g.end, e + 30000);
+H.act(s, 't1', 'p', 'couleur', 'a', 3.1e5); H.act(s, 't2', 'p', 'Couleurs !', 'b', 3.1e5); H.next(s, 3.2e5);
+assert.ok(H.score(s, 't1') === 7 && H.score(s, 't2') === 6, 'plusieurs équipes au même extrait'); H.next(s, 3.3e5); assert.strictEqual(g.phase, 'reveal');
+H.next(s, 3.4e5); assert.strictEqual(g.phase, 'end'); assert.strictEqual(H.ranking(s)[0].t.id, 't1');
+assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
+// ressemblance
+for (const [t, a, ok] of [['La pluie', 'pluies', 1], ['La pluie', 'orage', 1], ['Les jours de la semaine', 'jour semaine', 1], ['Le téléphone', 'telefone', 1], ['Le feu', 'jeu', 0], ['L’espace', 'l’espace', 1], ['La pluie', '', 0]]) assert.strictEqual(H.matches({ theme: t, alt: 'averse, orage' }, a), !!ok, t + ' / ' + a);
+// liens YouTube
+const V = 'dQw4w9WgXcQ';
+for (const u of ['https://youtu.be/' + V + '?si=a&t=43', 'https://www.youtube.com/watch?v=' + V + '&t=43s', 'https://m.youtube.com/watch?app=desktop&v=' + V, 'https://youtube.com/shorts/' + V + '?feature=share', 'https://music.youtube.com/watch?v=' + V]) assert.strictEqual(N.ytId(u), V, u);
+assert.strictEqual(N.ytId('https://www.youtube.com/@chaine'), null); assert.strictEqual(N.ytTime('https://youtu.be/x?t=1m3s'), 63); assert.strictEqual(N.ytTime('https://youtu.be/x?si=b&t=43'), 43);
+assert.deepStrictEqual(N.ytTitle('Rihanna - Umbrella (Official Video)', 'x'), { a: 'Rihanna', t: 'Umbrella' });
+// compression des sons : durée et fidélité
+const r = 44100, f = Float32Array.from({ length: r * 3 }, (_, i) => .5 * Math.sin(i * 2 * Math.PI * 440 / r));
+const p = N.pack([f, f], r, 1, 1.5), u = N.unpack(p); assert.strictEqual(u.length, 48000); let er = 0, si = 0;
+for (let i = 200; i < u.length; i++) { const q = f[Math.round(r + i * r / 32000)] * .92 / .5 * 32767; er += (u[i] - q) ** 2; si += q * q; }
+assert.ok(10 * Math.log10(si / er) > 20, 'rapport signal/bruit');
+console.log('Listen Hit : tous les tests passent.');

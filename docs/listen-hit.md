@@ -1,0 +1,37 @@
+# Listen Hit · le thème caché en quatre extraits
+
+https://borisdavid.github.io/jeux/listen-hit/ · écran TV : `listen-hit/tv.html#CODE`.
+
+Demandé par Boris le 27/12, règles de Boris.
+
+## Le jeu
+
+- X manches, autant d’équipes qu’on veut (un ou plusieurs téléphones par équipe, ou aucun : l’animateur saisit pour elle).
+- Chaque manche cache un **thème**. L’animateur donne un indice de départ, puis lance le premier des quatre extraits (chanson, mème, reportage, bruitage…).
+- Après l’extrait, une minute pour discuter (30 s à 3 min). Chaque équipe fait **un seul choix** : proposer un thème, **ou** demander l’indice (titre et auteur de l’extrait, montré à elle seule). Elle peut aussi passer.
+- Thème trouvé au 1er extrait : 4 points, puis 3, 2, 1. Plusieurs équipes peuvent trouver ; celles qui ont trouvé attendent la fin de la manche. Une erreur ne coûte rien.
+
+## L’animateur
+
+Celui qui crée la partie. Il ne joue pas. Il prépare les manches, lance les extraits, ajoute du temps, fait réécouter, valide les réponses (celles qui ressemblent au thème sont pré-cochées), donne l’indice ou répond pour une équipe sans téléphone, révèle le thème, corrige les points.
+
+- La salle (code à 5 caractères) sert de sauvegarde : on prépare des jours avant, et « Mes Listen Hit » à l’accueil y ramène. Elle reste jusqu’à « Supprimer ce Listen Hit ».
+- « Lien d’animateur » (`?orga=CLÉ#CODE`) : pour préparer sur un autre appareil, ou à deux. À ne pas donner aux joueurs.
+- Une manche est jouable avec un thème et quatre extraits ; on peut la mettre de côté. Pas de modification pendant une partie.
+- 10 manches toutes prêtes (`idees.js`), chansons cherchées au moment de l’ajout.
+
+## Choisir un extrait (`atelier.js`)
+
+- **YouTube** : coller le lien (le « t= » du lien est repris) ou ouvrir une recherche YouTube. Puis découper : « Début ici » / « Fin ici » pendant la lecture, zone rouge à faire glisser, réglage à 0,2 s, durée de 2 à 90 s, écoute immédiate. Titre et auteur sont préremplis depuis la vidéo.
+- **Chanson** : recherche Deezer, sinon iTunes (extraits de 30 s).
+- **Fichier** du téléphone (son, note vocale, vidéo) : seul le passage découpé est gardé (40 s au plus), en mono 32 kHz compressé (IMA ADPCM, environ 21 ko/s en base64) dans `rooms/lh-CODE-c-s-ID`.
+
+## Le son
+
+Réglage « Le son sort » : du téléphone de l’animateur (celui qui lance la partie, par défaut), de l’écran TV (toucher « Activer le son »), ou de tous les téléphones (jeu à distance, recalé sur l’heure commune). Sur l’appareil de l’animateur la vidéo YouTube reste visible en bas de l’écran : si le navigateur bloque le son, on touche la vidéo. Une vidéo qui interdit la lecture hors de YouTube est signalée dès la découpe.
+
+## Technique
+
+`jeu.js` (règles, objet `Hit`), `sons.js` (recherche, YouTube, compression, lecteur), `atelier.js` (découpe, hors du rendu de l’appli), `app.js`, `tv.html`, `sync.js`. Phases : intro → step → judge → point → … → reveal → end. Tests : `node tests/listen-hit.test.js`.
+
+Limite acceptée, comme dans les autres jeux : les thèmes sont dans l’état partagé, un joueur bricoleur pourrait les lire avec les outils de développement.
