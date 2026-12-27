@@ -334,6 +334,7 @@
     const g = S.game, t = now(), x = curX(); if (g.phase !== 'step') return '';
     if (g.au && t < g.au.t0) return '<div class="clock"><b>Prêts ?</b><span>L’extrait arrive…</span></div>';
     const talk = S.settings.talk * 1000;
+    if (!H.searching(S).length) return x && t < g.au.t0 + x.dur * 1000 ? '<div class="clock"><b style="min-width:0">Écoutez…</b></div>' : '';
     if (x && t < g.au.t0 + x.dur * 1000) return '<div class="clock"><b style="min-width:0">Écoutez…</b><span class="mut">puis ' + (talk >= 60000 ? clock(talk) : talk / 1000 + ' s') + ' pour discuter</span></div>';
     return `<div class="clock"><div class="bar"><i data-until="${g.end}" data-span="${talk}"></i></div><b data-until="${g.end}">${clock(Math.max(0, g.end - t))}</b></div>`;
   }
@@ -367,10 +368,11 @@
       out += timer() + exLine(g.step);
       out += `<h2>Les équipes</h2><ul class="list">${S.teams.map(t => { const f = H.foundAt(h, t.id), x = a[t.id];
         return `<li><span class="grow">${tn(t)}<br><span class="mut small">${f >= 0 ? 'A trouvé à l’extrait ' + (f + 1) : !x ? 'Discute…' : x.k === 'p' ? 'Propose « ' + esc(x.x) + ' »' : x.k === 'i' ? 'A reçu l’indice : ' + esc([r.ex[g.step].t, r.ex[g.step].a].filter(Boolean).join(', ')) : 'Passe'}</span></span>${f >= 0 ? '<span class="tag g">Trouvé</span>' : x ? `<button class="sm" data-a="undo" data-id="${t.id}">Annuler</button>` : `<button class="sm" data-a="for" data-id="${t.id}">Répondre pour elle</button>`}</li>`; }).join('')}</ul>
-        <div class="row" style="margin-top:12px"><button class="btn-soft sm grow" data-a="time" data-v="30">+ 30 s</button><button class="btn-soft sm grow" data-a="replay" data-i="${g.step}">Réécouter</button>${g.au ? '<button class="btn-soft sm grow" data-a="silence">Couper</button>' : ''}</div>`;
-      const all = H.searching(S).every(t => a[t.id]); // le chrono va au bout : c'est l'animateur qui passe à la suite
-      if (all) out += '<p class="mid" style="margin:14px 0 0"><b>Toutes les équipes ont joué.</b> Passe à la suite quand tu veux.</p>';
-      main = btn(!all ? 'Terminer la discussion' : H.props(S).length ? 'Valider les réponses' : 'Passer à la suite');
+        <div class="row" style="margin-top:12px">${H.searching(S).length ? '<button class="btn-soft sm grow" data-a="time" data-v="30">+ 30 s</button>' : ''}<button class="btn-soft sm grow" data-a="replay" data-i="${g.step}">Réécouter</button>${g.au ? '<button class="btn-soft sm grow" data-a="silence">Couper</button>' : ''}</div>`;
+      const seek = H.searching(S).length, all = H.searching(S).every(t => a[t.id]); // le chrono va au bout : c'est l'animateur qui passe à la suite
+      if (!seek) out += '<p class="mid" style="margin:14px 0 0"><b>Tout le monde a déjà trouvé.</b> Pas de chrono : passe à la suite quand tu veux.</p>';
+      else if (all) out += '<p class="mid" style="margin:14px 0 0"><b>Toutes les équipes ont joué.</b> Passe à la suite quand tu veux.</p>';
+      main = btn(!seek ? (g.step < 3 ? 'Lancer l’extrait ' + (g.step + 2) : 'Révéler le thème') : !all ? 'Terminer la discussion' : H.props(S).length ? 'Valider les réponses' : 'Passer à la suite');
     }
     if (g.phase === 'judge') {
       out += `<h2>Valide les réponses</h2>${H.props(S).map(x => `<div class="panel" style="margin:0 0 10px">${tn(x.team)}<div class="said">${esc(x.x)}</div><div class="verdict"><button class="ok ${x.ok ? 'on' : ''}" data-a="judge" data-id="${x.team.id}" data-v="1" aria-pressed="${!!x.ok}">Juste${H.tuto(S) ? '' : ', +' + H.PTS[g.step]}</button><button class="ko ${x.ok ? '' : 'on'}" data-a="judge" data-id="${x.team.id}" data-v="0" aria-pressed="${!x.ok}">Faux</button></div></div>`).join('')}
@@ -382,6 +384,7 @@
       out += `<div class="banner ${ok.length ? 'ok' : ''}"><div class="big">${ok.length ? ok.map(t => esc(t.name)).join(', ') : 'Personne n’a trouvé'}</div><p>${ok.length && H.tuto(S) ? (ok.length > 1 ? 'ont' : 'a') + ' trouvé. Manche tuto : pas de points.' : ok.length ? (ok.length > 1 ? 'marquent ' : 'marque ') + pts(H.PTS[g.step]) + (ok.length > 1 ? ' chacune' : '') : g.step < 3 ? 'On passe à la suite.' : 'C’était le dernier extrait.'}</p></div>`;
       const fin = g.step >= 3 || !left.length;
       if (!fin) out += `<p class="mut">Encore en course : ${left.map(t => esc(t.name)).join(', ')}.</p>` + exLine(g.step + 1, 'Prochain extrait');
+      else if (g.step < 3) out += `<div class="panel"><b>Tout le monde a trouvé.</b><p class="opt-d">Tu peux faire écouter la suite avant de révéler le thème, sans points en jeu.</p><button class="btn-dark" data-a="more" data-st="${g.r + g.phase + g.step}">Lancer quand même l’extrait ${g.step + 2}</button></div>`;
       main = btn(fin ? 'Révéler le thème' : 'Lancer l’extrait ' + (g.step + 2));
     }
     if (g.phase === 'reveal') {
@@ -393,7 +396,8 @@
   }
   function exLine(i, l) { const x = H.cur(S).ex[i]; return `<div class="hint"><span class="mut small">${l || 'Extrait ' + (i + 1)}, pour toi seul</span>${ui.hide ? '<b>• • •</b>' : ref(x)}</div>`; }
   function exList(play) {
-    return `<h2>Les quatre extraits</h2><ul class="list">${H.cur(S).ex.map((x, i) => `<li><span class="tag">${i + 1}</span><span class="grow"><b>${esc(x.t || x.a)}</b>${x.t && x.a ? `<br><span class="mut small">${esc(x.a)}</span>` : ''}</span>${play ? `<button class="sm" data-a="replay" data-i="${i}">Écouter</button>` : ''}</li>`).join('')}</ul>`;
+    const g = S.game, on = i => g.au && g.au.j === i && now() < g.au.t0 + H.cur(S).ex[i].dur * 1000;
+    return `<h2>Les quatre extraits</h2>${play ? '<p class="mut" style="margin:-4px 0 4px">Fais-les réécouter un par un pour expliquer le lien avec le thème.</p>' : ''}<ul class="list">${H.cur(S).ex.map((x, i) => `<li><span class="tag">${i + 1}</span><span class="grow"><b>${esc(x.t || x.a)}</b>${x.t && x.a ? `<br><span class="mut small">${esc(x.a)}</span>` : ''}</span>${play ? on(i) ? '<button class="btn-dark sm" data-a="silence">Couper</button>' : `<button class="sm" data-a="replay" data-i="${i}">Écouter</button>` : on(i) ? '<span class="tag g">En écoute</span>' : ''}</li>`).join('')}</ul>`;
   }
   const tries = (h, id) => h.acts.map((a, i) => a[id] && (a[id].k === 'p' ? `${i + 1} : « ${esc(a[id].x)} »` : a[id].k === 'i' ? `${i + 1} : indice` : '')).filter(Boolean).join(' · ') || 'Aucune réponse';
 
@@ -538,6 +542,7 @@
       // partie : animateur
       case 'start': if (S.settings.son !== 'tv') player.unlock(); commit((s, n) => H.start(s, n, myId)); break;
       case 'next': { const st = d.st; commit((s, n) => { const g = s.game; if (!g || g.r + g.phase + g.step !== st) return false; H.next(s, n); }); break; }
+      case 'more': { const st = d.st; commit((s, n) => { const g = s.game; if (!g || g.r + g.phase + g.step !== st) return false; H.more(s, n); }); break; }
       case 'hide': ui.hide = !ui.hide; render(); break;
       case 'time': commit((s, n) => H.addTime(s, +d.v, n)); break;
       case 'replay': commit((s, n) => H.replay(s, +d.i, n)); break;

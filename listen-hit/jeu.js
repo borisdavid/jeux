@@ -236,7 +236,7 @@
   function next(s, now) {
     const g = s.game; if (!g) return s;
     if (g.phase === 'intro') return launch(s, 0, now);
-    if (g.phase === 'step') return close(s, now);
+    if (g.phase === 'step') return searching(s).length ? close(s, now) : g.step >= 3 ? reveal(s, now) : launch(s, g.step + 1, now); // tout le monde a trouvé : on écoute la suite pour expliquer
     if (g.phase === 'judge') return settle(s, now);
     if (g.phase === 'point') { if (g.step >= 3 || !searching(s).length) return reveal(s, now); return launch(s, g.step + 1, now); }
     if (g.phase === 'reveal') {
@@ -245,6 +245,8 @@
     }
     return s;
   }
+  // tout le monde a trouvé, mais l'animateur veut quand même faire entendre l'extrait suivant
+  function more(s, now) { const g = s.game; return g && g.phase === 'point' && g.step < 3 ? launch(s, g.step + 1, now) : s; }
   // réécouter un extrait déjà passé (ou n'importe lequel une fois le thème révélé)
   function replay(s, j, now) {
     const g = s.game; if (!g || !['step', 'judge', 'point', 'reveal'].includes(g.phase)) return s;
@@ -301,7 +303,7 @@
   // correction des points d'une manche par l'animateur
   function setPts(s, tid, n) { const g = s.game; if (g && g.phase === 'reveal' && !tuto(s)) { n = +n; if (n > 0 && n <= 4) hist(s).pts[tid] = n; else delete hist(s).pts[tid]; } return s; }
   function stop(s) { s.game = null; return s; }
-  function due(s, now) { const g = s.game; return !!g && g.phase === 'step' && now > g.end + 1600; }
+  function due(s, now) { const g = s.game; return !!g && g.phase === 'step' && now > g.end + 1600 && searching(s).length > 0; }
   function tick(s, now) { if (!due(s, now)) return false; close(s, now); return true; }
 
   const score = (s, tid) => s.game ? s.game.hist.reduce((n, h) => n + ((h && h.pts[tid]) || 0), 0) : 0;
@@ -326,7 +328,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, more, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);

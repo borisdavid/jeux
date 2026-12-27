@@ -110,7 +110,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.6vmi
     const a = h.acts[g.step], x = g.au && r.ex[g.au.j], on = x && t >= g.au.t0 && t < g.au.t0 + x.dur * 1000;
     let b = '';
     if (g.phase === 'step') {
-      b = g.au && t < g.au.t0 ? '<div class="clock"><b>Prêts ?</b></div>' : on ? '<div class="clock"><b>Écoutez…</b></div>' : `<div class="clock"><b data-until="${g.end}">${clock(Math.max(0, g.end - t))}</b><div class="bar"><i data-until="${g.end}" data-span="${S.settings.talk * 1000}"></i></div></div>`;
+      const seek = H.searching(S).length;
+      b = g.au && t < g.au.t0 ? '<div class="clock"><b>Prêts ?</b></div>' : on ? '<div class="clock"><b>Écoutez…</b></div>' : !seek ? '<div class="clock"><b>Tout le monde a trouvé</b></div>' : `<div class="clock"><b data-until="${g.end}">${clock(Math.max(0, g.end - t))}</b><div class="bar"><i data-until="${g.end}" data-span="${S.settings.talk * 1000}"></i></div></div>`;
       b += `<div class="teams">${S.teams.map(z => { const f = H.foundAt(h, z.id) >= 0; return `<div class="tm ${f ? 'ok' : a[z.id] ? 'done' : ''}">${sq(z)}${esc(z.name)} <small>${f ? 'a trouvé' : a[z.id] ? { p: 'a répondu', i: 'a pris l’indice', x: 'passe' }[a[z.id].k] : 'discute'}</small></div>`; }).join('')}</div>`;
     }
     if (g.phase === 'judge') b = '<div class="clock"><b>L’animateur délibère</b></div>';
