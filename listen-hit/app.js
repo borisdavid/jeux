@@ -534,6 +534,33 @@
     }
   }
 
+  /* ---------- Nouvelle version du site ----------
+     Une page restée ouverte se recharge seule si rien n'est en cours ; pendant l'écriture d'une manche, un bandeau le propose ; en partie, on attend la fin. */
+  const VER = (document.querySelector('meta[name="version"]') || {}).content;
+  let newVer = null, verAt = 0;
+  async function checkVersion() {
+    if (document.hidden) return;
+    if (!newVer && Date.now() - verAt > 60000) {
+      verAt = Date.now();
+      try {
+        const r = await fetch(location.pathname, { cache: 'no-store' }), m = r.ok && /<meta name="version" content="(\w+)"/.exec(await r.text());
+        if (m && m[1] !== VER) newVer = m[1];
+      } catch (e) {}
+    }
+    const bar = document.querySelector('.maj');
+    if (!newVer || (S && S.game) || Atelier.isOpen) { if (bar) bar.remove(); return; }
+    const f = document.activeElement, typing = f && /^(INPUT|TEXTAREA)$/.test(f.tagName);
+    let tried = null; try { tried = sessionStorage.getItem('lh.maj'); } catch (e) { tried = newVer; }
+    if (tried !== newVer && !ui.edit && !ui.sheet && !ui.busy && !typing) { sessionStorage.setItem('lh.maj', newVer); location.reload(); return; }
+    if (bar) return;
+    const b = document.createElement('div'); b.className = 'maj'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>Nouvelle version du jeu</span><button class="btn-main">Recharger</button>';
+    b.querySelector('button').onclick = () => (ui.edit ? saveEdit() : Promise.resolve(true)).then(ok => { if (ok) location.reload(); });
+    document.body.appendChild(b);
+  }
+  setInterval(checkVersion, 15000);
+  document.addEventListener('visibilitychange', checkVersion);
+
   // démarrage : lien #CODE (et ?orga=CLÉ pour un animateur)
   const h = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (h.length >= 4 && h.length <= 6 && (orga || store.get('name', '') || list().some(x => x.c === h))) enterRoom(h, orga ? null : store.get('name', '') || null);

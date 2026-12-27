@@ -8,6 +8,16 @@ const mk = () => {
   H.addTeam(s, 't1', 'Rouges'); H.addTeam(s, 't2', ''); H.setTeam(s, 'a', 't1'); H.setTeam(s, 'b', 't2'); H.setTeam(s, 'c', 't2');
   H.saveRound(s, rd('r1', 'La pluie')); H.saveRound(s, rd('r2', 'Les couleurs')); return s;
 };
+// version de la page (les pages ouvertes se mettent à jour quand elle change) : après une modification, node tests/listen-hit.test.js --version
+{
+  const fs = require('fs'), d = __dirname + '/../listen-hit/', html = fs.readFileSync(d + 'index.html', 'utf8');
+  const at = v => html.replace(/(name="version" content=")\w+/, '$1' + v).replace(/\.js\?v=\w+/g, '.js?v=' + v);
+  const h = require('crypto').createHash('sha1').update(at('0'));
+  ['sync', 'jeu', 'sons', 'idees', 'atelier', 'app'].forEach(f => h.update(fs.readFileSync(d + f + '.js')));
+  const good = at(h.digest('hex').slice(0, 8));
+  if (process.argv.includes('--version')) fs.writeFileSync(d + 'index.html', good);
+  else assert.ok(html === good, 'version à mettre à jour : node tests/listen-hit.test.js --version');
+}
 let s = mk();
 // préparation
 assert.throws(() => H.join(s, 'z', 'ana')); assert.throws(() => H.addTeam(s, 't3', 'rouges'));
