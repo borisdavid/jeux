@@ -114,13 +114,30 @@
     for (let i = 0; i < pcm.length; i++) b.setInt16(44 + i * 2, pcm[i], true);
     return new Blob([b], { type: 'audio/wav' });
   }
+  // La base refuse plus de 400 000 caractères par entrée : un son est rangé en morceaux « s-ID », « s-ID-1 »…
+  const PART = 380000, MAXPART = 4;
+  async function publish(room, ref, son) {
+    const n = Math.ceil(son.b.length / PART); if (n > MAXPART) return false;
+    for (let i = n - 1; i >= 0; i--) { // le premier morceau en dernier : s'il est là, tout y est
+      const o = { b: son.b.slice(i * PART, (i + 1) * PART) }; if (!i) Object.assign(o, { r: son.r, n: son.n, p: n });
+      if (!await room.pub(ref + (i ? '-' + i : ''), o)) return false;
+    }
+    return true;
+  }
+  function drop(room, ref) { for (let i = 0; i < MAXPART; i++) room.pub(ref + (i ? '-' + i : ''), null); }
+  function part(room, ch) {
+    return new Promise((res, rej) => {
+      let off = () => {}; const t = setTimeout(() => { off(); rej(new Error('son introuvable')); }, 20000);
+      off = room.sub(ch, o => { if (!o || !o.b) return; clearTimeout(t); setTimeout(() => off(), 0); res(o); });
+    });
+  }
+  async function fetchSon(room, ref) {
+    const o = await part(room, ref), rest = await Promise.all(Array.from({ length: Math.min(MAXPART, o.p || 1) - 1 }, (_, i) => part(room, ref + '-' + (i + 1))));
+    return { r: o.r, n: o.n, b: o.b + rest.map(x => x.b).join('') };
+  }
   const packs = {}; // canal → promesse de l'adresse du son
   function fileUrl(room, ref) {
-    if (!packs[ref]) packs[ref] = new Promise((res, rej) => {
-      const t = setTimeout(() => { off(); rej(new Error('son introuvable')); }, 20000);
-      let off = () => {};
-      off = room.sub(ref, o => { if (!o || !o.b) return; clearTimeout(t); setTimeout(() => off(), 0); res(URL.createObjectURL(wav(unpack(o), o.r))); });
-    }).catch(e => { delete packs[ref]; throw e; });
+    if (!packs[ref]) packs[ref] = fetchSon(room, ref).then(o => URL.createObjectURL(wav(unpack(o), o.r))).catch(e => { delete packs[ref]; throw e; });
     return packs[ref];
   }
   const dzUrls = {};
@@ -200,7 +217,7 @@
     return self;
   }
 
-  const Sons = { search, urlOf, ytId, ytTime, ytApi, ytPlayer, ytErr, ytTitle, pack, unpack, wav, adpcm, Player };
+  const Sons = { search, urlOf, ytId, ytTime, ytApi, ytPlayer, ytErr, ytTitle, pack, unpack, wav, adpcm, publish, drop, fetchSon, Player };
   root.Sons = Sons;
   if (typeof module !== 'undefined') module.exports = Sons;
 })(typeof window !== 'undefined' ? window : globalThis);
