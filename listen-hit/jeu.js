@@ -8,7 +8,7 @@
   const PTS = [4, 3, 2, 1];     // thème trouvé au 1er, 2e, 3e, 4e extrait
   const PREP = 2500;            // « Prêts ? » avant l'extrait
   const MAXR = 40, MAXT = 20, MAXP = 60;
-  const DEF = { talk: 60, son: 'hote' };
+  const DEF = { talk: 60, son: 'hote', lock: false }; // lock : équipes fixées, un joueur placé ne change plus d'équipe seul
   const LEVELS = ['', 'Facile', 'Moyen', 'Difficile', 'Expert', 'Manche bonus', 'Manche tuto']; // round.lvl : 0 (non indiqué) à 6
   const TUTO = 6; // manche d'essai : elle se joue normalement mais ne rapporte rien
   const TALKS = [30, 60, 90, 120, 180];
@@ -80,6 +80,43 @@
     if (!p || isHost(s, id) || (tid && !team(s, tid))) return s;
     p.team = tid || null; return s;
   }
+  // choix fait par le joueur lui-même
+  function pickTeam(s, id, tid) {
+    const p = player(s, id);
+    if (p && p.team && s.settings.lock && p.team !== tid) throw uerr('L’animateur a fixé les équipes.');
+    return setTeam(s, id, tid);
+  }
+  const guests = s => s.players.filter(p => !isHost(s, p.id));
+  const shuffle = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // place des joueurs, au hasard, dans les équipes les moins nombreuses
+  function deal(s, list, rnd) {
+    shuffle(list, rnd).forEach(p => {
+      const size = t => members(s, t.id).length, min = Math.min(...s.teams.map(size)), low = s.teams.filter(t => size(t) === min);
+      p.team = low[Math.floor(rnd() * low.length)].id;
+    });
+    return s;
+  }
+  // tout le monde est remélangé en n équipes ; les équipes déjà créées gardent nom et couleur, celles en trop disparaissent
+  function draw(s, n, rnd) {
+    rnd = rnd || Math.random;
+    if (s.game) throw uerr('Une partie est en cours.');
+    const g = guests(s); n = Math.floor(+n);
+    if (!(n >= 2 && n <= MAXT)) throw uerr('Il faut au moins deux équipes.');
+    if (g.length < n) throw uerr('Il n’y a pas assez de joueurs pour ' + n + ' équipes.');
+    s.teams = s.teams.slice(0, n); g.forEach(p => { p.team = null; });
+    while (s.teams.length < n) addTeam(s, 't' + Math.floor(rnd() * 1e9).toString(36) + s.teams.length, '');
+    return deal(s, g, rnd);
+  }
+  function dealFree(s, rnd) {
+    if (!s.teams.length) throw uerr('Crée d’abord une équipe.');
+    return deal(s, guests(s).filter(p => !p.team), rnd || Math.random);
+  }
+  function luck(s, id, rnd) {
+    const p = player(s, id);
+    if (!p || p.team || isHost(s, id)) return false;
+    if (!s.teams.length) throw uerr('Il n’y a pas encore d’équipe.');
+    return deal(s, [p], rnd || Math.random);
+  }
 
   /* ---------- Préparation ---------- */
   function cleanEx(x) {
@@ -132,6 +169,7 @@
     const st = s.settings = Object.assign({}, DEF, s.settings);
     if (TALKS.includes(+p.talk)) st.talk = +p.talk;
     if (['hote', 'tv', 'tous'].includes(p.son)) st.son = p.son;
+    if (p.lock != null) st.lock = p.lock === true || p.lock === '1';
     if (p.nom != null && cut(p.nom, 40)) s.nom = cut(p.nom, 40);
     return s;
   }
@@ -231,7 +269,6 @@
     if (k === 'p') { a.x = cut(text, 90); if (!a.x) throw uerr('Écris votre proposition.'); a.ok = null; }
     else if (k !== 'i' && k !== 'x') return s;
     h.acts[g.step][tid] = a;
-    if (searching(s).every(t => h.acts[g.step][t.id])) close(s, now);
     return s;
   }
   // l'animateur annule le choix d'une équipe (erreur de saisie)
@@ -289,7 +326,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next, replay, silence, addTime, act, undo, props, close, judge, reveal, setPts, stop, due, tick, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);

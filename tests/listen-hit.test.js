@@ -38,7 +38,7 @@ assert.throws(() => H.act(s, 't1', 'p', 'pluie', 'a', 1500), /Écoutez/);
 assert.throws(() => H.act(s, 't2', 'p', 'pluie', 'a', 9000), /équipe/);
 H.act(s, 't1', 'i', '', 'a', 9000); assert.deepStrictEqual(H.hints(H.hist(s), 't1'), [0]);
 assert.throws(() => H.act(s, 't1', 'p', 'pluie', 'a', 9100), /déjà joué/, 'indice OU proposition');
-H.act(s, 't2', 'p', 'le soleil', 'c', 9200); assert.strictEqual(g.phase, 'judge', 'tout le monde a joué : on juge');
+H.act(s, 't2', 'p', 'le soleil', 'c', 9200); assert.ok(g.phase === 'step' && g.end && g.au, 'tout le monde a joué : l’extrait et le chrono continuent'); H.next(s, 9300); assert.strictEqual(g.phase, 'judge', 'l’animateur passe à la suite');
 assert.strictEqual(H.props(s)[0].ok, false);
 H.next(s, 9300); assert.ok(g.phase === 'point' && H.score(s, 't2') === 0);
 H.next(s, 9400); assert.ok(g.phase === 'step' && g.step === 1);
@@ -47,18 +47,31 @@ assert.ok(!H.due(s, g.end) && H.due(s, g.end + 2000)); H.tick(s, g.end + 2000);
 assert.ok(g.phase === 'judge' && H.props(s)[0].ok, 'pré-coché juste'); H.next(s, 1e5);
 assert.strictEqual(H.score(s, 't1'), 3);
 H.next(s, 1e5); assert.strictEqual(g.step, 2); assert.throws(() => H.act(s, 't1', 'p', 'x', 'a', 1.1e5), /déjà trouvé/);
-H.act(s, 't2', 'x', '', 'b', 1.1e5); assert.strictEqual(g.phase, 'point', 'personne n’a proposé : rien à juger');
-H.next(s, 2e5); H.act(s, 't2', 'p', 'arroser', 'h', 2.1e5); H.judge(s, 't2', true); H.next(s, 2.2e5);
+H.act(s, 't2', 'x', '', 'b', 1.1e5); H.next(s, 1.1e5); assert.strictEqual(g.phase, 'point', 'personne n’a proposé : rien à juger');
+H.next(s, 2e5); H.act(s, 't2', 'p', 'arroser', 'h', 2.1e5); H.next(s, 2.1e5); H.judge(s, 't2', true); H.next(s, 2.2e5);
 assert.strictEqual(H.score(s, 't2'), 1, '4e extrait : 1 point, jugé juste par l’animateur');
 H.next(s, 2.3e5); assert.strictEqual(g.phase, 'reveal'); H.setPts(s, 't2', 2); assert.strictEqual(H.score(s, 't2'), 2);
 H.replay(s, 3, 2.4e5); assert.strictEqual(g.au.j, 3);
 H.next(s, 3e5); assert.ok(g.phase === 'intro' && g.r === 1); H.next(s, 3e5);
 H.replay(s, 2, 3.1e5); assert.strictEqual(g.au.j, 0, 'pas d’extrait à venir');
 const e = g.end; H.addTime(s, 30, 3.1e5); assert.strictEqual(g.end, e + 30000);
-H.act(s, 't1', 'p', 'couleur', 'a', 3.1e5); H.act(s, 't2', 'p', 'Couleurs !', 'b', 3.1e5); H.next(s, 3.2e5);
+H.act(s, 't1', 'p', 'couleur', 'a', 3.1e5); H.act(s, 't2', 'p', 'Couleurs !', 'b', 3.1e5); H.next(s, 3.1e5); H.next(s, 3.2e5);
 assert.ok(H.score(s, 't1') === 7 && H.score(s, 't2') === 6, 'plusieurs équipes au même extrait'); H.next(s, 3.3e5); assert.strictEqual(g.phase, 'reveal');
 H.next(s, 3.4e5); assert.strictEqual(g.phase, 'end'); assert.strictEqual(H.ranking(s)[0].t.id, 't1');
 assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
+// salon : tirage au sort, joueurs restants, équipes fixées
+{
+  const a = H.newRoom('ABCDE', 'CLE', 'h', 'Boris', 0); for (let i = 0; i < 20; i++) H.join(a, 'p' + i, 'J' + i);
+  H.addTeam(a, 't1', 'Rouges'); H.setTeam(a, 'p0', 't1');
+  const sizes = () => a.teams.map(t => H.members(a, t.id).length).sort().join();
+  for (let k = 0; k < 50; k++) { H.draw(a, 6); assert.strictEqual(sizes(), '3,3,3,3,4,4'); assert.ok(a.teams[0].name === 'Rouges' && new Set(a.teams.map(t => t.id)).size === 6 && !H.player(a, 'h').team); }
+  const seen = new Set(); for (let k = 0; k < 60; k++) { H.draw(a, 6); seen.add(H.player(a, 'p0').team); } assert.strictEqual(seen.size, 6, 'chacun peut tomber partout');
+  H.draw(a, 4); assert.strictEqual(sizes(), '5,5,5,5'); assert.throws(() => H.draw(a, 1)); assert.throws(() => H.draw(a, 21));
+  const was = H.player(a, 'p1').team; H.setTeam(a, 'p2', null); H.setTeam(a, 'p3', null); H.dealFree(a); assert.ok(sizes() === '5,5,5,5' && H.player(a, 'p1').team === was, 'les joueurs déjà placés ne bougent pas');
+  H.setSettings(a, { lock: '1' }); assert.ok(a.settings.lock === true); assert.throws(() => H.pickTeam(a, 'p1', null)); H.setTeam(a, 'p1', null); H.luck(a, 'p1'); assert.strictEqual(sizes(), '5,5,5,5');
+  H.setSettings(a, { talk: 90 }); assert.ok(a.settings.lock); H.setSettings(a, { lock: '0' }); H.pickTeam(a, 'p1', null); assert.ok(!H.player(a, 'p1').team);
+  a.game = { phase: 'step' }; assert.throws(() => H.draw(a, 2));
+}
 // deux animateurs sur la même manche : chacun ne change que ce qu'il a touché
 {
   const a = mk(), base = JSON.parse(JSON.stringify(a.rounds[0])), ed = JSON.parse(JSON.stringify(base));
@@ -71,10 +84,10 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
 // manche tuto : jouée normalement, sans points
 {
   const a = mk(); H.saveRound(a, Object.assign({}, a.rounds[0], { lvl: 6 })); H.start(a, 0, 'h'); H.next(a, 0);
-  H.act(a, 't1', 'p', 'pluie', 'a', 5000); H.act(a, 't2', 'p', 'averse', 'b', 5000); H.next(a, 6000);
+  H.act(a, 't1', 'p', 'pluie', 'a', 5000); H.act(a, 't2', 'p', 'averse', 'b', 5000); H.next(a, 5500); H.next(a, 6000);
   assert.ok(H.foundAt(H.hist(a), 't1') === 0 && H.score(a, 't1') === 0); H.next(a, 7000); assert.strictEqual(a.game.phase, 'reveal');
   H.setPts(a, 't1', 4); assert.strictEqual(H.score(a, 't1'), 0); H.next(a, 8000); H.next(a, 8000);
-  H.act(a, 't1', 'p', 'couleurs', 'a', 13000); H.act(a, 't2', 'x', '', 'b', 13000); H.next(a, 14000); assert.strictEqual(H.score(a, 't1'), 4, 'la manche suivante compte');
+  H.act(a, 't1', 'p', 'couleurs', 'a', 13000); H.act(a, 't2', 'x', '', 'b', 13000); H.next(a, 13500); H.next(a, 14000); assert.strictEqual(H.score(a, 't1'), 4, 'la manche suivante compte');
 }
 // sauvegarde dans un fichier
 {
