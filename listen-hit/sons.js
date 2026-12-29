@@ -161,6 +161,16 @@
     let vol = .9; try { const v = parseFloat(localStorage.getItem(VK)); if (v >= 0 && v <= 1) vol = v; } catch (e) {}
     let muted = false, ok = false, err = '', order = null, began = false, done = true, beganAt = 0, loaded = null, seekAt = 0, reqAt = 0, wait = false;
     let yp = null, ypL = false, yst = -1, yv = null;
+    // Le navigateur affiche ce qui joue (notification, écran verrouillé) : YouTube y mettrait le titre et l'artiste de l'extrait.
+    // Un son inaudible joué par notre page passe devant celui du lecteur YouTube, avec un titre neutre.
+    // Pas sur iPhone : lancer deux sons à la fois peut y couper l'extrait.
+    let mask = null; const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Listen Hit', artist: 'Extrait mystère' }); } catch (e) {}
+    function hide() {
+      if (ios) return;
+      if (!mask) { mask = new Audio(URL.createObjectURL(wav(Int16Array.from({ length: 80000 }, (_, i) => i >> 3 & 1), 8000))); mask.loop = true; }
+      if (mask.paused) { const p = mask.play(); if (p) p.catch(() => {}); }
+    }
     a.onerror = () => { if (loaded && a.src && !a.src.startsWith('data:')) err = 'Cet extrait ne veut pas se lire.'; };
     function ensureYt() {
       if (yp || ypL) return; ypL = true;
@@ -175,6 +185,7 @@
       urlOf(x, room).then(u => { if (loaded !== k) return; wait = false; a.src = u; try { a.load(); } catch (e) {} }, e => { if (loaded === k) { wait = false; loaded = null; err = e.message === 'réseau' ? 'Pas de connexion au service de musique.' : 'Cet extrait est introuvable.'; } });
     }
     const quiet = () => { if (!a.paused) a.pause(); if (yp && (yst === 1 || yst === 3)) try { yp.pauseVideo(); } catch (e) {} };
+    const halt = () => { order = null; done = true; began = false; err = ''; quiet(); };
     const self = {
       get volume() { return vol; }, get muted() { return muted; }, get ok() { return ok; }, get error() { return err; },
       get playing() { return began && !done; }, get blocked() { return !!order && !done && ok && !err && reqAt && Date.now() - reqAt > 4000 && !began; },
@@ -183,12 +194,13 @@
       // pendant un geste (exigence des navigateurs)
       unlock() {
         if (ok) return; ok = true;
-        try { if (!a.src) a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const p = a.play(); if (p) p.then(() => { if (!began) a.pause(); }).catch(() => {}); } catch (e) {}
+        try { if (!a.src) a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const p = a.play(); if (p) p.then(() => { if (!began) a.pause(); }).catch(() => {}); hide(); } catch (e) {}
       },
       prep(x, room) { if (x && !err && (!order || done)) load(x, room); },
-      stop() { order = null; done = true; began = false; err = ''; quiet(); },
+      stop() { halt(); if (mask) mask.pause(); },
       sync(au, x, now, room, strict) {
-        if (!au || !x) { if (order) self.stop(); return; }
+        if (ok) hide(); // pendant toute la partie : s'il s'arrêtait avant YouTube, le titre réapparaîtrait
+        if (!au || !x) { if (order) halt(); return; }
         const pos = (now - au.t0) / 1000;
         if (order !== au.n) { quiet(); order = au.n; began = false; done = pos > x.dur; beganAt = pos > 2.5 ? pos : 0; if (err) { loaded = null; yv = null; err = ''; } reqAt = 0; }
         if (done) { quiet(); return; }

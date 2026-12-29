@@ -28,6 +28,8 @@
   const lvl = r => r && r.lvl ? `<span class="tag l${r.lvl}">${H.LEVELS[r.lvl]}</span>` : '';
   const player = N.Player({ box: document.getElementById('ytin'), controls: true });
 
+  const notes = TeamNotes.Notes(document.getElementById('notes'), document.getElementById('nt'), document.getElementById('ntst'));
+
   function toast(msg) {
     document.querySelectorAll('.toast').forEach(t => t.remove());
     const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
@@ -161,6 +163,8 @@
     for (const id in keep) { const el = document.getElementById(id); if (el && el.closest('.sheet')) el.value = keep[id]; }
     if (scr) { const e = document.querySelector('.sheet'); if (e) e.scrollTop = scr; }
     if (active) { const el = document.getElementById(active); if (el) { el.focus({ preventScroll: true }); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
+    const tm = mine(), g = S && S.game, nk = me() && !host() && tm && g && g.phase !== 'end';
+    notes.sync(room, nk ? 'n-' + tm.id : null, nk ? g.n + '.' + g.r : null);
     const q = document.getElementById('qrimg'); if (q) try { const c = qrcode(0, 'M'); c.addData(joinUrl()); c.make(); q.src = c.createDataURL(6, 2); } catch (e) { q.classList.add('hidden'); }
     ticks(now());
   }
@@ -213,7 +217,7 @@
     return `<div class="panel"><label for="nom" style="margin-top:0">Nom de la soirée</label><input id="nom" maxlength="40" value="${esc(S.nom)}">
       <label>Temps de discussion après chaque extrait</label><div class="chips">${H.TALKS.map(v => chip('talk', v, v < 60 ? v + ' s' : v % 60 ? '1 min 30' : v / 60 + ' min')).join('')}</div>
       <label>Le son sort</label><div class="chips">${chip('son', 'hote', 'de mon téléphone')}${chip('son', 'tv', 'de l’écran TV')}${chip('son', 'tous', 'de tous les téléphones')}</div>
-      <p class="mut small" style="margin:8px 0 0">${{ hote: 'Branche une enceinte sur l’appareil qui lance la partie.', tv: 'Ouvre l’écran TV et touche « Activer le son » avant de commencer.', tous: 'Pour jouer à distance : chacun entend les extraits chez soi.' }[st.son]}</p></div>
+      <p class="mut small" style="margin:8px 0 0">${{ hote: 'Branche une enceinte sur l’appareil qui lance la partie.', tv: 'Ouvre l’écran TV et touche « Activer le son » avant de commencer.', tous: 'Pour jouer à distance : chacun entend les extraits chez soi. Sur iPhone, le titre d’un extrait YouTube peut apparaître dans les commandes de lecture.' }[st.son]}</p></div>
       <div class="panel"><div class="opt-t">Sauvegarde</div><p class="opt-d">Tes manches sont enregistrées en ligne au fur et à mesure. Télécharge en plus un fichier pour en garder une copie chez toi, sons importés compris.</p><div class="stack"><button class="btn-dark" data-a="export" ${S.rounds.length ? '' : 'disabled'}>Télécharger mes manches</button><label class="btn btn-soft filebtn">Ajouter les manches d’un fichier<input type="file" id="imp" accept=".json,application/json"></label></div></div>
       <div class="stack"><button class="btn-soft" data-a="tv">Ouvrir l’écran TV</button><button class="btn-soft" data-a="orgalink">Lien d’animateur (autre appareil ou co-animateur)</button><button class="btn-line" data-a="delask">Supprimer ce Listen Hit</button></div>`;
   }
@@ -538,7 +542,7 @@
       case 'rdel': { const r = H.round(S, d.id); confirmThen('Supprimer cette manche ?', 'Le thème et ses extraits seront perdus.', 'Supprimer', () => commit(s => H.removeRound(s, r.id)).then(ok => { if (ok) r.ex.forEach(dropSound); })); break; }
       case 'idea': addIdea(+d.i); break;
       case 'export': exportFile(); break;
-      case 'delask': confirmThen('Supprimer ce Listen Hit ?', 'Toutes ses manches seront perdues, pour tout le monde.', 'Tout supprimer', () => { S.rounds.forEach(r => r.ex.forEach(x => { if (x && x.k === 'f') N.drop(room, x.ref); })); const c = code; room.remove(); forget(c); if (code) leave(); }); break;
+      case 'delask': confirmThen('Supprimer ce Listen Hit ?', 'Toutes ses manches seront perdues, pour tout le monde.', 'Tout supprimer', () => { S.rounds.forEach(r => r.ex.forEach(x => { if (x && x.k === 'f') N.drop(room, x.ref); })); S.teams.forEach(t => room.pub('n-' + t.id, null)); const c = code; room.remove(); forget(c); if (code) leave(); }); break;
       // équipes
       case 'newteam': ask('Nom de l’équipe', '', H.NOMS.find(n => !S.teams.some(t => t.name === n)) || '', n => { const id = 't' + rnd(6); commit(s => { H.addTeam(s, id, n); H.pickTeam(s, myId, id); }); }); break;
       case 'jointeam': commit(s => H.pickTeam(s, myId, d.id)); break;
