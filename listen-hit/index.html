@@ -6,7 +6,7 @@
 <title>Listen Hit · le thème caché en quatre extraits</title>
 <meta name="description" content="Prépare tes manches à l’avance : un thème caché, quatre extraits sonores. Les équipes discutent, proposent ou demandent un indice.">
 <meta name="theme-color" content="#f3e9d2">
-<meta name="version" content="d7838bc0">
+<meta name="version" content="84cbd488">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -128,6 +128,7 @@ h2{font-size:22px;margin:26px 0 10px}
 .score{font:400 22px/1 "Dela Gothic One",sans-serif}
 .foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 22%);padding:22px 0 calc(env(safe-area-inset-bottom) + 12px);margin-top:8px;z-index:4}
 .vol{display:flex;align-items:center;gap:8px;margin:10px 0}.vol input{flex:1;accent-color:var(--r);min-height:40px;border:0;background:none;padding:0}
+#notes{max-width:600px;margin:18px auto 0;padding:0 16px}#notes label{font:400 22px/1.05 "Dela Gothic One",sans-serif;color:var(--ink);margin:0 0 10px}#notes textarea{min-height:132px;background:var(--card)}#notes p{margin:6px 0 0}
 #dock{max-width:568px;margin:0 auto;padding:0 16px}#dock .in{aspect-ratio:16/9;max-height:230px;border-radius:14px;overflow:hidden;background:#000;margin:0 auto}
 #dock.off{position:absolute;left:-9999px;top:0;width:320px}
 /* atelier */
@@ -155,16 +156,18 @@ h2{font-size:22px;margin:26px 0 10px}
 </head>
 <body>
 <div id="app"></div>
+<section id="notes" class="hidden"><label for="nt">Notes de l’équipe</label><textarea id="nt" maxlength="2000" autocomplete="off" placeholder="Vos pistes, partagées en direct"></textarea><p class="mut small">Visibles par ton équipe seulement. Page blanche à la manche suivante. <b id="ntst" role="status"></b></p></section>
 <div id="dock" class="off"><p class="mut small mid" style="margin:0 0 6px">La vidéo n’est visible que sur ton écran.</p><div class="in" id="ytin"></div></div>
 <script src="../config.js"></script>
-<script src="sync.js?v=d7838bc0"></script>
+<script src="sync.js?v=84cbd488"></script>
 <script src="../chat.js"></script>
 <script src="../clavier.js"></script>
-<script src="jeu.js?v=d7838bc0"></script>
-<script src="sons.js?v=d7838bc0"></script>
-<script src="idees.js?v=d7838bc0"></script>
-<script src="atelier.js?v=d7838bc0"></script>
+<script src="jeu.js?v=84cbd488"></script>
+<script src="sons.js?v=84cbd488"></script>
+<script src="idees.js?v=84cbd488"></script>
+<script src="atelier.js?v=84cbd488"></script>
+<script src="notes.js?v=84cbd488"></script>
 <script src="../qrcode.js"></script>
-<script src="app.js?v=d7838bc0"></script>
+<script src="app.js?v=84cbd488"></script>
 </body>
 </html>

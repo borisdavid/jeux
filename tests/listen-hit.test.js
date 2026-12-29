@@ -13,7 +13,7 @@ const mk = () => {
   const fs = require('fs'), d = __dirname + '/../listen-hit/', html = fs.readFileSync(d + 'index.html', 'utf8');
   const at = v => html.replace(/(name="version" content=")\w+/, '$1' + v).replace(/\.js\?v=\w+/g, '.js?v=' + v);
   const h = require('crypto').createHash('sha1').update(at('0'));
-  ['sync', 'jeu', 'sons', 'idees', 'atelier', 'app'].forEach(f => h.update(fs.readFileSync(d + f + '.js')));
+  ['sync', 'jeu', 'sons', 'idees', 'atelier', 'notes', 'app'].forEach(f => h.update(fs.readFileSync(d + f + '.js')));
   const good = at(h.digest('hex').slice(0, 8));
   if (process.argv.includes('--version')) fs.writeFileSync(d + 'index.html', good);
   else assert.ok(html === good, 'version à mettre à jour : node tests/listen-hit.test.js --version');
@@ -136,6 +136,15 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
   assert.ok(g.order.join() === 'r1,r3' && H.score(a, 't2') === .5 && H.hist(a).acts[0].t1.x === 'pluie'); H.next(a, J + 1); H.back(a, J + 2); assert.strictEqual(g.phase, 'step');
   b.paused.at = g0.end - 10000; H.resume(b, J, 'h'); assert.ok(!b.game.au && b.game.end === J + 30000, 'au moins 30 s à la reprise');
   H.pause(b, J); H.start(b, J, 'h'); assert.ok(!b.paused && b.game.r === 0);
+}
+// notes d'équipe : fusion de deux saisies simultanées
+{
+  const { merge, caret } = require('../listen-hit/notes.js');
+  assert.strictEqual(merge('pluie', 'pluie ?', 'pluie'), 'pluie ?'); assert.strictEqual(merge('pluie', 'pluie', 'la pluie'), 'la pluie');
+  assert.strictEqual(merge('un deux trois', 'UN deux trois', 'un deux TROIS'), 'UN deux TROIS'); assert.strictEqual(merge('un deux trois', 'un deux TROIS', 'UN deux trois'), 'UN deux TROIS');
+  assert.strictEqual(merge('a', 'a\neau', 'a\nfeu'), 'a\nfeu\neau', 'deux ajouts au même endroit : rien de perdu');
+  assert.strictEqual(merge('', 'eau', 'eau'), 'eau'); assert.strictEqual(merge('abc', '', 'abcd'), 'd');
+  assert.strictEqual(caret('mer', 'la mer', 3), 6); assert.strictEqual(caret('mer', 'mer bleue', 1), 1);
 }
 // manche tuto : jouée normalement, sans points
 {

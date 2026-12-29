@@ -53,3 +53,5 @@ Limite acceptée, comme dans les autres jeux : les thèmes sont dans l’état p
 - « Annuler » (`Hit.back`) revient à l’étape précédente, jusqu’à 10 fois : chrono, extrait, réponses et points reviennent, les bonus ne bougent pas.
 - L’animateur peut marquer une réponse « Juste » ou « Faux » dès qu’elle arrive (`act.v`), chrono en cours. L’équipe voit le résultat et marque tout de suite (demande de Boris) ; si tout est jugé, l’écran de validation est sauté.
 - Pause (`Hit.pause`, `s.paused`) : la partie est mise de côté dans la salle et se reprend plus tard (`Hit.resume`). Un extrait interrompu repart du début, le chrono garde au moins 30 s, et les manches à venir restent modifiables. Bonus décimaux acceptés (deux chiffres après la virgule).
+- Notes d’équipe (`notes.js`) : un champ partagé en direct par équipe, canal `n-ÉQUIPE`, vidé à la manche suivante. Les saisies simultanées sont fusionnées.
+- Titre affiché par le navigateur (notification, écran verrouillé) : pendant la partie, un son inaudible de la page passe devant le lecteur YouTube, avec le titre neutre « Listen Hit ». Vérifié dans Chromium (MPRIS) ; pas actif sur iPhone.

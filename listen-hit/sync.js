@@ -77,6 +77,14 @@
             }, (err, committed) => resolve({ ok: !!committed && !err && !error, error: error || err }), false);
           }),
           // canaux en direct : une clé par canal
+          // écriture à plusieurs : build(valeur actuelle ou null) → nouvelle valeur ; renvoie ce qui a été enregistré, ou null
+          edit: (ch, build) => new Promise(resolve => {
+            let out = null;
+            db.ref('rooms/lh-' + key + '-c-' + ch).transaction(raw => {
+              let cur = null; if (raw && raw.json) try { cur = JSON.parse(raw.json); } catch (e) {}
+              out = build(cur); return { v: 0, json: JSON.stringify(out), ts: Date.now() };
+            }, (err, committed) => resolve(committed && !err ? out : null), false).catch(() => resolve(null));
+          }),
           pub: (ch, o) => db.ref('rooms/lh-' + key + '-c-' + ch).set(o == null ? null : { v: 0, json: JSON.stringify(o), ts: Date.now() }).then(() => true, () => false),
           sub: (ch, fn) => {
             const r = db.ref('rooms/lh-' + key + '-c-' + ch);
@@ -101,12 +109,12 @@
         });
         ['close', 'offline'].forEach(e => client.on(e, () => cb.onConn && cb.onConn(false)));
         client.on('error', () => {});
-        const subs = {};
+        const subs = {}, last = {};
         client.on('message', (t, buf) => {
           if (t.startsWith(NS + key + '/c/')) {
             const ch = t.slice((NS + key + '/c/').length), txt = new TextDecoder().decode(buf);
             let o = null; if (txt) { try { o = JSON.parse(txt); } catch (e) { return; } }
-            (subs[ch] || []).forEach(f => f(o)); return;
+            last[ch] = o; (subs[ch] || []).forEach(f => f(o)); return;
           }
           if (t !== topic) return;
           gotAny = true;
@@ -125,7 +133,8 @@
             catch (e) { return Promise.resolve({ ok: false, error: e }); }
           },
           pub: (ch, o) => { if (!client.connected) return false; client.publish(NS + key + '/c/' + ch, o == null ? '' : JSON.stringify(o), { qos: 1, retain: true }); return true; },
-          sub: (ch, fn) => { (subs[ch] = subs[ch] || []).push(fn); return () => { subs[ch] = (subs[ch] || []).filter(f => f !== fn); }; },
+          edit: (ch, build) => { if (!client.connected) return Promise.resolve(null); const o = last[ch] = build(last[ch] || null); client.publish(NS + key + '/c/' + ch, JSON.stringify(o), { qos: 1, retain: true }); return Promise.resolve(o); },
+          sub: (ch, fn) => { if (last[ch] !== undefined) setTimeout(() => fn(last[ch]), 0); (subs[ch] = subs[ch] || []).push(fn); return () => { subs[ch] = (subs[ch] || []).filter(f => f !== fn); }; },
           close: () => { try { client.end(true); } catch (e) {} },
           reconnect: () => { if (!client.connected) client.reconnect(); }
         };
@@ -139,6 +148,7 @@
       commit: build => p.then(() => api ? api.commit(build) : { ok: false, error: { user: true, message: 'Connexion en cours…' } }),
       reconnect: () => p.then(() => api && api.reconnect && api.reconnect()),
       pub: (ch, o) => p.then(() => api ? api.pub(ch, o) : false),
+      edit: (ch, build) => p.then(() => api ? api.edit(ch, build) : null),
       // abonnement à un canal ; renvoie la fonction de désabonnement
       sub: (ch, fn) => { let off = null, dead = false; p.then(() => { if (api && !dead) off = api.sub(ch, fn); }); return () => { dead = true; if (off) off(); }; },
       close: () => { st.closed = true; p.then(() => api && api.close()); }
