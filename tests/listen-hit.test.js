@@ -72,6 +72,16 @@ assert.strictEqual(s.rounds.length, 3); H.stop(s); H.removeRound(s, 'r1');
   H.setSettings(a, { talk: 90 }); assert.ok(a.settings.lock); H.setSettings(a, { lock: '0' }); H.pickTeam(a, 'p1', null); assert.ok(!H.player(a, 'p1').team);
   a.game = { phase: 'step' }; assert.throws(() => H.draw(a, 2));
 }
+// paires forcées
+{
+  const a = H.newRoom('ABCDE', 'CLE', 'h', 'Boris', 0); for (let i = 0; i < 20; i++) H.join(a, 'p' + i, 'J' + i);
+  H.togglePair(a, 'p0', 'p1'); H.togglePair(a, 'p2', 'p3'); H.togglePair(a, 'p3', 'p4'); H.togglePair(a, 'p5', 'p6'); H.togglePair(a, 'h', 'p7');
+  const tm = i => H.player(a, 'p' + i).team, sizes = () => a.teams.map(t => H.members(a, t.id).length).sort().join(), seen = new Set(); assert.strictEqual(H.pairs(a).length, 4);
+  for (let k = 0; k < 200; k++) { H.draw(a, 4); assert.ok(tm(0) === tm(1) && tm(2) === tm(3) && tm(3) === tm(4) && tm(5) === tm(6) && sizes() === '5,5,5,5'); seen.add(a.teams.findIndex(t => t.id === tm(0))); }
+  assert.strictEqual(seen.size, 4, 'la paire tombe dans toutes les équipes');
+  H.setTeam(a, 'p1', null); H.dealFree(a); assert.strictEqual(tm(0), tm(1)); H.setTeam(a, 'p1', null); H.luck(a, 'p1'); assert.strictEqual(tm(0), tm(1));
+  H.togglePair(a, 'p1', 'p0'); H.removePlayer(a, 'p3'); assert.strictEqual(H.pairs(a).length, 1); H.draw(a, 5); assert.strictEqual(sizes(), '3,4,4,4,4');
+}
 // deux animateurs sur la même manche : chacun ne change que ce qu'il a touché
 {
   const a = mk(), base = JSON.parse(JSON.stringify(a.rounds[0])), ed = JSON.parse(JSON.stringify(base));

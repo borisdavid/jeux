@@ -88,11 +88,26 @@
   }
   const guests = s => s.players.filter(p => !isHost(s, p.id));
   const shuffle = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  // place des joueurs, au hasard, dans les équipes les moins nombreuses
+  // paires choisies par l'animateur : s.pairs = [[id, id]…], toujours dans la même équipe lors d'un tirage
+  const pairs = s => (s.pairs || []).filter(p => p.every(id => player(s, id) && !isHost(s, id)));
+  function togglePair(s, a, b) {
+    if (a === b || !player(s, a) || !player(s, b)) return s;
+    const l = pairs(s), k = l.filter(p => !(p.includes(a) && p.includes(b)));
+    s.pairs = k.length < l.length ? k : k.concat([[a, b]]); return s;
+  }
+  // identifiants liés à un joueur, de proche en proche (A-B et B-C : trio)
+  function bound(s, id) { const g = [id]; for (let i = 0; i < g.length; i++) pairs(s).forEach(p => { if (p.includes(g[i])) p.forEach(x => { if (!g.includes(x)) g.push(x); }); }); return g; }
+  // place des joueurs, au hasard, dans les équipes les moins nombreuses ; les paires d'abord, et avec leur partenaire s'il a déjà une équipe
   function deal(s, list, rnd) {
+    const groups = [], seen = new Set();
     shuffle(list, rnd).forEach(p => {
+      if (seen.has(p.id)) return;
+      const ids = bound(s, p.id), g = list.filter(x => ids.includes(x.id)); g.forEach(x => seen.add(x.id));
+      groups.push({ g, with: (s.players.find(x => ids.includes(x.id) && x.team) || {}).team });
+    });
+    groups.sort((a, b) => !!b.with - !!a.with || b.g.length - a.g.length).forEach(({ g, with: w }) => {
       const size = t => members(s, t.id).length, min = Math.min(...s.teams.map(size)), low = s.teams.filter(t => size(t) === min);
-      p.team = low[Math.floor(rnd() * low.length)].id;
+      const id = w || low[Math.floor(rnd() * low.length)].id; g.forEach(p => { p.team = id; });
     });
     return s;
   }
@@ -403,7 +418,7 @@
     return [r.theme].concat(String(r.alt || '').split(/[,;/]/)).map(words).filter(x => x.length).some(t => t.every(x => w.some(y => near(x, y))));
   }
 
-  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next: undoable(next), more: undoable(more), back, canBack, replay, silence, addTime, act, undo, props, close: undoable(close), judge, judged, reveal: undoable(reveal), setPts, stop, due, tick, setBoard, bonus, addBonus, num, pause, resume, dropPaused, score, ranking, rank, matches };
+  const Hit = { PTS, PREP, DEF, TALKS, LEVELS, tuto, worth, NOMS, newRoom, mergeRound, join, addHost, removePlayer, addTeam, renameTeam, removeTeam, setTeam, pickTeam, guests, pairs, togglePair, draw, dealFree, luck, player, team, round, isHost, nameOf, members, cleanEx, saveRound, removeRound, moveRound, toggleRound, toFile, fromFile, addRounds, missing, ready, playable, setSettings, start, cur, hist, foundAt, searching, hints, next: undoable(next), more: undoable(more), back, canBack, replay, silence, addTime, act, undo, props, close: undoable(close), judge, judged, reveal: undoable(reveal), setPts, stop, due, tick, setBoard, bonus, addBonus, num, pause, resume, dropPaused, score, ranking, rank, matches };
   root.Hit = Hit;
   if (typeof module !== 'undefined') module.exports = Hit;
 })(typeof window !== 'undefined' ? window : globalThis);

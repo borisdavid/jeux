@@ -242,6 +242,9 @@
     ui.nt = k;
     return `<h2>Tirer les équipes au hasard</h2><label>Nombre d’équipes</label><div class="chips">${Array.from({ length: max - 1 }, (_, i) => i + 2).map(v => `<button class="chip ${v === k ? 'on' : ''}" data-a="nt" data-v="${v}">${v}</button>`).join('')}</div>
       <p style="margin:14px 0">${n} joueurs : ${more ? `${more} équipe${s_(more)} de ${lo + 1} et ${k - more} de ${lo}` : `${k} équipes de ${lo}`}. Tout le monde est remélangé.${cutd.length ? ` <b>Équipe${s_(cutd.length)} supprimée${s_(cutd.length)} : ${cutd.map(t => esc(t.name)).join(', ')}.</b>` : ''}</p>
+      <h2 style="margin:18px 0 4px">Toujours ensemble</h2><p class="mut small" style="margin:0 0 8px">${ui.pk && H.player(S, ui.pk) ? `Avec qui mettre <b>${esc(H.nameOf(S, ui.pk))}</b> ?` : 'Touche deux prénoms pour les mettre dans la même équipe. Les joueurs ne le voient pas.'}</p>
+      ${H.pairs(S).map(([a, b]) => `<div class="row pair"><b class="grow">${esc(H.nameOf(S, a))} + ${esc(H.nameOf(S, b))}</b><button class="sm" data-a="pair" data-id="${a}" data-t="${b}">Séparer</button></div>`).join('')}
+      <div class="whos" style="margin-bottom:16px">${H.guests(S).map(p => `<button class="who ${ui.pk === p.id ? 'me' : ''}" data-a="pk" data-id="${p.id}" aria-pressed="${ui.pk === p.id}">${esc(p.name)}</button>`).join('')}</div>
       <div class="stack"><button class="btn-main" data-a="draw">Tirer au sort</button><button class="btn-line" data-a="close">Annuler</button></div>`;
   }
   function editor() {
@@ -547,7 +550,13 @@
       case 'newteam': ask('Nom de l’équipe', '', H.NOMS.find(n => !S.teams.some(t => t.name === n)) || '', n => { const id = 't' + rnd(6); commit(s => { H.addTeam(s, id, n); H.pickTeam(s, myId, id); }); }); break;
       case 'jointeam': commit(s => H.pickTeam(s, myId, d.id)); break;
       case 'luck': commit(s => H.luck(s, myId)); break;
-      case 'drawask': ui.nt = 0; ui.sheet = { k: 'draw' }; render(); break;
+      case 'drawask': ui.nt = 0; ui.pk = null; ui.sheet = { k: 'draw' }; render(); break;
+      case 'pk': {
+        const one = ui.pk; ui.pk = one === d.id ? null : one && H.player(S, one) ? null : d.id;
+        if (one && one !== d.id && !ui.pk && !H.pairs(S).some(p => p.includes(one) && p.includes(d.id))) commit(s => H.togglePair(s, one, d.id)); else render();
+        break;
+      }
+      case 'pair': commit(s => H.togglePair(s, d.id, d.t)); break;
       case 'nt': ui.nt = +d.v; render(); break;
       case 'draw': { const n = ui.nt; shut(s => H.draw(s, n)); break; }
       case 'dealfree': commit(s => H.dealFree(s)); break;
