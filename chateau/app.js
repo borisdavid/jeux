@@ -208,7 +208,7 @@
     const pc = C.PACE[st.pace], mins = pc.s ? Math.round((pc.s + pc.c + 5) * st.acts / 10) * 10 + 10 : 0;
     let h = '';
     if (m) { const c = P(m.id);
-      h += `<div class="panel ctr"><div class="sc">Tu incarneras</div>${portrait(m.c, 'big')}<h2 style="margin-top:12px">${esc(c.n)}</h2><p class="tale">${esc(c.t)}</p><p><b>Pour te costumer :</b> ${esc(c.cos)}</p>
+      h += `<div class="panel ctr"><div class="sc">Tu incarneras</div>${portrait(m.c, 'big')}<h2 style="margin-top:12px">${esc(c.n)}</h2><p class="tale">${esc(c.t)}</p><p><b>Costume (facultatif) :</b> ${esc(c.cos)}</p>
         <button class="btn-line" data-a="persos">Choisir un autre personnage</button><p class="mut small">Ton rôle secret arrive quand la soirée commence.</p></div>`; }
     h += `<div class="panel ctr"><div class="sc">L’invitation</div><p class="disp" style="font-size:30px;margin:4px 0">Code ${esc(S.code)}</p><img id="qrimg" class="qr" alt="QR code pour rejoindre">
         <div class="row"><button class="btn-soft" data-a="share">Partager le lien</button><button class="btn-soft" data-a="tv">Écran TV</button></div>
@@ -345,7 +345,7 @@
     h += '</section>';
     h += `<section><div class="sc">Ce que tu sais</div><p>${r.w ? 'Tu n’as rien vu d’utile, évidemment. Invente un témoignage crédible.' : { vu: () => `<b>${nm(r.tem.x)}</b> était avec toi ${H.LIEUX[r.lieu]} au moment du meurtre. C’est un·e innocent·e, tu en es certain·e.`, boit: () => `Tu as vu <b>${nm(r.tem.x)}</b> boire <b>${H.BOISSONS[r.tem.b]}</b> juste avant le meurtre. Vérifie que cette personne dit la même chose.`, rien: () => esc(H.RIENS[r.tem.i]), retard: () => 'Rien, justement. Mais personne ne peut t’accuser, et ça, ça vaut de l’or.' }[r.tem.k]()}</p></section>`;
     h += `<section><div class="sc">Ton secret</div><p><b>${esc(c.s)}.</b></p><p class="mut small">Si on t’interroge dessus en tête à tête, tu dois lâcher un indice vrai, aussi vague que tu veux.</p></section>`;
-    h += `<section><div class="sc">Ton bien le plus précieux</div><p>${esc(c.o[0].toUpperCase() + c.o.slice(1))}. Code : <span class="codev">${r.code}</span></p><p class="mut small">Qui lit ce code peut te le voler.${g.log.some(l => l.k === 'vol' && l.x === m.id) ? ' <b>Trop tard, c’est fait.</b>' : ''}</p></section>`;
+    h += `<section><div class="sc">Ton bien le plus précieux</div><p>${esc(c.o[0].toUpperCase() + c.o.slice(1))}. Code : <span class="codev">${r.code}</span></p><p class="mut small">Écris le nom de ton personnage sur un post-it et ce code au dos, puis colle-le sur toi, bien visible. Qui lit ce code peut te voler.${g.log.some(l => l.k === 'vol' && l.x === m.id) ? ' <b>Trop tard, c’est fait.</b>' : ''}</p></section>`;
     h += `<section><div class="sc">Ton objectif personnel ${goalTag(m.id)}</div>${goal(g, m.id)}</section>`;
     if (r.w && !g.dead[m.id]) h += den(g, m.id);
     if (g.phase === 'fiches') h += `<button class="btn-wax" style="margin-top:14px" data-a="ready">${g.ready[m.id] ? 'Recacheter ma fiche' : 'J’ai tout lu, je suis prêt·e'}</button>`;
@@ -372,7 +372,7 @@
     const on = ['soiree', 'conseil', 'verdict'].includes(g.phase);
     if (o.k === 'vol') {
       const left = o.ta === g.act ? C.TRIES - o.tn : C.TRIES;
-      h += `<p class="mut small">Le code à 3 chiffres est écrit sur sa fiche : lis par-dessus son épaule, négocie, ruse. ${plural(left, 'essai')} pour cet acte.</p>`;
+      h += `<p class="mut small">Le code à 3 chiffres est au dos de son post-it : lis-le sans te faire prendre, ou négocie. ${plural(left, 'essai')} pour cet acte.</p>`;
       if (on) h += `<div class="row"><input id="vc" aria-label="Code à 3 chiffres" inputmode="numeric" maxlength="3" placeholder="000" data-enter="steal" style="letter-spacing:.2em;font-weight:800"><button data-a="steal" ${left ? '' : 'disabled'}>Voler</button></div>`;
     } else if (o.k === 'chantage') {
       const used = o.ta === g.act;
@@ -448,6 +448,7 @@
   const RULES = () => `<h2>Comment ça se joue</h2>
     <p><b>L’histoire.</b> Pendant une vente aux enchères secrète, le commissaire-priseur a été empoisonné. Des loups-garous (3 pour une vingtaine d’invités) se cachent parmi vous. L’un d’eux est l’Empoisonneur.</p>
     <p><b>Ta fiche.</b> Elle contient ton camp, ton alibi, ce que tu as vu, ton secret et un objectif personnel : voler un objet, faire chanter quelqu’un, obtenir une danse… Garde-la pour toi.</p>
+    <p><b>Le post-it.</b> Écris devant le nom de ton personnage, au dos le code de ton objet, et porte-le sur toi, visible, toute la soirée. Pour voler quelqu’un, il faut lire le dos du sien sans se faire prendre.</p>
     <p><b>La soirée.</b> On discute, on boit, on enquête, dans la peau de son personnage. Les loups éliminent discrètement quelqu’un, d’un vrai clin d’œil ou d’un billet envoyé par l’appli. La victime l’apprend sur son téléphone et s’effondre.</p>
     <p><b>Le conseil.</b> Tout le monde se réunit. Les morts sont annoncées, deux indices sont dévoilés, on débat.</p>
     <p><b>Le vote.</b> Chacun désigne en secret une personne à enfermer. Son camp est révélé, puis la soirée reprend.</p>
