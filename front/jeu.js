@@ -8,7 +8,7 @@
   const F = root.FRONT || (typeof require !== 'undefined' ? require('./mots.js') : null);
   const T = F.THEMES, KEYS = Object.keys(T);
   const TIMES = [45, 60, 90], NS = [4, 6, 9, 12];
-  const DEF = { t: 60, n: 9, gages: true, libre: false, nt: 2 };
+  const DEF = { t: 60, n: 9, gages: true, libre: false, nt: 2, meneur: false };
   const COUNT = 3000;     // compte à rebours avant le chrono
   const MAXP = 30;
   const TEAMS = ['Les Soleils', 'Les Lunes', 'Les Étoiles', 'Les Comètes'];
@@ -79,6 +79,8 @@
     const yes = v => v === true || v === 'true' || v === 1 || v === '1';
     if (o.gages != null) st.gages = yes(o.gages);
     if (o.libre != null) st.libre = yes(o.libre);
+    // meneur : un seul joueur voit le mot et le fait deviner aux autres (au lieu du mot « sur le front »)
+    if (o.meneur != null) st.meneur = yes(o.meneur);
     if (o.nt != null && +o.nt >= 2 && +o.nt <= MAXT) { st.nt = +o.nt; if (!s.game) fixTeams(s); }
   }
 
@@ -107,7 +109,7 @@
     // ordre d'affichage stable : celui de la liste des épreuves
     board.sort((a, b) => KEYS.indexOf(a) - KEYS.indexOf(b));
     s.game = { board, nt, res: {}, pts: zeros(nt), gi: zeros(nt), chooser: Math.floor((rnd || Math.random)() * nt), phase: 'pick', cur: null, step: 0, order: teamIdx({ game: { nt } }),
-      team: null, guesser: null, gage: null, gages: {}, used: {}, words: [], start: 0, end: 0, last: null, n: prevN + 1 };
+      team: null, guesser: null, gage: null, gages: {}, used: {}, words: [], start: 0, end: 0, last: null, n: prevN + 1, meneur: !!st.meneur };
     // sans équipes : pas de plateau, on choisit l'épreuve (ou le hasard) à chaque tour, chacun devine à son tour
     if (st.libre) { const g = s.game; g.libre = true; g.board = KEYS.slice(); g.ps = {}; g.turn = 0; g.total = 0; freeTurn(s, rnd); }
   }
