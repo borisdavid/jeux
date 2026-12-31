@@ -1,6 +1,7 @@
 # Sur le Front ! · faire deviner en équipe
 
 **Jouer :** https://borisdavid.github.io/jeux/front/
+**Écran TV :** bouton « 📺 Écran TV » dans le salon ou menu ⋯ (adresse `https://borisdavid.github.io/jeux/front/tv.html#CODE`), en mode « chacun son téléphone »
 
 Jeu d’ambiance en 2, 3 ou 4 équipes (réglage « Nombre d’équipes » : Soleils ☀️, Lunes 🌙, Étoiles ⭐, Comètes ☄️), original, inspiré du principe des jeux « le mot sur le front » (une minute pour faire deviner un maximum de mots, chaque thème avec sa propre façon de faire deviner, plus une contrainte tirée au sort). De 4 joueurs à une trentaine.
 
@@ -49,4 +50,4 @@ Choix dans le salon (« ⚔️ En équipes » / « 🎉 Sans équipes, pour le f
 - `front/index.html`, `front/app.js` (interface), `front/jeu.js` (règles, sans interface), `front/mots.js` (épreuves, mots, contraintes), `front/sync.js` (copie de celle de Gribouille !, clés `rooms/front-CODE`), `tests/front.test.js`.
 - Le mode un seul téléphone utilise les mêmes règles (`jeu.js`) avec une « salle » locale (localStorage `front.solo`).
 - En multi, chaque appui envoie l’index du mot affiché : un double appui (deux coéquipiers en même temps) ne compte qu’une fois. L’hôte termine la manche à l’heure, les autres prennent le relais s’il ne répond plus.
-- La discussion commune (`chat.js`, bouton 💬) est branchée en multi. Pas d’écran TV : le devineur ne doit pas voir les mots.
+- La discussion commune (`chat.js`, bouton 💬) est branchée en multi. L’écran TV (`front/tv.html`) n’affiche **jamais le mot en cours** (le devineur regarde la pièce) : équipes et code/QR au salon, plateau avec les résultats, épreuve + règle + contrainte + devineur, compte à rebours puis chrono géant, nombre de mots trouvés et pastilles ✓/✗ en direct (flash et bip à chaque mot), récap des mots une fois la manche finie, tableau final ou classement des joueurs (sans équipes). Son à activer d’un clic, discussion `chat.js` affichée.
