@@ -2,12 +2,12 @@
 
 **Jouer :** https://borisdavid.github.io/jeux/front/
 
-Jeu d’ambiance en deux équipes, original, inspiré du principe des jeux « le mot sur le front » (une minute pour faire deviner un maximum de mots, chaque thème avec sa propre façon de faire deviner, plus une contrainte tirée au sort). De 4 joueurs à une trentaine.
+Jeu d’ambiance en 2, 3 ou 4 équipes (réglage « Nombre d’équipes » : Soleils ☀️, Lunes 🌙, Étoiles ⭐, Comètes ☄️), original, inspiré du principe des jeux « le mot sur le front » (une minute pour faire deviner un maximum de mots, chaque thème avec sa propre façon de faire deviner, plus une contrainte tirée au sort). De 4 joueurs à une trentaine.
 
 ## Deux façons de jouer
 
 - **Un seul téléphone** (« Jouer sur ce téléphone ») : on forme les deux équipes (noms d’équipe modifiables, prénoms facultatifs pour savoir qui devine). Celui qui devine tient le téléphone sur son front, écran tourné vers son équipe ; le mot s’affiche en énorme, en plein écran. Il tape l’écran côté **main droite** quand il a trouvé, côté **main gauche** pour passer (vu de face : moitié gauche = trouvé, moitié droite = passer, les coéquipiers peuvent aussi toucher). Option « Valider en inclinant » : écran vers le sol = trouvé, vers le plafond = passer (permission demandée sur iPhone). La partie est gardée dans le téléphone (« Reprendre la partie en cours » sur l’accueil) ; rien ne passe par internet.
-- **Chacun son téléphone** : on crée une partie (code + QR + lien d’invitation, accueil « Rejoindre » en avant comme les autres jeux). Le devineur ne voit **pas** les mots, seulement le chrono (et un bouton « Je passe »). Ses coéquipiers voient le mot et touchent « Trouvé ! » / « Passer ». L’équipe adverse voit aussi le mot, la règle et la contrainte, et peut toucher « Faute ! » : le mot est annulé. Il faut au moins 2 joueurs par équipe. Chacun peut changer d’équipe (⇄), l’hôte peut mélanger les équipes, renommer les équipes et retirer un joueur.
+- **Chacun son téléphone** : on crée une partie (code + QR + lien d’invitation, accueil « Rejoindre » en avant comme les autres jeux). Le devineur ne voit **pas** les mots, seulement le chrono (et un bouton « Je passe »). Ses coéquipiers voient le mot et touchent « Trouvé ! » / « Passer ». L’équipe adverse voit aussi le mot, la règle et la contrainte, et peut toucher « Faute ! » : le mot est annulé. Il faut au moins 2 joueurs par équipe. Le bouton ⇄ fait passer un joueur à l’équipe suivante ; en repassant à moins d’équipes, les joueurs des équipes retirées sont répartis dans les plus petites. Chacun peut changer d’équipe (⇄), l’hôte peut mélanger les équipes, renommer les équipes et retirer un joueur.
 
 ## Mode « Sans équipes, pour le fun »
 
@@ -15,7 +15,7 @@ Choix dans le salon (« ⚔️ En équipes » / « 🎉 Sans équipes, pour le f
 
 ## Déroulé (en équipes)
 
-1. **Le plateau** : 9 épreuves (4, 6, 9 ou 12 tirées au hasard parmi 12, ou « ✋ À la carte » : on coche les épreuves voulues dans le salon, 2 minimum). L’équipe tirée au sort, puis celle qui a le moins de points, choisit l’épreuve (ou « Au hasard ») et joue en premier ; l’autre équipe joue ensuite la même épreuve, avec d’autres mots.
+1. **Le plateau** : 9 épreuves (4, 6, 9 ou 12 tirées au hasard parmi 12, ou « ✋ À la carte » : on coche les épreuves voulues dans le salon, 2 minimum). L’équipe tirée au sort, puis celle qui a le moins de points, choisit l’épreuve (ou « Au hasard ») et joue en premier ; les autres équipes jouent ensuite la même épreuve dans l’ordre, avec d’autres mots. À égalité de points, c’est la première équipe après celle qui a choisi la dernière fois.
 2. **La présentation** : l’épreuve, sa règle, la contrainte de l’équipe et le nom du devineur (les devineurs tournent dans chaque équipe ; « Quelqu’un d’autre devine » pour changer).
 3. **La manche** : compte à rebours 3-2-1, puis 45, 60 (par défaut) ou 90 secondes. Bips et vibrations à chaque mot, aux 5 dernières secondes et à la fin. Bouton « Stop » pour arrêter.
 4. **Le récap** : la liste des mots (trouvés / passés / fautes) ; on touche un mot pour le corriger, puis « Valider ». Le mot à l’écran à la fin du chrono ne compte pas.

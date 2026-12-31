@@ -29,7 +29,9 @@
   const secs = ms => Math.max(0, Math.ceil(ms / 1000));
   const clone = o => JSON.parse(JSON.stringify(o));
   const tName = t => esc(S && S.teams[t] ? S.teams[t].name : C.TEAMS[t]);
-  const EMB = ['☀️', '🌙'];
+  const EMB = ['☀️', '🌙', '⭐', '☄️'];
+  const NT = () => S ? C.ntOf(S) : 2;
+  const TS = () => Array.from({ length: NT() }, (_, i) => i);
   const nm = id => esc(S ? C.nameOf(S, id) : '?');
   const free = () => !!(S && (S.game ? S.game.libre : C.libre(S)));
 
@@ -273,17 +275,18 @@
       const add = solo() ? `<div class="add"><input id="add${t}" data-keep="1" maxlength="18" placeholder="Prénom" data-enter="add" data-t="${t}"><button data-a="add" data-t="${t}" aria-label="Ajouter">+</button></div>` : '';
       return `<div class="team t${t}">${head}<ul>${li}</ul>${add}</div>`;
     };
-    return `<div class="teams" id="teams">${col(0)}${col(1)}</div>`;
+    return `<div class="teams" id="teams">${TS().map(col).join('')}</div>`;
   }
   function startBtn() {
     const ok = C.canStart(S);
-    return `<button id="startb" class="btn-main" data-a="start" ${ok && isHost() ? '' : 'disabled'}>${!ok ? (free() ? 'Il faut au moins 2 joueurs' : 'Il faut 2 joueurs par équipe') : isHost() ? (S.parties ? 'Nouvelle partie' : 'Lancer la partie') : 'L’hôte lance la partie'}</button>`;
+    return `<button id="startb" class="btn-main" data-a="start" ${ok && isHost() ? '' : 'disabled'}>${!ok ? (free() ? 'Il faut au moins 2 joueurs' : 'Il faut au moins 2 joueurs par équipe') : isHost() ? (S.parties ? 'Nouvelle partie' : 'Lancer la partie') : 'L’hôte lance la partie'}</button>`;
   }
   function settingsBlock() {
     const st = Object.assign({}, C.DEF, S.settings), h = isHost();
     const chip = (a, v, cur, label) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-a="set" data-k="${a}" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
     return `<div class="panel"><div class="kicker">Réglages</div>
-      <label style="margin-top:0">Temps ${st.libre ? 'par tour' : 'par équipe et par épreuve'}</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
+      ${st.libre ? '' : `<label style="margin-top:0">Nombre d’équipes</label><div class="chips">${[2, 3, 4].map(n => chip('nt', n, C.ntOf(S), n + ' équipes')).join('')}</div>`}
+      <label${st.libre ? ' style="margin-top:0"' : ''}>Temps ${st.libre ? 'par tour' : 'par équipe et par épreuve'}</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
       ${st.libre ? '' : `<label>Épreuves du plateau</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n + ' au hasard')).join('')}${chip('n', 0, st.n, '✋ À la carte')}</div>
         ${st.n === 0 ? `<p class="mut small" style="margin:8px 0">Touche les épreuves à mettre sur le plateau (${(st.sel || []).length} choisie${(st.sel || []).length > 1 ? 's' : ''}) :</p><div class="chips">${C.KEYS.map(k => `<button class="chip ${(st.sel || []).includes(k) ? 'on' : ''}" data-a="set" data-k="sel" data-v="${k}" ${h ? '' : 'disabled'}>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</button>`).join('')}</div>` : ''}`}
       <label>Contraintes (${st.libre ? 'une à chaque tour' : 'une par équipe et par épreuve'})</label><div class="chips">${chip('gages', true, st.gages, 'Oui')}${chip('gages', false, st.gages, 'Non')}</div></div>`;
@@ -292,11 +295,11 @@
     const st = Object.assign({}, C.DEF, S.settings), h = isHost();
     const b = (v, label, d) => `<button class="chip ${!!st.libre === v ? 'on' : ''}" data-a="set" data-k="libre" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
     return `<div class="chips" style="margin:12px 0 4px">${b(false, '⚔️ En équipes')}${b(true, '🎉 Sans équipes, pour le fun')}</div>
-      <p class="mut small" style="margin:0 0 4px">${st.libre ? 'Chacun devine à son tour, tous les autres font deviner. On choisit l’épreuve à chaque tour (ou au hasard), on arrête quand on veut.' : 'Deux équipes, un plateau d’épreuves, la meilleure équipe gagne.'}</p>`;
+      <p class="mut small" style="margin:0 0 4px">${st.libre ? 'Chacun devine à son tour, tous les autres font deviner. On choisit l’épreuve à chaque tour (ou au hasard), on arrête quand on veut.' : (C.ntOf(S) > 2 ? C.ntOf(S) + ' équipes' : 'Deux équipes') + ', un plateau d’épreuves, la meilleure équipe gagne.'}</p>`;
   }
   function lobby() {
     const intro = solo()
-      ? `<div class="kicker">Un seul téléphone</div><h2 style="margin:0 0 4px">${free() ? 'Qui joue ?' : 'Formez deux équipes'}</h2>${modeBlock()}<p class="mut small" style="margin:0">${free() ? 'Les prénoms sont facultatifs : le téléphone dira à qui le tour de deviner.' : 'Donnez un nom aux équipes et, si vous voulez, les prénoms : le téléphone dira à qui le tour de deviner.'}</p>`
+      ? `<div class="kicker">Un seul téléphone</div><h2 style="margin:0 0 4px">${free() ? 'Qui joue ?' : 'Formez ' + ['', '', 'deux', 'trois', 'quatre'][C.ntOf(S)] + ' équipes'}</h2>${modeBlock()}<p class="mut small" style="margin:0">${free() ? 'Les prénoms sont facultatifs : le téléphone dira à qui le tour de deviner.' : 'Donnez un nom aux équipes et, si vous voulez, les prénoms : le téléphone dira à qui le tour de deviner.'}</p>`
       : `<div class="panel" style="text-align:center"><div class="kicker">Le plateau</div>
         <p class="disp" style="font-size:28px;margin:4px 0">Code <span style="letter-spacing:.1em">${esc(S.code)}</span></p>
         <p class="mut small" style="margin:0">Les autres scannent le QR code ou tapent le code sur la même page.</p>
@@ -308,20 +311,20 @@
       ${!solo() && !isHost() && !free() ? '<p class="mut small" style="margin:0 0 6px">Touche ⇄ à côté de ton prénom pour changer d’équipe.</p>' : ''}
       ${settingsBlock()}
       ${startBtn()}
-      <p class="mut small" style="text-align:center">${free() ? 'Sans gagnant obligé : on compte quand même les mots trouvés par chacun.' : 'Chaque épreuve se joue par les deux équipes, une minute chacune : le plus de mots trouvés l’emporte.'}</p>`;
+      <p class="mut small" style="text-align:center">${free() ? 'Sans gagnant obligé : on compte quand même les mots trouvés par chacun.' : 'Chaque épreuve se joue par toutes les équipes, une minute chacune : le plus de mots trouvés l’emporte.'}</p>`;
   }
 
   /* ---------- Le jeu ---------- */
   function scoreBar() {
     if (S.game.libre) { const g = S.game; return `<div class="score"><div class="sc on" style="--tc:var(--yel)"><span>🎉 Tour ${g.turn + 1}${g.guesser ? ' · ' + nm(g.guesser) + ' devine' : ''}</span><b>${g.total}</b></div></div>`; }
     const g = S.game, on = g.phase === 'pick' ? g.chooser : g.team;
-    return `<div class="score">${[0, 1].map(t => `<div class="sc t${t} ${on === t ? 'on' : ''}"><span>${EMB[t]} ${tName(t)}</span><b>${g.pts[t]}</b></div>`).join('')}</div>`;
+    return `<div class="score ${g.nt > 2 ? 'many' : ''}">${TS().map(t => `<div class="sc t${t} ${on === t ? 'on' : ''}"><span>${EMB[t]} <span class="nm">${tName(t)}</span></span><b>${g.pts[t]}</b></div>`).join('')}</div>`;
   }
   function tile(k, can) {
     const g = S.game, th = C.THEMES[k], r = g.res[k];
-    const done = r && r[0] != null && r[1] != null;
-    const w = done && r[0] !== r[1] ? ' w' + (r[0] > r[1] ? 0 : 1) : '';
-    const inner = `<span class="e">${th.ico}</span><span class="n">${esc(th.nom)}</span>${done ? `<span class="res"><i class="t0" style="color:var(--t0)">${r[0]}</i>–<i style="color:var(--t1)">${r[1]}</i></span>` : `<span class="r">${esc(th.regle)}</span>`}`;
+    const done = C.done(r);
+    const b = done ? r.indexOf(Math.max(...r)) : -1, w = done && r.filter(x => x === r[b]).length === 1 ? ' w' + b : '';
+    const inner = `<span class="e">${th.ico}</span><span class="n">${esc(th.nom)}</span>${done ? `<span class="res">${r.map((x, i) => `<i style="color:var(--t${i})">${x}</i>`).join('–')}</span>` : `<span class="r">${esc(th.regle)}</span>`}`;
     if (done || !can) return `<div class="tile ${done ? 'done' : ''}${w}${g.cur === k && !done ? ' cur' : ''}">${inner}</div>`;
     return `<button class="tile" data-a="pick" data-k="${k}">${inner}</button>`;
   }
@@ -421,7 +424,7 @@
       <p class="mut small" style="margin:4px 0 10px">${can ? 'Touchez un mot pour corriger (trouvé ↔ raté), puis validez.' : ''}</p>
       <ul class="rec">${g.words.map((w, i) => `<li class="${w.r}"><button data-a="tog" data-i="${i}"><span class="m">${w.r === 'ok' ? '✓' : '✗'}</span><span>${esc(w.w)}</span>${why[w.r] && w.r === 'foul' ? '<em>faute</em>' : ''}</button></li>`).join('') || '<li class="mut" style="padding:12px 0">Aucun mot cette fois…</li>'}</ul>
       <div style="margin-top:16px"><button class="btn-main" data-a="validate">Valider ${plural(n, 'point')} <span class="kbd"><kbd>Entrée</kbd></span></button></div>
-      <p class="mut small" style="text-align:center">${g.libre ? `Ensuite : ${nextP ? 'au tour de ' + esc(nextP.name) : 'le tour suivant'}, et on choisit l’épreuve.${isHost() ? ' <button class="linkish" data-a="finishask" style="width:auto;min-height:0;display:inline">Terminer la partie</button>' : ''}` : g.step === 0 ? `Ensuite : ${tName(1 - g.team)} sur la même épreuve.` : 'Ensuite : le plateau, pour choisir l’épreuve suivante.'}</p>`;
+      <p class="mut small" style="text-align:center">${g.libre ? `Ensuite : ${nextP ? 'au tour de ' + esc(nextP.name) : 'le tour suivant'}, et on choisit l’épreuve.${isHost() ? ' <button class="linkish" data-a="finishask" style="width:auto;min-height:0;display:inline">Terminer la partie</button>' : ''}` : g.step < g.nt - 1 ? `Ensuite : ${tName(g.order[g.step + 1])} sur la même épreuve.` : 'Ensuite : le plateau, pour choisir l’épreuve suivante.'}</p>`;
   }
   function freeEnd() {
     const g = S.game, ps = C.ranking(S).filter(p => p.score || S.players.length);
@@ -433,13 +436,15 @@
   function endView() {
     if (S.game.libre) return freeEnd();
     const g = S.game, w = C.winner(g), ws = C.wins(g);
-    const rows = g.board.map(k => { const r = g.res[k] || [0, 0]; return `<tr><td>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</td><td class="v t0 ${r[0] > r[1] ? 'w' : ''}">${r[0] == null ? '–' : r[0]}</td><td class="v t1 ${r[1] > r[0] ? 'w' : ''}">${r[1] == null ? '–' : r[1]}</td></tr>`; }).join('');
+    const cells = r => { const m = Math.max(...r.map(x => x || 0)); return TS().map(i => `<td class="v t${i} ${r[i] != null && r[i] === m && r.filter(x => x === m).length === 1 ? 'w' : ''}">${r[i] == null ? '–' : r[i]}</td>`).join(''); };
+    const rows = g.board.map(k => `<tr><td>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</td>${cells(g.res[k] || TS().map(() => null))}</tr>`).join('');
+    const rk = C.teamRanking(g);
     const mine = solo() ? -2 : C.teamOf(S, myId);
     return `<div class="kicker">Partie terminée</div>
       ${w < 0 ? '<div class="win" style="color:var(--yel)">Égalité parfaite !</div>' : `<div class="t${w}"><div class="win fade">${EMB[w]} ${tName(w)} ${mine === w ? '(ton équipe) ' : ''}gagne${S.teams[w].name.match(/^les\s/i) ? 'nt' : ''} !</div></div>`}
-      <p class="mut" style="margin:0">${g.pts[0]} mots contre ${g.pts[1]} · épreuves gagnées : ${ws[0]} – ${ws[1]}</p>
-      <div class="panel"><table class="res-t"><tr><td></td><td class="v t0" style="font-size:20px">${EMB[0]}</td><td class="v t1" style="font-size:20px">${EMB[1]}</td></tr>${rows}
-      <tr><td><b>Total</b></td><td class="v t0 ${g.pts[0] > g.pts[1] ? 'w' : ''}">${g.pts[0]}</td><td class="v t1 ${g.pts[1] > g.pts[0] ? 'w' : ''}">${g.pts[1]}</td></tr></table></div>
+      <p class="mut" style="margin:0">${g.nt > 2 ? rk.map((t, i) => `${i + 1}. ${EMB[t]} ${tName(t)} : ${plural(g.pts[t], 'mot')}`).join(' · ') : `${g.pts[0]} mots contre ${g.pts[1]}`} · épreuves gagnées : ${ws.join(' – ')}</p>
+      <div class="panel"><table class="res-t"><tr><td></td>${TS().map(i => `<td class="v t${i}" style="font-size:20px">${EMB[i]}</td>`).join('')}</tr>${rows}
+      <tr><td><b>Total</b></td>${cells(g.pts)}</tr></table></div>
       ${isHost() ? '<div class="stack"><button class="btn-main" data-a="start">Rejouer</button><button class="btn-line" data-a="lobby">Changer les équipes ou les réglages</button></div>' : '<p class="mut" style="text-align:center">L’hôte peut relancer une partie.</p>'}`;
   }
 
@@ -464,11 +469,11 @@
   function sheet() {
     const s = ui.sheet;
     if (s.k === 'rules') return `<h2>Comment on joue</h2><div class="rules">
-      <p>Deux équipes s’affrontent sur un plateau d’épreuves. À chaque épreuve, chaque équipe a ${C.DEF.t} secondes (réglable) : un joueur devine, ses coéquipiers lui font deviner un maximum de mots.</p>
-      <p><b>Le plateau.</b> L’équipe qui a le moins de points choisit l’épreuve suivante et joue en premier ; l’autre équipe joue ensuite la même épreuve. Chaque épreuve a sa façon de faire deviner : décrire, mimer, fredonner, bruitages, un seul mot par indice, trois mots maximum, dessiner dans les airs, imiter.</p>
+      <p>Deux équipes (ou trois, ou quatre : réglage « Nombre d’équipes ») s’affrontent sur un plateau d’épreuves. À chaque épreuve, chaque équipe a ${C.DEF.t} secondes (réglable) : un joueur devine, ses coéquipiers lui font deviner un maximum de mots.</p>
+      <p><b>Le plateau.</b> L’équipe qui a le moins de points choisit l’épreuve suivante et joue en premier ; les autres équipes jouent ensuite la même épreuve. Chaque épreuve a sa façon de faire deviner : décrire, mimer, fredonner, bruitages, un seul mot par indice, trois mots maximum, dessiner dans les airs, imiter.</p>
       <p><b>La contrainte.</b> Chaque équipe tire en plus une contrainte pour l’épreuve (debout sur un pied, en chuchotant, comme un commentateur sportif…).</p>
       <p><b>Un seul téléphone.</b> Celui qui devine tient le téléphone sur son front, écran vers son équipe : il tape l’écran côté main droite quand il a trouvé, côté main gauche pour passer (ou il incline le téléphone vers le sol / le plafond si l’option est activée).</p>
-      <p><b>Chacun son téléphone.</b> Le devineur ne voit pas les mots. Ses coéquipiers les voient et touchent « Trouvé ! » ou « Passer ». L’équipe adverse voit aussi les mots et peut crier « Faute ! » si la règle n’est pas respectée : le mot est annulé.</p>
+      <p><b>Chacun son téléphone.</b> Le devineur ne voit pas les mots. Ses coéquipiers les voient et touchent « Trouvé ! » ou « Passer ». Les équipes adverses voient aussi les mots et peut crier « Faute ! » si la règle n’est pas respectée : le mot est annulé.</p>
       <p><b>Sans équipes, pour le fun.</b> À choisir avant de lancer : chacun devine à son tour, tous les autres font deviner, l’épreuve se choisit à chaque tour (ou « Au hasard »), avec une contrainte tirée au sort. On s’arrête quand on veut avec « Terminer la partie » : on voit combien de mots chacun a trouvés.</p>
       <p><b>Les points.</b> Un mot trouvé = un point. À la fin du chrono, on peut corriger la liste avant de valider. L’équipe qui a le plus de points à la fin du plateau gagne.</p>
       <p class="kbd">Au clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> trouvé, <kbd>←</kbd> passer, <kbd>F</kbd> faute, <kbd>Entrée</kbd> pour lancer ou valider.</p></div>
@@ -586,7 +591,7 @@
       // salon
       case 'add': { const t = +el.dataset.t, inp = document.getElementById('add' + t), n = (inp && inp.value || '').trim(); if (!n) return; inp.value = ''; commit(s => C.join(s, 's' + rid(8), n, t)).then(() => { setTimeout(() => { const i2 = document.getElementById('add' + t); if (i2) i2.focus(); }, 30); }); break; }
       case 'del': { const id = el.dataset.id; commit((s, n) => C.removePlayer(s, id, n)); break; }
-      case 'move': { const id = el.dataset.id; commit(s => C.setTeam(s, id, 1 - C.teamOf(s, id))); break; }
+      case 'move': { const id = el.dataset.id; commit(s => C.nextTeam(s, id)); break; }
       case 'mix': commit(s => C.shuffleTeams(s)); break;
       case 'set': { const k = el.dataset.k, v = el.dataset.v; commit(s => C.setSettings(s, { [k]: v })); break; }
       case 'start': commit((s, n) => C.start(s, n)); break;

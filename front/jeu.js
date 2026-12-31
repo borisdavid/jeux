@@ -1,17 +1,22 @@
 /* Sur le Front ! — règles du jeu, sans interface (utilisées par le téléphone, en mode un seul téléphone comme en multi).
    État : { v, ts, code, hostId, solo, players:[{id,name,team}], teams:[{name}], settings, game, parties }
-   game : { board:[thème], res:{thème:[a,b]}, pts:[a,b], gi:[a,b], chooser, phase, cur, step, order:[équipe, équipe],
+   game : { board:[thème], nt (2 à 4 équipes), res:{thème:[par équipe]}, pts:[par équipe], gi:[par équipe], chooser, phase, cur, step, order:[équipes],
             team, guesser, gage, gages:{thème:[x,x]}, used:{thème:[i]}, words:[{w, r}], start, end, last }
    phase : pick (l'équipe en retard choisit l'épreuve) → ready (présentation, contrainte) → play (chrono) → review (on corrige)
-           → ready (l'autre équipe, même épreuve) → … → end */
+           → ready (l'équipe suivante, même épreuve) → … → end */
 (function (root) {
   const F = root.FRONT || (typeof require !== 'undefined' ? require('./mots.js') : null);
   const T = F.THEMES, KEYS = Object.keys(T);
   const TIMES = [45, 60, 90], NS = [4, 6, 9, 12];
-  const DEF = { t: 60, n: 9, gages: true, libre: false };
+  const DEF = { t: 60, n: 9, gages: true, libre: false, nt: 2 };
   const COUNT = 3000;     // compte à rebours avant le chrono
   const MAXP = 30;
-  const TEAMS = ['Les Soleils', 'Les Lunes'];
+  const TEAMS = ['Les Soleils', 'Les Lunes', 'Les Étoiles', 'Les Comètes'];
+  const MAXT = TEAMS.length;
+  const zeros = n => Array.from({ length: n }, () => 0);
+  // nombre d'équipes (2 à 4) ; celui de la partie en cours si elle existe
+  const ntOf = s => (s.game && s.game.nt) || Math.min(MAXT, Math.max(2, +((s.settings || {}).nt) || 2));
+  const teamIdx = s => Array.from({ length: ntOf(s) }, (_, i) => i);
 
   const pick = (a, rnd) => a[Math.floor((rnd || Math.random)() * a.length)];
   function shuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor((rnd || Math.random)() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -26,7 +31,13 @@
   const nameOf = (s, id) => (player(s, id) || {}).name || '?';
   const teamOf = (s, id) => { const p = player(s, id); return p ? p.team : -1; };
   const members = (s, t) => s.players.filter(p => p.team === t);
-  const smaller = s => members(s, 0).length <= members(s, 1).length ? 0 : 1;
+  const smaller = s => teamIdx(s).reduce((b, t) => members(s, t).length < members(s, b).length ? t : b, 0);
+  function fixTeams(s) {
+    while (s.teams.length < MAXT) s.teams.push({ name: TEAMS[s.teams.length] });
+    const nt = ntOf(s);
+    s.players.forEach(p => { if (!(p.team >= 0 && p.team < nt)) { p.team = -1; } });
+    s.players.forEach(p => { if (p.team === -1) p.team = smaller(s); });
+  }
 
   function join(s, id, name, team) {
     name = tidyName(name);
@@ -34,14 +45,17 @@
     const p = player(s, id);
     if (p) { p.name = name; return; }
     if (s.players.length >= MAXP) throw { user: true, message: 'La partie est complète.' };
-    s.players.push({ id, name, team: team === 0 || team === 1 ? team : smaller(s) });
+    fixTeams(s);
+    s.players.push({ id, name, team: Number.isInteger(team) && team >= 0 && team < ntOf(s) ? team : smaller(s) });
   }
   function rename(s, id, name) { const p = player(s, id); name = tidyName(name); if (p && name) p.name = name; }
-  function setTeam(s, id, t) { const p = player(s, id); if (p) p.team = t ? 1 : 0; }
-  function teamName(s, t, name) { name = tidyName(name); if (name) s.teams[t].name = name; }
+  function setTeam(s, id, t) { const p = player(s, id); t = +t; if (p && t >= 0 && t < ntOf(s)) p.team = t; }
+  // équipe suivante (bouton ⇄)
+  function nextTeam(s, id) { const p = player(s, id); if (p) p.team = (p.team + 1) % ntOf(s); }
+  function teamName(s, t, name) { fixTeams(s); name = tidyName(name); if (name && s.teams[t]) s.teams[t].name = name; }
   function shuffleTeams(s, rnd) {
-    const ps = shuffle(s.players, rnd);
-    ps.forEach((p, i) => { p.team = i % 2; });
+    const ps = shuffle(s.players, rnd), nt = ntOf(s);
+    ps.forEach((p, i) => { p.team = i % nt; });
     s.players.forEach(p => { p.team = ps.find(q => q.id === p.id).team; });
   }
   function removePlayer(s, id, now) {
@@ -65,6 +79,7 @@
     const yes = v => v === true || v === 'true' || v === 1 || v === '1';
     if (o.gages != null) st.gages = yes(o.gages);
     if (o.libre != null) st.libre = yes(o.libre);
+    if (o.nt != null && +o.nt >= 2 && +o.nt <= MAXT) { st.nt = +o.nt; if (!s.game) fixTeams(s); }
   }
 
   // en multi, chaque équipe doit avoir au moins 2 joueurs ; en solo, il suffit des deux équipes
@@ -72,7 +87,7 @@
   function canStart(s) {
     if (s.solo) return true;
     if (libre(s)) return s.players.length >= 2;
-    return members(s, 0).length >= 2 && members(s, 1).length >= 2;
+    return teamIdx(s).every(t => members(s, t).length >= 2);
   }
   function guesserFor(s, t) {
     const ms = libre(s) ? s.players : members(s, t);
@@ -81,15 +96,18 @@
   }
 
   function start(s, now, rnd) {
+    const prevN = s.game ? s.game.n || 0 : 0;
     if (!canStart(s)) throw { user: true, message: libre(s) ? 'Il faut au moins 2 joueurs.' : 'Il faut au moins 2 joueurs dans chaque équipe.' };
     const st = Object.assign({}, DEF, s.settings);
     const sel = (st.sel || []).filter(k => T[k]);
     if (!st.libre && st.n === 0 && sel.length < 2) throw { user: true, message: 'Choisis au moins 2 épreuves.' };
     const board = st.n === 0 ? sel.slice() : shuffle(KEYS, rnd).slice(0, st.n);
+    s.game = null; fixTeams(s);
+    const nt = st.libre ? 1 : ntOf(s);
     // ordre d'affichage stable : celui de la liste des épreuves
     board.sort((a, b) => KEYS.indexOf(a) - KEYS.indexOf(b));
-    s.game = { board, res: {}, pts: [0, 0], gi: [0, 0], chooser: Math.floor((rnd || Math.random)() * 2), phase: 'pick', cur: null, step: 0, order: [0, 1],
-      team: null, guesser: null, gage: null, gages: {}, used: {}, words: [], start: 0, end: 0, last: null, n: (s.game ? s.game.n || 0 : 0) + 1 };
+    s.game = { board, nt, res: {}, pts: zeros(nt), gi: zeros(nt), chooser: Math.floor((rnd || Math.random)() * nt), phase: 'pick', cur: null, step: 0, order: teamIdx({ game: { nt } }),
+      team: null, guesser: null, gage: null, gages: {}, used: {}, words: [], start: 0, end: 0, last: null, n: prevN + 1 };
     // sans équipes : pas de plateau, on choisit l'épreuve (ou le hasard) à chaque tour, chacun devine à son tour
     if (st.libre) { const g = s.game; g.libre = true; g.board = KEYS.slice(); g.ps = {}; g.turn = 0; g.total = 0; freeTurn(s, rnd); }
   }
@@ -125,11 +143,12 @@
     const g = s.game;
     if (!g || g.phase !== 'pick') return false;
     if (g.libre) return freeChoose(s, theme, rnd);
-    if (team !== g.chooser && team !== -1) throw { user: true, message: 'C’est à l’autre équipe de choisir.' };
+    if (team !== g.chooser && team !== -1) throw { user: true, message: 'C’est à une autre équipe de choisir.' };
     if (!g.board.includes(theme) || g.res[theme]) return false;
     const st = Object.assign({}, DEF, s.settings);
-    g.cur = theme; g.step = 0; g.order = [g.chooser, 1 - g.chooser];
-    g.gages[theme] = st.gages ? [drawGage(theme, rnd), drawGage(theme, rnd)] : [null, null];
+    // l'équipe qui choisit joue en premier, puis les autres dans l'ordre
+    g.cur = theme; g.step = 0; g.order = Array.from({ length: g.nt }, (_, i) => (g.chooser + i) % g.nt);
+    g.gages[theme] = Array.from({ length: g.nt }, () => st.gages ? drawGage(theme, rnd) : null);
     g.res[theme] = null;
     toReady(s);
   }
@@ -211,17 +230,18 @@
       g.turn++; freeTurn(s);
       return;
     }
-    const r = g.res[g.cur] || [null, null];
+    const r = g.res[g.cur] || Array.from({ length: g.nt }, () => null);
     r[g.team] = n; g.res[g.cur] = r;
     g.pts[g.team] += n;
     g.gi[g.team] = (g.gi[g.team] || 0) + 1;
     g.done = (g.done || []).concat([{ th: g.cur, team: g.team, n, who: g.guesser }]);
-    if (g.step === 0) { g.step = 1; toReady(s); return; }
+    if (g.step < g.nt - 1) { g.step++; toReady(s); return; }
     // épreuve terminée
     g.team = null; g.guesser = null; g.gage = null; g.words = [];
     if (!left(g).length) { g.phase = 'end'; s.parties = (s.parties || 0) + 1; return; }
-    // l'équipe en retard choisit ; à égalité, celle qui n'a pas choisi la dernière fois
-    g.chooser = g.pts[0] === g.pts[1] ? 1 - g.chooser : (g.pts[0] < g.pts[1] ? 0 : 1);
+    // l'équipe en retard choisit ; à égalité, la première après celle qui a choisi la dernière fois
+    const min = Math.min(...g.pts);
+    for (let i = 1; i <= g.nt; i++) { const t = (g.chooser + i) % g.nt; if (g.pts[t] === min) { g.chooser = t; break; } }
     g.cur = null; g.phase = 'pick';
   }
   // passer son tour avant de jouer (ex. : le devineur est parti)
@@ -235,18 +255,26 @@
   function toLobby(s) { s.game = null; }
 
   // épreuve gagnée par chaque équipe et vainqueur (points d'abord, puis épreuves gagnées)
+  // l'index du seul maximum, -1 si égalité en tête
+  const best = a => { const m = Math.max(...a); return a.filter(x => x === m).length === 1 ? a.indexOf(m) : -1; };
+  const done = r => !!r && r.every(x => x != null);
   function wins(g) {
-    const w = [0, 0];
-    Object.keys(g.res).forEach(k => { const r = g.res[k]; if (r && r[0] != null && r[1] != null && r[0] !== r[1]) w[r[0] > r[1] ? 0 : 1]++; });
+    const w = zeros(g.nt || 2);
+    Object.keys(g.res).forEach(k => { const r = g.res[k]; if (done(r)) { const b = best(r); if (b >= 0) w[b]++; } });
     return w;
   }
+  // l'équipe gagnante : le plus de points, puis le plus d'épreuves gagnées parmi les ex æquo ; -1 si égalité parfaite
   function winner(g) {
-    if (g.pts[0] !== g.pts[1]) return g.pts[0] > g.pts[1] ? 0 : 1;
-    const w = wins(g);
-    return w[0] === w[1] ? -1 : (w[0] > w[1] ? 0 : 1);
+    const b = best(g.pts); if (b >= 0) return b;
+    const m = Math.max(...g.pts), w = wins(g);
+    const tied = g.pts.map((p, i) => p === m ? i : -1).filter(i => i >= 0);
+    const bw = best(tied.map(i => w[i]));
+    return bw >= 0 ? tied[bw] : -1;
   }
+  // classement des équipes (fin de partie)
+  const teamRanking = g => Array.from({ length: g.nt }, (_, i) => i).sort((a, b) => g.pts[b] - g.pts[a] || wins(g)[b] - wins(g)[a]);
 
-  const api = { THEMES: T, KEYS, GAGES: F.GAGES, TIMES, NS, DEF, COUNT, MAXP, TEAMS,
+  const api = { THEMES: T, KEYS, GAGES: F.GAGES, TIMES, NS, DEF, COUNT, MAXP, TEAMS, MAXT, ntOf, nextTeam, fixTeams, teamRanking, done,
     newRoom, join, libre, reroll, finish, ranking, rename, setTeam, teamName, shuffleTeams, removePlayer, setSettings, canStart, start, choose, chooseRandom, left,
     go, current, mark, toggle, found, due, tick, validate, nextGuesser, stop, toLobby, wins, winner, player, nameOf, teamOf, members,
     allWords: () => KEYS.reduce((a, k) => a.concat(T[k].mots), []) };
