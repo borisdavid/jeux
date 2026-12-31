@@ -31,6 +31,7 @@
   const signed = n => (n > 0 ? '+' : '−') + Math.abs(n);
   const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   const mins = t => Math.max(1, Math.ceil((t - now()) / 60000));
+  const chgLabel = n => n ? n + ' min' : 'Sans délai';
   const finLabel = v => !v ? 'Quand on veut' : v === '00:00' ? 'Minuit' : v.replace(/^0/, '').replace(':00', ' h').replace(':', ' h ');
 
   function toast(msg) {
@@ -204,6 +205,7 @@
         <label>Missions en plus des classiques</label><div class="chips">${['fete', 'culot'].map(k => chip(k, !st[k], st[k], F[k][1] + ' ' + F[k][0])).join('')}</div>
         <label>Mission réussie</label><div class="chips">${chip('verif', true, st.verif, 'La cible confirme')}${chip('verif', false, !st.verif, 'Sur l’honneur')}</div>
         <label>Pour démasquer quelqu’un</label><div class="chips">${chip('liste', false, !st.liste, 'On écrit sa mission')}${chip('liste', true, st.liste, 'Liste de 12 (plus facile)')}</div>
+        <label>Délai entre deux changements de mission</label><div class="chips">${C.CHGS.map(v => chip('chg', v, st.chg === v, chgLabel(v))).join('')}</div>
         <label>Fin de la partie</label><div class="chips">${C.FINS.map(v => chip('fin', v, st.fin === v, finLabel(v))).join('')}</div></div>
       <button class="btn-main" data-a="start" ${n >= C.MINP ? '' : 'disabled'}>${n >= C.MINP ? 'Distribuer les missions' : 'Il faut au moins ' + C.MINP + ' joueurs'}</button>`
       : `<p class="mut c">${nm(S.hostId)} distribuera les missions.</p>`}`;
@@ -213,10 +215,10 @@
   function folder(p, i) {
     const m = p.ms[i], lv = C.SLOTS[i];
     if (ui.open !== i) return `<button class="env" data-a="open" data-i="${i}" aria-label="Ouvrir la mission ${C.LEVELS[lv].toLowerCase()}, ${pts(lv)}">${flap}<span class="seal">+${lv}</span><span class="lb">${C.LEVELS[lv]}</span></button>`;
-    const w = C.swapAt(p) > now();
+    const w = C.swapAt(S, p) > now();
     return `<div class="order ${ui.fresh ? 'neu' : ''}"><div class="hd"><span class="lb">${C.LEVELS[lv]}, ${pts(lv)}</span><button class="x" data-a="shut">Refermer</button></div>
       <p>${esc(C.text(S, m))}</p>
-      <div class="row"><button class="btn-red" data-a="doneask" data-i="${i}">Réussie !</button><button class="chg" data-a="swapask" data-i="${i}" ${w ? 'disabled' : ''}>${w ? 'Changer (' + mins(C.swapAt(p)) + ' min)' : 'Changer'}</button></div></div>`;
+      <div class="row"><button class="btn-red" data-a="doneask" data-i="${i}">Réussie !</button><button class="chg" data-a="swapask" data-i="${i}" ${w ? 'disabled' : ''}>${w ? 'Changer (' + mins(C.swapAt(S, p)) + ' min)' : 'Changer'}</button></div></div>`;
   }
 
   function eventLine(h) {
@@ -283,14 +285,14 @@
       <p><b>Tes missions.</b> Tu en as toujours trois : une facile (1 point), une moyenne (2) et une corsée (3). Beaucoup visent une personne tirée au sort. Fais-les sans que ça se voie.</p>
       <p><b>C’est réussi ?</b> Touche « Réussie ! ». La cible (ou un témoin que tu choisis) confirme sur son téléphone, et tu reçois une nouvelle mission. Sans réponse au bout de 10 minutes, c’est validé.</p>
       <p><b>Démasquer.</b> Quelqu’un est louche ? ${S && C.cfg(S).liste ? 'Retrouve une de ses missions parmi douze : trois sont vraies, neuf sont des leurres.' : 'Écris ce que tu penses être une de ses trois missions. L’idée suffit, pas besoin des mots exacts. L’accusé répond sur son téléphone, et ses vraies missions sont dévoilées à la fin : inutile de mentir.'} Juste : <b>+2</b> pour toi, <b>−1</b> pour l’autre, qui perd sa mission. Faux : <b>−1</b> pour toi. On ne peut accuser la même personne que toutes les 15 minutes.</p>
-      <p><b>Trop difficile ?</b> Tu peux changer une mission toutes les 10 minutes.</p>
+      <p><b>Trop difficile ?</b> Tu peux changer de mission. ${S ? C.every(S) : 'L’hôte règle le délai entre deux changements (5 minutes au départ).'}</p>
       <p><b>Fair-play.</b> On ne ment pas quand on doit confirmer, on ne force personne, et si quelqu’un n’a pas envie, on change de mission.</p></div>
       <button class="btn-soft" data-a="close">Compris</button>`;
     if (s.k === 'menu') return `<h2>Partie ${esc(code)}</h2><div class="stack">
       <button class="btn-soft" data-a="share">Partager le lien de la partie</button>
       <button class="btn-soft" data-a="tv">Ouvrir l’écran TV</button>
       ${me() ? '<button class="btn-soft" data-a="perso">Écrire une mission</button><button class="btn-soft" data-a="renameask">Changer de prénom</button>' : ''}
-      ${isHost() && g && g.phase === 'play' ? '<button class="btn-soft" data-a="endask">Changer l’heure de fin</button><button class="btn-soft" data-a="finishask">Terminer et voir les résultats</button><button class="btn-soft" data-a="lobbyask">Tout annuler (retour au salon)</button>' : ''}
+      ${isHost() && g && g.phase === 'play' ? '<button class="btn-soft" data-a="endask">Changer l’heure de fin</button><button class="btn-soft" data-a="chgask">Délai pour changer de mission</button><button class="btn-soft" data-a="finishask">Terminer et voir les résultats</button><button class="btn-soft" data-a="lobbyask">Tout annuler (retour au salon)</button>' : ''}
       ${me() ? '<button class="btn-soft" data-a="quit">Quitter la partie</button>' : ''}
       <button class="btn-line" data-a="leave">Revenir à l’accueil</button></div>`;
     if (s.k === 'confirm') return `<h2>${esc(s.title)}</h2><p class="mut">${esc(s.text || '')}</p><div class="stack"><button class="btn-main" data-a="yes">${esc(s.ok || 'Confirmer')}</button>${cancel}</div>`;
@@ -316,6 +318,7 @@
         <ul class="opts">${me().ms.map(m => `<li><button data-a="judge" data-k="${esc(m.k)}"><b>Trouvé, c’était :</b><br>${esc(C.text(S, m))}</button></li>`).join('')}</ul>
         <button class="btn-main" data-a="judge" data-k="">Raté, aucune des trois</button>`;
     }
+    if (s.k === 'chg') return `<h2>Délai entre deux changements de mission</h2><div class="chips">${C.CHGS.map(v => `<button class="chip ${C.cfg(S).chg === v ? 'on' : ''}" data-a="setchg" data-v="${v}">${chgLabel(v)}</button>`).join('')}</div><div style="margin-top:14px">${cancel}</div>`;
     if (s.k === 'end') return `<h2>Fin de la partie</h2><div class="chips">${C.FINS.map(v => `<button class="chip" data-a="setend" data-v="${v}">${finLabel(v)}</button>`).join('')}</div><div style="margin-top:14px">${cancel}</div>`;
     if (s.k === 'player') {
       const p = C.player(S, s.id); if (!p) return `<h2>Cette personne est partie</h2>${cancel}`;
@@ -393,7 +396,7 @@
         show({ k: 'witness', i, key: m.k }); break;
       }
       case 'witness': doClaim(ui.sheet.i, ui.sheet.key, d.id); break;
-      case 'swapask': { const i = +d.i, m = me().ms[i]; confirmThen('Changer cette mission ?', 'Tu en reçois une autre du même niveau. Un seul changement toutes les 10 minutes.', () => { closeAt = Date.now() + 25000; commit((s, t) => C.swap(s, myId, i, m.k, t)); }, 'Changer'); break; }
+      case 'swapask': { const i = +d.i, m = me().ms[i]; confirmThen('Changer cette mission ?', 'Tu en reçois une autre du même niveau. ' + C.every(S), () => { closeAt = Date.now() + 25000; commit((s, t) => C.swap(s, myId, i, m.k, t)); }, 'Changer'); break; }
       case 'yes1': case 'no1': { const i = +d.i; vib(25); commit((s, t) => C.answer(s, myId, i, a === 'yes1', t)); break; }
       case 'seen': store.set('seen', { k: seenKey(), i: S.game.ev }); render(); break;
       case 'all': ui.all = !ui.all; render(); break;
@@ -424,6 +427,8 @@
       case 'adj': { const id = ui.sheet.id, n = +d.d; commit(s => C.adjust(s, id, n)); break; }
       case 'copymoi': share(resumeUrl(ui.sheet.id), 'Reprends ta place dans la partie'); break;
       case 'kick': { const id = ui.sheet.id; confirmThen('Retirer ' + C.nameOf(S, id) + ' ?', 'Ses points sont perdus et les missions qui visaient cette personne sont remplacées.', () => commit((s, t) => C.removePlayer(s, id, t)), 'Retirer'); break; }
+      case 'chgask': show({ k: 'chg' }); break;
+      case 'setchg': { const v = d.v; show(null); commit(s => C.setSettings(s, { chg: v })).then(ok => { if (ok) toast('Délai : ' + chgLabel(+v).toLowerCase() + '.'); }); break; }
       case 'endask': show({ k: 'end' }); break;
       case 'setend': { const v = d.v; show(null); commit((s, t) => C.setEnd(s, C.nextAt(v, t))).then(ok => { if (ok) toast(S.game.end ? 'Fin à ' + hm(S.game.end) + '.' : 'La partie s’arrêtera quand tu voudras.'); }); break; }
       case 'finishask': confirmThen('Terminer la partie ?', 'Les missions en attente de confirmation sont validées et tous les dossiers sont ouverts.', () => commit((s, t) => C.finish(s, t)), 'Voir les résultats'); break;

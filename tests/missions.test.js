@@ -101,7 +101,10 @@ check(s);
 
 // changer de mission
 const k0 = A.ms[0].k; C.swap(s, A.id, 0, k0, T0, rnd); assert.notStrictEqual(A.ms[0].k, k0);
-assert.throws(() => C.swap(s, A.id, 1, A.ms[1].k, T0 + min, rnd), /10 minutes/);
+assert.throws(() => C.swap(s, A.id, 1, A.ms[1].k, T0 + 4 * min, rnd), /5 minutes/);
+C.setSettings(s, { chg: '2' }); C.swap(s, A.id, 1, A.ms[1].k, T0 + 4 * min, rnd);
+assert.throws(() => C.swap(s, A.id, 1, A.ms[1].k, T0 + 5 * min, rnd), /2 minutes/);
+C.setSettings(s, { chg: '0' }); C.swap(s, A.id, 1, A.ms[1].k, T0 + 4 * min, rnd); C.setSettings(s, { chg: '7' }); assert.strictEqual(C.cfg(s).chg, 0);
 
 // arrivée en retard, départ (l'hôte aussi), confirmation en attente d'un parti
 C.join(s, 'late', 'Zoé', T0, rnd); check(s);

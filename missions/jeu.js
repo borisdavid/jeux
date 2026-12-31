@@ -10,11 +10,11 @@
   const MINP = 3, MAXP = 40, SLOTS = [1, 2, 3], DECOYS = 3;
   const P = { bust: 2, caught: -1, miss: -1 };       // démasquer, être démasqué, accuser à tort ; réussir = niveau
   const CLAIM_MS = 10 * 60000;                       // sans réponse du témoin, la mission est validée
-  const SWAP_MS = 10 * 60000;                        // un changement de mission toutes les 10 min
+  const CHGS = [0, 2, 5, 10, 15, 30];                // délai entre deux changements de mission (min), réglable
   const ACC_MS = 15 * 60000;                         // on n'accuse pas deux fois la même personne avant 15 min
   const KEEP = 250, MAXPERSO = 60, PERSOLEN = 140;
   const LEVELS = { 1: 'Facile', 2: 'Moyenne', 3: 'Corsée' };
-  const DEF = { fete: true, culot: true, verif: true, liste: false, fin: '' };
+  const DEF = { fete: true, culot: true, verif: true, liste: false, chg: 5, fin: '' };
   const FINS = ['', '23:00', '23:30', '00:00', '01:00', '02:00', '03:00', '04:00'];
 
   const uerr = m => { const e = new Error(m); e.user = true; return e; };
@@ -105,7 +105,7 @@
 
   /* ---------- Salle et joueurs ---------- */
   const blank = (id, name) => ({ id, name: clean(name), score: 0 });
-  function reset(p) { p.score = 0; p.ok = 0; p.det = 0; p.gr = 0; p.par = 0; p.vic = 0; p.ms = []; p.last = []; p.sw = 0; p.acc = {}; }
+  function reset(p) { p.score = 0; p.ok = 0; p.det = 0; p.gr = 0; p.par = 0; p.vic = 0; p.ms = []; p.last = []; p.swt = 0; p.acc = {}; }
   function newRoom(code, hostId, name, now) {
     return { code, v: 1, ts: now || 0, hostId, players: [blank(hostId, name)], settings: Object.assign({}, DEF), game: null, parties: 0, used: [], perso: [], gone: {} };
   }
@@ -137,6 +137,7 @@
     const st = s.settings = cfg(s), b = v => v === true || v === 'true';
     for (const k in patch) {
       if (k === 'fete' || k === 'culot' || k === 'verif' || k === 'liste') st[k] = b(patch[k]);
+      if (k === 'chg' && CHGS.includes(+patch[k])) st.chg = +patch[k];
       if (k === 'fin' && FINS.includes(patch[k])) st.fin = patch[k];
     }
     return s;
@@ -263,14 +264,15 @@
   }
 
   // changer une mission trop difficile
-  const swapAt = p => p.sw || 0;
+  const swapAt = (s, p) => p.swt ? p.swt + cfg(s).chg * 60000 : 0;   // heure à partir de laquelle on peut changer
+  const every = s => { const n = cfg(s).chg; return n ? 'Un seul changement toutes les ' + n + ' minutes.' : ''; };
   function swap(s, id, i, key, now, rnd) {
     need(s);
     const p = player(s, id);
     if (!p || !p.ms[i] || p.ms[i].k !== key) return false;
     free(s, id);
-    if (now < swapAt(p)) throw uerr('Un seul changement toutes les 10 minutes.');
-    p.sw = now + SWAP_MS;
+    if (now < swapAt(s, p)) throw uerr(every(s));
+    p.swt = now;
     deal(s, p, i, rnd || Math.random);
     return s;
   }
@@ -331,7 +333,7 @@
   // « Léa », « Léa et Tom », « Léa, Tom et Zoé »
   const listNames = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
 
-  const MS = { listNames, MINP, MAXP, SLOTS, P, LEVELS, DEF, FINS, CLAIM_MS, SWAP_MS, ACC_MS, MAXPERSO, PERSOLEN, catalog, lookup, fill, text, newRoom, join, rename: join, removePlayer, setSettings, cfg, ranking, player, nameOf, playing, addPerso, delPerso, start, claim, answer, options, optId, accs, guess, judge, accuse, accuseAt, swap, swapAt, adjust, setEnd, nextAt, finish, toLobby, due, tick, news, awards };
+  const MS = { listNames, MINP, MAXP, SLOTS, P, LEVELS, DEF, FINS, CLAIM_MS, CHGS, ACC_MS, MAXPERSO, PERSOLEN, catalog, lookup, fill, text, newRoom, join, rename: join, removePlayer, setSettings, cfg, ranking, player, nameOf, playing, addPerso, delPerso, start, claim, answer, options, optId, accs, guess, judge, accuse, accuseAt, swap, swapAt, every, adjust, setEnd, nextAt, finish, toLobby, due, tick, news, awards };
   if (typeof module !== 'undefined') module.exports = MS;
   root.MS = MS;
 })(typeof window !== 'undefined' ? window : globalThis);
