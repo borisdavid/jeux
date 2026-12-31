@@ -17,7 +17,7 @@
    IDEA: un plateau de jeu télé : neuf cases d'épreuves, deux équipes (soleil ambre / lune pervenche), le mot en énorme sur le front
    COLOUR and TYPE: nuit d'encre violette, ambre des Soleils, pervenche des Lunes, vert « trouvé », rouge « passé » ; Baloo 2 (titres, mots), DM Sans (le reste) */
 :root{--bg:#14122b;--bg2:#1e1b3d;--card:#2a2652;--ink:#f6f3ff;--mut:#aaa5cc;--line:rgba(246,243,255,.12);
---t0:#ffb020;--t0d:#7a4a00;--t1:#7d95ff;--t1d:#1d2a7a;--ok:#2fd38a;--no:#ff5d6c;--yel:#ffd84a;color-scheme:dark}
+--t0:#ffb020;--t0d:#7a4a00;--t1:#7d95ff;--t1d:#1d2a7a;--t2:#3ddc97;--t2d:#0c5a3a;--t3:#ff7ac8;--t3d:#7a1d55;--ok:#2fd38a;--no:#ff5d6c;--yel:#ffd84a;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 body{min-height:100dvh;background:radial-gradient(110% 60% at 50% -10%,#2b2160 0,var(--bg) 62%) fixed}
@@ -76,7 +76,7 @@ h2{font:800 23px/1.2 "Baloo 2",sans-serif;margin:24px 0 10px}
 .or{text-align:center;color:var(--mut);font-size:13px;margin:-4px 0;text-transform:uppercase;letter-spacing:.14em}
 .linkish{background:none;border:0;color:var(--mut);text-decoration:underline;font-weight:600;font-size:14px;width:100%;min-height:44px}
 /* équipes */
-.t0{--tc:var(--t0);--td:var(--t0d)}.t1{--tc:var(--t1);--td:var(--t1d)}
+.t0{--tc:var(--t0);--td:var(--t0d)}.t1{--tc:var(--t1);--td:var(--t1d)}.t2{--tc:var(--t2);--td:var(--t2d)}.t3{--tc:var(--t3);--td:var(--t3d)}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .team{border-radius:18px;padding:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 26%,var(--bg2)),var(--bg2) 70%);border:2px solid color-mix(in srgb,var(--tc) 55%,transparent)}
 .team .tn{font:800 20px/1.1 "Baloo 2",sans-serif;color:var(--tc);display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -103,7 +103,9 @@ h2{font:800 23px/1.2 "Baloo 2",sans-serif;margin:24px 0 10px}
 .tile .r{font-size:11px;font-weight:700;color:var(--yel);text-transform:uppercase;letter-spacing:.06em}
 .tile.done{background:var(--bg2);opacity:.85}
 .tile .res{display:flex;gap:6px;font:800 16px/1 "Baloo 2",sans-serif}.tile .res i{font-style:normal;color:var(--tc)}
-.tile.w0{border-color:var(--t0)}.tile.w1{border-color:var(--t1)}
+.tile.w0{border-color:var(--t0)}.tile.w1{border-color:var(--t1)}.tile.w2{border-color:var(--t2)}.tile.w3{border-color:var(--t3)}
+.score.many{gap:6px}.score.many .sc{padding:6px 8px;gap:4px}.score.many .sc b{font-size:22px}.score.many .sc span{font-size:12px}
+@media (max-width:420px){.score.many .sc .nm{display:none}}
 .tile.cur{border-color:var(--yel);box-shadow:0 0 0 3px rgba(255,216,74,.25)}
 button.tile:not(:disabled):active{transform:scale(.97)}
 @media (max-width:360px){.tile{min-height:96px}.tile .e{font-size:24px}}

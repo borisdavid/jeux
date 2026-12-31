@@ -85,6 +85,29 @@ assert.ok(g.gi[0] >= 4 && g.gi[1] >= 4);
 const who = g.done.filter(d => d.team === 0).map(d => d.who);
 assert.ok(new Set(who).size === 2, 'chacun devine à son tour : ' + who);
 
+// 3 et 4 équipes
+for (const nt of [3, 4]) {
+  const q = C.newRoom('Q', 'p0', 'P0', 0); C.setSettings(q, { nt });
+  for (let i = 1; i < nt * 2; i++) C.join(q, 'p' + i, 'P' + i);
+  for (let t = 0; t < nt; t++) assert.strictEqual(C.members(q, t).length, 2);
+  assert.strictEqual(C.canStart(q), true);
+  C.setSettings(q, { n: 4 }); C.start(q, 0, rnd);
+  const g = q.game; assert.strictEqual(g.nt, nt); assert.strictEqual(g.pts.length, nt);
+  const ch = g.chooser; C.choose(q, ch, g.board[0], rnd);
+  assert.deepStrictEqual(g.order, Array.from({ length: nt }, (_, i) => (ch + i) % nt));
+  for (let k = 0; k < nt; k++) {
+    assert.strictEqual(g.team, g.order[k]); assert.strictEqual(C.teamOf(q, g.guesser), g.team);
+    C.go(q, 0, rnd); for (let i = 0; i <= g.team; i++) C.mark(q, i, 'ok', C.COUNT + 10 + i, rnd); C.tick(q, g.end); C.validate(q);
+  }
+  assert.strictEqual(g.phase, 'pick'); assert.strictEqual(g.chooser, 0, 'l’équipe qui a le moins de points choisit');
+  assert.deepStrictEqual(C.wins(g)[nt - 1], 1);
+  while (g.phase !== 'end') { C.chooseRandom(q, g.chooser, rnd); for (let k = 0; k < nt; k++) { C.go(q, 0, rnd); C.tick(q, g.end); C.validate(q); } }
+  assert.strictEqual(C.winner(g), nt - 1); assert.strictEqual(C.teamRanking(g)[0], nt - 1);
+  // retour à 2 équipes : les joueurs des équipes en trop sont répartis
+  C.toLobby(q); C.setSettings(q, { nt: 2 }); assert.ok(q.players.every(p => p.team < 2));
+  C.nextTeam(q, 'p0'); C.nextTeam(q, 'p0'); assert.strictEqual(C.teamOf(q, 'p0'), 0);
+}
+{ const g = { nt: 3, pts: [5, 5, 2], res: { a: [3, 1, 0], b: [2, 4, 2] } }; assert.strictEqual(C.winner(g), -1); g.res.c = [1, 0, 0]; assert.strictEqual(C.winner(g), 0); }
 // épreuves à la carte
 {
   const t = C.newRoom('T', 'a', 'A', 0); ['b', 'c', 'd'].forEach(x => C.join(t, x, x));
