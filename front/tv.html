@@ -96,6 +96,7 @@ html,body{margin:0;height:100%;background:radial-gradient(110% 70% at 50% -10%,#
   const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
   let S = null, qr = '';
   const nm = id => esc(C.nameOf(S, id));
+  const VB = g => g && g.meneur ? 'fait deviner' : 'devine';
   const tName = t => esc(S.teams[t] ? S.teams[t].name : C.TEAMS[t]);
   const TS = () => Array.from({ length: C.ntOf(S) }, (_, i) => i);
   const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
@@ -152,7 +153,7 @@ html,body{margin:0;height:100%;background:radial-gradient(110% 70% at 50% -10%,#
   function lobby() {
     const st = Object.assign({}, C.DEF, S.settings);
     const head = `<div class="kicker">Le plateau</div><div class="disp" style="margin:1vmin 0">Le mot est sur ton front</div>
-      <p class="mut" style="font-size:2.8vmin;margin:1vmin 0 0">Scannez le QR code ou entrez le code <b style="color:var(--ink)">${esc(S.code)}</b> sur la page du jeu.<br>${st.libre ? 'Sans équipes : chacun devine à son tour' : C.ntOf(S) + ' équipes · ' + (st.n ? st.n + ' épreuves' : 'épreuves à la carte')} · ${st.t} s par manche${st.gages ? ' · avec contraintes' : ''}</p>`;
+      <p class="mut" style="font-size:2.8vmin;margin:1vmin 0 0">Scannez le QR code ou entrez le code <b style="color:var(--ink)">${esc(S.code)}</b> sur la page du jeu.<br>${st.libre ? 'Sans équipes : chacun ' + (st.meneur ? 'fait deviner' : 'devine') + ' à son tour' : C.ntOf(S) + ' équipes · ' + (st.n ? st.n + ' épreuves' : 'épreuves à la carte')} · ${st.t} s par manche${st.gages ? ' · avec contraintes' : ''}</p>`;
     if (st.libre) return head + `<div class="teams" style="grid-template-columns:1fr"><div class="team" style="--tc:var(--yel)"><div class="tn">🎉 Tout le monde</div>${S.players.map(p => `<span>${esc(p.name)}</span>`).join('')}</div></div>`;
     return head + `<div class="teams">${TS().map(t => `<div class="team t${t}"><div class="tn">${EMB[t]} ${tName(t)}</div>${C.members(S, t).map(p => `<span>${esc(p.name)}</span>`).join('') || '<span class="mut">personne</span>'}</div>`).join('')}</div>`;
   }
@@ -163,7 +164,7 @@ html,body{margin:0;height:100%;background:radial-gradient(110% 70% at 50% -10%,#
   }
   function pick() {
     const g = S.game;
-    if (g.libre) return `<div class="kicker">Tour ${g.turn + 1}</div><div class="disp">${g.guesser ? nm(g.guesser) + ' va deviner' : 'Au suivant de deviner'}</div><p class="mut" style="font-size:2.8vmin;margin:1vmin 0 0">On choisit l’épreuve sur un téléphone…</p><div class="board">${C.KEYS.map(tile).join('')}</div>`;
+    if (g.libre) return `<div class="kicker">Tour ${g.turn + 1}</div><div class="disp">${g.guesser ? nm(g.guesser) + (g.meneur ? ' va faire deviner' : ' va deviner') : 'Au suivant de deviner'}</div><p class="mut" style="font-size:2.8vmin;margin:1vmin 0 0">On choisit l’épreuve sur un téléphone…</p><div class="board">${C.KEYS.map(tile).join('')}</div>`;
     return `<div class="t${g.chooser}"><div class="kicker" style="color:var(--tc)">${EMB[g.chooser]} ${tName(g.chooser)} choisissent l’épreuve</div></div>
       <div class="disp">${Object.keys(g.res).length ? 'Épreuve suivante' : 'Première épreuve'}</div><div class="board">${g.board.map(tile).join('')}</div>`;
   }
@@ -175,13 +176,13 @@ html,body{margin:0;height:100%;background:radial-gradient(110% 70% at 50% -10%,#
   const teamCls = g => g.libre ? '' : 't' + g.team;
   function ready() {
     const g = S.game;
-    const who = g.libre ? (g.guesser ? nm(g.guesser) + ' devine' : 'Qui devine ?') : `${EMB[g.team]} ${tName(g.team)}${g.guesser ? ' · ' + nm(g.guesser) + ' devine' : ''}`;
+    const who = g.libre ? (g.guesser ? nm(g.guesser) + ' ' + VB(g) : 'À qui le tour ?') : `${EMB[g.team]} ${tName(g.team)}${g.guesser ? ' · ' + nm(g.guesser) + ' ' + VB(g) : ''}`;
     return `<div class="${teamCls(g)}"><div class="who">${who}</div>${themeCard()}</div>`;
   }
   function play() {
     const g = S.game, t = now();
     if (t < g.start) return `<div class="${teamCls(g)}"><div class="big pop" id="cd"></div><div class="who">${g.guesser ? nm(g.guesser) + ', prêt·e ?' : 'Attention…'}</div></div>`;
-    const who = g.libre ? (g.guesser ? nm(g.guesser) + ' devine' : '') : `${EMB[g.team]} ${tName(g.team)}${g.guesser ? ' · ' + nm(g.guesser) + ' devine' : ''}`;
+    const who = g.libre ? (g.guesser ? nm(g.guesser) + ' ' + VB(g) : '') : `${EMB[g.team]} ${tName(g.team)}${g.guesser ? ' · ' + nm(g.guesser) + ' ' + VB(g) : ''}`;
     return `<div class="${teamCls(g)}"><div class="who" style="text-align:left">${who}</div><div class="play"><div class="clock" id="clk"></div>
       <div><div class="count" id="cnt"></div><div class="dots" id="dots"></div>
       <p style="font-size:3vmin;margin:3vmin 0 0"><b>${C.THEMES[g.cur].ico} ${esc(C.THEMES[g.cur].nom)} · ${esc(C.THEMES[g.cur].regle)}</b><br><span class="mut">${esc(C.THEMES[g.cur].d)}</span></p>

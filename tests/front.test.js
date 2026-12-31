@@ -160,4 +160,6 @@ C.shuffleTeams(m, rnd); assert.ok(Math.abs(C.members(m, 0).length - C.members(m,
   const o2 = C.newRoom('SOLO', 'dev', '', 0, true); C.setSettings(o2, { libre: true }); C.start(o2, 0, rnd);
   assert.strictEqual(o2.game.guesser, null); C.chooseRandom(o2, -1, rnd); C.go(o2, 0, rnd); C.tick(o2, o2.game.end); C.validate(o2); assert.strictEqual(o2.game.turn, 1);
 }
+// mode meneur : réglage gardé dans la partie
+{ const m = C.newRoom('M', 'a', 'A', 0); ['b', 'c', 'd'].forEach(x => C.join(m, x, x)); C.setSettings(m, { meneur: 'true' }); C.start(m, 0, rnd); assert.strictEqual(m.game.meneur, true); C.setSettings(m, { meneur: false }); assert.strictEqual(m.game.meneur, true); }
 console.log('front : tous les tests passent');

@@ -33,6 +33,7 @@
   const NT = () => S ? C.ntOf(S) : 2;
   const TS = () => Array.from({ length: NT() }, (_, i) => i);
   const nm = id => esc(S ? C.nameOf(S, id) : '?');
+  const VB = g => g && g.meneur ? 'fait deviner' : 'devine';
   const free = () => !!(S && (S.game ? S.game.libre : C.libre(S)));
 
   function toast(msg) {
@@ -72,9 +73,10 @@
     const g = S && S.game;
     if (solo()) return 'solo';
     if (!g || g.team == null) return 'none';
-    if (g.guesser === myId) return 'guess';
-    if (g.libre) return 'give';
-    return C.teamOf(S, myId) === g.team ? 'give' : 'ref';
+    // g.guesser : celui qui devine (mot sur le front) ou, en mode meneur, celui qui fait deviner
+    if (g.guesser === myId) return g.meneur ? 'give' : 'guess';
+    if (g.libre) return g.meneur ? 'guess' : 'give';
+    return C.teamOf(S, myId) === g.team ? (g.meneur ? 'guess' : 'give') : 'ref';
   }
 
   /* ---------- Synchronisation ---------- */
@@ -286,7 +288,8 @@
     const chip = (a, v, cur, label) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-a="set" data-k="${a}" data-v="${v}" ${h ? '' : 'disabled'}>${label}</button>`;
     return `<div class="panel"><div class="kicker">Réglages</div>
       ${st.libre ? '' : `<label style="margin-top:0">Nombre d’équipes</label><div class="chips">${[2, 3, 4].map(n => chip('nt', n, C.ntOf(S), n + ' équipes')).join('')}</div>`}
-      <label${st.libre ? ' style="margin-top:0"' : ''}>Temps ${st.libre ? 'par tour' : 'par équipe et par épreuve'}</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
+      <label${st.libre ? ' style="margin-top:0"' : ''}>Qui voit le mot ?</label><div class="chips">${chip('meneur', false, !!st.meneur, '🙈 Tout le monde sauf le devineur (sur le front)')}${chip('meneur', true, !!st.meneur, '🗣️ Un seul, qui fait deviner les autres')}</div>
+      <label>Temps ${st.libre ? 'par tour' : 'par équipe et par épreuve'}</label><div class="chips">${C.TIMES.map(n => chip('t', n, st.t, n + ' s')).join('')}</div>
       ${st.libre ? '' : `<label>Épreuves du plateau</label><div class="chips">${C.NS.map(n => chip('n', n, st.n, n + ' au hasard')).join('')}${chip('n', 0, st.n, '✋ À la carte')}</div>
         ${st.n === 0 ? `<p class="mut small" style="margin:8px 0">Touche les épreuves à mettre sur le plateau (${(st.sel || []).length} choisie${(st.sel || []).length > 1 ? 's' : ''}) :</p><div class="chips">${C.KEYS.map(k => `<button class="chip ${(st.sel || []).includes(k) ? 'on' : ''}" data-a="set" data-k="sel" data-v="${k}" ${h ? '' : 'disabled'}>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</button>`).join('')}</div>` : ''}`}
       <label>Contraintes (${st.libre ? 'une à chaque tour' : 'une par équipe et par épreuve'})</label><div class="chips">${chip('gages', true, st.gages, 'Oui')}${chip('gages', false, st.gages, 'Non')}</div></div>`;
@@ -316,7 +319,7 @@
 
   /* ---------- Le jeu ---------- */
   function scoreBar() {
-    if (S.game.libre) { const g = S.game; return `<div class="score"><div class="sc on" style="--tc:var(--yel)"><span>🎉 Tour ${g.turn + 1}${g.guesser ? ' · ' + nm(g.guesser) + ' devine' : ''}</span><b>${g.total}</b></div></div>`; }
+    if (S.game.libre) { const g = S.game; return `<div class="score"><div class="sc on" style="--tc:var(--yel)"><span>🎉 Tour ${g.turn + 1}${g.guesser ? ' · ' + nm(g.guesser) + ' ' + VB(g) : ''}</span><b>${g.total}</b></div></div>`; }
     const g = S.game, on = g.phase === 'pick' ? g.chooser : g.team;
     return `<div class="score ${g.nt > 2 ? 'many' : ''}">${TS().map(t => `<div class="sc t${t} ${on === t ? 'on' : ''}"><span>${EMB[t]} <span class="nm">${tName(t)}</span></span><b>${g.pts[t]}</b></div>`).join('')}</div>`;
   }
@@ -335,7 +338,7 @@
     let body = '';
     if (g.phase === 'pick' && g.libre) {
       const gname = g.guesser ? nm(g.guesser) : null;
-      body = `<div class="kicker">Tour ${g.turn + 1} · ${gname ? (g.guesser === myId ? 'c’est toi qui devines' : gname + ' devine') : 'au suivant de deviner'}</div>
+      body = `<div class="kicker">Tour ${g.turn + 1} · ${gname ? (g.guesser === myId ? (g.meneur ? 'c’est toi qui fais deviner' : 'c’est toi qui devines') : gname + ' ' + VB(g)) : 'au suivant'}</div>
         <h2 style="margin:0 0 4px">Choisissez l’épreuve</h2><p class="mut small" style="margin:0">N’importe qui peut choisir. La règle de l’épreuve s’affiche ensuite.</p>
         <div class="board" style="--tc:var(--yel)">${C.KEYS.map(k => `<button class="tile${k === g.prev ? ' cur' : ''}" data-a="pick" data-k="${k}"><span class="e">${C.THEMES[k].ico}</span><span class="n">${esc(C.THEMES[k].nom)}</span><span class="r">${esc(C.THEMES[k].regle)}</span></button>`).join('')}</div>
         <button class="btn-soft" data-a="rnd">🎲 Au hasard</button>${g.prev ? '<p class="mut small" style="text-align:center">Encadrée : l’épreuve du tour précédent.</p>' : ''}`;
@@ -361,42 +364,56 @@
     if (g.libre) return freeReady(step, r, gname);
     if (r === 'solo') {
       return `${step}<div class="t${g.team}"><div class="who">${EMB[g.team]} ${tName(g.team)}</div>
-        <p style="margin:4px 0 12px;font-weight:600">${gname ? `<b style="font-size:20px">${gname}</b>, prends le téléphone : c’est toi qui devines !` : 'Un joueur de l’équipe prend le téléphone : c’est lui qui devine.'}</p></div>
+        <p style="margin:4px 0 12px;font-weight:600">${g.meneur ? (gname ? `<b style="font-size:20px">${gname}</b>, prends le téléphone : c’est toi qui fais deviner ton équipe !` : 'Un joueur de l’équipe prend le téléphone : c’est lui qui fait deviner les autres.') : (gname ? `<b style="font-size:20px">${gname}</b>, prends le téléphone : c’est toi qui devines !` : 'Un joueur de l’équipe prend le téléphone : c’est lui qui devine.')}</p></div>
         ${themeCard(true)}
-        <p class="mut small" style="margin:12px 0 4px">Tiens le téléphone sur ton front, l’écran tourné vers ton équipe.</p>
+        ${g.meneur ? leadHow() : `<p class="mut small" style="margin:12px 0 4px">Tiens le téléphone sur ton front, l’écran tourné vers ton équipe.</p>
         <div class="howto"><div class="l">${ui.tilt ? 'Écran vers le plafond' : '<span class="tch">Tape côté main gauche</span><span class="kbd"><kbd>←</kbd></span>'}<br>= je passe</div><div class="r">${ui.tilt ? 'Écran vers le sol' : '<span class="tch">Tape côté main droite</span><span class="kbd"><kbd>→</kbd></span>'}<br>= trouvé !</div></div>
         ${ui.tilt ? '' : '<p class="mut small tch" style="margin:0 0 10px">Les coéquipiers peuvent aussi toucher l’écran : à gauche (vu de face) « trouvé », à droite « passer ».</p>'}
-        <button class="tgl ${ui.tilt ? 'on' : ''}" data-a="tilt"><i></i><span>Valider en inclinant le téléphone<br><span class="mut small">vers le sol = trouvé, vers le plafond = passer</span></span></button>
+        <button class="tgl ${ui.tilt ? 'on' : ''}" data-a="tilt"><i></i><span>Valider en inclinant le téléphone<br><span class="mut small">vers le sol = trouvé, vers le plafond = passer</span></span></button>`}
         <div class="stack" style="margin-top:12px"><button class="btn-main" data-a="go">C’est parti !</button>
-        ${C.members(S, g.team).length > 1 ? '<button class="btn-line" data-a="nextg">Quelqu’un d’autre devine</button>' : ''}</div>`;
+        ${C.members(S, g.team).length > 1 ? `<button class="btn-line" data-a="nextg">Quelqu’un d’autre ${g.meneur ? 'fait deviner' : 'devine'}</button>` : ''}</div>`;
     }
     const mine = C.teamOf(S, myId) === g.team;
     let me = '';
-    if (r === 'guess') me = `<div class="who">C’est toi qui devines !</div><p style="margin:4px 0 12px">Tu ne verras pas les mots : ton équipe les voit sur ses téléphones et te les fait deviner. Garde ton écran pour le chrono.</p>`;
+    if (g.meneur) {
+      if (r === 'give') me = `<div class="who">C’est toi qui fais deviner !</div><p style="margin:4px 0 12px">Les mots vont s’afficher sur ton téléphone (cache l’écran !) : fais-les deviner à ton équipe et touche « Trouvé ! » quand c’est bon.</p>`;
+      else if (r === 'guess') me = `<div class="who">${gname || '?'} fait deviner</div><p style="margin:4px 0 12px">Tu ne verras pas les mots : regarde ${gname || 'ton coéquipier'} et trouve un maximum de mots avec ton équipe !</p>`;
+      else me = `<div class="who">${tName(g.team)} joue</div><p style="margin:4px 0 12px">${gname || '?'} fait deviner son équipe. Tu vois les mots : surveille et touche « Faute ! » si la règle ou la contrainte n’est pas respectée (le mot est annulé).</p>`;
+    } else if (r === 'guess') me = `<div class="who">C’est toi qui devines !</div><p style="margin:4px 0 12px">Tu ne verras pas les mots : ton équipe les voit sur ses téléphones et te les fait deviner. Garde ton écran pour le chrono.</p>`;
     else if (r === 'give') me = `<div class="who">${gname || '?'} devine</div><p style="margin:4px 0 12px">Les mots vont s’afficher sur ton téléphone : fais-les deviner à ${gname || 'ton coéquipier'} et touche « Trouvé ! » quand c’est bon.</p>`;
     else me = `<div class="who">${tName(g.team)} joue</div><p style="margin:4px 0 12px">${gname || '?'} devine. Tu vois les mots : surveille et touche « Faute ! » si la règle ou la contrainte n’est pas respectée (le mot est annulé).</p>`;
     return `${step}<div class="t${g.team}">${me}</div>${themeCard(true)}
-      <div class="stack" style="margin-top:14px">${mine ? `<button class="btn-main" data-a="go">${r === 'guess' ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>` : `<p class="mut" style="text-align:center">On attend que ${tName(g.team)} lance le chrono…</p>`}
-      ${mine && C.members(S, g.team).length > 2 ? '<button class="btn-line" data-a="nextg">Quelqu’un d’autre devine</button>' : ''}</div>`;
+      <div class="stack" style="margin-top:14px">${mine ? `<button class="btn-main" data-a="go">${r === 'guess' && !g.meneur ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>` : `<p class="mut" style="text-align:center">On attend que ${tName(g.team)} lance le chrono…</p>`}
+      ${mine && C.members(S, g.team).length > 2 ? `<button class="btn-line" data-a="nextg">Quelqu’un d’autre ${g.meneur ? 'fait deviner' : 'devine'}</button>` : ''}</div>`;
+  }
+  // un seul téléphone, mode meneur : on tient le téléphone face à soi
+  function leadHow() {
+    return `<p class="mut small" style="margin:12px 0 4px">Tiens le téléphone face à toi, sans montrer l’écran aux autres.</p>
+        <div class="howto"><div class="l"><span class="tch">Touche à gauche</span><span class="kbd"><kbd>←</kbd></span><br>= je passe</div><div class="r"><span class="tch">Touche à droite</span><span class="kbd"><kbd>→</kbd></span><br>= trouvé !</div></div>`;
   }
   function freeReady(step, r, gname) {
     const g = S.game;
     let me;
-    if (r === 'solo') me = `<p style="margin:4px 0 12px;font-weight:600;font-size:18px">${gname ? `<b style="font-size:24px;color:var(--yel)">${gname}</b>, prends le téléphone : c’est toi qui devines !` : 'Quelqu’un prend le téléphone : c’est lui qui devine, tous les autres font deviner.'}</p>`;
+    if (g.meneur) {
+      if (r === 'solo') me = `<p style="margin:4px 0 12px;font-weight:600;font-size:18px">${gname ? `<b style="font-size:24px;color:var(--yel)">${gname}</b>, prends le téléphone : c’est toi qui fais deviner les autres !` : 'Quelqu’un prend le téléphone : c’est lui qui fait deviner, tous les autres devinent.'}</p>`;
+      else if (r === 'give') me = `<div class="who" style="color:var(--yel)">C’est toi qui fais deviner !</div><p style="margin:4px 0 12px">Le mot s’affiche sur ton téléphone (cache l’écran !) : fais-le deviner à tous les autres et touche « Trouvé ! » quand quelqu’un a trouvé.</p>`;
+      else me = `<div class="who" style="color:var(--yel)">${gname || '?'} fait deviner</div><p style="margin:4px 0 12px">Regarde ${gname || 'le meneur'} et trouve les mots le plus vite possible !</p>`;
+    } else if (r === 'solo') me = `<p style="margin:4px 0 12px;font-weight:600;font-size:18px">${gname ? `<b style="font-size:24px;color:var(--yel)">${gname}</b>, prends le téléphone : c’est toi qui devines !` : 'Quelqu’un prend le téléphone : c’est lui qui devine, tous les autres font deviner.'}</p>`;
     else if (r === 'guess') me = `<div class="who" style="color:var(--yel)">C’est toi qui devines !</div><p style="margin:4px 0 12px">Tous les autres voient le mot sur leur téléphone et te le font deviner.</p>`;
     else me = `<div class="who" style="color:var(--yel)">${gname || '?'} devine</div><p style="margin:4px 0 12px">Le mot va s’afficher sur ton téléphone : fais-le deviner et touche « Trouvé ! » quand c’est bon.</p>`;
-    const howto = r === 'solo' ? `<p class="mut small" style="margin:12px 0 4px">Tiens le téléphone sur ton front, l’écran tourné vers les autres.</p>
+    const howto = r === 'solo' && g.meneur ? leadHow() : r === 'solo' ? `<p class="mut small" style="margin:12px 0 4px">Tiens le téléphone sur ton front, l’écran tourné vers les autres.</p>
         <div class="howto"><div class="l">${ui.tilt ? 'Écran vers le plafond' : '<span class="tch">Tape côté main gauche</span><span class="kbd"><kbd>←</kbd></span>'}<br>= je passe</div><div class="r">${ui.tilt ? 'Écran vers le sol' : '<span class="tch">Tape côté main droite</span><span class="kbd"><kbd>→</kbd></span>'}<br>= trouvé !</div></div>
         <button class="tgl ${ui.tilt ? 'on' : ''}" data-a="tilt"><i></i><span>Valider en inclinant le téléphone<br><span class="mut small">vers le sol = trouvé, vers le plafond = passer</span></span></button>` : '';
     return `${step}${me}<div style="--tc:var(--yel)">${themeCard(true)}</div>${howto}
-      <div class="stack" style="margin-top:12px"><button class="btn-main" data-a="go">${r === 'guess' ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>
+      <div class="stack" style="margin-top:12px"><button class="btn-main" data-a="go">${r === 'guess' && !g.meneur ? 'Je suis prêt·e, c’est parti !' : 'C’est parti !'}</button>
       <div class="row"><button class="btn-soft" data-a="reroll">↩︎ Changer d’épreuve</button>${S.players.length > 1 ? '<button class="btn-soft" data-a="nextg">Quelqu’un d’autre</button>' : ''}</div></div>`;
   }
   // multi : le mot (ou le chrono pour le devineur) et les boutons
   function playView() {
     const g = S.game, r = role(), t = now();
-    const hd = `<div class="hd t${g.team}"><div class="clock" id="clk"></div><div class="grow">${g.libre ? (r === 'guess' ? 'Tu devines' : nm(g.guesser) + ' devine') : EMB[g.team] + ' ' + tName(g.team)}<br><span class="mut small">${esc(C.THEMES[g.cur].nom)} · ${esc(C.THEMES[g.cur].regle)}</span></div><div class="count" id="cnt"></div></div>`;
+    const hd = `<div class="hd t${g.team}"><div class="clock" id="clk"></div><div class="grow">${g.libre ? (g.guesser === myId ? (g.meneur ? 'Tu fais deviner' : 'Tu devines') : nm(g.guesser) + ' ' + VB(g)) : EMB[g.team] + ' ' + tName(g.team)}<br><span class="mut small">${esc(C.THEMES[g.cur].nom)} · ${esc(C.THEMES[g.cur].regle)}</span></div><div class="count" id="cnt"></div></div>`;
     if (t < g.start) return `<div class="play t${g.team}">${hd}<div class="big pop" id="cd"></div><p class="mut" style="text-align:center">${r === 'guess' ? 'Prépare-toi à deviner !' : 'Attention…'}</p></div>`;
+    if (r === 'guess' && g.meneur) return `<div class="play t${g.team}">${hd}<div class="word"><div><b>Devine !</b><small>${g.guesser ? nm(g.guesser) : 'Le meneur'} te fait deviner.</small></div></div></div>`;
     if (r === 'guess') return `<div class="play t${g.team}">${hd}<div class="word"><div><b>Devine !</b><small>Tes coéquipiers voient le mot.</small></div></div>
       <button class="b-no" data-a="mark" data-r="pass" style="min-height:64px;font:800 20px/1 'Baloo 2',sans-serif;border-radius:18px">Je passe <span class="kbd"><kbd>←</kbd></span></button></div>`;
     const word = `<div class="word" id="wd"></div>`;
@@ -407,13 +424,13 @@
   // un seul téléphone : le mot en énorme, zones à toucher
   function frontView() {
     const g = S.game, t = now();
-    if (t < g.start) return `<div class="front t${g.team}"><div class="fw"><div><div class="cd pop" id="cd"></div><small>Le téléphone sur le front !</small></div></div></div>`;
+    if (t < g.start) return `<div class="front t${g.team}"><div class="fw"><div><div class="cd pop" id="cd"></div><small>${g.meneur ? 'Cache l’écran aux autres !' : 'Le téléphone sur le front !'}</small></div></div></div>`;
     return `<div class="front t${g.team}"><div class="fh"><span>${EMB[g.team]} <span id="cnt"></span></span><div class="clock" id="clk"></div></div>
       <button class="stopb" data-a="stopask">■ Stop</button>
       <div class="fw"><div id="wd"></div></div>
-      ${ui.tilt ? '<div class="lbl"><span class="r">sol = trouvé</span><span class="l">plafond = passer</span></div>'
-        : '<div class="lbl"><span class="r">✓ trouvé</span><span class="l">passer ✗</span></div>'}
-      <div class="zones"><button data-a="mark" data-r="ok" aria-label="Trouvé"></button><button data-a="mark" data-r="pass" aria-label="Passer"></button></div></div>`;
+      ${g.meneur ? '<div class="lbl"><span class="l">✗ passer</span><span class="r">trouvé ✓</span></div><div class="zones"><button data-a="mark" data-r="pass" aria-label="Passer"></button><button data-a="mark" data-r="ok" aria-label="Trouvé"></button></div>'
+        : (ui.tilt ? '<div class="lbl"><span class="r">sol = trouvé</span><span class="l">plafond = passer</span></div>' : '<div class="lbl"><span class="r">✓ trouvé</span><span class="l">passer ✗</span></div>')
+          + '<div class="zones"><button data-a="mark" data-r="ok" aria-label="Trouvé"></button><button data-a="mark" data-r="pass" aria-label="Passer"></button></div>'}</div>`;
   }
   function reviewView() {
     const g = S.game, n = C.found(g), can = solo() || !!C.player(S, myId);
@@ -430,7 +447,7 @@
     const g = S.game, ps = C.ranking(S).filter(p => p.score || S.players.length);
     return `<div class="kicker">Partie terminée</div><div class="win" style="color:var(--yel)">${plural(g.total, 'mot')} trouvé${g.total > 1 ? 's' : ''} !</div>
       <p class="mut" style="margin:0">en ${plural(g.turn, 'tour')}</p>
-      ${ps.length ? `<div class="panel"><ul class="list">${ps.map((p, i) => `<li><span class="mut" style="width:22px">${i === 0 && p.score ? '🏆' : i + 1}</span><span class="grow">${esc(p.name)}${p.id === myId ? ' <span class="mut small">(toi)</span>' : ''}</span><b class="disp" style="font-size:20px;color:var(--yel)">${p.score}</b></li>`).join('')}</ul><p class="mut small" style="margin:8px 0 0">Mots trouvés par chacun quand il devinait.</p></div>` : ''}
+      ${ps.length ? `<div class="panel"><ul class="list">${ps.map((p, i) => `<li><span class="mut" style="width:22px">${i === 0 && p.score ? '🏆' : i + 1}</span><span class="grow">${esc(p.name)}${p.id === myId ? ' <span class="mut small">(toi)</span>' : ''}</span><b class="disp" style="font-size:20px;color:var(--yel)">${p.score}</b></li>`).join('')}</ul><p class="mut small" style="margin:8px 0 0">Mots trouvés par chacun quand il ${g.meneur ? 'faisait deviner' : 'devinait'}.</p></div>` : ''}
       ${isHost() ? '<div class="stack"><button class="btn-main" data-a="start">Rejouer</button><button class="btn-line" data-a="lobby">Changer les joueurs ou les réglages</button></div>' : '<p class="mut" style="text-align:center">L’hôte peut relancer une partie.</p>'}`;
   }
   function endView() {
@@ -475,6 +492,7 @@
       <p><b>Un seul téléphone.</b> Celui qui devine tient le téléphone sur son front, écran vers son équipe : il tape l’écran côté main droite quand il a trouvé, côté main gauche pour passer (ou il incline le téléphone vers le sol / le plafond si l’option est activée).</p>
       <p><b>Chacun son téléphone.</b> Le devineur ne voit pas les mots. Ses coéquipiers les voient et touchent « Trouvé ! » ou « Passer ». Les équipes adverses voient aussi les mots et peut crier « Faute ! » si la règle n’est pas respectée : le mot est annulé.</p>
       <p><b>Sans équipes, pour le fun.</b> À choisir avant de lancer : chacun devine à son tour, tous les autres font deviner, l’épreuve se choisit à chaque tour (ou « Au hasard »), avec une contrainte tirée au sort. On s’arrête quand on veut avec « Terminer la partie » : on voit combien de mots chacun a trouvés.</p>
+      <p><b>Qui voit le mot ?</b> Réglage du salon. Par défaut, le mot est « sur le front » : un joueur devine, ceux qui voient le mot le font deviner. Avec « Un seul, qui fait deviner les autres », c’est l’inverse : un seul joueur voit le mot (sur son téléphone, écran caché) et le fait deviner à son équipe (ou à tout le monde, sans équipes) ; il touche « Trouvé ! » ou « Passer ».</p>
       <p><b>Écran TV.</b> En mode « chacun son téléphone », le bouton « 📺 Écran TV » (salon ou menu ⋯) ouvre un écran pour la télé : plateau, scores, épreuve, contrainte, chrono et mots trouvés. Il n’affiche jamais le mot à deviner.</p>
       <p><b>Les points.</b> Un mot trouvé = un point. À la fin du chrono, on peut corriger la liste avant de valider. L’équipe qui a le plus de points à la fin du plateau gagne.</p>
       <p class="kbd">Au clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> trouvé, <kbd>←</kbd> passer, <kbd>F</kbd> faute, <kbd>Entrée</kbd> pour lancer ou valider.</p></div>
@@ -523,7 +541,7 @@
   // z : composante « écran vers le haut » de la gravité ; > 0 vers le plafond, < 0 vers le sol, ~0 tenu droit
   function onTilt(e) {
     if (!ui.tilt || !solo() || e.beta == null) return;
-    const g = S && S.game; if (!g || g.phase !== 'play' || now() < g.start) { armed = true; return; }
+    const g = S && S.game; if (g && g.meneur) return; if (!g || g.phase !== 'play' || now() < g.start) { armed = true; return; }
     const r = Math.PI / 180, z = Math.cos(e.beta * r) * Math.cos(e.gamma * r);
     if (Math.abs(z) < .35) { armed = true; return; }
     if (!armed) return;
@@ -608,7 +626,7 @@
       case 'reroll': commit(s => C.reroll(s)); break;
       case 'finishask': confirmThen('Terminer la partie ?', 'On affiche les mots trouvés par chacun.', () => commit(s => C.finish(s)), 'Terminer'); break;
       case 'go': {
-        if (solo()) { goFull(); if (ui.tilt) askTilt(); }
+        if (solo()) { goFull(); if (ui.tilt && !S.game.meneur) askTilt(); }
         beep(0, .01); // débloque le son sur iPhone
         lastSec = -1;
         const k0 = S.game.cur + S.game.step;
