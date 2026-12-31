@@ -26,7 +26,7 @@ Prologue, puis à chaque acte :
 
 ## La fiche secrète
 
-Camp, alibi (lieu et boisson à 22 h 15), témoignage, secret, objet précieux avec son code, objectif personnel : voler (code à 3 chiffres lu sur la fiche de la cible), faire chanter (choisir le bon secret parmi quatre, un essai par acte), défi à faire confirmer par la cible, protéger ou voir éliminer quelqu'un. Les traits publics (aile, gants, bottes) et la boisson servent aux indices. Les témoignages et les indices sont toujours vrais ; les loups reçoivent un faux alibi.
+Camp, alibi (lieu et boisson à 22 h 15), témoignage, secret, objet précieux avec son code, objectif personnel : voler (code à 3 chiffres recopié au dos du post-it que chaque invité porte, avec le nom de son personnage devant), faire chanter (choisir le bon secret parmi quatre, un essai par acte), défi à faire confirmer par la cible, protéger ou voir éliminer quelqu'un. Les traits publics (aile, gants, bottes) et la boisson servent aux indices. Les témoignages et les indices sont toujours vrais ; les loups reçoivent un faux alibi.
 
 ## Technique
 
