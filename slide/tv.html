@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>À qui la slide ? · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#ffc629;--card:#fffdf6;--soft:#f3e3b0;--ink:#221a10;--mut:#6a5526;--r:#c9241a;--b:#1f4fa3;--g:#1c7a45;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:2.8vmin/1.3 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
+.disp,h1{font-family:"Bagel Fat One",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0}
+.sc{height:100vh;padding:4vmin 5vmin;display:flex;flex-direction:column;gap:2.6vmin}
+.hd{display:flex;align-items:center;gap:3vmin;flex:none}.hd .disp{font-size:6.4vmin;flex:1}.hd .join{display:flex;align-items:center;gap:1.4vmin;font-weight:700}.hd img{height:10vmin;background:#fff;border-radius:1vmin;padding:.5vmin;image-rendering:pixelated}
+.pill{background:var(--ink);color:var(--card);border-radius:6vmin;padding:1vmin 2.6vmin;font:400 4vmin/1.1 "Bagel Fat One",sans-serif;white-space:nowrap}
+.bd{flex:1;min-height:0;display:grid;gap:2.6vmin}
+.b0{grid-template-columns:1fr 1fr}.b1{grid-template:1.7fr 1fr/1fr 1fr}.b2{grid-template:repeat(4,1fr)/1fr 1.5fr}
+.b2 .d4{grid-area:1/2/5/3}
+.d{background:var(--card);border-radius:1.8vmin;padding:1.8vmin 1.8vmin 1.4vmin;display:flex;flex-direction:column;box-shadow:0 .6vmin 0 rgba(34,26,16,.22);min-height:0}
+.w{flex:1;min-height:0;background:var(--ink);color:var(--card);border-radius:1.2vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;font-weight:700;line-height:1.15}
+.w span{padding:1vmin 2vmin;overflow-wrap:anywhere}.w img{flex:1;min-height:0;width:100%;object-fit:contain}
+.d small{flex:none;font-size:2.9vmin;font-weight:600;margin-top:1.1vmin;line-height:1.15}
+.b0 .w{font-size:7.4vmin}.b0 .w.lg{font-size:5vmin}.b0 small{font-size:3.6vmin}.b1 .nw .w{font-size:6.4vmin}.b1 .nw .w.lg{font-size:4.4vmin}.b1 .w,.b2 .w{font-size:3.6vmin}.b1 .w.lg,.b2 .w.lg{font-size:2.7vmin}
+.b2 .d:not(.d4){padding:1.1vmin 1.2vmin .8vmin}.b2 .d:not(.d4) small{font-size:2.3vmin;margin-top:.6vmin}
+.b2 .d:not(.d4) .w{flex-direction:row}.b2 .d:not(.d4) .w img{flex:none;width:auto;max-width:45%;height:100%}
+.ft{flex:none;display:flex;align-items:center;gap:3vmin;min-height:7vmin;font-weight:700;font-size:3.4vmin}
+.bar{flex:1;height:2vmin;border-radius:1vmin;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}.bar.low i{background:var(--r)}
+.ck{font:400 7vmin/1 "Bagel Fat One",sans-serif;font-variant-numeric:tabular-nums;min-width:13vmin;text-align:right}
+.rv{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:4vmin}
+.who{background:var(--r);color:#fff;border-radius:2.4vmin;padding:4vmin;display:flex;flex-direction:column;justify-content:center;font-size:3.6vmin}.who.fk{background:var(--b)}.who .disp{font-size:13vmin;overflow-wrap:anywhere}.who .disp.lg{font-size:8.6vmin}.who p{margin:3vmin 0 0}
+.rr{display:flex;flex-direction:column;gap:2.4vmin;min-height:0}.rr .d{flex:1}
+.fd{flex:none;display:grid;gap:1vmin;font-size:3vmin}.fd div{display:flex;gap:2vmin;align-items:baseline}.fd b{font:400 4vmin/1.1 "Bagel Fat One",sans-serif;min-width:8vmin}
+.rk{flex:1;min-height:0;display:grid;grid-auto-flow:column;gap:1vmin 3vmin;list-style:none;margin:0;padding:0;align-content:start}
+.rk li{background:var(--card);border-radius:1.4vmin;display:flex;align-items:center;gap:2vmin;padding:0 2.4vmin;height:var(--h);font-size:calc(var(--h)*.44);font-weight:700}.rk .r{width:1.7em;color:var(--mut)}.rk .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .p{color:var(--g)}.rk .s{font:400 1.25em/1 "Bagel Fat One",sans-serif}.rk .first{background:var(--ink);color:var(--card)}.rk .first .r{color:var(--bg)}.rk .first .p{color:var(--bg)}
+.lob{display:grid;grid-template-columns:1fr 52vmin;gap:6vmin;flex:1;min-height:0}.lob h1{font-size:15vmin}.lob .qr{background:var(--card);border-radius:2.4vmin;padding:3vmin;text-align:center;align-self:center}.lob .qr img{width:100%;image-rendering:pixelated;display:block}.lob .qr b{display:block;font:400 8vmin/1.2 "Bagel Fat One",sans-serif;letter-spacing:.08em}
+.wh{display:flex;flex-wrap:wrap;gap:1.2vmin;margin-top:3vmin}.wh span{background:var(--card);border-radius:4vmin;padding:.8vmin 2.2vmin;font-weight:700;font-size:3.2vmin}
+#nx{position:fixed;right:2vmin;bottom:1.4vmin;display:flex;gap:1vmin;opacity:0;transition:opacity .3s;z-index:20}#nx.on,#nx:focus-within{opacity:1}#nx button{font:700 18px "Instrument Sans",sans-serif;border:0;border-radius:12px;min-height:46px;padding:0 18px;background:var(--ink);color:var(--card);cursor:pointer}.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.an .nw{animation:drop .6s cubic-bezier(.2,1.25,.4,1) both}.an .nw+.nw{animation-delay:.45s}.an .who,.an .d4{animation:drop .6s cubic-bezier(.2,1.25,.4,1) both}@keyframes drop{from{transform:translateY(-50vh) rotate(-7deg);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="tv"><div class="sc"><div class="disp" style="margin:auto;font-size:6vmin" id="msg">Connexion…</div></div></div>
+<div id="nx" class="hidden"><button data-n="-1">← Revenir</button><button data-n="0">Plein écran</button><button data-n="1">Suivant →</button></div>
+<script src="../config.js"></script>
+<script src="sync.js?v=1"></script>
+<script src="../chat.js"></script>
+<script src="jeu.js?v=1"></script>
+<script src="photos.js?v=1"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.Slide, $ = document.getElementById('tv'), nx = document.getElementById('nx'), qs = new URLSearchParams(location.search);
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const now = () => Sync.now(), s_ = n => n > 1 ? 's' : '', clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const q = new URLSearchParams(location.search); q.delete('id'); q.delete('orga');
+  const url = location.origin + location.pathname.replace(/tv\.html$/, '') + (q.toString() ? '?' + q : '') + '#' + code;
+  // ouvert depuis l'appareil de l'animateur, l'écran TV se pilote comme un diaporama
+  let myId = qs.get('id'); if (!myId) try { myId = JSON.parse(localStorage.getItem('slide.id')); } catch (e) {}
+  let S = null, room = null, qr = '', key = '', busy = false;
+  const album = Photos.Album(() => S && render()), host = () => S && myId && C.isHost(S, myId);
+  try { const c = qrcode(0, 'M'); c.addData(url); c.make(); qr = c.createDataURL(8, 2); } catch (e) {}
+  const msg = t => { $.innerHTML = `<div class="sc"><div class="disp" style="margin:auto;font-size:6vmin;text-align:center">${t}</div></div>`; };
+
+  if (!code) msg('Ouvre cette page depuis le menu de la partie.');
+  else { room = Sync.open(code, { onState: s => { S = s && s.code ? s : null; if (!S) { msg('Partie introuvable.'); return; } album.want(C.refs(S)); render(); }, onError: () => { if (!S) msg('Problème de connexion au serveur.'); } }); album.open(room); }
+  async function go(d) {
+    if (!S || !S.game || !host() || busy) return; busy = true; const st = C.stage(S);
+    await room.commit(cur => { const n = JSON.parse(JSON.stringify(cur)); if (C.stage(n) !== st || (d > 0 ? C.next(n, now()) : C.back(n, now())) === false) throw { silent: true }; n.v++; n.ts = Date.now(); return n; }); busy = false;
+  }
+  addEventListener('keydown', e => { if (e.repeat) return; if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && e.target.tagName !== 'BUTTON') { e.preventDefault(); go(1); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); } });
+  nx.onclick = e => { const n = e.target.dataset.n; if (n == null) return; e.target.blur(); if (n === '0') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } else go(+n); };
+  let mt = 0; addEventListener('mousemove', () => { nx.classList.add('on'); clearTimeout(mt); mt = setTimeout(() => nx.classList.remove('on'), 2500); });
+
+  const stepOf = i => i === 4 ? 2 : i >> 1;
+  function dia(i, nw) {
+    const c = C.cur(S).c[i], im = c.img && album.get(c.img); if (!c.t && !c.img) return '';
+    return `<div class="d d${i} ${nw ? 'nw' : ''}"><div class="w ${c.t.length > 45 ? 'lg' : ''}">${im ? `<img src="${im}" alt="">` : c.img ? '<span>Chargement…</span>' : ''}${c.t ? `<span>${esc(c.t)}</span>` : ''}</div><small>${esc(C.label(S, i))}</small></div>`;
+  }
+  const head = (t, right) => `<div class="hd"><div class="disp">${t}</div>${right || ''}<div class="join">${qr ? `<img src="${qr}" alt="">` : ''}<span>${esc(code)}</span></div></div>`;
+  function lobby() {
+    const l = C.seated(S);
+    return `<div class="lob"><div><h1>${esc(S.nom)}</h1><p style="font-size:3.6vmin;max-width:26em">Une slide par invité, et quelques-unes qui ne sont à personne. Scanne le code, choisis ton prénom et vote.</p><div class="wh">${l.map(g => `<span>${esc(C.whoName(S, g))}</span>`).join('')}</div></div><div class="qr">${qr ? `<img src="${qr}" alt="">` : ''}<b>${esc(code)}</b>${l.length} joueur${s_(l.length)}</div></div>`;
+  }
+  function board(end) {
+    const l = C.ranking(S), cols = l.length > 16 ? 3 : l.length > 7 ? 2 : 1, rows = Math.ceil(l.length / cols) || 1, h = Math.min(11, Math.floor((78 - rows) / rows * 10) / 10), top = l.filter(x => x.rk === 1);
+    return head(end ? (top.length > 1 ? 'Égalité : ' : 'Victoire de ') + top.map(x => esc(x.name)).join(', ') : 'Classement', end ? '' : `<span class="pill">${S.game.r + 1} / ${S.game.order.length}</span>`) +
+      `<ul class="rk" style="--h:${h}vmin;grid-template:repeat(${rows},auto)/repeat(${cols},1fr)">${l.map(x => `<li class="${x.rk === 1 && x.n ? 'first' : ''}"><span class="r">${x.rk}</span><span class="n">${esc(x.name)}</span>${x.plus ? `<span class="p">+${x.plus}</span>` : ''}<span class="s">${x.n}</span></li>`).join('')}</ul>`;
+  }
+  function reveal() {
+    const x = C.cur(S), fk = x.who === C.FAKE, r = C.report(S), any = r.by.some(l => l.length), n = fk ? 'Personne !' : C.whoName(S, x.who);
+    const cut = l => l.length > 9 ? l.slice(0, 8).map(esc).join(', ') + ' et ' + (l.length - 8) + ' autres' : l.map(esc).join(', ');
+    return head('La réponse', `<span class="pill">${S.game.r + 1} / ${S.game.order.length}</span>`) + `<div class="rv"><div class="who ${fk ? 'fk' : ''}"><div>${fk ? 'Slide factice, elle n’est à' : 'C’est la slide de'}</div><div class="disp ${n.length > 8 ? 'lg' : ''}">${esc(n)}</div>${r.lure ? `<p>${r.lure.n} joueurs ont cru à ${r.lure.who === C.FAKE ? 'une slide factice' : esc(C.whoName(S, r.lure.who))}.</p>` : ''}</div>
+      <div class="rr">${dia(4) || dia(0)}<div class="fd">${any ? r.by.map((l, k) => l.length ? `<div><b>+${C.PTS[k]}</b><span>${cut(l)}</span></div>` : '').join('') : '<div><span>Personne n’a trouvé.</span></div>'}</div></div></div>`;
+  }
+  function step() {
+    const G = S.game, k = G.step, p = C.progress(S), ids = C.STEPS.slice(0, k + 1).flat(), op = C.open(S, now()), nw = C.STEPS[k], order = k === 1 ? [2, 3, 0, 1] : ids;
+    return head('À qui la slide ?', `<span class="pill" style="background:var(--r)">${C.PTS[k]} point${s_(C.PTS[k])}</span><span class="pill">${G.r + 1} / ${G.order.length}</span>`) + `<div class="bd b${k}">${order.map(i => dia(i, nw.includes(i))).join('')}</div>
+      <div class="ft">${G.end ? op ? `<div class="bar"><i data-until="${G.end}"></i></div><span class="ck" data-until="${G.end}">${clock(G.end - now())}</span>` : '<span style="flex:1">Vote fermé</span>' : '<span style="flex:1"></span>'}<span id="pv">${prog(p)}</span></div>`;
+  }
+  const prog = p => `${p.n} vote${s_(p.n)} sur ${p.of}${p.found ? `, ${p.found} ${p.found > 1 ? 'ont' : 'a'} déjà trouvé` : ''}`;
+  let last = '', wasStage = '';
+  function render() {
+    const G = S.game, st = C.stage(S), h = `<div class="sc">${!G ? lobby() : G.phase === 'end' ? board(true) : G.phase === 'board' ? board() : G.phase === 'reveal' ? reveal() : step()}</div>`;
+    nx.classList.toggle('hidden', !host() || !G);
+    // pendant un vote, ne pas relancer l'animation ni recharger les images : seul le compteur change
+    const sig = h.replace(/<span id="pv">.*?<\/span>/, '').replace(/data-until="\d+">[\d:]+</g, '');
+    if (sig === last) { const e = document.getElementById('pv'); if (e) e.textContent = prog(C.progress(S)); return; }
+    last = sig; $.className = st !== wasStage ? 'an' : ''; wasStage = st; $.innerHTML = h;
+  }
+  setInterval(() => {
+    if (!S || !S.game) return; const o = C.stage(S) + C.open(S, now()); if (o !== key) { key = o; render(); }
+    document.querySelectorAll('[data-until]').forEach(el => { const l = Math.max(0, +el.dataset.until - now()); if (el.tagName === 'I') { el.style.width = Math.min(100, 100 * l / (S.settings.secs * 1000 || 1)) + '%'; el.parentNode.classList.toggle('low', l < 6000); } else el.textContent = clock(l); });
+  }, 200);
+}
+</script>
+</body>
+</html>

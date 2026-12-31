@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>À qui la slide ? · l’icebreaker des invités</title>
+<meta name="description" content="Une slide par invité, dévoilée deux indices à la fois. Chacun vote sur son téléphone : à qui est-elle ?">
+<meta name="theme-color" content="#ffc629">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:wght@400;600;700&display=swap">
+<style>
+/* IDÉE : la soirée diapos. Boîte de pellicule jaune, chaque indice est une diapositive dans son cadre en carton. */
+:root{--bg:#ffc629;--card:#fffdf6;--soft:#f3e3b0;--ink:#221a10;--mut:#6a5526;--line:#e2cf96;--r:#c9241a;--b:#1f4fa3;--g:#1c7a45;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+button,input,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:0 16px;font-weight:700;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.file:focus-within{outline:3px solid var(--b);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.btn-main{background:var(--r);color:#fff;width:100%;font-size:18px;min-height:56px}
+.btn-dark{background:var(--ink);color:var(--card);width:100%}.btn-soft{width:100%}
+.btn-line{background:none;border:2px solid currentColor;width:100%}
+.sm{min-height:44px;padding:0 12px;font-size:15px;width:auto}
+input,textarea{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0 14px;font-size:17px}
+textarea{padding:11px 14px;min-height:54px;resize:vertical;line-height:1.35}
+label,.lb{display:block;font-size:15px;font-weight:600;margin:14px 0 6px}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+h1,h2,.disp{font-family:"Bagel Fat One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(54px,17vw,88px)}h2{font-size:25px;margin:22px 0 10px}
+.mut{color:var(--mut)}.small{font-size:14px}.mid{text-align:center}.grow{flex:1}.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto}
+.code{letter-spacing:.14em;font-size:20px;background:none;padding:0 4px;min-height:44px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--r);flex:none}.dot.on{background:var(--g)}
+.ico{width:46px;min-height:46px;padding:0;font-size:20px;flex:none;background:var(--card)}
+.hero{padding:calc(env(safe-area-inset-top) + 36px) 0 8px}.hero p{margin:14px 0 0;font-size:18px;max-width:32ch}.inv .hero p{display:none}
+.panel{background:var(--card);border-radius:16px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}.stack>*+*{margin-top:10px}
+.list{list-style:none;margin:0;padding:0}.list>li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.list>li:last-child{border:0}
+.tag{font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--soft);white-space:nowrap}.tag.g{background:var(--g);color:#fff}.tag.b{background:var(--b);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;border-radius:22px;padding:0 15px;font-weight:600}.chip.on{background:var(--ink);color:var(--card)}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:6px 0 14px}.tabs button{flex:1;background:none;min-height:44px;padding:0 6px;font-size:15px}.tabs .on{background:var(--ink);color:var(--card)}
+.or{text-align:center;margin:12px 0}.linkish{background:none;text-decoration:underline;font-weight:600;font-size:15px;width:100%;min-height:44px}
+.invite{text-align:center}.invite label{text-align:left}.bigcode{font:400 46px/1.1 "Bagel Fat One",sans-serif;letter-spacing:.1em;margin:4px 0}
+.opt-t{font-weight:700;font-size:18px}.opt-d{margin:2px 0 12px;color:var(--mut);font-size:15px}
+.qr{display:block;margin:8px auto;width:200px;height:200px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:14px;font-weight:600;z-index:80;max-width:90vw;width:max-content}
+.sheet-bg{position:fixed;inset:0;background:rgba(34,26,16,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}.sheet h2{margin-top:4px}.sheet p{margin:10px 0}
+.foot{position:sticky;bottom:0;padding:10px 0 calc(env(safe-area-inset-bottom) + 12px);margin-top:10px;z-index:4;background:var(--bg)}
+.nochat #jc-btn{display:none!important}
+.file{position:relative;cursor:pointer}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+/* préparation */
+.sl{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px;margin:0 0 10px}.sl.off{opacity:.6}
+.sl .th{width:58px;height:58px;border-radius:8px;object-fit:cover;background:var(--soft);flex:none;display:grid;place-items:center;font-size:22px}
+.sl .go{flex:1;background:none;padding:0;justify-content:flex-start;text-align:left;font-weight:400;min-height:58px}.sl b,.sl small{display:block}.sl b{font-size:18px}
+.sl .ko{color:var(--r);font-weight:700}
+.clue-ed{background:var(--card);border-radius:14px;padding:12px;margin:0 0 10px}.clue-ed label:first-child{margin-top:0}.clue-ed img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:var(--soft);margin-top:10px}
+/* partie : les diapositives */
+.dias{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+.dia{background:var(--card);border-radius:10px;padding:10px 10px 12px;box-shadow:0 2px 0 rgba(34,26,16,.22)}
+.dia .win{background:var(--ink);color:var(--card);border-radius:6px;min-height:78px;display:grid;place-items:center;text-align:center;padding:10px 8px;font-weight:700;font-size:18px;line-height:1.2;overflow-wrap:anywhere;overflow:hidden}
+.dia .win.pic{padding:0}.dia img{display:block;width:100%;max-height:200px;object-fit:contain}.dia .win span{padding:8px}
+.dia small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:7px;line-height:1.2}
+.dia.big{grid-column:1/-1}.dia.big img{max-height:36dvh}
+.dia.old .win{min-height:0;font-size:15px}
+.clock{display:flex;align-items:center;gap:12px;margin:0 0 12px}.clock b{font:400 28px/1 "Bagel Fat One",sans-serif;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+.bar{flex:1;height:12px;border-radius:6px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}.bar.low i{background:var(--r)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.names button{background:var(--card);padding:4px 8px;min-height:50px;overflow-wrap:anywhere;line-height:1.15}.names .on{background:var(--ink);color:var(--card)}.names .no{text-decoration:line-through}
+.names .fake{grid-column:1/-1;background:var(--b);color:#fff}.names .fake.on{background:var(--ink)}
+.ban{border-radius:14px;padding:13px 16px;margin:0 0 12px;background:var(--card);text-align:center}.ban .disp{font-size:26px}.ban p{margin:4px 0 0}.ban.ok{background:var(--g);color:#fff}.ban.ko{background:var(--ink);color:var(--card)}
+.rev{background:var(--r);color:#fff;border-radius:16px;padding:20px 16px;margin:4px 0 12px;text-align:center}.rev.fk{background:var(--b)}.rev .disp{font-size:46px;overflow-wrap:anywhere}
+.score{font:400 23px/1 "Bagel Fat One",sans-serif}.meli{background:var(--soft);margin:0 -10px;padding-left:10px!important;padding-right:10px!important;border-radius:10px}
+.ctl{background:var(--ink);color:var(--card);border-radius:16px;padding:14px;margin:16px 0 0}.ctl .btn-soft,.ctl .sm{background:#443722;color:var(--card)}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .4s cubic-bezier(.2,1.3,.5,1)}@keyframes pop{from{transform:translateY(-22px) rotate(-3deg);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../config.js"></script>
+<script src="sync.js?v=1"></script>
+<script src="../chat.js"></script>
+<script src="../clavier.js"></script>
+<script src="jeu.js?v=1"></script>
+<script src="photos.js?v=1"></script>
+<script src="../qrcode.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
