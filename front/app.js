@@ -304,7 +304,7 @@
         <p class="disp" style="font-size:28px;margin:4px 0">Code <span style="letter-spacing:.1em">${esc(S.code)}</span></p>
         <p class="mut small" style="margin:0">Les autres scannent le QR code ou tapent le code sur la même page.</p>
         <img id="qrimg" class="qr" alt="QR code pour rejoindre">
-        <button class="btn-soft" data-a="share">Partager le lien</button></div>
+        <div class="row"><button class="btn-soft" data-a="share">Partager le lien</button><button class="btn-soft" data-a="tv">📺 Écran TV</button></div></div>
         ${modeBlock()}<h2>${free() ? 'Les joueurs' : 'Les équipes'} (${S.players.length})</h2>`;
     return `${intro}${teamsBlock()}
       ${!solo() && isHost() && !free() ? '<button class="btn-line" data-a="mix" style="margin-bottom:6px">Mélanger les équipes</button>' : ''}
@@ -475,12 +475,13 @@
       <p><b>Un seul téléphone.</b> Celui qui devine tient le téléphone sur son front, écran vers son équipe : il tape l’écran côté main droite quand il a trouvé, côté main gauche pour passer (ou il incline le téléphone vers le sol / le plafond si l’option est activée).</p>
       <p><b>Chacun son téléphone.</b> Le devineur ne voit pas les mots. Ses coéquipiers les voient et touchent « Trouvé ! » ou « Passer ». Les équipes adverses voient aussi les mots et peut crier « Faute ! » si la règle n’est pas respectée : le mot est annulé.</p>
       <p><b>Sans équipes, pour le fun.</b> À choisir avant de lancer : chacun devine à son tour, tous les autres font deviner, l’épreuve se choisit à chaque tour (ou « Au hasard »), avec une contrainte tirée au sort. On s’arrête quand on veut avec « Terminer la partie » : on voit combien de mots chacun a trouvés.</p>
+      <p><b>Écran TV.</b> En mode « chacun son téléphone », le bouton « 📺 Écran TV » (salon ou menu ⋯) ouvre un écran pour la télé : plateau, scores, épreuve, contrainte, chrono et mots trouvés. Il n’affiche jamais le mot à deviner.</p>
       <p><b>Les points.</b> Un mot trouvé = un point. À la fin du chrono, on peut corriger la liste avant de valider. L’équipe qui a le plus de points à la fin du plateau gagne.</p>
       <p class="kbd">Au clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> trouvé, <kbd>←</kbd> passer, <kbd>F</kbd> faute, <kbd>Entrée</kbd> pour lancer ou valider.</p></div>
       <button class="btn-soft" data-a="close" style="width:100%;margin-top:10px">Compris</button>`;
     const g = S && S.game;
     if (s.k === 'menu') return `<h2>${solo() ? 'Un seul téléphone' : 'Partie ' + esc(code)}</h2><div class="stack">
-      ${!solo() ? '<button class="btn-soft" data-a="share">Partager le lien de la partie</button>' : ''}
+      ${!solo() ? '<button class="btn-soft" data-a="share">Partager le lien de la partie</button><button class="btn-soft" data-a="tv">📺 Ouvrir l’écran TV</button>' : ''}
       ${!solo() && S && C.player(S, myId) ? '<button class="btn-soft" data-a="renameask">Changer de prénom</button>' : ''}
       <button class="btn-soft" data-a="sound">${ui.sound ? '🔇 Couper le son' : '🔊 Remettre le son'}</button>
       ${g && g.phase === 'play' ? '<button class="btn-soft" data-a="stopask">Arrêter le chrono</button>' : ''}
@@ -494,6 +495,7 @@
   }
 
   /* ---------- QR et partage ---------- */
+  function tvUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'tv.html' + location.search + '#' + code; }
   function joinUrl() { return location.origin + location.pathname + '#' + code; }
   function drawQR(img) { try { const q = qrcode(0, 'M'); q.addData(joinUrl()); q.make(); img.src = q.createDataURL(6, 2); } catch (e) { img.classList.add('hidden'); } }
   async function share() {
@@ -578,6 +580,7 @@
       case 'join': { const c = val('jc').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('Le code fait 4 caractères.'); const n = val('nm').trim(); if (n) store.set('name', n); enterRoom(c, n || null); break; }
       case 'joinname': { const n = val('jn').trim(); if (!n) return toast('Entre ton prénom.'); store.set('name', n); commit(s => C.join(s, myId, n)); break; }
       case 'share': ui.sheet = null; share(); render(); break;
+      case 'tv': ui.sheet = null; window.open(tvUrl(), '_blank'); render(); break;
       case 'rules': ui.sheet = { k: 'rules' }; render(); break;
       case 'menu': ui.sheet = { k: 'menu' }; render(); break;
       case 'close': ui.sheet = null; render(); break;

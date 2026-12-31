@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sur le Front ! · écran TV</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Écran TV : plateau, scores, chrono, contrainte… mais JAMAIS le mot à faire deviner (le devineur regarde la pièce). */
+:root{--bg:#14122b;--bg2:#1e1b3d;--card:#2a2652;--ink:#f6f3ff;--mut:#aaa5cc;--line:rgba(246,243,255,.12);
+--t0:#ffb020;--t1:#7d95ff;--t2:#3ddc97;--t3:#ff7ac8;--ok:#2fd38a;--no:#ff5d6c;--yel:#ffd84a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(110% 70% at 50% -10%,#2b2160 0,var(--bg) 62%) fixed;color:var(--ink);font:2vmin/1.35 "DM Sans",system-ui,sans-serif;overflow:hidden}
+.t0{--tc:var(--t0)}.t1{--tc:var(--t1)}.t2{--tc:var(--t2)}.t3{--tc:var(--t3)}
+.screen{display:grid;grid-template-columns:1fr 36vmin;gap:3vmin;height:100vh;padding:3vmin 4vmin}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:center}
+.side{display:flex;flex-direction:column;gap:1.4vmin;min-height:0}
+.brand{display:flex;align-items:center;gap:1.4vmin;font:800 3.6vmin/1 "Baloo 2",sans-serif}
+.brand img{width:6vmin;height:6vmin;border-radius:1.4vmin}
+.codebox{background:var(--bg2);border:1px solid var(--line);border-radius:2vmin;padding:1.4vmin;display:flex;align-items:center;gap:1.6vmin}
+.codebox img{width:13vmin;background:#fff;border-radius:1vmin;padding:.6vmin;image-rendering:pixelated}
+.code{font-weight:700;font-size:4.4vmin;letter-spacing:.14em}
+.mut{color:var(--mut)}
+.kicker{font-size:2vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--yel);font-weight:700}
+.disp{font:800 6.4vmin/1.05 "Baloo 2",sans-serif}
+.sc{display:flex;align-items:center;gap:1.2vmin;border-radius:1.6vmin;padding:1vmin 1.6vmin;background:var(--bg2);border:.3vmin solid transparent;font-size:2.5vmin;font-weight:700}
+.sc b{margin-left:auto;font:800 4.4vmin/1 "Baloo 2",sans-serif;color:var(--tc);font-variant-numeric:tabular-nums}
+.sc .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tc)}
+.sc.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 18%,var(--bg2))}
+.sc small{display:block;font-size:1.7vmin;color:var(--mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teams{display:grid;grid-template-columns:repeat(2,1fr);gap:2vmin;margin-top:3vmin}
+.team{border-radius:2vmin;padding:2vmin;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 26%,var(--bg2)),var(--bg2) 70%);border:.3vmin solid color-mix(in srgb,var(--tc) 55%,transparent)}
+.team .tn{font:800 3.6vmin/1.1 "Baloo 2",sans-serif;color:var(--tc);margin-bottom:1vmin}
+.team span{display:inline-block;background:rgba(0,0,0,.22);border-radius:3vmin;padding:.5vmin 1.6vmin;margin:.4vmin;font-size:2.6vmin;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vmin;margin-top:3vmin}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.4vmin;min-height:17vmin;border-radius:2vmin;background:var(--card);border:.3vmin solid var(--line)}
+.tile .e{font-size:6vmin;line-height:1}.tile .n{font:800 2.8vmin/1.05 "Baloo 2",sans-serif}
+.tile .r{font-size:1.7vmin;font-weight:700;color:var(--yel);text-transform:uppercase;letter-spacing:.06em}
+.tile .res{font:800 2.8vmin/1 "Baloo 2",sans-serif}
+.tile.done{background:var(--bg2)}.tile.w0{border-color:var(--t0)}.tile.w1{border-color:var(--t1)}.tile.w2{border-color:var(--t2)}.tile.w3{border-color:var(--t3)}
+.card{border-radius:3vmin;padding:3vmin 4vmin;background:linear-gradient(160deg,color-mix(in srgb,var(--tc,var(--yel)) 30%,var(--bg2)),var(--bg2) 75%);border:.4vmin solid color-mix(in srgb,var(--tc,var(--yel)) 60%,transparent);text-align:center}
+.card .e{font-size:11vmin;line-height:1}.card .n{font:800 7vmin/1.05 "Baloo 2",sans-serif;margin:1vmin 0}
+.rule{display:inline-block;background:var(--yel);color:#2a2000;font-weight:800;border-radius:4vmin;padding:.6vmin 2.4vmin;text-transform:uppercase;letter-spacing:.06em;font-size:2.6vmin}
+.card p{font-size:3vmin;margin:1.6vmin auto 0;max-width:70ch}
+.gage{margin:2.4vmin auto 0;border-radius:2vmin;padding:1.6vmin;background:rgba(0,0,0,.25);border:.3vmin dashed var(--yel);max-width:80%}
+.gage b{display:block;font-size:1.8vmin;letter-spacing:.14em;text-transform:uppercase;color:var(--yel)}
+.gage span{font:700 3.6vmin/1.2 "Baloo 2",sans-serif}
+.who{font:800 5vmin/1.1 "Baloo 2",sans-serif;color:var(--tc,var(--yel));text-align:center;margin-bottom:2vmin}
+.play{display:grid;grid-template-columns:auto 1fr;gap:5vmin;align-items:center}
+.clock{width:38vmin;height:38vmin;border-radius:50%;border:1.6vmin solid var(--yel);display:grid;place-items:center;font:800 18vmin/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;background:var(--bg2)}
+.clock.low{border-color:var(--no);color:var(--no)}
+.count{font:800 12vmin/1 "Baloo 2",sans-serif;color:var(--ok)}
+.count small{display:block;font:600 2.6vmin/1.2 "DM Sans",sans-serif;color:var(--mut)}
+.dots{display:flex;flex-wrap:wrap;gap:1vmin;margin-top:2vmin}
+.dots i{width:4vmin;height:4vmin;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:2.2vmin;font-weight:800}
+.dots .ok{background:var(--ok);color:#06301c}.dots .pass{background:#3b3566}.dots .foul{background:var(--no);color:#3a0007}
+.big{font:800 40vmin/1 "Baloo 2",sans-serif;color:var(--tc,var(--yel));text-align:center}
+.rec{display:flex;flex-wrap:wrap;gap:1.2vmin;margin-top:2.4vmin}
+.rec span{border-radius:3vmin;padding:.8vmin 2vmin;font-size:2.8vmin;font-weight:700;background:var(--card)}
+.rec .ok{background:rgba(47,211,138,.22);color:#a9f2cf}.rec .pass,.rec .foul{color:var(--mut);text-decoration:line-through}
+.res-t{border-collapse:collapse;font-size:2.6vmin;margin-top:2vmin}
+.res-t td{padding:.9vmin 2vmin;border-bottom:1px solid var(--line)}
+.res-t td.v{text-align:center;font:800 3.2vmin/1 "Baloo 2",sans-serif}
+.res-t td.v.w{color:var(--tc)}
+.list{list-style:none;margin:2vmin 0 0;padding:0;max-width:70vmin}
+.list li{display:flex;gap:2vmin;padding:1vmin 0;border-bottom:1px solid var(--line);font-size:3vmin;font-weight:600}
+.list li b{margin-left:auto;color:var(--yel);font-family:"Baloo 2",sans-serif}
+.center{display:grid;place-items:center;height:100%;text-align:center}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0}
+.flash.ok{background:rgba(47,211,138,.45);animation:fl .6s ease-out}.flash.pass{background:rgba(255,93,108,.35);animation:fl .6s ease-out}.flash.foul{background:rgba(255,93,108,.6);animation:fl .8s ease-out}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+#snd{position:fixed;right:2vmin;bottom:2vmin;background:rgba(255,255,255,.08);color:var(--mut);border:0;border-radius:3vmin;padding:1vmin 2vmin;font:inherit;cursor:pointer;z-index:9}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.7);opacity:.2}}}
+</style>
+</head>
+<body>
+<div id="tv" class="center"><div><div class="brand" style="justify-content:center"><img src="icon.svg" alt="">Sur le Front !</div><p class="mut" id="msg">Connexion…</p></div></div>
+<div id="flash" class="flash"></div>
+<button id="snd">🔇 Activer le son</button>
+<script src="../config.js"></script>
+<script src="sync.js"></script>
+<script src="../chat.js"></script>
+<script src="mots.js"></script>
+<script src="jeu.js"></script>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const C = window.Front, $ = document.getElementById('tv');
+  const code = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const EMB = ['☀️', '🌙', '⭐', '☄️'];
+  const now = () => Sync.now();
+  const secs = ms => Math.max(0, Math.ceil(ms / 1000));
+  const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  let S = null, qr = '';
+  const nm = id => esc(C.nameOf(S, id));
+  const tName = t => esc(S.teams[t] ? S.teams[t].name : C.TEAMS[t]);
+  const TS = () => Array.from({ length: C.ntOf(S) }, (_, i) => i);
+  const joinUrl = location.origin + location.pathname.replace(/tv\.html$/, '') + '#' + code;
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); qr = q.createDataURL(8, 2); } catch (e) {}
+
+  /* --- son (activé par un clic, exigence des navigateurs) --- */
+  let ac = null;
+  const snd = document.getElementById('snd');
+  snd.onclick = () => { if (ac) { ac.close(); ac = null; snd.textContent = '🔇 Activer le son'; } else { ac = new (window.AudioContext || window.webkitAudioContext)(); snd.textContent = '🔊 Son activé'; beep(660, .12); } };
+  function beep(f, d, type, when) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  }
+  const jingle = (fs, type) => fs.forEach((f, i) => beep(f, .2, type || 'triangle', i * .12));
+  function flash(k) { const f = document.getElementById('flash'); f.className = 'flash'; void f.offsetWidth; f.className = 'flash ' + k; }
+  function effects(a, b) {
+    const ga = a && a.game, gb = b && b.game;
+    if (!ga || !gb) return;
+    if (gb.phase === 'play' && ga.phase === 'play' && gb.last && (!ga.last || ga.last.t !== gb.last.t || ga.last.i !== gb.last.i)) {
+      const k = gb.last.r; flash(k);
+      if (k === 'ok') jingle([880, 1320]); else if (k === 'foul') jingle([180, 140], 'square'); else beep(220, .25, 'sawtooth');
+    }
+    if (ga.phase === 'play' && gb.phase === 'review') jingle([523, 392, 262]);
+    if (ga.phase !== 'end' && gb.phase === 'end') jingle([523, 659, 784, 659, 784, 1047]);
+  }
+
+  if (!code) document.getElementById('msg').textContent = 'Ouvre cette page depuis le salon ou le menu de la partie sur un téléphone.';
+  else Sync.open(code, { onState: s => { const old = S; S = s; effects(old, s); render(); }, onError: () => { document.getElementById('msg').textContent = 'Problème de connexion.'; } });
+
+  /* --- colonne de droite : code, scores --- */
+  function scores() {
+    const g = S.game;
+    if (!g) return '';
+    if (g.libre) {
+      const rk = C.ranking(S);
+      return `<div class="kicker" style="margin-top:1vmin">Tour ${g.turn + 1} · ${plural(g.total, 'mot')}</div>` +
+        rk.map(p => `<div class="sc ${p.id === g.guesser && g.phase !== 'end' ? 'on' : ''}" style="--tc:var(--yel)"><span class="nm" style="color:var(--ink)">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+    }
+    const on = g.phase === 'pick' ? g.chooser : g.team;
+    return `<div class="kicker" style="margin-top:1vmin">Scores</div>` + TS().map(t => {
+      const ms = C.members(S, t).map(p => esc(p.name)).join(', ');
+      return `<div class="sc t${t} ${on === t && g.phase !== 'end' ? 'on' : ''}"><span style="font-size:3vmin">${EMB[t]}</span><div style="min-width:0"><div class="nm">${tName(t)}</div><small>${ms}</small></div><b>${g.pts[t]}</b></div>`;
+    }).join('');
+  }
+  function side() {
+    return `<div class="side"><div class="brand"><img src="icon.svg" alt="">Sur le Front !</div>
+      <div class="codebox">${qr ? `<img src="${qr}" alt="">` : ''}<div><div class="mut">Pour rejoindre</div><div class="code">${esc(S.code)}</div></div></div>
+      ${scores()}</div>`;
+  }
+
+  /* --- le centre --- */
+  function lobby() {
+    const st = Object.assign({}, C.DEF, S.settings);
+    const head = `<div class="kicker">Le plateau</div><div class="disp" style="margin:1vmin 0">Le mot est sur ton front</div>
+      <p class="mut" style="font-size:2.8vmin;margin:1vmin 0 0">Scannez le QR code ou entrez le code <b style="color:var(--ink)">${esc(S.code)}</b> sur la page du jeu.<br>${st.libre ? 'Sans équipes : chacun devine à son tour' : C.ntOf(S) + ' équipes · ' + (st.n ? st.n + ' épreuves' : 'épreuves à la carte')} · ${st.t} s par manche${st.gages ? ' · avec contraintes' : ''}</p>`;
+    if (st.libre) return head + `<div class="teams" style="grid-template-columns:1fr"><div class="team" style="--tc:var(--yel)"><div class="tn">🎉 Tout le monde</div>${S.players.map(p => `<span>${esc(p.name)}</span>`).join('')}</div></div>`;
+    return head + `<div class="teams">${TS().map(t => `<div class="team t${t}"><div class="tn">${EMB[t]} ${tName(t)}</div>${C.members(S, t).map(p => `<span>${esc(p.name)}</span>`).join('') || '<span class="mut">personne</span>'}</div>`).join('')}</div>`;
+  }
+  function tile(k) {
+    const g = S.game, th = C.THEMES[k], r = g.res[k], done = !g.libre && C.done(r);
+    const b = done ? r.indexOf(Math.max(...r)) : -1, w = done && r.filter(x => x === r[b]).length === 1 ? ' w' + b : '';
+    return `<div class="tile ${done ? 'done' : ''}${w}"><span class="e">${th.ico}</span><span class="n">${esc(th.nom)}</span>${done ? `<span class="res">${r.map((x, i) => `<i style="font-style:normal;color:var(--t${i})">${x}</i>`).join('–')}</span>` : `<span class="r">${esc(th.regle)}</span>`}</div>`;
+  }
+  function pick() {
+    const g = S.game;
+    if (g.libre) return `<div class="kicker">Tour ${g.turn + 1}</div><div class="disp">${g.guesser ? nm(g.guesser) + ' va deviner' : 'Au suivant de deviner'}</div><p class="mut" style="font-size:2.8vmin;margin:1vmin 0 0">On choisit l’épreuve sur un téléphone…</p><div class="board">${C.KEYS.map(tile).join('')}</div>`;
+    return `<div class="t${g.chooser}"><div class="kicker" style="color:var(--tc)">${EMB[g.chooser]} ${tName(g.chooser)} choisissent l’épreuve</div></div>
+      <div class="disp">${Object.keys(g.res).length ? 'Épreuve suivante' : 'Première épreuve'}</div><div class="board">${g.board.map(tile).join('')}</div>`;
+  }
+  function themeCard() {
+    const g = S.game, th = C.THEMES[g.cur];
+    return `<div class="card"><div class="e">${th.ico}</div><div class="n">${esc(th.nom)}</div><span class="rule">${esc(th.regle)}</span><p>${esc(th.d)}</p>
+      ${g.gage ? `<div class="gage"><b>Contrainte${g.libre ? '' : ' pour ' + tName(g.team)}</b><span>${esc(g.gage)}</span></div>` : ''}</div>`;
+  }
+  const teamCls = g => g.libre ? '' : 't' + g.team;
+  function ready() {
+    const g = S.game;
+    const who = g.libre ? (g.guesser ? nm(g.guesser) + ' devine' : 'Qui devine ?') : `${EMB[g.team]} ${tName(g.team)}${g.guesser ? ' · ' + nm(g.guesser) + ' devine' : ''}`;
+    return `<div class="${teamCls(g)}"><div class="who">${who}</div>${themeCard()}</div>`;
+  }
+  function play() {
+    const g = S.game, t = now();
+    if (t < g.start) return `<div class="${teamCls(g)}"><div class="big pop" id="cd"></div><div class="who">${g.guesser ? nm(g.guesser) + ', prêt·e ?' : 'Attention…'}</div></div>`;
+    const who = g.libre ? (g.guesser ? nm(g.guesser) + ' devine' : '') : `${EMB[g.team]} ${tName(g.team)}${g.guesser ? ' · ' + nm(g.guesser) + ' devine' : ''}`;
+    return `<div class="${teamCls(g)}"><div class="who" style="text-align:left">${who}</div><div class="play"><div class="clock" id="clk"></div>
+      <div><div class="count" id="cnt"></div><div class="dots" id="dots"></div>
+      <p style="font-size:3vmin;margin:3vmin 0 0"><b>${C.THEMES[g.cur].ico} ${esc(C.THEMES[g.cur].nom)} · ${esc(C.THEMES[g.cur].regle)}</b><br><span class="mut">${esc(C.THEMES[g.cur].d)}</span></p>
+      ${g.gage ? `<div class="gage" style="margin:2vmin 0 0;max-width:none"><b>Contrainte</b><span>${esc(g.gage)}</span></div>` : ''}</div></div></div>`;
+  }
+  function review() {
+    const g = S.game, n = C.found(g);
+    const who = g.libre ? (g.guesser ? nm(g.guesser) : '') : `${EMB[g.team]} ${tName(g.team)}`;
+    return `<div class="${teamCls(g)}"><div class="kicker" style="color:var(--tc,var(--yel))">${who} · ${esc(C.THEMES[g.cur].nom)}</div>
+      <div class="disp">Temps écoulé ! <span style="color:var(--ok)">${plural(n, 'mot')}</span></div>
+      <div class="rec">${g.words.map(w => `<span class="${w.r}">${w.r === 'ok' ? '✓' : '✗'} ${esc(w.w)}${w.r === 'foul' ? ' (faute)' : ''}</span>`).join('') || '<span class="mut">Aucun mot cette fois…</span>'}</div>
+      <p class="mut" style="font-size:2.4vmin;margin-top:2.4vmin">On corrige sur les téléphones si besoin, puis on valide.</p></div>`;
+  }
+  function end() {
+    const g = S.game;
+    if (g.libre) {
+      const rk = C.ranking(S);
+      return `<div class="kicker">Partie terminée</div><div class="disp" style="color:var(--yel)">${plural(g.total, 'mot')} trouvé${g.total > 1 ? 's' : ''} en ${plural(g.turn, 'tour')} !</div>
+        <ul class="list">${rk.map((p, i) => `<li><span class="mut">${i === 0 && p.score ? '🏆' : i + 1}</span>${esc(p.name)}<b>${p.score}</b></li>`).join('')}</ul>`;
+    }
+    const w = C.winner(g);
+    const cells = r => { const m = Math.max(...r.map(x => x || 0)); return TS().map(i => `<td class="v t${i} ${r[i] != null && r[i] === m && r.filter(x => x === m).length === 1 ? 'w' : ''}">${r[i] == null ? '–' : r[i]}</td>`).join(''); };
+    return `<div class="kicker">Partie terminée</div>
+      ${w < 0 ? '<div class="disp" style="color:var(--yel)">Égalité parfaite !</div>' : `<div class="t${w}"><div class="disp pop" style="color:var(--tc)">${EMB[w]} ${tName(w)} gagne${/^les\s/i.test(S.teams[w].name) ? 'nt' : ''} !</div></div>`}
+      <table class="res-t"><tr><td></td>${TS().map(i => `<td class="v" style="font-size:3.6vmin">${EMB[i]}</td>`).join('')}</tr>
+      ${g.board.map(k => `<tr><td>${C.THEMES[k].ico} ${esc(C.THEMES[k].nom)}</td>${cells(g.res[k] || TS().map(() => null))}</tr>`).join('')}
+      <tr><td><b>Total</b></td>${cells(g.pts)}</tr></table>`;
+  }
+  let key = '';
+  function render() {
+    if (!S || !S.code) { $.className = 'center'; $.innerHTML = '<div><div class="brand" style="justify-content:center"><img src="icon.svg" alt="">Sur le Front !</div><p class="mut">Partie introuvable ou fermée.</p></div>'; return; }
+    const g = S.game, t = now();
+    key = JSON.stringify([S.v]) + (g && g.phase === 'play' ? (t < g.start) : '');
+    let main;
+    if (!g) main = lobby();
+    else if (g.phase === 'pick') main = pick();
+    else if (g.phase === 'ready') main = ready();
+    else if (g.phase === 'play') main = play();
+    else if (g.phase === 'review') main = review();
+    else main = end();
+    $.className = 'screen';
+    $.innerHTML = `<div class="main">${main}</div>${side()}`;
+    upd();
+  }
+  // chrono, compte à rebours et compteur : sans tout redessiner
+  let cdKey = '';
+  function upd() {
+    const g = S && S.game; if (!g || g.phase !== 'play') return;
+    const t = now(), el = id => document.getElementById(id);
+    if (t < g.start) { const c = el('cd'); if (c) { const n = String(secs(g.start - t)); if (c.textContent !== n) { c.textContent = n; beep(660, .12); } } return; }
+    const k = el('clk'); if (k) { const left = g.end - t, s = secs(left); if (k.textContent !== String(s)) { k.textContent = s; if (s <= 5 && s > 0) beep(1000, .06, 'square'); } k.classList.toggle('low', left < 10000); }
+    const done = g.words.filter(w => w.r);
+    const c = el('cnt'); if (c) c.innerHTML = `✓ ${C.found(g)}<small>mot${C.found(g) > 1 ? 's' : ''} trouvé${C.found(g) > 1 ? 's' : ''}</small>`;
+    const d = el('dots'); if (d) d.innerHTML = done.map(w => `<i class="${w.r}">${w.r === 'ok' ? '✓' : '✗'}</i>`).join('');
+  }
+  setInterval(() => {
+    const g = S && S.game;
+    if (g && g.phase === 'play') {
+      const k = String(now() < g.start);
+      if (k !== cdKey) { cdKey = k; if (k === 'false') jingle([990]); render(); } else upd();
+    } else cdKey = '';
+  }, 200);
+}
+</script>
+</body>
+</html>
