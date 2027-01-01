@@ -362,6 +362,9 @@
     const order = [];
     for (let i = 1; i <= all.length; i++) { const id = all[(start + i) % all.length]; if (r.alive.includes(id)) order.push(id); }
     r.order = order.length ? order : r.alive.slice();
+    // le Fantôme ne commence jamais un tour d'indices
+    const isF = id => (secret(s, id) || {}).r === 'fantome';
+    if (r.order.some(id => !isF(id))) while (isF(r.order[0])) r.order.push(r.order.shift());
     r.turn = 0; r.pass = 1; r.lap++; r.clues = {}; r.votes = {}; r.candidates = null; r.last = null; r.guess = null;
     r.phase = 'clues';
     // réglage « nouveau mot à chaque vote » : nouvelle paire, chacun garde son rôle

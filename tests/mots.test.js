@@ -158,3 +158,14 @@ assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
   assert.ok(!s.round.alive.includes(init)); assert.notStrictEqual(J.words(s).init, w1);
   for (const id of s.round.alive) { assert.strictEqual(J.secret(s, id).r, roles[id]); if (roles[id] !== 'fantome') assert.ok(J.secret(s, id).w); }
   assert.strictEqual(s.round.history.length, 1); console.log('OK : nouveau mot à chaque vote'); }
+// le Fantôme ne commence jamais un tour, même après plusieurs votes
+{ for (let k = 0; k < 30; k++) { const s = mk(6); J.setSettings(s, { fantome: true, newword: k % 2 === 1 }); J.startRound(s, Math.random);
+  let guard = 0;
+  while (s.round.phase !== 'end' && guard++ < 10) {
+    for (const id of s.round.alive) if (!s.round.seen[id]) J.seen(s, id);
+    if (s.round.phase === 'reveal') J.startClues(s);
+    assert.notStrictEqual(J.secret(s, s.round.order[0]).r, 'fantome');
+    speakAll(s); const t = s.round.alive.find(id => J.secret(s, id).r === 'init'); voteAll(s, t);
+    if (s.round.phase === 'result') J.nextLap(s, Math.random);
+  } }
+  console.log('OK : le Fantôme ne commence jamais'); }
