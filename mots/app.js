@@ -185,6 +185,7 @@
       <label>Sosies (mot proche)</label><div class="chips">${chip('so', 'auto', so, 'Auto')}${[1, 2, 3, 4].map(n => chip('so', n, so, n)).join('')}</div>
       <label>Fantôme (aucun mot)</label><div class="chips">${chip('fa', 'auto', fa, 'Auto')}${chip('fa', 'oui', fa, 'Oui')}${chip('fa', 'non', fa, 'Non')}</div>
       <label>Tours d’indices avant chaque vote</label><div class="chips">${[1, 2, 3].map(n => chip('tours', n, J.tours(S), n === 1 ? '1 tour' : n + ' tours')).join('')}</div>
+      <label>Mots à chaque vote</label><div class="chips">${chip('nw', 0, st.newword ? 1 : 0, 'Même paire')}${chip('nw', 1, st.newword ? 1 : 0, 'Nouvelle paire (mêmes rôles)')}</div>
       <p class="small" style="margin:14px 0 0">Avec ${c.n} joueur${c.n > 1 ? 's' : ''} : <b>${c.init} Initié${c.init > 1 ? 's' : ''}</b>, <b>${c.sosies} Sosie${c.sosies > 1 ? 's' : ''}</b>${c.fantome ? ', <b>1 Fantôme</b>' : ''}.</p></div>`;
   }
 
@@ -413,6 +414,7 @@
       case 'rename': { const n = val('rn').trim(); ui.sheet = null; store.set('name', n); commit(s => J.rename(s, myId, n)); break; }
       case 'kick': { const id = el.dataset.id; if (id === myId) return act('quit'); confirmThen('Retirer ' + J.nameOf(S, id) + ' ?', 'Ses points sont perdus.', () => commit(s => J.removePlayer(s, id)), 'Retirer'); break; }
       case 'tours': commit(s => J.setSettings(s, { tours: +el.dataset.v })); break;
+      case 'nw': commit(s => J.setSettings(s, { newword: el.dataset.v === '1' })); break;
       case 'so': commit(s => J.setSettings(s, { sosies: el.dataset.v === 'auto' ? null : +el.dataset.v })); break;
       case 'fa': commit(s => J.setSettings(s, { fantome: el.dataset.v === 'auto' ? null : el.dataset.v === 'oui' })); break;
       case 'cat': { const v = el.dataset.v; commit(s => { const c = (s.settings.cats || []).slice(); if (!v) return J.setSettings(s, { cats: null }); const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); J.setSettings(s, { cats: c.length ? c : null }); }); break; }
@@ -442,7 +444,7 @@
       case 'skipask': confirmThen('Proposer de changer de mot ?', 'Tout le monde vote. Si la majorité accepte, une nouvelle paire est tirée et chacun garde son rôle.', () => { const fx = FIX; commit(s => J.skipPropose(s, myId, null, fx)); }, 'Proposer'); break;
       case 'skipyes': { const fx = FIX; commit(s => J.skipVote(s, myId, true, null, fx)); break; }
       case 'skipno': commit(s => J.skipVote(s, myId, false)); break;
-      case 'nextlap': commit(s => J.nextLap(s)); break;
+      case 'nextlap': commit(s => J.nextLap(s, null, FIX)); break;
       case 'lobby': commit(s => J.toLobby(s)); break;
       case 'lobbyask': confirmThen('Arrêter la manche ?', 'Personne ne marque de points pour cette manche.', () => commit(s => J.toLobby(s)), 'Arrêter'); break;
     }

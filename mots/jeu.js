@@ -167,7 +167,7 @@
 
   /* ---------- Changer de mot (mêmes rôles) ----------
      Un joueur propose, chacun répond oui/non sur son téléphone ; majorité des joueurs en jeu → nouvelle paire. */
-  function reword(s, rnd, fix) {
+  function reword(s, rnd, fix, keep) {
     const r = R(s);
     if (r.phase === 'end') throw err('La manche est terminée.');
     rnd = rnd || Math.random;
@@ -177,7 +177,7 @@
     r.rew = (r.rew || 0) + 1;
     for (const id in r.sec) r.sec[id] = enc({ r: roles[id], w: roles[id] === 'init' ? w.init : roles[id] === 'sosie' ? w.sosie : null }, id + kk(r));
     r.words = enc(w, 'mots' + kk(r) + s.code); r.cat = w.cat;
-    r.phase = 'reveal'; r.seen = {}; r.turn = 0; r.pass = 1; r.clues = {}; r.history = []; r.votes = {}; r.candidates = null; r.tie = null; r.last = null; r.skip = null;
+    r.phase = 'reveal'; r.seen = {}; r.turn = 0; r.pass = 1; r.clues = {}; if (!keep) r.history = []; r.votes = {}; r.candidates = null; r.tie = null; r.last = null; r.skip = null;
     return s;
   }
   function skipPropose(s, id, rnd, fix) {
@@ -353,7 +353,7 @@
     return s;
   }
 
-  function nextLap(s) {
+  function nextLap(s, rnd, fix) {
     const r = R(s);
     if (r.phase !== 'result') throw err('Termine d’abord le vote.');
     // nouveau tour d'indices : on part du joueur suivant le premier orateur précédent
@@ -364,6 +364,8 @@
     r.order = order.length ? order : r.alive.slice();
     r.turn = 0; r.pass = 1; r.lap++; r.clues = {}; r.votes = {}; r.candidates = null; r.last = null; r.guess = null;
     r.phase = 'clues';
+    // réglage « nouveau mot à chaque vote » : nouvelle paire, chacun garde son rôle
+    if (s.settings && s.settings.newword) { const order = r.order, lap = r.lap; reword(s, rnd, fix, true); r.order = order; r.lap = lap; r.guess = null; }
     return s;
   }
 

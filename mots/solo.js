@@ -73,6 +73,7 @@
         <label>Sosies (mot proche)</label><div class="chips">${chip('sso', 'auto', so, 'Auto')}${[1, 2, 3, 4].map(k => chip('sso', k, so, k)).join('')}</div>
         <label>Fantôme (aucun mot)</label><div class="chips">${chip('sfa', 'auto', fa, 'Auto')}${chip('sfa', 'oui', fa, 'Oui')}${chip('sfa', 'non', fa, 'Non')}</div>
         <label>Tours d’indices avant chaque vote</label><div class="chips">${[1, 2, 3].map(k => chip('stours', k, st.tours || 1, k === 1 ? '1 tour' : k + ' tours')).join('')}</div>
+        <label>Mots à chaque vote</label><div class="chips">${chip('snw', 0, st.newword ? 1 : 0, 'Même paire')}${chip('snw', 1, st.newword ? 1 : 0, 'Nouvelle paire (mêmes rôles)')}</div>
         <p class="small" style="margin:14px 0 0">Avec ${Math.max(n, 3)} joueurs : <b>${c.init} Initiés</b>, <b>${c.sosies} Sosie${c.sosies > 1 ? 's' : ''}</b>${c.fantome ? ', <b>1 Fantôme</b>' : ''}.</p></div>
       <div class="panel"><div class="phase">Catégorie de mots</div>
         <div class="chips" style="margin-top:8px"><button class="chip ${cats.length ? '' : 'on'}" data-a="scat" data-v="">Toutes</button>${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="scat" data-v="${esc(k)}">${esc(k)} <span style="opacity:.6">${per[k] || 0}</span></button>`).join('')}</div></div>
@@ -184,6 +185,7 @@
       case 'sdel': names(); D.names.splice(+el.dataset.i, 1); save(); H.render(); return true;
       case 'sso': names(); D.settings.sosies = el.dataset.v === 'auto' ? null : +el.dataset.v; save(); H.render(); return true;
       case 'sfa': names(); D.settings.fantome = el.dataset.v === 'auto' ? null : el.dataset.v === 'oui'; save(); H.render(); return true;
+      case 'snw': names(); D.settings.newword = el.dataset.v === '1'; save(); H.render(); return true;
       case 'stours': names(); D.settings.tours = +el.dataset.v; save(); H.render(); return true;
       case 'scat': { names(); const v = el.dataset.v; let c = (D.settings.cats || []).slice(); if (!v) c = []; else { const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); } D.settings.cats = c.length ? c : null; save(); H.render(); return true; }
       case 'sstart': if (!D.G || !D.G.round) names(); startRound(); return true;
@@ -200,7 +202,7 @@
       case 'sguess': { const t = (document.getElementById('sgs') || {}).value || ''; if (!t.trim()) return err('Écris un mot.'); D.peek = false; run(g => J.guess(g, g.round.last.id, t)); return true; }
       case 'sskipguess': H.confirmThen('Le Fantôme passe son tour ?', '', () => { D.peek = false; run(g => J.guess(g, null, '', true)); }, 'Passer'); return true;
       case 'sreword': H.confirmThen('Changer de mot ?', 'Votez à main levée. Si la majorité est d’accord : nouvelle paire, chacun garde son rôle, et le téléphone refait le tour.', () => { D.peek = false; D.again = null; run(g => J.reword(g, null, H.fix())); }, 'Changer de mot'); return true;
-      case 'slap': run(g => J.nextLap(g)); return true;
+      case 'slap': D.peek = false; D.again = null; run(g => J.nextLap(g, null, H.fix())); return true;
     }
     return false;
   }

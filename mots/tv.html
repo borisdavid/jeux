@@ -39,9 +39,10 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 .score li{display:flex;justify-content:space-between;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.2vmin}
 .score{list-style:none;margin:0;padding:0}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.4vmin;margin-top:1vmin}
-.vrow{background:var(--bg2);border:1px solid var(--line);border-radius:1.4vmin;padding:1.2vmin 1.6vmin;font-size:1.8vmin;line-height:1.5}
-.vrow .vh{color:var(--mut);font-size:1.7vmin;margin-bottom:.4vmin}
-.vrow .vk{font-size:1.4vmin;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:.6vmin}
+.hgrid{font-size:1.8vmin}.hgrid.many{grid-template-columns:1fr 1fr 1fr}.hgrid.lots{grid-template-columns:repeat(4,1fr)}
+.vrow{background:var(--bg2);border:1px solid var(--line);border-radius:1.4vmin;padding:.7em .9em;line-height:1.45}
+.vrow .vh{color:var(--mut);font-size:.95em;margin-bottom:.2em}
+.vrow .vk{font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:.6vmin}
 .center{display:grid;place-items:center;height:100%;text-align:center}
 </style>
 </head>
@@ -89,14 +90,14 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     if (r.phase === 'clues') {
       h += `<div class="title">À ${nm(r.order[r.turn])} de donner un indice</div>${(r.tours || 1) > 1 ? `<p class="phase" style="color:var(--coral)">Tour d’indices ${r.pass || 1} sur ${r.tours} avant le vote</p>` : ''}${compo}`;
       h += `<div class="grid">${r.order.map((id, i) => `<div class="p ${i === r.turn ? 'cur' : i > r.turn ? 'dim' : ''}">${av(id)}<span class="grow">${nm(id)}${r.clues[id] ? `<span class="clue">« ${esc(r.clues[id])} »</span>` : ''}</span></div>`).join('')}</div>`;
-      h += outList(r) + hist(r);
+      h += (hist(r) || outList(r));
     }
     if (r.phase === 'vote') {
       const nv = r.alive.filter(id => r.votes[id]).length;
       h += `<div class="title">${r.candidates ? 'Égalité : on revote entre ' + r.candidates.map(nm).join(' et ') : 'Votez sur vos téléphones'}</div><p class="mut" style="font-size:2.4vmin">${nv} / ${r.alive.length} votes</p>`;
       const last = r.history[r.history.length - 1];
       h += `<div class="grid">${(r.candidates || r.alive).map(id => { const cl = last && last.clues.find(x => x[0] === id); return `<div class="p">${av(id)}<span class="grow">${nm(id)}${cl && cl[1] ? `<span class="clue">« ${esc(cl[1])} »</span>` : ''}</span>${r.votes[id] ? '<span class="tag init">a voté</span>' : ''}</div>`; }).join('')}</div>`;
-      h += outList(r) + hist(r);
+      h += (hist(r) || outList(r));
     }
     if (r.phase === 'result' || r.phase === 'guess') {
       const L = r.last, t = (L && L.tally) || {};
@@ -104,7 +105,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
       if (!L || !L.id) h += `<div class="banner"><div class="big">Égalité</div><p style="font-size:3vmin">Personne ne sort.</p><p class="mut">${det}</p></div>`;
       else h += `<div class="banner"><p class="mut" style="font-size:2.4vmin;margin:0">Éliminé·e</p><div class="big">${nm(L.id)}</div><p style="font-size:3.4vmin">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p><p class="mut">${det}</p>
         ${r.phase === 'guess' ? '<p style="font-size:3vmin">Le Fantôme tente de deviner le mot des Initiés…</p>' : ''}${r.guess && r.guess.id === L.id ? `<p style="font-size:3vmin">${r.guess.ok ? 'Le Fantôme a trouvé le mot !' : r.guess.skip ? 'Le Fantôme a passé son tour.' : 'Le Fantôme n’a pas trouvé le mot.'}</p>` : ''}</div>`;
-      h += compo + outList(r) + hist(r);
+      h += compo + (hist(r) || outList(r));
     }
     if (r.skip && r.phase !== 'end') h += `<p class="phase" style="color:var(--gold);margin-top:3vmin">Vote « changer de mot » : ${Object.keys(r.skip.yes).length} oui · ${Object.keys(r.skip.no).length} non (majorité : ${Math.floor(r.alive.length / 2) + 1})</p>`;
     if (r.phase === 'end') {
@@ -117,7 +118,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
   }
   // historique de la manche : pour chaque vote, les indices donnés avant puis qui a voté contre qui
   function hist(r) {
-    const laps = [...new Set([...(r.history || []).map(x => x.lap), ...(r.voteLog || []).map(v => v.lap)])].sort((x, y) => y - x).slice(0, 2);
+    const laps = [...new Set([...(r.history || []).map(x => x.lap), ...(r.voteLog || []).map(v => v.lap)])].sort((x, y) => y - x);
     if (!laps.length) return '';
     const cards = laps.map(lap => {
       const cl = (r.history || []).filter(x => x.lap === lap).pop();
@@ -133,7 +134,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
       }).join('');
       return `<div class="vrow"><div class="vh">${head}</div>${clues ? '<div class="vk">Indices</div>' + clues : ''}${votes ? '<div class="vk">Votes</div>' + votes : ''}</div>`;
     }).join('');
-    return `<p class="phase" style="margin-top:3vmin">Historique</p><div class="hgrid">${cards}</div>`;
+    return `<p class="phase" style="margin-top:3vmin">Historique</p><div class="hgrid${laps.length > 2 ? (laps.length > 3 ? ' lots' : ' many') : ''}">${cards}</div>`;
   }
   function outList(r) {
     if (!r.out.length) return '';
@@ -142,6 +143,8 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
   function render() {
     if (!S) { $.className = 'center'; $.innerHTML = `<div><div class="brand">Qui est l’espion ?</div><p class="mut">Partie ${esc(code)} introuvable ou fermée.</p></div>`; return; }
     $.className = 'screen'; $.innerHTML = `<div style="overflow:hidden">${main()}</div>${side()}`;
+    const hg = $.querySelector('.hgrid');
+    if (hg) { let f = 1.8; while (f > 0.8 && hg.getBoundingClientRect().bottom > innerHeight - 8) { f -= 0.1; hg.style.fontSize = f.toFixed(1) + 'vmin'; } }
   }
 }
 </script>

@@ -149,3 +149,12 @@ assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
   J.vote(s, a, b); J.vote(s, b, a); J.vote(s, c, b); J.vote(s, d, b);
   assert.strictEqual(s.round.voteLog.length, 2); assert.strictEqual(s.round.voteLog[1].out, b); assert.ok(s.round.voteLog[1].revote);
   assert.strictEqual(s.round.voteLog[1].votes[c], b); console.log('OK : historique des votes'); }
+// nouveau mot à chaque vote, mêmes rôles
+{ const s = mk(7); J.setSettings(s, { newword: true }); J.startRound(s, rnd); J.startClues(s); speakAll(s);
+  const roles = {}, w1 = J.words(s).init; for (const p of s.players) roles[p.id] = J.secret(s, p.id).r;
+  const init = s.round.alive.find(id => roles[id] === 'init');
+  voteAll(s, init); assert.strictEqual(s.round.phase, 'result');
+  J.nextLap(s, rnd); assert.strictEqual(s.round.phase, 'reveal'); assert.strictEqual(s.round.lap, 2);
+  assert.ok(!s.round.alive.includes(init)); assert.notStrictEqual(J.words(s).init, w1);
+  for (const id of s.round.alive) { assert.strictEqual(J.secret(s, id).r, roles[id]); if (roles[id] !== 'fantome') assert.ok(J.secret(s, id).w); }
+  assert.strictEqual(s.round.history.length, 1); console.log('OK : nouveau mot à chaque vote'); }
