@@ -7,11 +7,11 @@
   const ANS_MS = 15000;   // temps pour écrire sa réponse après avoir buzzé
   const AUTO_MS = 9000;   // durée de l'écran de réponse en enchaînement automatique
   const MAXP = 30, MAXTRY = 10;
-  const PTS = { buzz: 1, ecrit: [3, 2, 1] }; // buzzer : 1 pt le titre, 1 pt l'artiste ; écrit : 3/2/1 selon l'ordre
+  const PTS = { buzz: 1, ecrit: [1] }; // buzzer : 1 pt le titre, 1 pt l'artiste ; écrit : 1 pt à chacun qui trouve (Boris, 01/01)
   const DEF = { mode: 'buzzer', n: 15, dur: 30, cats: null, src: 'base', pl: null, auto: true, son: 'tv' };
   const MODES = {
     buzzer: { nom: 'Buzzer', desc: 'Le premier qui buzze coupe la musique et écrit sa réponse. Titre : 1 pt, artiste : 1 pt. Une erreur et on ne peut plus buzzer sur cette chanson.' },
-    ecrit: { nom: 'Tout le monde écrit', desc: 'Pas de buzzer : chacun tape ses idées pendant l’extrait, autant d’essais qu’il veut. Le 1er à trouver le titre marque 3 pts, le 2e 2 pts, les suivants 1 pt (pareil pour l’artiste).' }
+    ecrit: { nom: 'Tout le monde écrit', desc: 'Pas de buzzer : chacun tape ses idées pendant l’extrait, autant d’essais qu’il veut. Chacun qui trouve le titre marque 1 pt, pareil pour l’artiste.' }
   };
 
   const uerr = m => { const e = new Error(m); e.user = true; return e; };
