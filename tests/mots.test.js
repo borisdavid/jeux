@@ -141,3 +141,11 @@ assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
 { const s = mk(5); J.startRound(s, rnd); J.startClues(s); speakAll(s);
   const r = roles(s), f = Object.keys(r).find(id => r[id] === 'fantome'); voteAll(s, f);
   J.guess(s, f, 'motsecretdufantome'); assert.ok(!JSON.stringify(s).includes('motsecretdufantome')); console.log('OK : proposition du Fantôme secrète'); }
+// historique des votes
+{ const s = mk(4); J.startRound(s, rnd); J.startClues(s); speakAll(s);
+  const [a, b, c, d] = s.round.alive;
+  J.vote(s, a, b); J.vote(s, b, a); J.vote(s, c, a); J.vote(s, d, b);
+  assert.strictEqual(s.round.voteLog.length, 1); assert.ok(s.round.voteLog[0].tie);
+  J.vote(s, a, b); J.vote(s, b, a); J.vote(s, c, b); J.vote(s, d, b);
+  assert.strictEqual(s.round.voteLog.length, 2); assert.strictEqual(s.round.voteLog[1].out, b); assert.ok(s.round.voteLog[1].revote);
+  assert.strictEqual(s.round.voteLog[1].votes[c], b); console.log('OK : historique des votes'); }

@@ -268,6 +268,8 @@
     const max = Math.max(...Object.values(t));
     const top = Object.keys(t).filter(id => t[id] === max);
     const votes = Object.assign({}, r.votes);
+    // historique des votes (affiché sur l'écran TV)
+    r.voteLog = (r.voteLog || []).concat({ lap: r.lap, votes, revote: !!r.candidates, out: top.length > 1 ? null : top[0], tie: top.length > 1 });
     if (top.length > 1) {
       if (!r.candidates) { // égalité : on revote entre les ex æquo
         r.candidates = top; r.votes = {}; r.tie = { votes, tally: t };
@@ -295,6 +297,7 @@
   function pick(s, id) {
     const r = R(s);
     if (r.phase !== 'vote') throw err('Ce n’est pas le moment du vote.');
+    r.voteLog = (r.voteLog || []).concat({ lap: r.lap, votes: {}, hand: true, out: id || null, tie: !id });
     if (!id) { r.last = { id: null, votes: {}, tally: {}, lap: r.lap }; r.candidates = null; r.votes = {}; r.phase = 'result'; return s; }
     if (!r.alive.includes(id)) throw err('Ce joueur est déjà éliminé.');
     eliminate(s, id, { votes: {}, tally: {} });

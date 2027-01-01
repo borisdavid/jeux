@@ -38,6 +38,10 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
 .words b{display:block;font:italic 700 5vmin Fraunces,Georgia,serif}
 .score li{display:flex;justify-content:space-between;padding:.8vmin 0;border-bottom:1px solid var(--line);font-size:2.2vmin}
 .score{list-style:none;margin:0;padding:0}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.4vmin;margin-top:1vmin}
+.vrow{background:var(--bg2);border:1px solid var(--line);border-radius:1.4vmin;padding:1.2vmin 1.6vmin;font-size:1.8vmin;line-height:1.5}
+.vrow .vh{color:var(--mut);font-size:1.7vmin;margin-bottom:.4vmin}
+.vrow .vk{font-size:1.4vmin;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:.6vmin}
 .center{display:grid;place-items:center;height:100%;text-align:center}
 </style>
 </head>
@@ -85,14 +89,14 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
     if (r.phase === 'clues') {
       h += `<div class="title">À ${nm(r.order[r.turn])} de donner un indice</div>${(r.tours || 1) > 1 ? `<p class="phase" style="color:var(--coral)">Tour d’indices ${r.pass || 1} sur ${r.tours} avant le vote</p>` : ''}${compo}`;
       h += `<div class="grid">${r.order.map((id, i) => `<div class="p ${i === r.turn ? 'cur' : i > r.turn ? 'dim' : ''}">${av(id)}<span class="grow">${nm(id)}${r.clues[id] ? `<span class="clue">« ${esc(r.clues[id])} »</span>` : ''}</span></div>`).join('')}</div>`;
-      h += outList(r);
+      h += outList(r) + hist(r);
     }
     if (r.phase === 'vote') {
       const nv = r.alive.filter(id => r.votes[id]).length;
       h += `<div class="title">${r.candidates ? 'Égalité : on revote entre ' + r.candidates.map(nm).join(' et ') : 'Votez sur vos téléphones'}</div><p class="mut" style="font-size:2.4vmin">${nv} / ${r.alive.length} votes</p>`;
       const last = r.history[r.history.length - 1];
       h += `<div class="grid">${(r.candidates || r.alive).map(id => { const cl = last && last.clues.find(x => x[0] === id); return `<div class="p">${av(id)}<span class="grow">${nm(id)}${cl && cl[1] ? `<span class="clue">« ${esc(cl[1])} »</span>` : ''}</span>${r.votes[id] ? '<span class="tag init">a voté</span>' : ''}</div>`; }).join('')}</div>`;
-      h += outList(r);
+      h += outList(r) + hist(r);
     }
     if (r.phase === 'result' || r.phase === 'guess') {
       const L = r.last, t = (L && L.tally) || {};
@@ -100,15 +104,36 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
       if (!L || !L.id) h += `<div class="banner"><div class="big">Égalité</div><p style="font-size:3vmin">Personne ne sort.</p><p class="mut">${det}</p></div>`;
       else h += `<div class="banner"><p class="mut" style="font-size:2.4vmin;margin:0">Éliminé·e</p><div class="big">${nm(L.id)}</div><p style="font-size:3.4vmin">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p><p class="mut">${det}</p>
         ${r.phase === 'guess' ? '<p style="font-size:3vmin">Le Fantôme tente de deviner le mot des Initiés…</p>' : ''}${r.guess && r.guess.id === L.id ? `<p style="font-size:3vmin">${r.guess.ok ? 'Le Fantôme a trouvé le mot !' : r.guess.skip ? 'Le Fantôme a passé son tour.' : 'Le Fantôme n’a pas trouvé le mot.'}</p>` : ''}</div>`;
-      h += compo + outList(r);
+      h += compo + outList(r) + hist(r);
     }
     if (r.skip && r.phase !== 'end') h += `<p class="phase" style="color:var(--gold);margin-top:3vmin">Vote « changer de mot » : ${Object.keys(r.skip.yes).length} oui · ${Object.keys(r.skip.no).length} non (majorité : ${Math.floor(r.alive.length / 2) + 1})</p>`;
     if (r.phase === 'end') {
       const W = { init: 'Les Initiés gagnent&nbsp;!', imp: 'Les imposteurs gagnent&nbsp;!', fantome: 'Le Fantôme a deviné&nbsp;!' }, w = r.wordsOpen || {};
       h += `<div class="banner"><div class="big">${W[r.winner]}</div><div class="words"><div><span class="mut">Mot des Initiés</span><b>${esc(w.init)}</b></div><div><span class="mut">Mot des Sosies</span><b>${esc(w.sosie)}</b></div></div></div>`;
       h += `<div class="grid">${Object.keys(r.reveal || {}).map(id => `<div class="p ${r.alive.includes(id) ? '' : 'dim'}">${av(id)}<span class="grow">${nm(id)}</span>${tag(r.reveal[id].r)}${r.gains[id] ? `<span class="pts">+${r.gains[id]}</span>` : ''}</div>`).join('')}</div>`;
+      h += hist(r);
     }
     return h;
+  }
+  // historique de la manche : pour chaque vote, les indices donnés avant puis qui a voté contre qui
+  function hist(r) {
+    const laps = [...new Set([...(r.history || []).map(x => x.lap), ...(r.voteLog || []).map(v => v.lap)])].sort((x, y) => y - x).slice(0, 2);
+    if (!laps.length) return '';
+    const cards = laps.map(lap => {
+      const cl = (r.history || []).filter(x => x.lap === lap).pop();
+      const vs = (r.voteLog || []).filter(v => v.lap === lap);
+      const fin = vs[vs.length - 1];
+      const head = `Vote n°${lap}${fin ? ' · ' + (fin.out ? 'éliminé·e : <b style="color:var(--ink)">' + nm(fin.out) + '</b>' : 'égalité, personne ne sort') : ' · en cours'}`;
+      const clues = cl ? `<div class="vl">${cl.clues.map(c => `<b>${nm(c[0])}</b> ${c[1] ? `<span class="serif" style="color:var(--gold)">« ${esc(c[1])} »</span>` : '<span class="mut">—</span>'}`).join(' · ')}</div>` : '';
+      const votes = vs.map(v => {
+        if (v.hand) return `<div class="vl mut">Vote à main levée</div>`;
+        const by = {};
+        for (const voter in v.votes) (by[v.votes[voter]] = by[v.votes[voter]] || []).push(voter);
+        return `<div class="vl">${v.revote ? '<span class="mut">Revote :</span> ' : v.tie ? '<span class="mut">Égalité :</span> ' : ''}${Object.keys(by).sort((x, y) => by[y].length - by[x].length).map(t => `<b>${nm(t)}</b> ${by[t].length} <span class="mut">(${by[t].map(nm).join(', ')})</span>`).join(' · ')}</div>`;
+      }).join('');
+      return `<div class="vrow"><div class="vh">${head}</div>${clues ? '<div class="vk">Indices</div>' + clues : ''}${votes ? '<div class="vk">Votes</div>' + votes : ''}</div>`;
+    }).join('');
+    return `<p class="phase" style="margin-top:3vmin">Historique</p><div class="hgrid">${cards}</div>`;
   }
   function outList(r) {
     if (!r.out.length) return '';

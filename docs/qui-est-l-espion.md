@@ -1,7 +1,7 @@
 # Qui est l’espion ? · jeu de mots à imposteurs
 
 **Jouer :** https://borisdavid.github.io/jeux/mots/
-**Écran TV :** bouton « Écran TV » dans le salon ou menu ⋯ (adresse `https://borisdavid.github.io/jeux/mots/tv.html#CODE`)
+**Écran TV :** bouton « Écran TV » dans le salon ou menu ⋯ (adresse `https://borisdavid.github.io/jeux/mots/tv.html#CODE`) Pendant la manche, la TV affiche aussi l’historique : pour chaque vote, les indices donnés avant puis qui a voté contre qui (revotes compris).
 
 De 3 à 20 joueurs, un téléphone chacun. Tout le monde reçoit un mot secret… presque.
 
