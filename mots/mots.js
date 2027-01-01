@@ -445,6 +445,13 @@
   ]);
   const LISTE = [];
   for (const cat in PAIRES) for (const p of PAIRES[cat]) LISTE.push({ cat, a: p[0], b: p[1] });
-  const api = { PAIRES, LISTE, CATS: Object.keys(PAIRES) };
+  // ensembles de thèmes, sélectionnables d'un coup dans le salon
+  const GROUPES = {
+    'Quotidien': ['Cuisine', 'Boissons', 'Maison & objets', 'Vêtements', 'Animaux', 'Métiers & gens', 'Transports', 'Corps & santé', 'École & bureau', 'Nature & météo'],
+    'Sorties & fêtes': ['Lieux', 'Loisirs & sport', 'Fêtes & moments', 'Soirée & apéro', 'Musique & spectacles', 'Pays & villes', 'Enfance'],
+    'Geek & pop culture': ['Anime & manga', 'Jeux vidéo', 'Films & séries', 'Super-héros & fantasy', 'Internet & réseaux', 'Imaginaire & écrans', 'Dragon Ball'],
+    'Culture & stars': ['Musique & artistes', 'Sport & champions', 'Sciences & espace', 'Films & séries', 'Pays & villes']
+  };
+  const api = { PAIRES, LISTE, CATS: Object.keys(PAIRES), GROUPES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Mots = api;
 })(this);

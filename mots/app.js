@@ -196,7 +196,8 @@
     const count = cats.length ? cats.reduce((a, k) => a + (per[k] || 0), 0) : all.length;
     return `<div class="panel"><div class="phase">Catégorie de mots</div>
       <p class="mut small" style="margin:4px 0 12px">Choisis une ou plusieurs catégories avant de lancer (ou « Toutes » pour piocher partout).</p>
-      <div class="chips">${`<button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Toutes</button>`}${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="cat" data-v="${esc(k)}">${esc(k)} <span style="opacity:.6">${per[k] || 0}</span></button>`).join('')}</div>
+      <label style="margin-top:0">Ensembles de thèmes</label><div class="chips" style="margin-bottom:10px">${Object.keys(Mots.GROUPES).map(g => { const ks = Mots.GROUPES[g].filter(k => Mots.CATS.includes(k)), on = ks.every(k => cats.includes(k)); return `<button class="chip ${on ? 'on' : ''}" data-a="catg" data-v="${esc(g)}">★ ${esc(g)}</button>`; }).join('')}</div>
+      <label>Thèmes</label><div class="chips">${`<button class="chip ${cats.length ? '' : 'on'}" data-a="cat" data-v="">Toutes</button>`}${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="cat" data-v="${esc(k)}">${esc(k)} <span style="opacity:.6">${per[k] || 0}</span></button>`).join('')}</div>
       <p class="small" style="margin:12px 0 0">${cats.length ? '<b>' + cats.map(esc).join(', ') + '</b> · ' : ''}${count} paires de mots · <button class="btn-small" data-a="words" style="min-height:32px;background:none;color:var(--gold);padding:0">Corriger la liste</button></p></div>`;
   }
 
@@ -418,6 +419,7 @@
       case 'so': commit(s => J.setSettings(s, { sosies: el.dataset.v === 'auto' ? null : +el.dataset.v })); break;
       case 'fa': commit(s => J.setSettings(s, { fantome: el.dataset.v === 'auto' ? null : el.dataset.v === 'oui' })); break;
       case 'cat': { const v = el.dataset.v; commit(s => { const c = (s.settings.cats || []).slice(); if (!v) return J.setSettings(s, { cats: null }); const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); J.setSettings(s, { cats: c.length ? c : null }); }); break; }
+      case 'catg': { const ks = Mots.GROUPES[el.dataset.v].filter(k => Mots.CATS.includes(k)); commit(s => { let c = (s.settings.cats || []).slice(); const on = ks.every(k => c.includes(k)); c = on ? c.filter(k => !ks.includes(k)) : c.concat(ks.filter(k => !c.includes(k))); J.setSettings(s, { cats: c.length ? c : null }); }); break; }
       case 'start': { ui.show = false; const fx = FIX; commit(s => J.startRound(s, null, fx)); break; }
       case 'words': ui.sheet = { k: 'words' }; render(); break;
       case 'wedit': ui.sheet = { k: 'wedit', key: el.dataset.k }; render(); break;

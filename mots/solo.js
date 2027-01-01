@@ -76,6 +76,7 @@
         <label>Mots à chaque vote</label><div class="chips">${chip('snw', 0, st.newword ? 1 : 0, 'Même paire')}${chip('snw', 1, st.newword ? 1 : 0, 'Nouvelle paire (mêmes rôles)')}</div>
         <p class="small" style="margin:14px 0 0">Avec ${Math.max(n, 3)} joueurs : <b>${c.init} Initiés</b>, <b>${c.sosies} Sosie${c.sosies > 1 ? 's' : ''}</b>${c.fantome ? ', <b>1 Fantôme</b>' : ''}.</p></div>
       <div class="panel"><div class="phase">Catégorie de mots</div>
+        <div class="chips" style="margin-top:8px">${Object.keys(Mots.GROUPES).map(g => { const ks = Mots.GROUPES[g].filter(k => Mots.CATS.includes(k)), on = ks.every(k => cats.includes(k)); return `<button class="chip ${on ? 'on' : ''}" data-a="scatg" data-v="${esc(g)}">★ ${esc(g)}</button>`; }).join('')}</div>
         <div class="chips" style="margin-top:8px"><button class="chip ${cats.length ? '' : 'on'}" data-a="scat" data-v="">Toutes</button>${Mots.CATS.map(k => `<button class="chip ${cats.includes(k) ? 'on' : ''}" data-a="scat" data-v="${esc(k)}">${esc(k)} <span style="opacity:.6">${per[k] || 0}</span></button>`).join('')}</div></div>
       <button class="btn-main" data-a="sstart" ${n < 3 ? 'disabled' : ''}>${n < 3 ? 'Il faut au moins 3 joueurs' : 'Distribuer les mots'}</button>
       ${D.G && D.G.players.some(p => p.score) ? '<button class="btn-line" data-a="sreset" style="margin-top:10px">Remettre les scores à zéro</button>' : ''}`;
@@ -187,6 +188,7 @@
       case 'sfa': names(); D.settings.fantome = el.dataset.v === 'auto' ? null : el.dataset.v === 'oui'; save(); H.render(); return true;
       case 'snw': names(); D.settings.newword = el.dataset.v === '1'; save(); H.render(); return true;
       case 'stours': names(); D.settings.tours = +el.dataset.v; save(); H.render(); return true;
+      case 'scatg': { names(); const ks = Mots.GROUPES[el.dataset.v].filter(k => Mots.CATS.includes(k)); let c = (D.settings.cats || []).slice(); const on = ks.every(k => c.includes(k)); c = on ? c.filter(k => !ks.includes(k)) : c.concat(ks.filter(k => !c.includes(k))); D.settings.cats = c.length ? c : null; save(); H.render(); return true; }
       case 'scat': { names(); const v = el.dataset.v; let c = (D.settings.cats || []).slice(); if (!v) c = []; else { const i = c.indexOf(v); if (i >= 0) c.splice(i, 1); else c.push(v); } D.settings.cats = c.length ? c : null; save(); H.render(); return true; }
       case 'sstart': if (!D.G || !D.G.round) names(); startRound(); return true;
       case 'ssetup': D.edit = true; D.names = G.players.map(p => p.name); save(); H.render(); return true;
