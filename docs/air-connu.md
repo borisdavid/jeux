@@ -7,7 +7,7 @@ https://borisdavid.github.io/jeux/air/ · écran TV : `air/tv.html#CODE` (bouton
 Un extrait musical (10, 20 ou 30 s) passe sur la télé. Chacun a son téléphone comme buzzer et tape sa réponse : le **titre**, l’**artiste**, ou les deux.
 
 - **Mode buzzer** (par défaut) : le premier qui buzze coupe la musique et a 15 s pour écrire. Titre juste : 1 pt, artiste juste : 1 pt. Ce qui est trouvé s’affiche pour tout le monde (TV et téléphones) et la musique reprend pour trouver le reste. Une réponse sans rien de bon (ou rien du tout) : on ne peut plus buzzer sur cette chanson.
-- **Tout le monde écrit** : pas de buzzer, chacun tape autant d’essais qu’il veut pendant l’extrait (10 max). Pour le titre comme pour l’artiste : 3 pts au 1er qui trouve, 2 pts au 2e, 1 pt aux suivants. La chanson s’arrête quand tout le monde a tout trouvé.
+- **Tout le monde écrit** : pas de buzzer, chacun tape autant d’essais qu’il veut pendant l’extrait (10 max). Pour le titre comme pour l’artiste : 1 pt pour chacun qui trouve (Boris, 01/01 ; avant : 3/2/1 selon l’ordre). La chanson s’arrête quand tout le monde a tout trouvé.
 - Après chaque chanson : pochette, titre, artiste, année, qui a trouvé quoi, classement. Enchaînement automatique (9 s) ou par l’hôte.
 
 ## Répondre à la voix

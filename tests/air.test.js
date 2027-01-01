@@ -75,7 +75,7 @@ assert.deepStrictEqual(J('Si', 'Zaz', 'sia'), { t: false, a: false });
   assert.ok(s.game.list.every(x => !before.has(x.k)));
 }
 
-// tout le monde écrit : 3/2/1 selon l'ordre
+// tout le monde écrit : 1 pt à chacun qui trouve
 {
   const s = mk(4); A.setSettings(s, { mode: 'ecrit', n: 10 }); A.start(s, C, 0, rnd); A.setTrack(s, 0, info, 0);
   const g = s.game, song = A.current(s), t = g.t0 + 1000;
@@ -91,7 +91,7 @@ assert.deepStrictEqual(J('Si', 'Zaz', 'sia'), { t: false, a: false });
   A.guess(s, 'p3', song.a, t + 800);
   assert.strictEqual(g.phase, 'reveal'); // tout le monde a tout trouvé
   const sc = id => s.players.find(p => p.id === id).score;
-  assert.deepStrictEqual(['p0', 'p1', 'p2', 'p3'].map(sc), [2 + 3, 1 + 2, 3 + 1, 1 + 1]);
+  assert.deepStrictEqual(['p0', 'p1', 'p2', 'p3'].map(sc), [2, 2, 2, 2]);
 }
 
 // playlist Deezer
