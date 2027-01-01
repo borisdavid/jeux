@@ -313,7 +313,7 @@
     if (!skip && (!r.last || r.last.id !== id)) throw err('Seul le Fantôme peut deviner.');
     const w = words(s);
     const ok = !skip && !!String(text || '').trim() && norm(text) === norm(w.init);
-    r.guess = { text: skip ? '' : String(text || '').trim().slice(0, 40), ok, id: r.last.id };
+    r.guess = { ok, id: r.last.id, skip: !!skip }; // la proposition elle-même reste secrète
     if (ok) return finish(s, 'fantome');
     checkEnd(s);
     return s;
@@ -372,7 +372,7 @@
       delete r.votes[id];
       for (const v in r.votes) if (r.votes[v] === id) delete r.votes[v];
       if (r.candidates) r.candidates = r.candidates.filter(x => x !== id);
-      if (r.phase === 'guess' && r.last && r.last.id === id) { r.guess = { text: '', ok: false, id }; }
+      if (r.phase === 'guess' && r.last && r.last.id === id) { r.guess = { ok: false, id, skip: true }; }
       if (r.phase === 'clues' || r.phase === 'reveal' || r.phase === 'vote' || r.phase === 'result') {
         const ph = r.phase, last = r.last;
         eliminate(s, id, { left: true });

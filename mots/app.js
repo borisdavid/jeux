@@ -294,7 +294,7 @@
     if (!L.id) return `<div class="banner pop"><div class="win">Égalité</div><p>Personne ne sort ce tour-ci.</p><p class="mut small">${detail}</p></div>`;
     let h = `<div class="banner pop"><div class="mut small">Éliminé·e</div><div class="win">${nm(L.id)}</div><p style="font-size:18px">était ${L.role ? J.ROLES[L.role].art : '?'} ${roleTag(L.role)}</p>`;
     h += `<p class="mut small">${detail}</p>`;
-    if (r.guess && r.guess.id === L.id) h += `<p>Il/elle a proposé « ${esc(r.guess.text || '—')} » : <b>${r.guess.ok ? 'bonne réponse !' : 'raté.'}</b></p>`;
+    if (r.guess && r.guess.id === L.id) h += `<p><b>${r.guess.ok ? 'Le Fantôme a trouvé le mot !' : r.guess.skip ? 'Le Fantôme a passé son tour.' : 'Le Fantôme n’a pas trouvé le mot.'}</b></p>`;
     return h + `</div>`;
   }
 
@@ -304,7 +304,7 @@
     let h = `<div class="banner pop" style="margin-bottom:14px"><div class="win">${W[r.winner]}</div>
       <div class="words"><div><span class="small mut">Mot des Initiés</span><b>${esc(w.init)}</b></div><div><span class="small mut">Mot des Sosies</span><b>${esc(w.sosie)}</b></div></div>
       ${r.last && r.last.id ? `<p class="mut small" style="margin-bottom:0">Dernier éliminé : ${nm(r.last.id)} ${roleTag(r.last.role)}</p>` : ''}
-      ${r.guess && r.guess.ok ? `<p style="margin-bottom:0">${nm(r.guess.id)} a trouvé « ${esc(r.guess.text)} »</p>` : ''}</div>`;
+      ${r.guess && r.guess.ok ? `<p style="margin-bottom:0">${nm(r.guess.id)} a trouvé le mot des Initiés</p>` : ''}</div>`;
     h += `<h2>Les rôles</h2><ul class="list">${Object.keys(r.reveal || {}).map(id => { const x = r.reveal[id]; const g = r.gains[id]; return `<li>${av(id, J.nameOf(S, id))}<span class="grow">${nm(id)} ${roleTag(x.r)}${!r.alive.includes(id) ? ' <span class="mut small">éliminé·e</span>' : ''}</span>${g ? `<span class="pts">+${g}</span>` : ''}</li>`; }).join('')}</ul>`;
     h += `<h2>Scores</h2>${scoreList()}`;
     h += `<div class="stack" style="margin-top:16px"><button class="btn-main" data-a="start">Manche suivante</button><button class="btn-line" data-a="lobby">Changer de catégorie ou de réglages</button>${w.key ? `<button class="btn-line" data-a="wedit" data-k="${esc(w.key)}">Une erreur dans cette paire ? Corriger ou supprimer</button>` : ''}</div>`;

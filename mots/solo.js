@@ -131,7 +131,7 @@
     if (r.phase === 'result' || r.phase === 'guess') {
       const L = r.last;
       if (!L || !L.id) h += `<div class="banner pop"><div class="win">Égalité</div><p>Personne ne sort ce tour-ci.</p></div>`;
-      else h += `<div class="banner pop"><div class="mut small">Éliminé·e</div><div class="win">${nm(L.id)}</div><p style="font-size:18px">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p>${r.guess && r.guess.id === L.id ? `<p>Proposition : « ${H.esc(r.guess.text || '—')} » : <b>${r.guess.ok ? 'bonne réponse !' : 'raté.'}</b></p>` : ''}</div>`;
+      else h += `<div class="banner pop"><div class="mut small">Éliminé·e</div><div class="win">${nm(L.id)}</div><p style="font-size:18px">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p>${r.guess && r.guess.id === L.id ? `<p><b>${r.guess.ok ? 'Le Fantôme a trouvé le mot !' : r.guess.skip ? 'Le Fantôme a passé son tour.' : 'Le Fantôme n’a pas trouvé le mot.'}</b></p>` : ''}</div>`;
     }
     if (r.phase === 'guess') {
       const id = r.last.id;

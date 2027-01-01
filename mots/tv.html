@@ -99,7 +99,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 70% at 50% -10%,#
       const det = Object.keys(t).sort((a, b) => t[b] - t[a]).map(id => `${nm(id)} : ${t[id]}`).join(' · ');
       if (!L || !L.id) h += `<div class="banner"><div class="big">Égalité</div><p style="font-size:3vmin">Personne ne sort.</p><p class="mut">${det}</p></div>`;
       else h += `<div class="banner"><p class="mut" style="font-size:2.4vmin;margin:0">Éliminé·e</p><div class="big">${nm(L.id)}</div><p style="font-size:3.4vmin">était ${L.role ? J.ROLES[L.role].art : '?'} ${tag(L.role)}</p><p class="mut">${det}</p>
-        ${r.phase === 'guess' ? '<p style="font-size:3vmin">Le Fantôme tente de deviner le mot des Initiés…</p>' : ''}${r.guess && r.guess.id === L.id ? `<p style="font-size:3vmin">Proposition : « ${esc(r.guess.text || '—')} », ${r.guess.ok ? 'bonne réponse !' : 'raté.'}</p>` : ''}</div>`;
+        ${r.phase === 'guess' ? '<p style="font-size:3vmin">Le Fantôme tente de deviner le mot des Initiés…</p>' : ''}${r.guess && r.guess.id === L.id ? `<p style="font-size:3vmin">${r.guess.ok ? 'Le Fantôme a trouvé le mot !' : r.guess.skip ? 'Le Fantôme a passé son tour.' : 'Le Fantôme n’a pas trouvé le mot.'}</p>` : ''}</div>`;
       h += compo + outList(r);
     }
     if (r.skip && r.phase !== 'end') h += `<p class="phase" style="color:var(--gold);margin-top:3vmin">Vote « changer de mot » : ${Object.keys(r.skip.yes).length} oui · ${Object.keys(r.skip.no).length} non (majorité : ${Math.floor(r.alive.length / 2) + 1})</p>`;

@@ -137,3 +137,7 @@ assert.strictEqual(J.norm('Bruno Marss'), J.norm('Bruno Mars'));
   s.round.alive.forEach(id => J.seen(s, id)); speakAll(s); const t = s.round.alive.find(id => before[id] !== 'init'); voteAll(s, t);
   if (s.round.phase === 'guess') { J.guess(s, t, J.words(s).init); assert.strictEqual(s.round.winner, 'fantome'); }
   console.log('OK : changer de mot'); }
+// la proposition du Fantôme n'est pas enregistrée dans l'état partagé
+{ const s = mk(5); J.startRound(s, rnd); J.startClues(s); speakAll(s);
+  const r = roles(s), f = Object.keys(r).find(id => r[id] === 'fantome'); voteAll(s, f);
+  J.guess(s, f, 'motsecretdufantome'); assert.ok(!JSON.stringify(s).includes('motsecretdufantome')); console.log('OK : proposition du Fantôme secrète'); }
